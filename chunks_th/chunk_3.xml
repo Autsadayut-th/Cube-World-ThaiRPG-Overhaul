@@ -1,0 +1,1520 @@
+<name id="item:pompous">
+    @materialitem(*,item) อันโอ่อ่าของ @name
+  </name>
+
+<name id="item:glorious">
+    {#the} @materialitem(*,item) อันรุ่งโรจน์ของ @name
+  </name>
+
+<name id="item:splendid">
+    @materialitem(*,item) อันวิจิตรของ @name
+  </name>
+
+<name id="item:famous">
+    {#the} @materialitem(*,item) อันเลื่องชื่อของ @name
+  </name>
+
+<name id="item:legendary">
+    {#the} @materialitem(*,item) ในตำนานของ @name
+  </name>
+
+<name id="item:fabulous">
+    {#the} @materialitem(*,item) อันเลิศล้ำของ @name
+  </name>
+
+<!-- Specializations -->
+
+<speech id="SpecializationBerserker">
+    เบอร์เซิร์กเกอร์
+  </speech>
+
+<speech id="SpecializationGuardian">
+    ผู้พิทักษ์
+  </speech>
+
+<speech id="SpecializationSniper">
+    สไนเปอร์
+  </speech>
+
+<speech id="SpecializationScout">
+    หน่วยสอดแนม
+  </speech>
+
+<speech id="SpecializationFire">
+    เวทไฟ
+  </speech>
+
+<speech id="SpecializationWater">
+    เวทน้ำ
+  </speech>
+
+<speech id="SpecializationAssassin">
+    นักฆ่า
+  </speech>
+
+<speech id="SpecializationNinja">
+    นินจา
+  </speech>
+
+<speech id="description:SpecializationBerserker">
+    {เบอร์เซิร์กเกอร์ $stress}
+    %
+    เบอร์เซิร์กเกอร์พุ่งทะยานเข้าสู่สมรภูมิเพื่อกำจัดศัตรูด้วยการโจมตีอันบ้าคลั่ง
+    %
+    {ความคลั่งของเบอร์เซิร์กเกอร์ $stress}: ความเร็วในการโจมตีของคุณจะเพิ่มขึ้นทุกครั้งที่โจมตีโดน
+  </speech>
+
+<speech id="description:SpecializationGuardian">
+    {ผู้พิทักษ์ $stress}
+    %
+    ผู้พิทักษ์สามารถทนรับการโจมตีที่รุนแรงที่สุดและฝูงศัตรูจำนวนมากได้ พวกเขาเหมาะอย่างยิ่งในการป้องกันความเสียหายให้แก่พวกพ้อง
+    %
+    {ความทรหด $stress}: พลังชีวิตของคุณเพิ่มขึ้น {25% $number}
+    %
+    {ปราการป้องกัน $stress}: การตั้งโล่ป้องกันของคุณอยู่ได้นานขึ้นเป็นสองเท่า นอกจากนี้คุณยังสามารถปัดป้องความเสียหายด้วยอาวุธทุกชนิดได้
+  </speech>
+
+<speech id="description:SpecializationScout">
+    {หน่วยสอดแนม $stress}
+    %
+    หน่วยสอดแนมเป็นนักสู้ระยะไกลที่ว่องไว ซึ่งต่อสู้กับศัตรูด้วยการโจมตีที่รวดเร็ว
+    %
+    {สัญชาตญาณ $stress}: การโจมตีของคุณมีโอกาสทำให้การโจมตีพิเศษครั้งถัดไปสามารถชาร์จได้ทันที
+  </speech>
+
+<speech id="description:SpecializationSniper">
+    {สไนเปอร์ $stress}
+    %
+    สไนเปอร์มักซ่อนตัวเพื่อกำจัดศัตรูด้วยการยิงเล็งเป้าอย่างแม่นยำ
+    %
+    {ยิงต่อเนื่อง $stress}: ความเร็วในการโจมตีของคุณจะเพิ่มขึ้นทุกครั้งที่โจมตีโดน
+  </speech>
+
+<speech id="description:SpecializationFire">
+    {เวทไฟ $stress}
+    %
+    นักเวทไฟใช้พลังแห่งเปลวเพลิงเพื่อเผาผลาญศัตรูด้วยเวทไฟอันร้ายกาจ
+    %
+    {ประกายไฟ $stress}: การโจมตีของคุณมีโอกาสทำให้การโจมตีพิเศษครั้งถัดไปร่ายได้ทันทีโดยไม่เสียมานา
+  </speech>
+
+<speech id="description:SpecializationWater">
+    {เวทน้ำ $stress}
+    %
+    นักเวทน้ำร่ายเวทน้ำอันทรงพลังเพื่อต่อสู้กับศัตรูและรักษาพวกพ้อง
+    %
+    {กระแสเชี่ยวกราก $stress}: ความเร็วในการโจมตีของคุณจะเพิ่มขึ้นทุกครั้งที่โจมตีโดน
+  </speech>
+
+<speech id="description:SpecializationAssassin">
+    {นักฆ่า $stress}
+    %
+    นักฆ่าเชี่ยวชาญการลอบเร้นและการจู่โจมจากเงามืด
+    %
+    {วิถีแห่งเงา $stress}: การโจมตีพิเศษแต่ละครั้งจะเพิ่มความสามารถในการลอบเร้นของคุณ {การลอบเร้น $stress} จะเพิ่มความเสียหาย โอกาสติดคริติคอล และฟื้นฟู MP
+  </speech>
+
+<speech id="description:SpecializationNinja">
+    {นินจา $stress}
+    %
+    นินจาเป็นนักสู้ระยะประชิดที่ว่องไว เชี่ยวชาญด้านการหลบหลีกและการสวนกลับ
+    %
+    {โจมตีสวนกลับ $stress}: คุณจะหลบการโจมตีทั้งหมดขณะใช้การโจมตีพิเศษ
+    %
+    {ความพลิ้วไหว $stress}: ทุกครั้งที่หลบการโจมตีได้ คุณจะได้รับ {25 MP $number} และการโจมตีพิเศษครั้งถัดไปจะติดคริติคอลแน่นอน
+  </speech>
+
+<!--Skills-->
+
+<speech id="SkillPetTaming">
+    ผู้เชี่ยวชาญสัตว์เลี้ยง
+  </speech>
+
+<speech id="SkillPetRiding">
+    ขี่สัตว์เลี้ยง
+  </speech>
+
+<speech id="SkillClimbing">
+    ปีนป่าย
+  </speech>
+
+<speech id="SkillHangGliding">
+    เครื่องร่อน
+  </speech>
+
+<speech id="SkillSwimming">
+    ว่ายน้ำ
+  </speech>
+
+<speech id="SkillBoatDriving">
+    แล่นเรือ
+  </speech>
+
+<speech id="SkillSmash">
+    ทุบกระแทก
+  </speech>
+
+<speech id="SkillCyclone">
+    พายุหมุน
+  </speech>
+
+<speech id="SkillBulwark">
+    ปราการเหล็ก
+  </speech>
+
+<speech id="SkillHeroicShout">
+    เสียงคำรามผู้กล้า
+  </speech>
+
+<speech id="SkillRockFist">
+    หมัดศิลา
+  </speech>
+
+<speech id="SkillSprint">
+    วิ่งเต็มฝีเท้า
+  </speech>
+
+<speech id="SkillThrowPoisonVial">
+    ขวดยาพิษ
+  </speech>
+
+<speech id="SkillFireBreath">
+    ลมหายใจเพลิง
+  </speech>
+
+<speech id="SkillLavaPuddle">
+   บ่อลาวา
+  </speech>
+
+<speech id="SkillFireMissiles">
+    กระสุนไฟ
+  </speech>
+
+<speech id="SkillFireSwirl">
+    ไฟหมุนวน
+  </speech>
+
+<speech id="SkillFireSwirl">
+    ไฟหมุนวน
+  </speech>
+
+<speech id="SkillFireVortex">
+    วังวนเพลิง
+  </speech>
+
+<speech id="SkillFirebolt">
+    ศรเพลิง
+  </speech>
+
+<speech id="SkillFireball">
+    ลูกไฟ
+  </speech>
+
+<speech id="SkillFireRay">
+    ลำแสงไฟ
+  </speech>
+
+<speech id="SkillFireBeam">
+    ลำแสงเพลิง
+  </speech>
+
+<speech id="SkillWaterSwirl">
+    น้ำหมุนวน
+  </speech>
+
+<speech id="SkillWaterSwirl">
+    น้ำหมุนวน
+  </speech>
+
+<speech id="SkillWaterVortex">
+    วังวนวารี
+  </speech>
+
+<speech id="SkillWaterbolt">
+    ศรวารี
+  </speech>
+
+<speech id="SkillWaterball">
+    ลูกบอลน้ำ
+  </speech>
+
+<speech id="SkillWaterRay">
+    ลำแสงน้ำ
+  </speech>
+
+<speech id="SkillWaterBeam">
+    ลำแสงวารี
+  </speech>
+
+<speech id="SkillPortCity">
+    เดินทาง
+  </speech>
+
+<speech id="SkillWarFrenzy">
+    คลั่งสงคราม
+  </speech>
+
+<speech id="SkillRangerKick">
+    ลูกเตะ
+  </speech>
+
+<speech id="SkillRetreat">
+    ถอยฉาก
+  </speech>
+
+<speech id="SkillAim">
+    เล็งเป้า
+  </speech>
+
+<speech id="SkillSwiftness">
+    ความว่องไวของหน่วยสอดแนม
+  </speech>
+
+<speech id="SkillQuicksandTrap">
+    กับดักทรายดูด
+  </speech>
+
+<speech id="SkillShadowClone">
+    นักยิงเงา
+  </speech>
+
+<speech id="SkillFireExplosion">
+    ระเบิดเพลิง
+  </speech>
+
+<speech id="SkillManaShield">
+    โล่มานา
+  </speech>
+
+<speech id="SkillTeleport">
+    เทเลพอร์ต
+  </speech>
+
+<speech id="SkillHealingStream">
+    กระแสน้ำรักษา
+  </speech>
+
+<speech id="SkillFloat">
+    ลอยตัว
+  </speech>
+
+<speech id="SkillChargedBoomerang">
+    บูมเมอแรงชาร์จพลัง
+  </speech>
+
+<speech id="SkillSalvo">
+    ระดมยิง
+  </speech>
+
+<speech id="SkillChargedShot">
+    ยิงชาร์จพลัง
+  </speech>
+
+<speech id="SkillAttack">
+    โจมตี
+  </speech>
+
+<speech id="SkillCrush">
+    บดขยี้
+  </speech>
+
+<speech id="SkillSwirl">
+    หมุนวน
+  </speech>
+
+<speech id="SkillBlock">
+    ป้องกัน
+  </speech>
+
+<speech id="SkillPerforate">
+    แทงทะลวง
+  </speech>
+
+<speech id="SkillShuriken">
+    ดาวกระจาย
+  </speech>
+
+<speech id="SkillIntercept">
+    สกัดกั้น
+  </speech>
+
+<speech id="SkillAmbush">
+    ซุ่มโจมตี
+  </speech>
+
+<speech id="SkillIntercept">
+    สกัดกั้น
+  </speech>
+
+<speech id="SkillKick">
+    ลูกเตะ
+  </speech>
+
+<speech id="SkillCamouflage">
+    พรางตัว
+  </speech>
+
+<speech id="SkillSneak">
+    ย่องเบา
+  </speech>
+
+<speech id="SkillAssassinate">
+    ลอบสังหาร
+  </speech>
+
+<speech id="SkillNinjutsu">
+    วิชานินจา
+  </speech>
+
+<speech id="SkillFlameRush">
+    พุ่งทะยานเพลิง
+  </speech>
+
+<speech id="SkillWaterBubbles">
+    ฟองน้ำ
+  </speech>
+
+<speech id="skill:level">
+    %
+    % {เลเวล @level $number} %
+  </speech>
+
+<speech id="skill:nextlevel">
+    % {เลเวลถัดไป $stress} %
+  </speech>
+
+<speech id="description:SkillWeaponPower">
+    {ทักษะอาวุธ $stress}
+    %
+    เพิ่มพลังโจมตีและช่วยให้คุณสวมใส่อาวุธที่ทรงพลังได้
+  </speech>
+
+<speech id="details:SkillWeaponPower">
+    เพิ่มพลังโจมตี {@weapondamage $number} และทักษะอาวุธ {@weaponskill $number}
+  </speech>
+
+<speech id="description:SkillArmorPower">
+    {ทักษะเกราะ $stress}
+    %
+    เพิ่มพลังป้องกันและความต้านทาน และช่วยให้คุณสวมใส่เกราะที่ทรงพลังได้
+  </speech>
+
+<speech id="details:SkillArmorPower">
+    เพิ่มพลังป้องกันและความต้านทาน {@armoramount $number} และทักษะเกราะ {@armorskill $number}
+  </speech>
+
+<speech id="description:SkillPetTaming">
+    {ผู้เชี่ยวชาญสัตว์เลี้ยง $stress}
+    %
+    สัตว์เลี้ยงของคุณจะแข็งแกร่งขึ้น
+  </speech>
+
+<speech id="details:SkillPetTaming">
+    พลังชีวิตของสัตว์เลี้ยงเพิ่มขึ้น {@health $number}
+  </speech>
+
+<speech id="description:SkillPetRiding">
+    {การขี่สัตว์ $stress}
+    %
+    ช่วยให้สามารถขี่สัตว์เลี้ยงเพื่อเดินทางได้อย่างรวดเร็ว
+  </speech>
+
+<speech id="details:SkillPetRiding">
+    ความเร็วในการขี่ของคุณอยู่ที่ {@ridingspeed $number}
+  </speech>
+
+<speech id="description:SkillClimbing">
+    {ปีนป่าย $stress}
+    %
+    ช่วยให้ปีนหน้าผาสูงชันได้อย่างมีประสิทธิภาพมากขึ้น
+  </speech>
+
+<speech id="details:SkillClimbing">
+    คุณใช้พลังกายน้อยลง {@climbingpower $number} ขณะปีนป่าย
+  </speech>
+
+<speech id="description:SkillHangGliding">
+    {เครื่องร่อน $stress}
+    %
+    ช่วยให้สามารถใช้เครื่องร่อนได้
+  </speech>
+
+<speech id="details:SkillHangGliding">
+    คุณใช้พลังกายน้อยลง {@flyingpower $number} ขณะใช้เครื่องร่อน
+  </speech>
+
+<speech id="description:SkillSwimming">
+    {ว่ายน้ำ $stress}
+    %
+    ช่วยให้ว่ายน้ำได้เร็วขึ้น
+  </speech>
+
+<speech id="details:SkillSwimming">
+    ความเร็วในการว่ายน้ำของคุณอยู่ที่ {@swimmingspeed $number}
+  </speech>
+
+<speech id="description:SkillBoatDriving">
+    {แล่นเรือ $stress}
+    %
+    ช่วยให้สามารถใช้เรือได้
+  </speech>
+
+<speech id="details:SkillBoatDriving">
+    ความเร็วเรือของคุณอยู่ที่ {@boatspeed $number}
+  </speech>
+
+<speech id="description:SkillSmash">
+    {ทุบกระแทก $stress}
+    %
+    คุณกระโดดไปยังจุดที่เลือกแล้วทุบกระแทกศัตรูใกล้เคียง
+  </speech>
+
+<speech id="details:SkillSmash">
+    คูลดาวน์ {@smashcooldown $number} วินาที
+  </speech>
+
+<speech id="description:SkillCyclone">
+    {พายุหมุน $stress}
+    %
+    คุณหมุนตัวเป็นเวลา {@cycloneduration $number} วินาที และโจมตีศัตรูทั้งหมดรอบตัวคุณ
+  </speech>
+
+<speech id="details:SkillCyclone">
+    คูลดาวน์ {@cyclonecooldown $number} วินาที
+  </speech>
+
+<speech id="description:SkillBulwark">
+    {ปราการเหล็ก $stress}
+    %
+    คุณรวบรวมพลังเพื่อให้ต้านทานสถานะสตันและได้รับความเสียหายน้อยลง
+    %
+    สามารถใช้ได้ขณะติดสถานะสตัน
+    %
+    มีผลนาน {@bulwarkduration $number} วินาที
+  </speech>
+
+<speech id="details:SkillBulwark">
+    คูลดาวน์ {@bulwarkcooldown $number} วินาที และได้รับความเสียหายน้อยลง {@bulwarkamount $number}
+  </speech>
+
+<speech id="details:SkillHeroicShout">
+    คูลดาวน์ {@heroicshoutcooldown $number} วินาที และฟื้นฟูพลังชีวิตให้พวกพ้อง {@heroicshoutamount $number} ต่อวินาที
+  </speech>
+
+<speech id="description:SkillHeroicShout">
+    {เสียงคำรามผู้กล้า $stress}
+    %
+    คุณตะโกนเพื่อยั่วยุศัตรูและปลุกใจตัวเองรวมถึงพวกพ้อง
+    มีผลนาน {@heroicshoutduration $number} วินาที
+  </speech>
+
+<speech id="description:SkillWarFrenzy">
+    {คลั่งสงคราม $stress}
+    %
+    คุณเข้าสู่ภาวะคลั่งสงครามและสามารถชาร์จการโจมตีพิเศษได้เร็วขึ้น
+    %
+    มีผลนาน {@warfrenzyduration $number} วินาที
+  </speech>
+
+<speech id="details:SkillWarFrenzy">
+    คูลดาวน์ {@warfrenzycooldown $number} วินาที และชาร์จการโจมตีพิเศษได้เร็วขึ้น {@warfrenzyamount $number}
+  </speech>
+
+<speech id="description:SkillRangerKick">
+    {ลูกเตะ $stress}
+    %
+    คุณผลักศัตรูทั้งหมดในระยะประชิดให้กระเด็นด้วยลูกเตะอันหนักหน่วง ศัตรูอาจติดสถานะสตันได้
+  </speech>
+
+<speech id="details:SkillRangerKick">
+    คูลดาวน์ {@rangerkickcooldown $number} วินาที และแรงผลักเพิ่มขึ้น {@rangerkickknockback $number}
+  </speech>
+
+<speech id="description:SkillRetreat">
+    {ถอยฉาก $stress}
+    %
+    คุณกระโดดถอยหลังเพื่อหาที่กำบัง
+  </speech>
+
+<speech id="details:SkillRetreat">
+    คูลดาวน์ {@retreatcooldown $number} วินาที และระยะกระโดดเพิ่มขึ้น {@retreatdistance $number}
+  </speech>
+
+<speech id="description:SkillAim">
+    {เล็งเป้า $stress}
+    %
+    คุณหมอบลงและพรางตัวเพื่อลอบเร้น {การลอบเร้น $stress} จะเพิ่มความเสียหาย โอกาสติดคริติคอล และฟื้นฟู MP
+    %
+    จะถูกยกเลิกเมื่อเคลื่อนที่
+  </speech>
+
+<speech id="details:SkillAim">
+    คูลดาวน์ {@aimcooldown $number} วินาที และเข้าสู่สถานะลอบเร้นเร็วขึ้น {@aimstealth $number}
+  </speech>
+
+<speech id="description:SkillSwiftness">
+    {ความว่องไวของหน่วยสอดแนม $stress}
+    %
+    ด้วยความคล่องตัวของคุณ คุณสามารถเคลื่อนที่และโจมตีได้เร็วขึ้น
+    %
+    มีผลนาน {@swiftnessduration $number} วินาที
+  </speech>
+
+<speech id="details:SkillSwiftness">
+    ความเร็วในการเคลื่อนที่และโจมตีเพิ่มขึ้น {@swiftnessamount $number} คูลดาวน์ {@swiftnesscooldown $number} วินาที
+  </speech>
+
+<speech id="description:SkillQuicksandTrap">
+    {กับดักทรายดูด $stress}
+    %
+    TODO
+  </speech>
+
+<speech id="details:SkillQuicksandTrap">
+   TODO
+  </speech>
+
+<speech id="description:SkillShadowShooter">
+    {นักยิงเงา $stress}
+    %
+    TODO
+  </speech>
+
+<speech id="details:SkillShadowShooter">
+    TODO
+  </speech>
+
+<speech id="description:SkillFireExplosion">
+    {ระเบิดเพลิง $stress}
+    %
+    คุณร่ายระเบิดอันทรงพลังเพื่อเผาผลาญศัตรูใกล้เคียงและกระแทกให้กระเด็น มีโอกาสทำให้ศัตรูติดสถานะสตัน
+  </speech>
+
+<speech id="details:SkillFireExplosion">
+    คูลดาวน์ {@fireexplosioncooldown $number} วินาที และแรงกระแทกเพิ่มขึ้น {@fireexplosionknockback $number}
+  </speech>
+
+<speech id="description:SkillFlameRush">
+    {พุ่งทะยานเพลิง $stress}
+    %
+    TODO
+  </speech>
+
+<speech id="details:SkillFlameRush">
+    TODO
+  </speech>
+
+<speech id="description:SkillWaterBubbles">
+    {ฟองน้ำ $stress}
+    %
+    TODO
+  </speech>
+
+<speech id="details:SkillWaterBubbles">
+    TODO
+  </speech>
+
+<speech id="description:SkillManaShield">
+    {โล่มานา $stress}
+    %
+    คุณได้รับการปกป้องจากโล่เวทมนตร์ซึ่งดูดซับความเสียหายได้นานสูงสุด {@manashieldduration $number} วินาที
+  </speech>
+
+<speech id="details:SkillManaShield">
+    คูลดาวน์ {@manashieldcooldown $number} วินาที และดูดซับความเสียหายได้มากขึ้น {@manashieldpower $number}
+  </speech>
+
+<speech id="description:SkillTeleport">
+    {เทเลพอร์ต $stress}
+    %
+    คุณเทเลพอร์ตไปยังตำแหน่งที่เลือก
+  </speech>
+
+<speech id="details:SkillTeleport">
+    คูลดาวน์ {@teleportcooldown $number} วินาที
+  </speech>
+
+<speech id="description:SkillHealingStream">
+    {กระแสน้ำรักษา $stress}
+    %
+    คุณร่ายสายน้ำเวทมนตร์เพื่อรักษาพวกพ้องที่เลือกหรือตัวคุณเอง
+  </speech>
+
+<speech id="details:SkillHealingStream">
+    ใช้มานา {@healingstreamcost $number} MP
+  </speech>
+
+<speech id="description:SkillIntercept">
+    {สกัดกั้น $stress}
+    %
+    คุณพุ่งไปยังตำแหน่งที่เลือกอย่างรวดเร็วและโจมตีศัตรูใกล้เคียงด้วยทักษะพิเศษ
+  </speech>
+
+<speech id="details:SkillIntercept">
+    คูลดาวน์ {@interceptcooldown $number} วินาที
+  </speech>
+
+<speech id="description:SkillShuriken">
+    {โจมตีด้วยดาวกระจาย $stress}
+    %
+    คุณตีลังกากลับหลังเพื่อหาที่กำบังและปาดาวกระจายหลายอันใส่ศัตรู
+  </speech>
+
+<speech id="details:SkillShuriken">
+    คูลดาวน์ {@shurikencooldown $number} วินาที
+  </speech>
+
+<speech id="description:SkillCamouflage">
+    {พรางตัว $stress}
+    %
+    คุณพรางตัวจากศัตรูและอยู่ในสถานะลอบเร้นได้แม้ในการต่อสู้ {การลอบเร้น $stress} จะเพิ่มความเสียหาย โอกาสติดคริติคอล และฟื้นฟู MP
+  </speech>
+
+<speech id="details:SkillCamouflage">
+    คูลดาวน์ {@camouflagecooldown $number} วินาที และมีผลนาน {@camouflageduration $number} วินาที
+  </speech>
+
+<speech id="description:SkillSneak">
+    {ย่องเบา $stress}
+    %
+    คุณซ่อนตัวในเงามืดเพื่อพรางตัว {การลอบเร้น $stress} จะเพิ่มความเสียหาย โอกาสติดคริติคอล และฟื้นฟู MP
+  </speech>
+
+<speech id="details:SkillSneak">
+    ความเร็วในการย่องเบาเพิ่มขึ้น {@sneakspeed $number} และทักษะลอบเร้นเพิ่มขึ้น {@sneakstealth $number}
+  </speech>
+
+<speech id="description:SkillNinjutsu">
+    {วิชานินจา $stress}
+    %
+    คุณรวบรวมพลัง {คิ $stress} เพื่อเสริมประสิทธิภาพทักษะการต่อสู้:
+    %
+    คูลดาวน์ของ {สกัดกั้น $stress} และ {โจมตีด้วยดาวกระจาย $stress} จะเหลือเพียง { 2 $number} วินาที
+  </speech>
+
+<speech id="details:SkillNinjutsu">
+    คูลดาวน์ของ {วิชานินจา $stress} อยู่ที่ {@ninjutsucooldown $number} วินาที และมีผลนาน {@ninjutsuduration $number} วินาที
+  </speech>
+
+<speech id="explored">
+    คุณได้ไปสำรวจ *thescenery แล้วหรือยัง?
+    %
+    ดูสิ ฉันทำเครื่องหมายตำแหน่งไว้บน [แผนที่ $stress] ของคุณแล้ว!
+  </speech>
+
+<speech id="random:1">
+    สบายดีไหม?
+  </speech>
+
+<speech id="random:2">
+    อากาศดีจังเลย!
+  </speech>
+
+<speech id="random:3">
+    ฉันชอบตั้งแคมป์
+    %
+    ใน [Cube World $stress]!
+  </speech>
+
+<speech id="random:4">
+    คุณดูเหมือนนักผจญภัยเลยนะ!
+  </speech>
+
+<speech id="random:5">
+    กำลังมองหา [@itemvendoritem_plural $item] อยู่หรือเปล่า?
+    ลองแวะไปที่ [ร้านค้าไอเทม $stress] สิ!
+  </speech>
+
+<speech id="random:6">
+    กำลังมองหาอาวุธอยู่หรือเปล่า?
+    ลองแวะไปที่ [ร้านค้าอาวุธ $stress] สิ!
+  </speech>
+
+<speech id="random:7">
+    เจอ [ของเก่าเหลือใช้ $stress] บ้างไหม?
+    ลองแวะไปหา [ผู้ตรวจสอบไอเทม $stress] สิ!
+  </speech>
+
+<speech id="random:8">
+    ฉันชอบสไตล์ของคุณนะ!
+  </speech>
+
+<speech id="random:9">
+    หน้าตาคุณดูแปลกๆ นะ!
+  </speech>
+
+<speech id="random:10">
+    ฉันเคยรู้จักคุณหรือเปล่า?
+  </speech>
+
+<speech id="random:11">
+    [@pet_singular $creature] ของฉันน่ารักมากเลย!
+  </speech>
+
+<speech id="random:12">
+    ฉันมี [สัตว์เลี้ยง $stress] ตัวใหม่ มันคือ [@pet_singular $creature] ฉันรักมันมาก!
+  </speech>
+
+<speech id="random:13">
+    ฉันชอบชื่อของคุณนะ
+  </speech>
+
+<speech id="random:14">
+    ไม่เคยเห็นหน้าคุณมาก่อนเลย คุณเป็นนักผจญภัยเหรอ?
+  </speech>
+
+<speech id="random:15">
+    กีฬาโปรดของฉันคือ [เครื่องร่อน $stress]
+  </speech>
+
+<speech id="random:16">
+    ทักษะปีนป่ายของฉันอยู่ที่ 285 ฉันน่าจะเป็นนักปีนเขาที่เก่งที่สุดใน Cube World แล้วล่ะ!
+  </speech>
+
+<speech id="random:17">
+    ฉันชอบแล่นเรือ!
+  </speech>
+
+<speech id="random:18">
+    ฉันรักธรรมชาติ!
+  </speech>
+
+<speech id="random:19">
+    ฉันอยากได้ [@pet_singular $creature] มาเป็นสัตว์เลี้ยงจัง
+  </speech>
+
+<speech id="random:20">
+    ฉันไม่ชอบเดินป่า ฉันชอบขี่สัตว์มากกว่า
+  </speech>
+
+<speech id="random:21">
+    [@monster_plural $creature] แข็งแกร่งมากจริงๆ
+  </speech>
+
+<speech id="random:22">
+    ดันเจี้ยนเป็นสถานที่ที่อันตรายมาก อย่าลืมพกโพชั่นติดตัวไปด้วยนะ
+  </speech>
+
+<speech id="random:23">
+    ฉันมีบ้านเป็นของตัวเองด้วย!
+  </speech>
+
+<speech id="random:24">
+    อาหารโปรดของฉันคือซุปโสม
+  </speech>
+
+<speech id="random:25">
+    คุณจะใช้ระเบิดที่ดีขึ้นได้เมื่อแข็งแกร่งขึ้น
+  </speech>
+
+<speech id="random:26">
+    หินบางก้อนสามารถทำลายได้ด้วยระเบิด
+    %
+    คุณสามารถซื้อได้จาก [ร้านค้าไอเทม $stress]!
+  </speech>
+
+<speech id="random:27">
+    ฉันกำลังเก็บเงินซื้อเครื่องร่อนอยู่
+  </speech>
+
+<speech id="random:28">
+    ฉันกำลังเก็บเงินซื้อเรืออยู่
+  </speech>
+
+<speech id="random:29">
+    ฉันชอบเดินทางไปยังเมืองในดินแดนต่างๆ
+  </speech>
+
+<speech id="random:30">
+    ฉันชอบเดินทางจากเมืองหนึ่งไปอีกเมืองหนึ่ง
+  </speech>
+
+<speech id="petfood">
+    รู้ไหมว่า *creatures ชอบกินอะไร? ก็ [@food_plural $item] น่ะสิ!
+  </speech>
+
+<speech id="tent">
+    คุณสามารถพักผ่อนได้ระหว่าง [หกโมงเย็น $stress] ถึง [หกโมงเช้า $stress]
+  </speech>
+
+<macro id="direction_of_here">
+    { ทางตะวันออกของที่นี่ #east | ทางเหนือของที่นี่ #north | ทางตะวันตกของที่นี่ #west | ทางใต้ของที่นี่ #south |
+    ทางตะวันออกเฉียงเหนือของที่นี่ #northeast | ทางตะวันตกเฉียงเหนือของที่นี่ #northwest | ทางตะวันออกเฉียงใต้ของที่นี่ #southeast | ทางตะวันตกเฉียงใต้ของที่นี่ #southwest | แถวๆ นี้ }
+  </macro>
+
+<macro id="direction_of_this_zone2">
+    { ทางตะวันออกของ #east | ทางเหนือของ #north | ทางตะวันตกของ #west | ทางใต้ของ #south |
+    ทางตะวันออกเฉียงเหนือของ #northeast | ทางตะวันตกเฉียงเหนือของ #northwest | ทางตะวันออกเฉียงใต้ของ #southeast | ทางตะวันตกเฉียงใต้ของ #southwest | ใกล้ }  *this_zone2
+  </macro>
+
+<macro id="mob">
+    {@mob() $creature}
+  </macro>
+
+<macro id="mobs">
+    {@mob(plural) $creature}
+  </macro>
+
+<macro id="a_mob">
+    { #mob_an | } { @mob() $creature}
+  </macro>
+
+<macro id="mob_he">
+    { #mob_f เธอ | #mob_m เขา | #mob_p พวกเขา | มัน }
+  </macro>
+
+<macro id="mob_him">
+    { #mob_f เธอ | #mob_m เขา | #mob_p พวกเขา | มัน }
+  </macro>
+
+<macro id="mob_his">
+    { #mob_f ของเธอ | #mob_m ของเขา | #mob_p ของพวกเขา | ของมัน }
+  </macro>
+
+<macro id="mob_name">
+    {@mob_name $name}
+  </macro>
+
+<macro id="mob_names">
+    {@mob_name $name}
+  </macro>
+
+<macro id="mob2">
+    {@mob2() $creature}
+  </macro>
+
+<macro id="mobs2">
+    {@mob2(plural) $creature}
+  </macro>
+
+<macro id="a_mob2">
+    { #mob2_an | } { @mob2() $creature}
+  </macro>
+
+<macro id="mob2_he">
+    { #mob2_f เธอ | #mob2_m เขา | มัน }
+  </macro>
+
+<macro id="mob2_him">
+    { #mob2_f เธอ | #mob2_m เขา | มัน }
+  </macro>
+
+<macro id="mob2_his">
+    { #mob2_f ของเธอ | #mob2_m ของเขา | ของมัน }
+  </macro>
+
+<macro id="mob2_name">
+    {@mob2_name $name}
+  </macro>
+
+<macro id="mob2_names">
+    {@mob2_name $name}
+  </macro>
+
+<macro id="mob3">
+    {@mob3() $creature}
+  </macro>
+
+<macro id="mobs3">
+    {@mob3(plural) $creature}
+  </macro>
+
+<macro id="a_mob3">
+    { #mob3_an | } { @mob3() $creature}
+  </macro>
+
+<macro id="mob3_he">
+    { #mob3_f เธอ | #mob3_m เขา | มัน }
+  </macro>
+
+<macro id="mob3_him">
+    { #mob3_f เธอ | #mob3_m เขา | มัน }
+  </macro>
+
+<macro id="mob3_his">
+    { #mob3_f ของเธอ | #mob3_m ของเขา | ของมัน }
+  </macro>
+
+<macro id="mob3_name">
+    {@mob3_name $name}
+  </macro>
+
+<macro id="mob3_names">
+    {@mob3_name $name}
+  </macro>
+
+<macro id="item">
+    {{#completeitem @completeitem(item) | #materialitem @materialitem(item) | @item() } $item}
+  </macro>
+
+<macro id="the_item">
+    {{#completeitem @completeitem(item,the) | #materialitem @materialitem(item,the) | @item(the) } $item}
+  </macro>
+
+<macro id="items">
+    {{#completeitem @completeitem(item, plural) | #materialitem @materialitem(item, plural) | @item(plural) } $item}
+  </macro>
+
+<macro id="an_item">
+    {{ #item_p | #completeitem_an | } #completeitem @completeitem(item) | #materialitem { #item_an | #item_p | } {@materialitem(item) $item} | { #item_an | #item_p | } {@item() $item} }
+  </macro>
+
+<macro id="item_it">
+    { #item_p พวกมัน | มัน }
+  </macro>
+
+<macro id="item_one">
+    { #item_p บางส่วน | หนึ่งชิ้น }
+  </macro>
+
+<macro id="item_general">
+    { #item_s @item() $item | @item(plural) $item }
+  </macro>
+
+<macro id="item2">
+    {@item2() $item}
+  </macro>
+
+<macro id="item2_it">
+    { #item2_p พวกมัน | มัน }
+  </macro>
+
+<macro id="items2">
+    {@item2(plural) $item}
+  </macro>
+
+<macro id="an_item2">
+    { #item2_an | #item_p | } {@item2() $item}
+  </macro>
+
+<macro id="npcs_item">
+    {@item() $item} ของ *mob_names
+  </macro>
+
+<macro id="zone">
+    {@zone(named) $zone}
+  </macro>
+
+<macro id="in_the_zone">
+    { #zone_on บน | #zone_at ที่ | ใน } { #zone_the } {@zone(named) $zone}
+  </macro>
+
+<macro id="in_the_unnamed_zone">
+    { #zone_on บน | #zone_at ที่ | ใน } {@zone() $zone}
+  </macro>
+
+<macro id="the_zone">
+    { #zone_the } {@zone(named) $zone}
+  </macro>
+
+<macro id="zone_it">
+    { #zone_p พวกมัน | มัน }
+  </macro>
+
+<macro id="this_zone">
+    {@zone() $zone} { #zone_p เหล่านี้ | นี้ }
+  </macro>
+
+<macro id="this_zone2">
+    {@zone2() $zone} { #zone2_p เหล่านี้ | นี้ }
+  </macro>
+
+<macro id="in_this_zone2">
+    { #zone2_on บน | #zone2_at ที่ | ใน } {@zone2() $zone} { #zone2_p เหล่านี้ | นี้ }
+  </macro>
+
+<macro id="in_the_zone2">
+    { #zone2_on บน | #zone2_at ที่ | ใน } { #zone2_the } {@zone2(named) $zone}
+  </macro>
+
+<macro id="that_zone">
+    {@zone() $zone} { #zone_p เหล่านั้น | นั้น }
+  </macro>
+
+<macro id="a_zone">
+    { #zone_an | #zone_p | } {@zone(*) $zone}
+  </macro>
+
+<macro id="land">
+    {@land(named) $zone}
+  </macro>
+
+<macro id="the_land">
+    { #land_the } {@land(named) $zone}
+  </macro>
+
+<macro id="in_the_land">
+    { #land_on บน | ใน }  { #land_the } {@land(named) $zone}
+  </macro>
+
+<macro id="the_faction">
+    { @faction() $stress }
+  </macro>
+
+<speech id="objective_find_creature">
+    ตามหา *mob
+  </speech>
+
+<speech id="solved_find_creature">
+    คุณพบ *mob แล้ว
+  </speech>
+
+<speech id="objective_cure_npc_with_item">
+    รักษา @mob_name ด้วย *item
+  </speech>
+
+<speech id="solved_cure_npc_with_item">
+    คุณรักษา @mob_name ด้วย *item แล้ว
+  </speech>
+
+<speech id="objective_cure_creature_with_item">
+    รักษา *mob ด้วย *item
+  </speech>
+
+<speech id="solved_cure_creature_with_item">
+    คุณรักษา *mob ด้วย *item แล้ว
+  </speech>
+
+<speech id="objective_feed_npc_with_item">
+    ให้อาหาร @mob_name ด้วย *item
+  </speech>
+
+<speech id="solved_feed_npc_with_item">
+    คุณให้อาหาร @mob_name ด้วย *item แล้ว
+  </speech>
+
+<speech id="objective_feed_creature_with_item">
+    ให้อาหาร *mob ด้วย *item
+  </speech>
+
+<speech id="solved_feed_creature_with_item">
+    คุณให้อาหาร *mob ด้วย *item แล้ว
+  </speech>
+
+<speech id="objective_free_npc">
+    ปล่อยตัว @mob_name
+  </speech>
+
+<speech id="solved_free_npc">
+    คุณปล่อยตัว @mob_name แล้ว
+  </speech>
+
+<speech id="objective_free_creature">
+    ปล่อยตัว *mob
+  </speech>
+
+<speech id="solved_free_creature">
+    คุณปล่อยตัว *mob แล้ว
+  </speech>
+
+<speech id="objective_free_npcs">
+    ปล่อยตัว *mobs
+  </speech>
+
+<speech id="solved_free_npcs">
+    คุณปล่อยตัว *mobs แล้ว
+  </speech>
+
+<speech id="objective_find_object">
+    ตามหา *mob
+  </speech>
+
+<speech id="solved_find_object">
+    คุณพบ *mob แล้ว
+  </speech>
+
+<speech id="objective_find_npc">
+    ตามหา *mob_name
+  </speech>
+
+<speech id="solved_find_npc">
+    คุณพบ *mob_name แล้ว
+  </speech>
+
+<speech id="objective_wait_until_object_is_activated">
+    รอจนกว่า *mob จะเปิดทำงาน
+  </speech>
+
+<speech id="solved_wait_until_object_is_activated">
+    *mob เปิดทำงานแล้ว
+  </speech>
+
+<speech id="objective_observe_the_creatures">
+    สังเกตการณ์ *mobs
+  </speech>
+
+<speech id="solved_observe_the_creatures">
+    คุณสังเกตการณ์ *mobs แล้ว
+  </speech>
+
+<speech id="objective_eavesdrop_on_npc">
+    แอบฟัง @mob_name
+  </speech>
+
+<speech id="solved_eavesdrop_on_npc">
+    คุณแอบฟัง @mob_name แล้ว
+  </speech>
+
+<speech id="objective_eavesdrop_on_npc_and_npc2">
+    แอบฟัง @mob_name และ @mob2_name
+  </speech>
+
+<speech id="solved_eavesdrop_on_npc_and_npc2">
+    คุณแอบฟัง @mob_name และ @mob2_name แล้ว
+  </speech>
+
+<speech id="objective_listen_to_npc">
+    แอบฟัง @mob_name
+  </speech>
+
+<speech id="solved_listen_to_npc">
+    คุณแอบฟัง @mob_name แล้ว
+  </speech>
+
+<speech id="objective_listen_to_npc_and_npc2">
+    แอบฟัง @mob_name และ @mob2_name
+  </speech>
+
+<speech id="solved_listen_to_npc_and_npc2">
+    คุณแอบฟัง @mob_name และ @mob2_name แล้ว
+  </speech>
+
+<speech id="objective_open_object">
+    เปิด *mob
+  </speech>
+
+<speech id="solved_open_object">
+    คุณเปิด *mob แล้ว
+  </speech>
+
+<speech id="objective_find_item">
+    ตามหา *item
+  </speech>
+
+<speech id="solved_find_item">
+    คุณพบ *item แล้ว
+  </speech>
+
+<speech id="objective_take_item">
+    เก็บ *item
+  </speech>
+
+<speech id="solved_take_item">
+    คุณเก็บ *item แล้ว
+  </speech>
+
+<speech id="objective_take_item2">
+    เก็บ *item2
+  </speech>
+
+<speech id="solved_take_item2">
+    คุณเก็บ *item2 แล้ว
+  </speech>
+
+<speech id="objective_gather_items">
+    รวบรวม *items
+  </speech>
+
+<speech id="solved_gather_items">
+    คุณรวบรวม *items แล้ว
+  </speech>
+
+<speech id="objective_bring_item_to_npc">
+    นำ *item ไปให้ *mob_name
+  </speech>
+
+<speech id="solved_bring_item_to_npc">
+    คุณนำ *item ไปให้ *mob_name แล้ว
+  </speech>
+
+<speech id="objective_show_item_to_npc">
+    แสดง *item ให้ *mob_name ดู
+  </speech>
+
+<speech id="solved_show_item_to_npc">
+    คุณแสดง *item ให้ *mob_name ดูแล้ว
+  </speech>
+
+<speech id="objective_show_items_to_npc">
+    แสดง *items ให้ *mob_name ดู
+  </speech>
+
+<speech id="solved_show_items_to_npc">
+    คุณแสดง *items ให้ *mob_name ดูแล้ว
+  </speech>
+
+<speech id="objective_bring_item_to_the_object">
+    นำ *item ไปยัง *mob
+  </speech>
+
+<speech id="solved_bring_item_to_the_object">
+    คุณนำ *item ไปยัง *mob แล้ว
+  </speech>
+
+<speech id="objective_bring_items_to_npc">
+    นำ *items ไปให้ *mob_name
+  </speech>
+
+<speech id="solved_bring_items_to_npc">
+    คุณนำ *items ไปให้ *mob_name แล้ว
+  </speech>
+
+<speech id="objective_put_items_into_object">
+    ใส่ *items ลงใน *mob
+  </speech>
+
+<speech id="solved_put_items_into_object">
+    คุณใส่ *items ลงใน *mob แล้ว
+  </speech>
+
+<speech id="objective_throw_items_into_object">
+    โยน *items ลงใน *mob
+  </speech>
+
+<speech id="solved_throw_items_into_object">
+    คุณโยน *items ลงใน *mob แล้ว
+  </speech>
+
+<speech id="objective_bring_npc_the_object">
+    นำ *mob2 ไปให้ *mob_name
+  </speech>
+
+<speech id="solved_bring_npc_the_object">
+    คุณนำ *mob2 ไปให้ *mob_name แล้ว
+  </speech>
+
+<speech id="objective_bring_npc_the_objects">
+    นำ *mobs2 ไปให้ *mob_name
+  </speech>
+
+<speech id="solved_bring_npc_the_objects">
+    คุณนำ *mobs2 ไปให้ *mob_name แล้ว
+  </speech>
+
+<speech id="objective_carry_npc_to_npc2">
+    พา *mob_name ไปหา *mob2_name
+  </speech>
+
+<speech id="solved_carry_npc_to_npc2">
+    คุณพา *mob_name ไปหา *mob2_name แล้ว
+  </speech>
+
+<speech id="objective_carry_npc_to_object">
+    พา *mob_name ไปยัง *mob2
+  </speech>
+
+<speech id="solved_carry_npc_to_object">
+    คุณพา *mob_name ไปยัง *mob2 แล้ว
+  </speech>
+
+<speech id="objective_carry_object_to_object">
+    ขน *mob ไปยัง *mob2
+  </speech>
+
+<speech id="solved_carry_object_to_object">
+    คุณขน *mob ไปยัง *mob2 แล้ว
+  </speech>
+
+<speech id="objective_place_object_on_object">
+    วาง *mob ลงบน *mob2
+  </speech>
+
+<speech id="solved_place_object_on_object">
+    คุณวาง *mob ลงบน *mob2 แล้ว
+  </speech>
+
+<speech id="objective_speak_npc">
+    คุยกับ *mob_name
+  </speech>
+
+<speech id="solved_speak_npc">
+    คุณคุยกับ *mob_name แล้ว
+  </speech>
+
+<speech id="objective_speak_npcs">
+    คุยกับ *mobs
+  </speech>
+
+<speech id="solved_speak_npcs">
+    คุณคุยกับ *mobs แล้ว
+  </speech>
+
+<speech id="objective_speak_npcs">
+    คุยกับ *mobs
+  </speech>
+
+<speech id="solved_speak_npcs">
+    คุณคุยกับ *mobs แล้ว
+  </speech>
+
+<speech id="objective_examine_object">
+    ตรวจสอบ *mob
+  </speech>
+
+<speech id="solved_examine_object">
+    คุณตรวจสอบ *mob แล้ว
+  </speech>
+
+<speech id="objective_use_object">
+    ใช้งาน *mob
+  </speech>
+
+<speech id="solved_use_object">
+    คุณใช้งาน *mob แล้ว
+  </speech>
+
+<speech id="objective_destroy_object">
+    ทำลาย *mob
+  </speech>
+
+<speech id="solved_destroy_object">
+    คุณทำลาย *mob แล้ว
+  </speech>
+
+<speech id="objective_defeat_enemy">
+    กำจัด *mob
+  </speech>
+
+<speech id="solved_defeat_enemy">
+    คุณกำจัด *mob แล้ว
+  </speech>
+
+<speech id="objective_defeat_huge_enemy">
+    กำจัด *mob ขนาดยักษ์
+  </speech>
+
+<speech id="solved_defeat_huge_enemy">
+    คุณกำจัด *mob ขนาดยักษ์แล้ว
+  </speech>
+
+<speech id="objective_defeat_huge_enemy_in_zone">
+    กำจัด *mob ขนาดยักษ์ *in_the_zone
+  </speech>
+
+<speech id="solved_defeat_huge_enemy_in_zone">
+    คุณกำจัด *mob ขนาดยักษ์ *in_the_zone แล้ว
+  </speech>
+
+<speech id="objective_defeat_boss">
+    กำจัด *mob_name
+  </speech>
+
+<speech id="solved_defeat_boss">
+    คุณกำจัด *mob_name แล้ว
+  </speech>
+
+<speech id="objective_defeat_bosses">
+    กำจัด *mob_name และ *mob2_name
+  </speech>
+
+<speech id="solved_defeat_bosses">
+    คุณกำจัด *mob_name และ *mob2_name แล้ว
+  </speech>
+
+<speech id="objective_defeat_enemies">
+    กำจัด *mobs
+  </speech>
+
+<speech id="solved_defeat_enemies">
+    คุณกำจัด *mobs แล้ว
+  </speech>
+
+<speech id="solved_defeat_gang">
+    คุณกำจัด *the_faction แล้ว
+  </speech>
+
+<speech id="objective_defeat_enemies_in_zone">
+    กำจัด *mobs *in_the_zone
+  </speech>
+
+<speech id="solved_defeat_enemies_in_zone">
+    คุณกำจัด *mobs *in_the_zone แล้ว
+  </speech>
+
+<speech id="objective_defeat_enemies_in_land">
+    กำจัด *mobs *in_the_land
+  </speech>
+
+<speech id="solved_defeat_enemies_in_land">
+    คุณกำจัด *mobs *in_the_land แล้ว
+  </speech>
+
+<speech id="objective_destroy_objects">
+    ทำลาย *mobs
+  </speech>
+
+<speech id="solved_destroy_objects">
+    คุณทำลาย *mobs แล้ว
+  </speech>
+
+<speech id="objective_destroy_objects_in_zone">
+    ทำลาย *mobs *in_the_zone
+  </speech>
+
+<speech id="solved_destroy_objects_in_zone">
+    คุณทำลาย *mobs *in_the_zone แล้ว
+  </speech>
+
+<speech id="objective_use_item">
+    ใช้ *item
+  </speech>
+
+<speech id="solved_use_item">
+    คุณใช้ *item แล้ว
+  </speech>
+
+<speech id="objective_use_items">
+    ใช้ *items
+  </speech>
+
+<speech id="solved_use_items">
+    คุณใช้ *items แล้ว
+  </speech>
+
+<speech id="objective_read_item">
+    อ่าน *item
+  </speech>
+
+<speech id="solved_read_item">
+    คุณอ่าน *item แล้ว
+  </speech>
+
+<speech id="objective_go_to_zone">
+    ไปยัง *the_zone
+  </speech>
+
+<speech id="solved_go_to_zone">
+    คุณเดินทางไปยัง *the_zone แล้ว
+  </speech>
+
+<speech id="go_to_zone">
+    คุณควรไปยัง *the_zone
+  </speech>
+
+<speech id="sign-east">
+    *zone: @distance กม. ทางตะวันออก
+  </speech>
+
+<speech id="sign-west">
+    *zone: @distance กม. ทางตะวันตก
+  </speech>
+
+<speech id="sign-north">
+    *zone: @distance กม. ทางเหนือ
+  </speech>
+
+<speech id="sign-south">
+    *zone: @distance กม. ทางใต้
+  </speech>
+
+<speech id="sign-northeast">
+    *zone: @distance กม. ทางตะวันออกเฉียงเหนือ
+  </speech>
+
+<speech id="sign-southeast">
+    *zone: @distance กม. ทางตะวันออกเฉียงใต้
+  </speech>
+
+<speech id="sign-northwest">
+    *zone: @distance กม. ทางตะวันตกเฉียงเหนือ
+  </speech>

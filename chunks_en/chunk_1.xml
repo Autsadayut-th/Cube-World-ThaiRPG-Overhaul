@@ -1,0 +1,1687 @@
+<name id="Wizard" tags="m">
+    { #plural Wizards | Wizard }
+  </name>
+
+<name id="Sorcerer" tags="m">
+    { #plural Sorcerers | Sorcerer }
+  </name>
+
+<name id="Necromancer" tags="m">
+    { #plural Necromancers | Necromancer }
+  </name>
+
+<name id="OldMan" tags="m an">
+    { #plural Old Men | Old Man }
+  </name>
+
+<name id="LizardmanMale" tags="m">
+    { #plural Lizardmen | Lizardman }
+  </name>
+
+<name id="LizardmanFemale" tags="f">
+    { #plural Lizardmen | Lizardman }
+  </name>
+
+<name id="GoblinMale" tags="m">
+    { #plural Goblins | Goblin }
+  </name>
+
+<name id="GoblinFemale" tags="f">
+    { #plural Goblins | Goblin }
+  </name>
+
+<name id="Crow" tags="n">
+    { #plural Crows | Crow }
+  </name>
+
+<name id="Parrot" tags="n">
+    { #plural Parrots | Parrot }
+  </name>
+
+<name id="Peacock" tags="n">
+    { #plural Peacocks | Peacock }
+  </name>
+
+<name id="Seagull" tags="n">
+    { #plural Seagulls | Seagull }
+  </name>
+
+<name id="Bat" tags="n">
+    { #plural Bats | Bat }
+  </name>
+
+<name id="Toucan" tags="n">
+    { #plural Toucans | Toucan }
+  </name>
+
+<name id="Flamingo" tags="n">
+    { #plural Flamingos | Flamingo }
+  </name>
+
+<name id="Hornet" tags="n">
+    { #plural Hornets | Hornet }
+  </name>
+
+<name id="Bumblebee" tags="n">
+    { #plural Bumblebees | Bumblebee }
+  </name>
+
+<name id="Koala" tags="n">
+    { #plural Koalas | Koala }
+  </name>
+
+<name id="Beaver" tags="n">
+    { #plural Beavers | Beaver }
+  </name>
+
+<name id="Moose" tags="n">
+    { #plural Mooses | Moose }
+  </name>
+
+<name id="ManaDeer" tags="m">
+    { #plural Mana Deers | Mana Deer }
+  </name>
+
+<name id="Zebra" tags="n">
+    { #plural Zebras | Zebra }
+  </name>
+
+<name id="Elephant" tags="n an">
+    { #plural Elephants | Elephant }
+  </name>
+
+<name id="Iceling" tags="n an">
+    { #plural Icelings | Iceling }
+  </name>
+
+<name id="Rhino" tags="n">
+    { #plural Rhinos | Rhino }
+  </name>
+
+<name id="LionMale" tags="n">
+    { #plural Lions | Lion }
+  </name>
+
+<name id="LionFemale" tags="n">
+    { #plural Lions | Lion }
+  </name>
+
+<name id="SnowLionMale" tags="n">
+    { #plural Snow Lions | Snow Lion }
+  </name>
+
+<name id="SnowLionFemale" tags="n">
+    { #plural Snow Lions | Snow Lion }
+  </name>
+
+<name id="SnowLeopard" tags="n">
+    { #plural Snow Leopards | Snow Leopard }
+  </name>
+
+<name id="SilverLion" tags="n">
+    { #plural Silver Lions | Silver Lion }
+  </name>
+
+<name id="Ostrich" tags="n">
+    { #plural Ostrichs | Ostrich }
+  </name>
+
+<name id="InsectGuard" tags="m an">
+    { #plural Insect Guards | Insect Guard }
+  </name>
+
+<name id="Mantis" tags="m">
+    { #plural Mantis | Mantis }
+  </name>
+
+<name id="PlainRunner" tags="n">
+    { #plural Plain Runners | Plain Runner }
+  </name>
+
+<name id="LeafRunner" tags="n">
+    { #plural Leaf Runners | Leaf Runner }
+  </name>
+
+<name id="SnowRunner" tags="n">
+    { #plural Snow Runners | Snow Runner }
+  </name>
+
+<name id="DesertRunner" tags="n">
+    { #plural Desert Runners | Desert Runner }
+  </name>
+
+<name id="Frog" tags="n">
+    { #plural Frogs | Frog }
+  </name>
+
+<name id="DwarfMale" tags="m">
+    { #plural Dwarves | Dwarf }
+  </name>
+
+<name id="DwarfFemale" tags="f">
+    { #plural Dwarves | Dwarf }
+  </name>
+
+<name id="FrogmanMale" tags="m">
+    { #plural Frogmen | Frogman }
+  </name>
+
+<name id="FrogmanFemale" tags="f">
+    { #plural Frogmen | Frogman }
+  </name>
+
+<name id="Mole" tags="n">
+    { #plural Moles | Mole }
+  </name>
+
+<name id="Horus" tags="m">
+    { #plural Ancient Guardians | Ancient Guardian }
+  </name>
+
+<name id="Anubis" tags="m">
+    { #plural Ancient Guardians | Ancient Guardian }
+  </name>
+
+<name id="Biter" tags="n">
+    { #plural Biters | Biter }
+  </name>
+
+<name id="Squirrel" tags="n">
+    { #plural Squirrels | Squirrel }
+  </name>
+
+<name id="Raccoon" tags="n">
+    { #plural Raccoons | Raccoon }
+  </name>
+
+<name id="Duckbill" tags="n">
+    { #plural Duckbills | Duckbill }
+  </name>
+
+<name id="Crocodile" tags="n">
+    { #plural Crocodiles | Crocodile }
+  </name>
+
+<name id="Owl" tags="n an">
+    { #plural Owls | Owl }
+  </name>
+
+<name id="Crab" tags="n">
+    { #plural Crabs | Crab }
+  </name>
+
+<name id="Crawler" tags="n">
+    { #plural Crawlers | Crawler }
+  </name>
+
+<name id="BarkBeetle" tags="n">
+    { #plural Bark Beetles | Bark Beetle }
+  </name>
+
+<name id="Caterpillar" tags="n">
+    { #plural Caterpillars | Caterpillar }
+  </name>
+
+<name id="EarthCaterpillar" tags="n">
+    { #plural Earth Caterpillars | Earth Caterpillar }
+  </name>
+
+<name id="Snail" tags="n">
+    { #plural Snails | Snail }
+  </name>
+
+<name id="SnoutBeetle" tags="n">
+    { #plural Snout Beetles | Snout Beetle }
+  </name>
+
+<name id="LemonBeetle" tags="n">
+    { #plural Lemon Beetles | Lemon Beetle }
+  </name>
+
+<name id="FireBeetle" tags="n">
+    { #plural Fire Beetles | Fire Beetle }
+  </name>
+
+<name id="LemonFish" tags="n">
+    { #plural Lemon Fishes | Lemon Fish }
+  </name>
+
+<name id="SapphireFish" tags="n">
+    { #plural Sapphire Fishes | Sapphire Fish }
+  </name>
+
+<name id="Shark" tags="n">
+    { #plural Sharks | Shark }
+  </name>
+
+<name id="LanternFish" tags="n">
+    { #plural Lantern Fishes | Lantern Fish }
+  </name>
+
+<name id="MawFish" tags="n">
+    { #plural Maw Fishes | Maw Fish }
+  </name>
+
+<name id="Piranha" tags="n">
+    { #plural Piranhas | Piranha }
+  </name>
+
+<name id="Blowfish" tags="n">
+    { #plural Blowfishes | Blowfish }
+  </name>
+
+<name id="Seahorse" tags="n">
+    { #plural Seahorses | Seahorse }
+  </name>
+
+<name id="ArtifactVase" tags="n">
+      @ Vase
+  </name>
+
+<name id="ArtifactAmulet" tags="n">
+      Amulet of @
+  </name>
+
+<name id="ArtifactRing" tags="n">
+    Ring of @
+  </name>
+
+<name id="ArtifactStone" tags="n">
+    @ Stone
+  </name>
+
+<name id="ArtifactGem" tags="n">
+    @ Gem
+  </name>
+
+<name id="ArtifactCrown" tags="n">
+    Crown of @
+  </name>
+
+<name id="ArtifactScepter" tags="n">
+    Scepter of @
+  </name>
+
+<name id="SeaCrab" tags="n">
+    { #plural Sea Crabs | Sea Crab }
+  </name>
+
+<name id="Penguin" tags="n">
+    { #plural Penguins | Penguin }
+  </name>
+
+<name id="OrcMale" tags="m an">
+    { #plural Orcs | Orc }
+  </name>
+
+<name id="OrcFemale" tags="f an">
+    { #plural Orcs | Orc }
+  </name>
+
+<name id="UndeadMale" tags="m an">
+    { #plural Undeads | Undead }
+  </name>
+
+<name id="UndeadFemale" tags="f an">
+    { #plural Undeads | Undead }
+  </name>
+
+<name id="Skeleton" tags="n">
+    { #plural Skeletons | Skeleton }
+  </name>
+
+<name id="SkeletonKnight" tags="m">
+    { #plural Skeleton Knights | Skeleton Knight }
+  </name>
+
+<name id="SkeletonHorse" tags="n">
+    { #plural Skeleton Horses | Skeleton Horse }
+  </name>
+
+<name id="GoldKnightHorse" tags="n">
+    { #plural Horses | Horse }
+  </name>
+
+<name id="Dragon" tags="n">
+    { #plural Dragons | Dragon }
+  </name>
+
+<name id="IronDeposit" tags="n">
+    { #plural Iron Deposits | Iron Deposit }
+  </name>
+
+<name id="GoldDeposit" tags="n">
+    { #plural Gold Deposits | Gold Deposit }
+  </name>
+
+<name id="SilverDeposit" tags="n">
+    { #plural Silver Deposits | Silver Deposit }
+  </name>
+
+<name id="SandstoneDeposit" tags="n">
+    { #plural Sandstone Deposits | Sandstone Deposit }
+  </name>
+
+<name id="IceCrystalDeposit" tags="n">
+    { #plural Ice Crystal Deposits | Ice Crystal Deposit }
+  </name>
+
+<name id="EmeraldDeposit" tags="n">
+    { #plural Emerald Deposits | Emerald Deposit }
+  </name>
+
+<name id="DiamondDeposit" tags="n">
+    { #plural Diamond Deposits | Diamond Deposit }
+  </name>
+
+<name id="RubyDeposit" tags="n">
+    { #plural Ruby Deposits | Ruby Deposit }
+  </name>
+
+<name id="SapphireDeposit" tags="n">
+    { #plural Sapphire Deposits | Sapphire Deposit }
+  </name>
+
+<name id="Emerald" tags="n">
+    { #plural Emeralds | Emerald }
+  </name>
+
+<name id="Sapphire" tags="n">
+    { #plural Sapphires | Sapphire }
+  </name>
+
+<name id="Ruby" tags="n">
+    { #plural Rubies | Ruby }
+  </name>
+
+<name id="Diamond" tags="n">
+    { #plural Diamonds | Diamond }
+  </name>
+
+<name id="HumanMale" tags="m">
+    { #plural Humans | Human }
+  </name>
+
+<name id="HumanFemale" tags="f">
+    { #plural Humans | Human }
+  </name>
+
+<name id="ElfMale" tags="m an">
+    { #plural Elves | Elf }
+  </name>
+
+<name id="ElfFemale" tags="f an">
+    { #plural Elves | Elf }
+  </name>
+
+<name id="Bunny" tags="n">
+    { #plural Bunnies | Bunny }
+  </name>
+
+<name id="Porcupine" tags="n">
+    { #plural Porcupines | Porcupine }
+  </name>
+
+<name id="Collie" tags="n">
+    { #plural Collies | Collie }
+  </name>
+
+<name id="SavageDog" tags="n">
+    { #plural Savage Dogs | Savage Dog }
+  </name>
+
+<name id="AlphaDog" tags="n">
+    { #plural Alpha Dogs | Alpha Dog }
+  </name>
+
+<name id="ShepherdDog" tags="n">
+    { #plural Shepherd Dogs | Shepherd Dog }
+  </name>
+
+<name id="Cow" tags="n">
+    { #plural Cows | Cow }
+  </name>
+
+<name id="Alpaca" tags="n">
+    { #plural Alpacas | Alpaca }
+  </name>
+
+<name id="BrownAlpaca" tags="n">
+    { #plural Alpacas | Alpaca }
+  </name>
+
+<name id="SkullBull" tags="n">
+    { #plural Skull Bulls | Skull Bull }
+  </name>
+
+<name id="Egg" tags="n">
+    { #plural Eggs | Egg }
+  </name>
+
+<name id="Turtle" tags="n">
+    { #plural Turtles | Turtle }
+  </name>
+
+<name id="BlueTurtle" tags="n">
+    { #plural Turtles | Turtle }
+  </name>
+
+<name id="LavaTurtle" tags="n">
+    { #plural Lava Turtles | Lava Turtle }
+  </name>
+
+<name id="Terrier" tags="n">
+    { #plural Terriers | Terrier }
+  </name>
+
+<name id="ScottishTerrier" tags="n">
+    { #plural Scottish Terriers | Scottish Terrier }
+  </name>
+
+<name id="Panther" tags="n">
+    { #plural Panthers | Panther }
+  </name>
+
+<name id="Cat" tags="n">
+    { #plural Cats | Cat }
+  </name>
+
+<name id="BrownCat" tags="n">
+    { #plural Cats | Cat }
+  </name>
+
+<name id="WhiteCat" tags="n">
+    { #plural Cats | Cat }
+  </name>
+
+<name id="Pig" tags="n">
+    { #plural Pigs | Pig }
+  </name>
+
+<name id="Sheep" tags="n">
+    { #plural Sheeps | Sheep }
+  </name>
+
+<name id="Horse" tags="n">
+    { #plural Horses | Horse }
+  </name>
+
+<name id="Camel" tags="n">
+    { #plural Camels | Camel }
+  </name>
+
+<name id="Monkey" tags="n">
+    { #plural Monkeys | Monkey }
+  </name>
+
+<name id="Makake" tags="n">
+    { #plural Makakes | Makake }
+  </name>
+
+<name id="SkeletonDog" tags="n">
+    { #plural Skeleton Dogs | Skeleton Dog }
+  </name>
+
+<name id="Chicken" tags="n">
+    { #plural Chickens | Chicken }
+  </name>
+
+<name id="Wolf" tags="n">
+    { #plural Wolves | Wolf }
+  </name>
+
+<name id="Hyena" tags="n">
+    { #plural Hyenas | Hyena }
+  </name>
+
+<name id="Giraffe" tags="n">
+    { #plural Giraffes | Giraffe }
+  </name>
+
+<name id="Warthog" tags="n">
+    { #plural Warthogs | Warthog }
+  </name>
+
+<name id="Antelope" tags="n">
+    { #plural Antelopes | Antelope }
+  </name>
+
+<name id="Devourer" tags="n">
+    { #plural Devourers | Devourer }
+  </name>
+
+<name id="Fly" tags="n">
+    { #plural Flies | Fly }
+  </name>
+
+<name id="Midge" tags="n">
+    { #plural Midges | Midge }
+  </name>
+
+<name id="Mosquito" tags="n">
+    { #plural Mosquitos | Mosquito }
+  </name>
+
+<name id="GreenSlime" tags="n">
+    { #plural Slimes | Slime }
+  </name>
+
+<name id="PinkSlime" tags="n">
+    { #plural Slimes | Slime }
+  </name>
+
+<name id="YellowSlime" tags="n">
+    { #plural Slimes | Slime }
+  </name>
+
+<name id="BlueSlime" tags="n">
+    { #plural Slimes | Slime }
+  </name>
+
+<name id="Witch" tags="f">
+    { #plural Witches | Witch }
+  </name>
+
+<name id="Gnobold" tags="m">
+    { #plural Gnobolds | Gnobold }
+  </name>
+
+<name id="SnowGnobold" tags="m">
+    { #plural Snow Gnobolds | Snow Gnobold }
+  </name>
+
+<name id="Gnome" tags="m">
+    { #plural Gnomes | Gnome }
+  </name>
+
+<name id="Insectoid" tags="m an">
+    { #plural Insectoids | Insectoid }
+  </name>
+
+<name id="Jester" tags="m">
+    { #plural Jesters | Jester }
+  </name>
+
+<name id="DarkJester" tags="m">
+    { #plural Dark Jesters | Dark Jester }
+  </name>
+
+<name id="Gnoll" tags="m">
+    { #plural Gnolls | Gnoll }
+  </name>
+
+<name id="PolarGnoll" tags="m">
+    { #plural Polar Gnolls | Polar Gnoll }
+  </name>
+
+<name id="Mermaid" tags="f">
+    { #plural Mermaids | Mermaid }
+  </name>
+
+<name id="Merman" tags="m">
+    { #plural Mermen | Merman }
+  </name>
+
+<name id="EmpireSoldierMale" tags="m">
+    { #plural Soldiers | Soldier }
+  </name>
+
+<name id="EmpireSoldierFemale" tags="f">
+    { #plural Soldiers | Soldier }
+  </name>
+
+<name id="Empress" tags="f">
+    { #plural Empresses | Empress }
+  </name>
+
+<name id="HalfDemon" tags="m">
+    { #plural Half-Demon | Half-Demon }
+  </name>
+
+<name id="Archdruid" tags="m">
+    { #plural Archdruids | Archdruid }
+  </name>
+
+<name id="GhostPreacher" tags="m">
+    { #plural GhostPreachers | GhostPreacher }
+  </name>
+
+<name id="LegendaryPaladin" tags="m">
+    { #plural Legendary Paladins | Legendary Paladin }
+  </name>
+
+<name id="Angel" tags="f">
+    { #plural Angels | Angel }
+  </name>
+
+<name id="ManaMech" tags="m">
+    { #plural Mana Mechs | Mana Mech }
+  </name>
+
+<name id="Treant" tags="m">
+    { #plural Treants | Treant }
+  </name>
+
+<name id="FireRunestone" tags="m">
+    { #plural Fire Runestones | Fire Runestone }
+  </name>
+
+<name id="WaterRunestone" tags="m">
+    { #plural Water Runestones | Water Runestone }
+  </name>
+
+<name id="IceRunestone" tags="m">
+    { #plural Ice Runestones | Ice Runestone }
+  </name>
+
+<name id="WindRunestone" tags="m">
+    { #plural Wind Runestones | Wind Runestone }
+  </name>
+
+<name id="RunePortal" tags="n">
+    { #plural Rune Portals | Rune Portal }
+  </name>
+
+<name id="Monstrosity" tags="n">
+    { #plural Monstrosities | Monstrosity }
+  </name>
+
+<name id="SkullSlater" tags="n">
+    { #plural Skull Slaters | Skull Slater }
+  </name>
+
+<name id="TortureRack" tags="n">
+    { #plural Torture Racks | Torture Rack }
+  </name>
+
+<name id="LegIrons" tags="n p">
+    Leg Irons
+  </name>
+
+<name id="Pole" tags="n">
+    { #plural Poles | Pole }
+  </name>
+
+<name id="CeilingChain" tags="n">
+    { #plural Chains | Chain }
+  </name>
+
+<name id="Mammoth" tags="n">
+    { #plural Mammoths | Mammoth }
+  </name>
+
+<name id="Cyclops" tags="m">
+    { #plural Cyclopses | Cyclops }
+  </name>
+
+<name id="RuneGiant" tags="m">
+    { #plural Rune Giants | Rune Giant }
+  </name>
+
+<name id="Yeti" tags="m">
+    { #plural Yetis | Yeti }
+  </name>
+
+<name id="Golem" tags="m">
+    { #plural Golems | Golem }
+  </name>
+
+<name id="EmberGolem" tags="m an">
+    { #plural Ember Golems | Ember Golem }
+  </name>
+
+<name id="SnowGolem" tags="m">
+    { #plural Snow Golems | Snow Golem }
+  </name>
+
+<name id="HellDemon" tags="m">
+    { #plural Hell Demons | Hell Demon }
+  </name>
+
+<name id="Ogre" tags="m an">
+    { #plural Ogres | Ogre }
+  </name>
+
+<name id="Rockling" tags="n">
+    { #plural Rocklings | Rockling }
+  </name>
+
+<name id="SpikeCreature" tags="n">
+    { #plural Spike Creatures | Spike Creature }
+  </name>
+
+<name id="Spectrino" tags="m">
+    { #plural Spectrinos | Spectrino }
+  </name>
+
+<name id="Djinn" tags="m">
+    { #plural Djinns | Djinn }
+  </name>
+
+<name id="Minotaur" tags="m">
+    { #plural Minotaurs | Minotaur }
+  </name>
+
+<name id="Frightener" tags="n">
+    { #plural Frighteners | Frightener }
+  </name>
+
+<name id="Wraith" tags="n">
+    { #plural Wraiths | Wraith }
+  </name>
+
+<name id="SandHorror" tags="n">
+    { #plural Sand Horrors | Sand Horror }
+  </name>
+
+<name id="Imp" tags="an n">
+    { #plural Imps | Imp }
+  </name>
+
+<name id="Vampire" tags="m">
+    { #plural Vampires | Vampire }
+  </name>
+
+<name id="Spitter" tags="n">
+    { #plural Spitters | Spitter }
+  </name>
+
+<name id="PlantCreature" tags="m">
+    { #plural Cormlings | Cormling }
+  </name>
+
+<name id="BabyElephant" tags="n">
+    { #plural Baby Elephants | Baby Elephant }
+  </name>
+
+<name id="BabyMammoth" tags="n">
+    { #plural Baby Mammoths | Baby Mammoth }
+  </name>
+
+<name id="PlantCreatureSprout" tags="n">
+    { #plural Cormling Sprouts | Cormling Sprout }
+  </name>
+
+<name id="RadishCreature" tags="m">
+    { #plural Radishlings | Radishling }
+  </name>
+
+<name id="RadishCreatureSprout" tags="n">
+    { #plural Radishling Sprouts | Radishling Sprout }
+  </name>
+
+<name id="Onionling" tags="m an">
+    { #plural Onionlings | Onionling }
+  </name>
+
+<name id="Chiling" tags="m">
+    { #plural Chilings | Chiling }
+  </name>
+
+<name id="ChilingSprout" tags="m">
+    { #plural Chiling Sprouts | Chiling Sprout }
+  </name>
+
+<name id="Habanero" tags="m">
+    { #plural Habaneros | Habanero }
+  </name>
+
+<name id="Bloomling" tags="m">
+    { #plural Bloomlings | Bloomling }
+  </name>
+
+<name id="DesertOnionling" tags="m">
+    { #plural Desert Onionlings | Desert Onionling }
+  </name>
+
+<name id="Ginseng" tags="n">
+    { #plural Ginseng | Ginseng }
+  </name>
+
+<name id="Bush" tags="n">
+    { #plural Bushes | Bush }
+  </name>
+
+<name id="SnowBush" tags="n">
+    { #plural Bushes | Bush }
+  </name>
+
+<name id="SnowBerryBush" tags="n">
+    { #plural Snowberry Bushes | Snowberry Bush }
+  </name>
+
+<name id="SnowBerry" tags="n">
+    { #plural Snowberries | Snowberry }
+  </name>
+
+<name id="SnowBerryMash" tags="n">
+    { #plural Snowberry Mashes | Snowberry Mash }
+  </name>
+
+<name id="ThornTree" tags="n">
+    { #plural Thorn Trees | Thorn Tree }
+  </name>
+
+<name id="Cactus" tags="n">
+    { #plural Cactus | Cactus }
+  </name>
+
+<name id="Dummy" tags="n">
+    { #plural Dummies | Dummy }
+  </name>
+
+<name id="Aim" tags="n">
+    { #plural Aims | Aim }
+  </name>
+
+<name id="DemonPortal" tags="at the n">
+    { #plural Demon Portals | Demon Portal }
+  </name>
+
+<name id="SlimeWell" tags="n">
+    { #plural Slime Wells | Slime Well }
+  </name>
+
+<name id="HornetsNest" tags="n">
+    { #plural Hornets' Nests | Hornets' Nest }
+  </name>
+
+<name id="UnholyTomb" tags="n an">
+    { #plural Unholy Tombs | Unholy Tomb }
+  </name>
+
+<name id="BonePile" tags="n">
+    { #plural Bone Piles | Bone Pile }
+  </name>
+
+<name id="Molehill" tags="n">
+    { #plural Molehills | Molehill }
+  </name>
+
+<name id="EarthPile" tags="n an">
+    { #plural Earth Piles | Earth Pile }
+  </name>
+
+<name id="CottonPlant" tags="n">
+    { #plural Cotton Plants | Cotton Plant }
+  </name>
+
+<name id="Capsule" tags="n">
+    { #plural Capsules | Capsule }
+  </name>
+
+<name id="Scrub" tags="n">
+    { #plural Scrubs | Scrub }
+  </name>
+
+<name id="CobwebScrub" tags="n">
+    { #plural Scrubs | Scrub }
+  </name>
+
+<name id="FireScrub" tags="n">
+    { #plural Fire Scrubs | Fire Scrub }
+  </name>
+
+<name id="Scarecrow" tags="n">
+    { #plural Scarecrows | Scarecrow }
+  </name>
+
+<name id="NomadMale" tags="m">
+    { #plural Nomads | Nomad }
+  </name>
+
+<name id="NomadFemale" tags="f">
+    { #plural Nomads | Nomad }
+  </name>
+
+<name id="DarkCultistMale" tags="m">
+    { #plural Dark Cultists | Dark Cultist }
+  </name>
+
+<name id="DarkCultistFemale" tags="f">
+    { #plural Dark Cultists | Dark Cultist }
+  </name>
+
+<name id="PirateMale" tags="m">
+    { #plural Pirates | Pirate }
+  </name>
+
+<name id="PirateFemale" tags="f">
+    { #plural Pirates | Pirate }
+  </name>
+
+<name id="Saurian" tags="n">
+    { #plural Saurians | Saurian }
+  </name>
+
+<name id="Zombie" tags="n">
+    { #plural Zombies | Zombie }
+  </name>
+
+<name id="Lich" tags="m">
+    { #plural Liches | Lich }
+  </name>
+
+<name id="Troll" tags="m">
+    { #plural Trolls | Troll }
+  </name>
+
+<name id="Werewolf" tags="m">
+    { #plural Werewolves | Werewolf }
+  </name>
+
+<name id="DemonMarauder" tags="m">
+    { #plural Demon Marauders | Demon Marauder }
+  </name>
+
+<name id="FlyingEye" tags="n">
+    { #plural Flying Eyes | Flying Eye }
+  </name>
+
+<name id="DarkTroll" tags="m">
+    { #plural Dark Trolls | Dark Troll }
+  </name>
+
+<name id="StoneTablet" tags="n">
+    { #plural Stone Tablets | Stone Tablet }
+  </name>
+
+<name id="Artifact" tags="n">
+    { #plural Artifacts | Artifact }
+  </name>
+
+<name id="Amulet" tags="n an">
+    { #plural Amulets | Amulet }
+  </name>
+
+<name id="Ring" tags="m">
+    { #plural Rings | Ring }
+  </name>
+
+<name id="Amulet1" tags="n an">
+    { #plural Amulets | Amulet }
+  </name>
+
+<name id="Amulet2" tags="n an">
+    { #plural Amulets | Amulet }
+  </name>
+
+<name id="Statue" tags="n">
+    { #plural Statues | Statue }
+  </name>
+
+<name id="Door" tags="n">
+    { #plural Doors | Door }
+  </name>
+
+<name id="Hatch" tags="n">
+    { #plural Hatches | Hatch }
+  </name>
+
+<name id="BigDoor" tags="n">
+    { #plural Doors | Door }
+  </name>
+
+<name id="Window" tags="n">
+    { #plural Windows | Window }
+  </name>
+
+<name id="CastleWindow" tags="n">
+    { #plural Windows | Window }
+  </name>
+
+<name id="Gate" tags="n">
+    { #plural Gates | Gate }
+  </name>
+
+<name id="Spiderweb" tags="n">
+    { #plural Spiderwebs | Spiderweb }
+  </name>
+
+<name id="Wall" tags="n">
+    { #plural Walls | Wall }
+  </name>
+
+<name id="MagicBarrier" tags="n">
+    { #plural Magic Barriers | Magic Barrier }
+  </name>
+
+<name id="MagicCrystal" tags="n">
+    { #plural Magic Crystals | Magic Crystal }
+  </name>
+
+<name id="FireTrap" tags="n">
+    { #plural Fire Traps | Fire Trap }
+  </name>
+
+<name id="SpikeTrap" tags="n">
+    { #plural Spike Traps | Spike Trap }
+  </name>
+
+<name id="StompTrap" tags="n">
+    { #plural Stomp Traps | Stomp Trap }
+  </name>
+
+<name id="Lever" tags="n">
+    { #plural Levers | Lever }
+  </name>
+
+<name id="LockedLever" tags="n">
+    { #plural Levers | Lever }
+  </name>
+
+<name id="Tombstone" tags="n">
+    { #plural Tombstones | Tombstone }
+  </name>
+
+<name id="ManaPump" tags="at the n">
+    { #plural Mana Pumps | Mana Pump }
+  </name>
+
+<name id="ManaInductor" tags="at the n">
+    { #plural Mana Inductors | Mana Inductor }
+  </name>
+
+<name id="ManaGenerator" tags="at the n">
+    { #plural Mana Generators | Mana Generator }
+  </name>
+
+<name id="Chest" tags="n">
+    { #plural Chests | Chest }
+  </name>
+
+<name id="WoodChest" tags="n">
+    { #plural Wood Chests | Wood Chest }
+  </name>
+
+<name id="SkullChest" tags="n">
+    { #plural Skull Chests | Skull Chest }
+  </name>
+
+<name id="ObsidianChest" tags="an n">
+    { #plural Obsidian Chests | Obsidian Chest }
+  </name>
+
+<name id="BoneChest" tags="n">
+    { #plural Bone Chests | Bone Chest }
+  </name>
+
+<name id="Table" tags="n">
+    { #plural Tables | Table }
+  </name>
+
+<name id="Stool" tags="n">
+    { #plural Stools | Stool }
+  </name>
+
+<name id="Bench" tags="n">
+    { #plural Benches | Bench }
+  </name>
+
+<name id="Bed" tags="n">
+    { #plural Beds | Bed }
+  </name>
+
+<name id="BedTable" tags="n">
+    { #plural Bed Tables | Bed Table }
+  </name>
+
+<name id="MarketStand1" tags="n">
+    { #plural Market Stands | Market Stand }
+  </name>
+
+<name id="MarketStand2" tags="n">
+    { #plural Market Stands | Market Stand }
+  </name>
+
+<name id="MarketStand3" tags="n">
+    { #plural Market Stands | Market Stand }
+  </name>
+
+<name id="Barrel" tags="n">
+    { #plural Barrels | Barrel }
+  </name>
+
+<name id="Crate" tags="n">
+    { #plural Crates | Crate }
+  </name>
+
+<name id="OpenCrate" tags="n">
+    { #plural Crates | Crate }
+  </name>
+
+<name id="Sack" tags="n">
+    { #plural Sacks | Sack }
+  </name>
+
+<name id="Shelter" tags="n">
+    { #plural Shelters | Shelter }
+  </name>
+
+<name id="Cupboard" tags="n">
+    { #plural Cupboards | Cupboard }
+  </name>
+
+<name id="Desktop" tags="n">
+    { #plural Desktops | Desktop }
+  </name>
+
+<name id="Counter" tags="n">
+    { #plural Counters | Counter }
+  </name>
+
+<name id="Shelf1" tags="n">
+    { #plural Shelves | Shelf }
+  </name>
+
+<name id="Shelf2" tags="n">
+    { #plural Shelves | Shelf }
+  </name>
+
+<name id="Shelf3" tags="n">
+    { #plural Shelves | Shelf }
+  </name>
+
+<name id="Corpse" tags="n">
+    { #plural Corpses | Corpse }
+  </name>
+
+<name id="RuneStone" tags="n">
+    { #plural Rune Stones | Rune Stone }
+  </name>
+
+<name id="Artifact" tags="n">
+    { #plural Artifacts | Artifact }
+  </name>
+
+<name id="FlowerBox1" tags="n">
+    { #plural Flower Boxes | Flower Box }
+  </name>
+
+<name id="FlowerBox2" tags="n">
+    { #plural Flower Boxes | Flower Box }
+  </name>
+
+<name id="FlowerBox3" tags="n">
+    { #plural Flower Boxes | Flower Box }
+  </name>
+
+<name id="StreetLight" tags="n">
+    { #plural Street Lights | Street Light }
+  </name>
+
+<name id="FireStreetLight" tags="n">
+    { #plural Street Lights | Street Light }
+  </name>
+
+<name id="Fence1" tags="n">
+    { #plural Fences | Fence }
+  </name>
+
+<name id="Fence2" tags="n">
+    { #plural Fences | Fence }
+  </name>
+
+<name id="Fence3" tags="n">
+    { #plural Fences | Fence }
+  </name>
+
+<name id="Fence4" tags="n">
+    { #plural Fences | Fence }
+  </name>
+
+<name id="Furnace" tags="n">
+    { #plural Furnaces | Furnace }
+  </name>
+
+<name id="Anvil" tags="n">
+    { #plural Anvils | Anvil }
+  </name>
+
+<name id="SpinningWheel" tags="n">
+    { #plural Spinning Wheels | Spinning Wheel }
+  </name>
+
+<name id="Loom" tags="n">
+    { #plural Looms | Loom }
+  </name>
+
+<name id="SawBench" tags="n">
+    { #plural Saws | Saw }
+  </name>
+
+<name id="Workbench" tags="n">
+    { #plural Workbenches | Workbench }
+  </name>
+
+<name id="CustomizationBench" tags="n">
+    { #plural Customization Benches | Customization Bench }
+  </name>
+
+<name id="Vase1" tags="n">
+    { #plural Vases | Vase }
+  </name>
+
+<name id="Vase2" tags="n">
+    { #plural Vases | Vase }
+  </name>
+
+<name id="Vase3" tags="n">
+    { #plural Vases | Vase }
+  </name>
+
+<name id="Vase4" tags="n">
+    { #plural Vases | Vase }
+  </name>
+
+<name id="Vase5" tags="n">
+    { #plural Vases | Vase }
+  </name>
+
+<name id="Vase6" tags="n">
+    { #plural Vases | Vase }
+  </name>
+
+<name id="Vase7" tags="n">
+    { #plural Vases | Vase }
+  </name>
+
+<name id="Vase8" tags="n">
+    { #plural Vases | Vase }
+  </name>
+
+<name id="Vase9" tags="n">
+    { #plural Vases | Vase }
+  </name>
+
+<name id="Campfire" tags="n">
+    { #plural Campfires | Campfire }
+  </name>
+
+<name id="Tent" tags="n">
+    { #plural Tents | Tent }
+  </name>
+
+<name id="Sunshade" tags="n">
+    { #plural Sunshades | Sunshade }
+  </name>
+
+<name id="Sign" tags="n">
+    { #plural Signs | Sign }
+  </name>
+
+<name id="BeachTowel" tags="n">
+    { #plural Beach Towels | Beach Towel }
+  </name>
+
+<name id="SleepingMat" tags="n">
+    { #plural Sleeping Mats | Sleeping Mat }
+  </name>
+
+<name id="Cage1" tags="n">
+    { #plural Cages | Cage }
+  </name>
+
+<name id="Cage2" tags="n">
+    { #plural Cages | Cage }
+  </name>
+
+<name id="Cage3" tags="n">
+    { #plural Cages | Cage }
+  </name>
+
+<name id="Cage4" tags="n">
+    { #plural Cages | Cage }
+  </name>
+
+<name id="Cauldron" tags="n">
+    { #plural Cauldrons | Cauldron }
+  </name>
+
+<name id="Seeker" tags="m">
+    { #plural Seekers | Seeker }
+  </name>
+
+<name id="Brazier" tags="n">
+    { #plural Braziers | Brazier }
+  </name>
+
+<name id="GhostBrazier" tags="n">
+    { #plural Spirit Fires | Spirit Fire }
+  </name>
+
+<name id="UnholyBonfire" tags="n an">
+    { #plural Unholy Bonfires | Unholy Bonfire }
+  </name>
+
+<name id="Wagon" tags="n">
+    { #plural Wagons | Wagon }
+  </name>
+
+<name id="RuneCube" tags="n">
+    { #plural Rune Cubes | Rune Cube }
+  </name>
+
+<name id="ShrineOfTheLight" tags="n">
+    { #plural Shrines of the Light | Shrine of the light }
+  </name>
+
+<name id="Footprints" tags="n p">
+    Footprints
+  </name>
+
+<name id="HorseFootprints" tags="n p">
+    Horse Footprints
+  </name>
+
+<name id="MonsterFootprints" tags="n p">
+    Monster Footprints
+  </name>
+
+<name id="Sarcophagus" tags="n">
+    { #plural Sarcophaguses | Sarcophagus }
+  </name>
+
+<name id="Pedestal" tags="n">
+    { #plural Specials | Pedestal }
+  </name>
+
+<name id="Socket" tags="n">
+    { #plural Sockets | Socket }
+  </name>
+
+<name id="BirdStatue" tags="n">
+    { #plural Bird Statues | Bird Statue }
+  </name>
+
+<name id="MourningStatue" tags="n">
+    { #plural Mourning Statues |  Mourning Statue }
+  </name>
+
+<name id="Eagle" tags="n">
+    { #plural Eagles | Eagle }
+  </name>
+
+<name id="CreatorMale" tags="m">
+    { #plural Creators | Creator }
+  </name>
+
+<name id="CreatorFemale" tags="m">
+    { #plural Creators | Creator }
+  </name>
+
+<name id="Ghost" tags="n">
+    { #plural Ghosts | Ghost }
+  </name>
+
+<name id="Knight" tags="n">
+    { #plural Knights | Knight }
+  </name>
+
+<name id="Druid" tags="n">
+    { #plural Druids | Druid }
+  </name>
+
+<name id="Demon" tags="n">
+    { #plural Demons | Demon }
+  </name>
+
+<name id="SteelEmpireForce" tags="n">
+    { #plural Steel Empire Forces | Steel Empire Force }
+  </name>
+
+<name id="CultOfDoomAdherer" tags="n">
+    { #plural Cult of Doom Adherers | Cult of Doom Adherer }
+  </name>
+
+<name id="UnholyPactFollower" tags="n an">
+    { #plural Unholy Pact Followers | Unholy Pact Follower }
+  </name>
+
+<name id="Bandit" tags="n">
+    { #plural Bandits | Bandit }
+  </name>
+
+<name id="Assassin" tags="an">
+    { #plural Assassins | Assassin }
+  </name>
+
+<name id="Goods" tags="n p">
+    Goods
+  </name>
+
+<name id="Boots" tags="p n">
+    Boots
+  </name>
+
+<name id="Gloves" tags="p n">
+    Gloves
+  </name>
+
+<name id="ChestArmor" tags="n">
+    { #plural Chest Armors | Chest Armor }
+  </name>
+
+<name id="ShoulderArmor" tags="n">
+    { #plural Shoulder Armors | Shoulder Armor }
+  </name>
+
+<name id="Sword" tags="n">
+    { #plural Swords | Sword }
+  </name>
+
+<name id="Dagger" tags="n">
+    { #plural Daggers | Dagger }
+  </name>
+
+<name id="Fist" tags="n">
+    { #plural Fists | Fist }
+  </name>
+
+<name id="Mace" tags="n">
+    { #plural Maces | Mace }
+  </name>
+
+<name id="Axe" tags="n">
+    { #plural Axes | Axe }
+  </name>
+
+<name id="Bow" tags="n">
+    { #plural Bows | Bow }
+  </name>
+
+<name id="Crossbow" tags="n">
+    { #plural Crossbows | Crossbow }
+  </name>
+
+<name id="Boomerang" tags="n">
+    { #plural Boomerangs | Boomerang }
+  </name>
+
+<name id="Arrows" tags="p n">
+    Arrows
+  </name>
+
+<name id="Arrow" tags="n">
+    { #plural Arrows | Arrow }
+  </name>
+
+<name id="Torch" tags="n">
+    { #plural Torches | Torch }
+  </name>
+
+<name id="Staff" tags="n">
+    { #plural Staves | Staff }
+  </name>
+
+<name id="Wand" tags="n">
+    { #plural Wands | Wand }
+  </name>
+
+<name id="Bracelet" tags="n">
+    { #plural Bracelets | Bracelet }
+  </name>
+
+<name id="Shield" tags="n">
+    { #default Shield | #plural Shields }
+  </name>
+
+<name id="Greatsword" tags="n">
+    { #plural Greatswords | Greatsword }
+  </name>
+
+<name id="Greataxe" tags="n">
+    { #plural Greataxes | Greataxe }
+  </name>
+
+<name id="Greatmace" tags="n">
+    { #plural Greatmaces | Greatmace}
+  </name>
+
+<name id="Longsword" tags="n">
+    { #plural Longswords | Longsword }
+  </name>
+
+<name id="Coin" tags="n">
+    { #plural Coins | Coin }
+  </name>
+
+<name id="Candle" tags="n">
+    { #plural Candles | Candle }
+  </name>
+
+<name id="HangGlider" tags="n">
+    {#the the} { #plural Hang Gliders | Hang Glider }
+  </name>
+
+<name id="Boat" tags="n">
+    {#the the} { #plural Boats | Boat }
+  </name>
+
+<name id="MagicCraftingBook" tags="n">
+    {#the the} { #plural Magic Books of Crafting | Magic Book of Crafting }
+  </name>
+
+<name id="RareCraftingBook" tags="n">
+    {#the the} { #plural Rare Books of Crafting | Rare Book of Crafting }
+  </name>
+
+<name id="EpicCraftingBook" tags="n an">
+    {#the the} { #plural Epic Books of Crafting | Epic Book of Crafting }
+  </name>
+
+<name id="LegendaryCraftingBook" tags="n">
+    {#the the} { #plural Legendary Books of Crafting | Legendary Book of Crafting }
+  </name>
+
+<name id="ClimbingSpikes" tags="n p">
+    {#the the} Climbing Spikes
+  </name>
+
+<name id="Reins" tags="n p">
+    {#the the} Reins
+  </name>
+
+<name id="TamersWhistle" tags="n p">
+    {#the the} Tamer's Whistle
+  </name>
+
+<name id="Lamp" tags="n">
+    { #plural Lamps | Lamp }
+  </name>
+
+<name id="ManaCube" tags="n">
+    { #plural Mana Cubes | Mana Cube }
+  </name>
+
+<name id="ManaSpirit" tags="n">
+    { #plural Mana Spirits | Mana Spirit }
+  </name>
+
+<name id="GoldBag" tags="n">
+    { #plural Bags of Gold | Bag of Gold }
+  </name>
+
+<name id="PlatinumBag" tags="n">
+    { #plural Bags of Platinum | Bag of Platinum }
+  </name>
+
+<name id="Dewdrop" tags="n">
+    { #plural Dewdrops | Dewdrop }
+  </name>
+
+<name id="SugarCube" tags="n">
+    { #plural Sugar Cubes | Sugar Cube }
+  </name>
+
+<name id="IceCube" tags="n">
+    { #plural Ice Cubes | Ice Cube }
+  </name>
+
+<name id="Lemon" tags="n">
+    { #plural Lemons | Lemon }
+  </name>
+
+<name id="Banana" tags="n">
+    { #plural Bananas | Banana }
+  </name>
+
+<name id="Kale" tags="n">
+    { #plural Kales | Kale }
+  </name>
+
+<name id="CocoaBean" tags="n">
+    { #plural Cocoa Beans | Cocoa Bean }
+  </name>
+
+<name id="Apple" tags="n">
+    { #plural Apples | Apple }
+  </name>
+
+<name id="Meteorite" tags="n">
+    { #plural Meteorites | Meteorite }
+  </name>
+
+<name id="VoidStone" tags="n">
+    { #plural Void Stones | Void Stone }
+  </name>
+
+<name id="Mushroom" tags="n">
+    { #plural Mushrooms | Mushroom }
+  </name>
+
+<name id="ShimmerMushroom" tags="n">
+    { #plural Shimmer Mushrooms | Shimmer Mushroom }
+  </name>
+
+<name id="GinsengRoot" tags="n">
+    { #plural Ginseng Roots | Ginseng Root }
+  </name>
+
+<name id="MushroomSpit" tags="n">
+    { #plural Mushroom Spits | Mushroom Spit }
+  </name>
+
+<name id="Cookie" tags="n">
+    { #plural Cookies | Cookie }
+  </name>
+
+<name id="Bait" tags="n">
+    { #plural Pet Foods | Pet Food }
+  </name>
+
+<name id="BlueJelly" tags="n s">
+    { #plural Blue Jellies | Blue Jelly }
+  </name>
+
+<name id="GreenJelly" tags="n s">
+    { #plural Green Jellies | Green Jelly }
+  </name>
+
+<name id="PinkJelly" tags="n s">
+    { #plural Pink Jellies | Pink Jelly }
+  </name>
+
+<name id="YellowJelly" tags="n s">
+    { #plural Yellow Jellies | Yellow Jelly }
+  </name>

@@ -1,0 +1,1729 @@
+<name id="Carrot" tags="n">
+    { #plural แครอท | แครอท }
+  </name>
+
+<name id="PumpkinMash" tags="n s">
+    { #plural ฟักทองบด | ฟักทองบด }
+  </name>
+
+<name id="BananaMash" tags="n s">
+    { #plural กล้วยบด | กล้วยบด }
+  </name>
+
+<name id="MixedSalad" tags="n s">
+    { #plural สลัดรวม | สลัดรวม }
+  </name>
+
+<name id="RadicchioSalad" tags="n s">
+    { #plural สลัดราดิชชิโอ | สลัดราดิชชิโอ }
+  </name>
+
+<name id="CabbageRolls" tags="p">
+    { #plural กะหล่ำปลีม้วน | กะหล่ำปลีม้วน }
+  </name>
+
+<name id="Candy" tags="n s">
+    { #plural ลูกกวาด | ลูกกวาด }
+  </name>
+
+<name id="Lollipop" tags="n">
+    { #plural อมยิ้ม | อมยิ้ม }
+  </name>
+
+<name id="Softice" tags="n s">
+    { #plural ไอศกรีมซอฟต์เสิร์ฟ | ไอศกรีมซอฟต์เสิร์ฟ }
+  </name>
+
+<name id="ChocolateDonut" tags="n">
+    { #plural โดนัทช็อกโกแลต | โดนัทช็อกโกแลต }
+  </name>
+
+<name id="CottonCandy" tags="n s">
+    { #plural สายไหม | สายไหม }
+  </name>
+
+<name id="Popcorn" tags="n s">
+    { #plural ป๊อปคอร์น | ป๊อปคอร์น }
+  </name>
+
+<name id="CerealBar" tags="n">
+    { #plural ซีเรียลบาร์ | ซีเรียลบาร์ }
+  </name>
+
+<name id="StrawberryCake" tags="n s">
+    { #plural เค้กสตรอว์เบอร์รี | เค้กสตรอว์เบอร์รี }
+  </name>
+
+<name id="ChocolateCake" tags="n s">
+    { #plural เค้กช็อกโกแลต | เค้กช็อกโกแลต }
+  </name>
+
+<name id="ChocolateCupcake" tags="n s">
+    { #plural คัพเค้กช็อกโกแลต | คัพเค้กช็อกโกแลต }
+  </name>
+
+<name id="VanillaCupcake" tags="n s">
+    { #plural คัพเค้กวานิลลา | คัพเค้กวานิลลา }
+  </name>
+
+<name id="BananaSplit" tags="n s">
+    { #plural บานาน่าสปลิต | บานาน่าสปลิต }
+  </name>
+
+<name id="Croissant" tags="n">
+    { #plural ครัวซองต์ | ครัวซองต์ }
+  </name>
+
+<name id="Bread" tags="n s">
+    { #plural ขนมปัง | ขนมปัง }
+  </name>
+
+<name id="Lolly" tags="n">
+    { #plural ลูกอมไม้ | ลูกอมไม้ }
+  </name>
+
+<name id="LemonTart" tags="n s">
+    { #plural ทาร์ตเลมอน | ทาร์ตเลมอน }
+  </name>
+
+<name id="ChocolateCookie" tags="n">
+    { #plural คุกกี้ช็อกโกแลต | คุกกี้ช็อกโกแลต }
+  </name>
+
+<name id="BubbleGum" tags="n s">
+    { #plural หมากฝรั่ง | หมากฝรั่ง }
+  </name>
+
+<name id="LicoriceCandy" tags="n s">
+    { #plural ลูกอมชะเอม | ลูกอมชะเอม }
+  </name>
+
+<name id="CinnamonRole" tags="n">
+    { #plural โรลอบเชย | โรลอบเชย }
+  </name>
+
+<name id="AppleRing" tags="n">
+    { #plural แอปเปิ้ลวง | แอปเปิ้ลวง }
+  </name>
+
+<name id="Waffle" tags="n">
+    { #plural วาฟเฟิล | วาฟเฟิล }
+  </name>
+
+<name id="WaterIce" tags="n s">
+    { #plural น้ำแข็งไส | น้ำแข็งไส }
+  </name>
+
+<name id="DateCookie" tags="n">
+    { #plural คุกกี้อินทผลัม | คุกกี้อินทผลัม }
+  </name>
+
+<name id="CandiedApple" tags="n">
+    { #plural แอปเปิ้ลเคลือบน้ำตาล | แอปเปิ้ลเคลือบน้ำตาล }
+  </name>
+
+<name id="StrawberryCocktail" tags="n">
+    { #plural ค็อกเทลสตรอว์เบอร์รี | ค็อกเทลสตรอว์เบอร์รี }
+  </name>
+
+<name id="MilkChocolateBar" tags="n">
+    { #plural ช็อกโกแลตนมข้าวแท่ง | ช็อกโกแลตนมข้าวแท่ง }
+  </name>
+
+<name id="CaramelChocolateBar" tags="n">
+    { #plural ช็อกโกแลตคาราเมลแท่ง | ช็อกโกแลตคาราเมลแท่ง }
+  </name>
+
+<name id="MintChocolateBar" tags="n">
+    { #plural ช็อกโกแลตมินต์แท่ง | ช็อกโกแลตมินต์แท่ง }
+  </name>
+
+<name id="WhiteChocolateBar" tags="n">
+    { #plural ไวท์ช็อกโกแลตแท่ง | ไวท์ช็อกโกแลตแท่ง }
+  </name>
+
+<name id="SugarCandy" tags="n s">
+    { #plural ลูกอมน้ำตาล | ลูกอมน้ำตาล }
+  </name>
+
+<name id="BlackberryMarmelade" tags="n s">
+    { #plural แยมแบล็กเบอร์รี | แยมแบล็กเบอร์รี }
+  </name>
+
+<name id="SaltedCaramel" tags="n s">
+    { #plural คาราเมลเค็ม | คาราเมลเค็ม }
+  </name>
+
+<name id="GingerTartlet" tags="n">
+    { #plural ทาร์ตขิงจิ๋ว | ทาร์ตขิงจิ๋ว }
+  </name>
+
+<name id="MangoJuice" tags="n s">
+    { #plural น้ำมะม่วง | น้ำมะม่วง }
+  </name>
+
+<name id="FruitBasket" tags="n">
+    { #plural ตะกร้าผลไม้ | ตะกร้าผลไม้ }
+  </name>
+
+<name id="MelonIceCream" tags="n s">
+    { #plural ไอศกรีมเมลอน | ไอศกรีมเมลอน }
+  </name>
+
+<name id="BloodOrangeJuice" tags="n s">
+    { #plural น้ำส้มสีเลือด | น้ำส้มสีเลือด }
+  </name>
+
+<name id="RaspberryJuice" tags="n s">
+    { #plural น้ำราสป์เบอร์รี | น้ำราสป์เบอร์รี }
+  </name>
+
+<name id="Pancakes" tags="n p">
+    แพนเค้ก
+  </name>
+
+<name id="Curry" tags="n s">
+    { #plural แกงกะหรี่ | แกงกะหรี่ }
+  </name>
+
+<name id="BiscuitRole" tags="n">
+    { #plural บิสกิตโรล | บิสกิตโรล }
+  </name>
+
+<name id="Buckhorn" tags="n s">
+    { #plural ลูกอมบัคฮอร์น | ลูกอมบัคฮอร์น }
+  </name>
+
+<name id="EucalyptusCandy" tags="n s">
+    { #plural ลูกอมยูคาลิปตัส | ลูกอมยูคาลิปตัส }
+  </name>
+
+<name id="MineralWater" tags="n s">
+    { #plural น้ำแร่ | น้ำแร่ }
+  </name>
+
+<name id="SpringWater" tags="n s">
+    { #plural น้ำพุธรรมชาติ | น้ำพุธรรมชาติ }
+  </name>
+
+<name id="Peanut" tags="n">
+    { #plural ถั่วลิสง | ถั่วลิสง }
+  </name>
+
+<name id="ChocolateIceCream" tags="n s">
+    { #plural ไอศกรีมช็อกโกแลต | ไอศกรีมช็อกโกแลต }
+  </name>
+
+<name id="Pumpkin" tags="n">
+    { #plural ฟักทอง | ฟักทอง }
+  </name>
+
+<name id="Pineapple" tags="n">
+    { #plural สับปะรด | สับปะรด }
+  </name>
+
+<name id="PineappleSlice" tags="n">
+    { #plural สับปะรดหั่นแว่น | สับปะรดหั่นแว่น }
+  </name>
+
+<name id="PumpkinMuffin" tags="n">
+    { #plural มัฟฟินฟักทอง | มัฟฟินฟักทอง }
+  </name>
+
+<name id="LifePotion" tags="n">
+    { #plural ยาฟื้นพลังชีวิต | ยาฟื้นพลังชีวิต }
+  </name>
+
+<name id="GreaterLifePotion" tags="n">
+    { #plural ยาฟื้นพลังชีวิตขั้นสูง | ยาฟื้นพลังชีวิตขั้นสูง }
+  </name>
+
+<name id="CactusPotion" tags="n">
+    { #plural ยาแคคตัส | ยาแคคตัส }
+  </name>
+
+<name id="ManaPotion" tags="n">
+    { #plural ยามานา | ยามานา }
+  </name>
+
+<name id="EssenceOfWisdom" tags="n">
+    { #plural แก่นแท้แห่งปัญญา | แก่นแท้แห่งปัญญา }
+  </name>
+
+<name id="ElixirOfLife" tags="n">
+    { #plural น้ำอมฤตแห่งชีวิต | น้ำอมฤตแห่งชีวิต }
+  </name>
+
+<name id="ElixirOfPower" tags="n">
+    { #plural น้ำอมฤตแห่งพลัง | น้ำอมฤตแห่งพลัง }
+  </name>
+
+<name id="ElixirOfToughness" tags="n">
+    { #plural น้ำอมฤตแห่งความทนทาน | น้ำอมฤตแห่งความทนทาน }
+  </name>
+
+<name id="ElixirOfSanity" tags="n">
+    { #plural น้ำอมฤตแห่งสติ | น้ำอมฤตแห่งสติ }
+  </name>
+
+<name id="Lemonade" tags="n">
+    { #plural น้ำมะนาว | น้ำมะนาว }
+  </name>
+
+<name id="HotChocolate" tags="n">
+    { #plural ช็อกโกแลตร้อน | ช็อกโกแลตร้อน }
+  </name>
+
+<name id="GreenSmoothie" tags="n">
+    { #plural สมูทตี้สีเขียว | สมูทตี้สีเขียว }
+  </name>
+
+<name id="Heartflower" tags="n">
+    { #plural ดอกหัวใจ | ดอกหัวใจ }
+  </name>
+
+<name id="PricklyPear" tags="n">
+    { #plural ลูกแพร์หนาม | ลูกแพร์หนาม }
+  </name>
+
+<name id="FrozenHeartflower" tags="n">
+    { #plural ดอกน้ำแข็ง | ดอกน้ำแข็ง }
+  </name>
+
+<name id="SoulFlower" tags="n">
+    { #plural ดอกดวงวิญญาณ | ดอกดวงวิญญาณ }
+  </name>
+
+<name id="Mindflower" tags="n">
+    { #plural ดอกจิตใจ | ดอกจิตใจ }
+  </name>
+
+<name id="ManaOrchid" tags="n">
+    { #plural กล้วยไม้มานา | กล้วยไม้มานา }
+  </name>
+
+<name id="Spiritflower" tags="n">
+    { #plural ดอกวิญญาณ | ดอกวิญญาณ }
+  </name>
+
+<name id="GinsengSoup" tags="n">
+    { #plural ซุปโสม | ซุปโสม }
+  </name>
+
+<name id="RadishSlice" tags="n">
+    { #plural หัวไชเท้าหั่นแว่น | หัวไชเท้าหั่นแว่น }
+  </name>
+
+<name id="OnionSlice" tags="n">
+    { #plural หัวหอมหั่นแว่น | หัวหอมหั่นแว่น }
+  </name>
+
+<name id="WaterFlask" tags="n">
+    { #plural ขวดน้ำ | ขวดน้ำ }
+  </name>
+
+<name id="Bomb" tags="n">
+    { #plural ระเบิด | ระเบิด }
+  </name>
+
+<name id="PortalStone" tags="n">
+    { #plural ศิลาวาร์ป | ศิลาวาร์ป }
+  </name>
+
+<name id="DragonRoot" tags="n">
+    { #plural รากมังกร | รากมังกร }
+  </name>
+
+<name id="Nugget" tags="n">
+    { #plural ก้อนแร่ | ก้อนแร่ }
+  </name>
+
+<name id="Log" tags="n">
+    { #plural ท่อนซุง | ท่อนซุง }
+  </name>
+
+<name id="Feather" tags="n">
+    { #plural ขนนก | ขนนก }
+  </name>
+
+<name id="Horn" tags="n">
+    { #plural เขา | เขา }
+  </name>
+
+<name id="Claw" tags="n">
+    { #plural กรงเล็บ | กรงเล็บ }
+  </name>
+
+<name id="Fiber" tags="n">
+    { #plural เส้นใย | เส้นใย }
+  </name>
+
+<name id="Cobweb" tags="n">
+    { #plural ใยแมงมุม | ใยแมงมุม }
+  </name>
+
+<name id="Hair" tags="n">
+    { #plural เส้นขน | เส้นขน }
+  </name>
+
+<name id="Crystal" tags="n">
+    { #plural คริสตัล | คริสตัล }
+  </name>
+
+<name id="PlatinumCoin" tags="n">
+    { #plural เหรียญแพลทินัม | เหรียญแพลทินัม }
+  </name>
+
+<name id="Yarn" tags="n">
+    { #plural เส้นด้าย | เส้นด้าย }
+  </name>
+
+<name id="Cube" tags="n">
+    { #plural ลูกบาศก์ | ลูกบาศก์ }
+  </name>
+
+<name id="Orb" tags="n">
+    { #plural ลูกแก้ว | ลูกแก้ว }
+  </name>
+
+<name id="Spirit" tags="n">
+    { #plural ดวงวิญญาณ | ดวงวิญญาณ }
+  </name>
+
+<name id="Flask" tags="n">
+    { #plural ขวดแก้ว | ขวดแก้ว }
+  </name>
+
+<name id="Beak" tags="n">
+    { #plural จะงอยปาก | จะงอยปาก }
+  </name>
+
+<name id="JewelCase" tags="n">
+    { #plural กล่องเครื่องประดับ | กล่องเครื่องประดับ }
+  </name>
+
+<name id="Letter" tags="n">
+    { #plural จดหมาย | จดหมาย }
+  </name>
+
+<name id="Note" tags="n">
+    { #plural บันทึก | บันทึก }
+  </name>
+
+<name id="Scroll" tags="n">
+    { #plural ม้วนคัมภีร์ | ม้วนคัมภีร์ }
+  </name>
+
+<name id="Map" tags="n">
+    { #plural แผนที่ | แผนที่ }
+  </name>
+
+<name id="Tablet" tags="n">
+    { #plural ศิลาจารึก | ศิลาจารึก }
+  </name>
+
+<name id="Bag" tags="n">
+    { #plural ถุง | ถุง }
+  </name>
+
+<name id="Pouch" tags="n">
+    { #plural ถุงผ้า | ถุงผ้า }
+  </name>
+
+<name id="EternalEmber" tags="n an">
+    { #plural ถ่านไฟนิรันดร์ | ถ่านไฟนิรันดร์ }
+  </name>
+
+<name id="Flute" tags="n">
+    {#the } { #plural ขลุ่ยเวทมนตร์ | ขลุ่ยเวทมนตร์ }
+  </name>
+
+<name id="Harp" tags="n">
+    {#the } { #plural พิณศักดิ์สิทธิ์ | พิณศักดิ์สิทธิ์ }
+  </name>
+
+<name id="TreasureSpirit" tags="n">
+    {#the } { #plural วิญญาณแห่งขุมทรัพย์ | วิญญาณแห่งขุมทรัพย์ }
+  </name>
+
+<name id="Fiddle" tags="n">
+    {#the } { #plural ฟิดเดิล | ฟิดเดิล }
+  </name>
+
+<name id="Whistle" tags="n">
+    {#the } { #plural นกหวีดแห่งเวหา | นกหวีดแห่งเวหา }
+  </name>
+
+<name id="Bell" tags="n">
+    {#the } { #plural ระฆังวิญญาณ | ระฆังวิญญาณ }
+  </name>
+
+<name id="Lute" tags="n">
+    {#the }{ #plural พิณลูท | พิณลูท }
+  </name>
+
+<name id="Nightingale" tags="n">
+    {#the }{ #plural นกไนติงเกล | นกไนติงเกล }
+  </name>
+
+<name id="MagicBean" tags="n">
+    {#the } { #plural ถั่ววิเศษ | ถั่ววิเศษ }
+  </name>
+
+<name id="Key" tags="n">
+    { #plural กุญแจ | กุญแจ }
+  </name>
+
+<name id="GateKey" tags="n">
+    { #plural กุญแจประตู | กุญแจประตู }
+  </name>
+
+<name id="RustyKey" tags="n">
+    { #plural กุญแจขึ้นสนิม | กุญแจขึ้นสนิม }
+  </name>
+
+<name id="GoldKey" tags="n">
+    { #plural กุญแจทอง | กุญแจทอง }
+  </name>
+
+<name id="BoneKey" tags="n">
+    { #plural กุญแจกระดูก | กุญแจกระดูก }
+  </name>
+
+<name id="BronzeKey" tags="n">
+    { #plural กุญแจสำริด | กุญแจสำริด }
+  </name>
+
+<name id="SilverKey" tags="n">
+    { #plural กุญแจเงิน | กุญแจเงิน }
+  </name>
+
+<name id="SkullKey" tags="n">
+    { #plural กุญแจหัวกะโหลก | กุญแจหัวกะโหลก }
+  </name>
+
+<name id="IronKey" tags="n an">
+    { #plural กุญแจเหล็ก | กุญแจเหล็ก }
+  </name>
+
+<name id="ScratchedKey" tags="n">
+    { #plural กุญแจมีรอยขีดข่วน | กุญแจมีรอยขีดข่วน }
+  </name>
+
+<name id="AdornedKey" tags="n an">
+    { #plural กุญแจประดับลวดลาย | กุญแจประดับลวดลาย }
+  </name>
+
+<name id="CopperKey" tags="n">
+    { #plural กุญแจทองแดง | กุญแจทองแดง }
+  </name>
+
+<name id="ObsidianKey" tags="n an">
+    { #plural กุญแจออบซิเดียน | กุญแจออบซิเดียน }
+  </name>
+
+<name id="SteelKey" tags="n">
+    { #plural กุญแจเหล็กกล้า | กุญแจเหล็กกล้า }
+  </name>
+
+<name id="TwistedKey" tags="n">
+    { #plural กุญแจบิดเบี้ยว | กุญแจบิดเบี้ยว }
+  </name>
+
+<name id="SmallKey" tags="n">
+    { #plural กุญแจเล็ก | กุญแจเล็ก }
+  </name>
+
+<name id="HeavyKey" tags="n">
+    { #plural กุญแจหนัก | กุญแจหนัก }
+  </name>
+
+<name id="MassiveKey" tags="n">
+    { #plural กุญแจขนาดมหึมา | กุญแจขนาดมหึมา }
+  </name>
+
+<name id="WoodKey" tags="n">
+    { #plural กุญแจไม้ | กุญแจไม้ }
+  </name>
+
+<name id="StoneKey" tags="n">
+    { #plural กุญแจหิน | กุญแจหิน }
+  </name>
+
+<name id="TinyKey" tags="n">
+    { #plural กุญแจจิ๋ว | กุญแจจิ๋ว }
+  </name>
+
+<name id="DelicateKey" tags="n">
+    { #plural กุญแจประณีต | กุญแจประณีต }
+  </name>
+
+<name id="ItemTreasure" tags="n">
+    { #plural สมบัติแห่ง @ | สมบัติแห่ง @ }
+  </name>
+
+<name id="ItemTreasureStatue" tags="n">
+    { #plural รูปปั้น @ | รูปปั้น @ }
+  </name>
+
+<name id="ItemTreasureJewel" tags="n">
+    { #plural อัญมณีแห่ง @ | อัญมณีแห่ง @ }
+  </name>
+
+<name id="ItemTreasureVase" tags="n">
+    { #plural แจกัน @ | แจกัน @ }
+  </name>
+
+<name id="DemonIdol" tags="n">
+    { #plural เทวรูปปีศาจ | เทวรูปปีศาจ }
+  </name>
+
+<name id="BloodaxeClanBanner" tags="n">
+    { #plural ธงเผ่าขวานโลหิต | ธงเผ่าขวานโลหิต }
+  </name>
+
+<name id="Herb" tags="n">
+    { #plural สมุนไพร @ | สมุนไพร @ }
+  </name>
+
+<name id="Flower" tags="n">
+    { #plural ดอกไม้ @ | ดอกไม้ @ }
+  </name>
+
+<name id="Treasure" tags="n">
+    { #plural สมบัติ | สมบัติ }
+  </name>
+
+<name id="TreasureStatue" tags="n">
+    { #plural รูปปั้น | รูปปั้น }
+  </name>
+
+<name id="TreasureJewel" tags="n">
+    { #plural อัญมณี | อัญมณี }
+  </name>
+
+<name id="TreasureVase" tags="n">
+    { #plural แจกัน | แจกัน }
+  </name>
+
+<name id="Medicine" tags="n">
+    { #plural ยารักษาโรค | ยารักษาโรค }
+  </name>
+
+<name id="Antivenom" tags="n an">
+    { #plural ยาถอนพิษ | ยาถอนพิษ }
+  </name>
+
+<name id="Painkiller" tags="n">
+    { #plural ยาแก้ปวด | ยาแก้ปวด }
+  </name>
+
+<name id="StaminaPotion" tags="n">
+    { #plural ยาเพิ่มความอึด | ยาเพิ่มความอึด }
+  </name>
+
+<name id="BandAid" tags="n">
+    { #plural พลาสเตอร์ยา | พลาสเตอร์ยา }
+  </name>
+
+<name id="Crutch" tags="n">
+    { #plural ไม้ค้ำยัน | ไม้ค้ำยัน }
+  </name>
+
+<name id="Bandage" tags="n">
+    { #plural ผ้าพันแผล | ผ้าพันแผล }
+  </name>
+
+<name id="Salve" tags="n">
+    { #plural ขี้ผึ้งทาแผล | ขี้ผึ้งทาแผล }
+  </name>
+
+<name id="DragonDrool" tags="n">
+    { #plural น้ำลายมังกร | น้ำลายมังกร }
+  </name>
+
+<name id="FrogSlime" tags="n">
+    { #plural เมือกกบ | เมือกกบ }
+  </name>
+
+<name id="GargoyleTooth" tags="n">
+    { #plural เขี้ยวการ์กอยล์ | เขี้ยวการ์กอยล์ }
+  </name>
+
+<name id="SlimyEye" tags="n">
+    { #plural ลูกตาเมือกลื่น | ลูกตาเมือกลื่น }
+  </name>
+
+<name id="Broom" tags="n">
+    { #plural ไม้กวาด | ไม้กวาด }
+  </name>
+
+<name id="Anchor" tags="n an">
+    { #plural สมอเรือ | สมอเรือ }
+  </name>
+
+<name id="WalkingStick" tags="n">
+    { #plural ไม้เท้าเดินป่า | ไม้เท้าเดินป่า }
+  </name>
+
+<name id="TrollFingernail" tags="n">
+    { #plural เล็บโทรลล์ | เล็บโทรลล์ }
+  </name>
+
+<name id="Spoon" tags="n">
+    { #plural ช้อน | ช้อน }
+  </name>
+
+<name id="Socks" tags="n">
+    { #plural ถุงเท้า | ถุงเท้า }
+  </name>
+
+<name id="PicnicBasket" tags="n">
+    { #plural ตะกร้าปิกนิก | ตะกร้าปิกนิก }
+  </name>
+
+<name id="Pan" tags="n">
+    { #plural กระทะ | กระทะ }
+  </name>
+
+<name id="LunchBox" tags="n">
+    { #plural กล่องข้าว | กล่องข้าว }
+  </name>
+
+<name id="LuckyCharm" tags="n">
+    { #plural เครื่องรางนำโชค | เครื่องรางนำโชค }
+  </name>
+
+<name id="Belt" tags="n">
+    { #plural เข็มขัด | เข็มขัด }
+  </name>
+
+<name id="RareCrystal" tags="n">
+    { #plural คริสตัลหายาก @ | คริสตัลหายาก @ }
+  </name>
+
+<name id="FabricScrap" tags="n">
+    { #plural เศษผ้า @ | เศษผ้า @ }
+  </name>
+
+<name id="Button" tags="n">
+    { #plural กระดุม | กระดุม }
+  </name>
+
+<name id="Fruit" tags="n">
+    { #plural ผลไม้ @ | ผลไม้ @ }
+  </name>
+
+<name id="Nut" tags="n">
+    { #plural ถั่ว @ | ถั่ว @ }
+  </name>
+
+<name id="RareFiber" tags="n">
+    { #plural เส้นใยหายาก @ | เส้นใยหายาก @ }
+  </name>
+
+<name id="RareBlossom" tags="n">
+    { #plural บุปผาหายาก @ | บุปผาหายาก @ }
+  </name>
+
+<name id="MagicBook" tags="n">
+    { #plural หนังสือเวทมนตร์ | หนังสือเวทมนตร์ }
+  </name>
+
+<name id="SpellBook" tags="n">
+    { #plural ตำราเวท | ตำราเวท }
+  </name>
+
+<name id="MagicallyLockedBook" tags="n">
+    { #plural ตำราปิดผนึกเวท | ตำราปิดผนึกเวท }
+  </name>
+
+<name id="BrokenWeapon" tags="n">
+    { #plural อาวุธชำรุด | อาวุธชำรุด }
+  </name>
+
+<name id="EnchantedTimber" tags="n an">
+    { #plural ไม้ต้องมนตร์ @ | ไม้ต้องมนตร์ @ }
+  </name>
+
+<name id="GhostRemains" tags="n p">
+    เศษซากวิญญาณ
+  </name>
+
+<name id="Leftovers" tags="n p">
+    เศษอาหารเหลือ
+  </name>
+
+<name id="Painting" tags="n">
+    { #plural ภาพวาด | ภาพวาด }
+  </name>
+
+<name id="MaterialIron" tags="an">
+    { #item @item(*) }เหล็ก
+  </name>
+
+<name id="MaterialWood">
+    { #item @item(*) }ไม้
+  </name>
+
+<name id="MaterialGold">
+    { #item @item(*) }ทอง
+  </name>
+
+<name id="MaterialIce" tags="an">
+    { #item @item(*) }น้ำแข็ง
+  </name>
+
+<name id="MaterialLight">
+    { #item @item(*) }แสง
+  </name>
+
+<name id="MaterialGlass">
+    { #item @item(*) }แก้ว
+  </name>
+
+<name id="MaterialSatin">
+    { #item @item(*) }ผ้าซาติน
+  </name>
+
+<name id="MaterialSilk">
+    { #item @item(*) }ผ้าไหม
+  </name>
+
+<name id="MaterialLinen">
+    { #item @item(*) }ผ้าลินิน
+  </name>
+
+<name id="MaterialCotton">
+    { #item @item(*) }ผ้าฝ้าย
+  </name>
+
+<name id="MaterialSilver">
+    { #item @item(*) }เงิน
+  </name>
+
+<name id="MaterialPlatinum">
+    { #item @item(*) }แพลทินัม
+  </name>
+
+<name id="MaterialCopper">
+    { #item @item(*) }ทองแดง
+  </name>
+
+<name id="MaterialSandstone">
+    { #item @item(*) }หินทราย
+  </name>
+
+<name id="MaterialEmerald" tags="an">
+    { #item @item(*) }มรกต
+  </name>
+
+<name id="MaterialSapphire">
+    { #item @item(*) }ไพลิน
+  </name>
+
+<name id="MaterialRuby">
+    { #item @item(*) }ทับทิม
+  </name>
+
+<name id="MaterialDiamond">
+    { #item @item(*) }เพชร
+  </name>
+
+<name id="MaterialObsidian">
+    { #item @item(*) }ออบซิเดียน
+  </name>
+
+<name id="MaterialSaurian">
+    { #item @item(*) }ซอเรียน
+  </name>
+
+<name id="MaterialParrot">
+    { #item @item(*) }นกแก้ว
+  </name>
+
+<name id="MaterialMammoth">
+    { #item @item(*) }แมมมอธ
+  </name>
+
+<name id="MaterialPlant">
+    { #item @item(*) }พฤกษา
+  </name>
+
+<name id="MaterialBone">
+    { #item @item(*) }กระดูก
+  </name>
+
+<name id="MaterialFire">
+    { #item @item(*) }อัคคี
+  </name>
+
+<name id="MaterialUnholy" tags="an">
+    { #item @item(*) }อธรรม
+  </name>
+
+<name id="MaterialWind">
+    { #item @item(*) }วายุ
+  </name>
+
+<name id="MaterialBronze">
+    { #item @item(*) }สำริด
+  </name>
+
+<name id="MaterialCalico">
+    { #item @item(*) }ผ้าคาลิโค
+  </name>
+
+<name id="MaterialFelt">
+    { #item @item(*) }ผ้าสักหลาด
+  </name>
+
+<name id="MaterialFlannell">
+    { #item @item(*) }ผ้าแฟลนเนล
+  </name>
+
+<name id="MaterialSteel">
+    { #item @item(*) }เหล็กกล้า
+  </name>
+
+<name id="MaterialMail">
+    { #item @item(*) }โซ่ถัก
+  </name>
+
+<name id="MaterialRivet">
+    { #item @item(*) }หมุดเหล็ก
+  </name>
+
+<name id="MaterialFilament">
+    { #item @item(*) }ใยเวท
+  </name>
+
+<name id="MaterialSpike">
+    { #item @item(*) }หนามแหลม
+  </name>
+
+<name id="MaterialFiber">
+    { #item @item(*) }เส้นใย
+  </name>
+
+<name id="MaterialScale">
+    { #item @item(*) }เกล็ด
+  </name>
+
+<name id="MaterialWeb">
+    { #item @item(*) }ใยแมงมุม
+  </name>
+
+<name id="MaterialShadow">
+    { #item @item(*) }เงามืด
+  </name>
+
+<name id="MaterialDark">
+    { #item @item(*) }ทมิฬ
+  </name>
+
+<name id="MaterialDemon">
+    { #item @item(*) }ปีศาจ
+  </name>
+
+<name id="MaterialDruid">
+    { #item @item(*) }ดรูอิด
+  </name>
+
+<name id="MaterialClothing">
+    { #item @item(*) }ผ้า
+  </name>
+
+<name id="OrderOfTheLight">
+    ภาคีแห่งแสง
+  </name>
+
+<name id="ObsidianKnights">
+    อัศวินออบซิเดียน
+  </name>
+
+<name id="BloodaxeClan">
+    เผ่าขวานโลหิต
+  </name>
+
+<name id="CultOfDoom">
+    ลัทธิหายนะ
+  </name>
+
+<name id="UnholyPact">
+    พันธสัญญาอธรรม
+  </name>
+
+<name id="SteelEmpire">
+    จักรวรรดิเหล็กกล้า
+  </name>
+
+<name id="ExplorersGuild">
+    กิลด์นักสำรวจ
+  </name>
+
+<name id="MonsterHunters">
+    นักล่าอสูร
+  </name>
+
+<name id="DruidsOfMana">
+    ดรูอิดแห่งมานา
+  </name>
+
+<name id="Gang">
+    แก๊งของ @
+  </name>
+
+<name id="FactionLoreTribe">
+    ชนเผ่า @
+  </name>
+
+<name id="FactionLoreBrotherhood">
+    ภราดรภาพ @
+  </name>
+
+<name id="FactionLoreEmpire">
+    จักรวรรดิ @
+  </name>
+
+<name id="FactionLoreKingdom">
+    อาณาจักรแห่ง @
+  </name>
+
+<name id="FactionLoreClan">
+    ตระกูล @
+  </name>
+
+<name id="FactionLoreCult">
+    ลัทธิ @
+  </name>
+
+<name id="FactionLorePact">
+    พันธสัญญา @
+  </name>
+
+<name id="FactionLoreKnights">
+    อัศวิน @
+  </name>
+
+<name id="RestlessWarrior">
+    นักรบผู้ไม่หยุดพัก
+  </name>
+
+<name id="Trade Quarter" tags="n in the">
+    ย่านการค้า
+  </name>
+
+<name id="Crafting Quarter" tags="n in the">
+    ย่านช่างฝีมือ
+  </name>
+
+<name id="Class Quarter" tags="n in the">
+    ย่านนักผจญภัย
+  </name>
+
+<name id="Pet Quarter" tags="n in the">
+    ย่านสัตว์เลี้ยง
+  </name>
+
+<name id="Mountains" tags="p in the">
+    เทือกเขา {@ #named}
+  </name>
+
+<name id="Mountain" tags="on">
+    { ภูเขา @ #named | ภูเขา }
+  </name>
+
+<name id="Valley" tags="n in">
+    หุบเขา {@ #named}
+  </name>
+
+<name id="Forest" tags="m in">
+    ป่า {@ #named}
+  </name>
+
+<name id="Woodlands" tags="m in the p">
+    พงไพร {@ #named}
+  </name>
+
+<name id="Wood" tags="m in the">
+    ผืนป่า {@ #named}
+  </name>
+
+<name id="GiantForest" tags="m in the">
+    ป่ายักษ์ {แห่ง @ #named}
+  </name>
+
+<name id="SnowForest" tags="m in the">
+    ป่าหิมะ {@ #named}
+  </name>
+
+<name id="DarkForest" tags="m in the">
+    ป่าทมิฬ {แห่ง @ #named}
+  </name>
+
+<name id="DarkWoods" tags="in the p">
+    ป่ามืด @
+  </name>
+
+<name id="EnchantedForest" tags="m in the">
+    ป่าต้องมนตร์ {@ #named}
+  </name>
+
+<name id="Wetlands" tags="m in the">
+    พื้นที่ชุ่มน้ำ {@ #named}
+  </name>
+
+<name id="Glade" tags="m on the">
+    ลานป่า {@ #named}
+  </name>
+
+<name id="Airship" tags="on the">
+    เรือเหาะ {@ #named}
+  </name>
+
+<name id="Jungle" tags="in the">
+    ป่าดงดิบ {@ #named}
+  </name>
+
+<name id="Lake" tags="at the">
+    ทะเลสาบ {@ #named}
+  </name>
+
+<name id="LavaLake" tags="at the">
+    ทะเลสาบลาวา {@ #named}
+  </name>
+
+<name id="LavaFlow" tags="at the">
+    ธารลาวา {@ #named}
+  </name>
+
+<name id="PlaguePool" tags="at the">
+    บ่อโรคระบาด {@ #named}
+  </name>
+
+<name id="PlagueStream" tags="at the">
+    ลำธารโรคระบาด {@ #named}
+  </name>
+
+<name id="River" tags="m at the">
+    แม่น้ำ {@ #named}
+  </name>
+
+<name id="Road" tags="on the">
+    ถนน {@ #named}
+  </name>
+
+<name id="Ruins" tags="p in the">
+    ซากปรักหักพัง {แห่ง @ #named}
+  </name>
+
+<name id="Graveyard" tags="n at the">
+    สุสาน {@ #named}
+  </name>
+
+<name id="AncientRuins" tags="p in the">
+    ซากปรักหักพังโบราณ {แห่ง @ #named}
+  </name>
+
+<name id="AncientRuins" tags="p in the">
+    ซากปรักหักพังโบราณ {แห่ง @ #named}
+  </name>
+
+<name id="CircleOfPower" tags="at the">
+    วงเวทแห่งพลัง
+  </name>
+
+<name id="JungleRuins" tags="p in the">
+    ซากปรักหักพังโบราณ {แห่ง @ #named}
+  </name>
+
+<name id="ForgottenRuins" tags="p in the">
+    ซากปรักหักพังที่ถูกลืม {แห่ง @ #named}
+  </name>
+
+<name id="DarkSanctuary" tags="p in the">
+    วิหารมืด {แห่ง @ #named}
+  </name>
+
+<name id="Cemetery" tags="n at">
+    ป่าช้า {@ #named}
+  </name>
+
+<name id="Barrow" tags="in the">
+    เนินสุสาน {@ #named}
+  </name>
+
+<name id="Thicket" tags="in the">
+    พุ่มไม้ทึบ {@ #named}
+  </name>
+
+<name id="Mine" tags="in the">
+    เหมือง {@ #named}
+  </name>
+
+<name id="BloodaxeBase" tags="p in the">
+    ฐานทัพขวานโลหิต {แห่ง @ #named}
+  </name>
+
+<name id="Canyon" tags="in the">
+    หุบผา {@ #named}
+  </name>
+
+<name id="Gorge" tags="in the">
+    ช่องเขา {@ #named}
+  </name>
+
+<name id="Rock" tags="m on the">
+    โขดหิน {@ #named }
+  </name>
+
+<name id="Rocks" tags="m at the p">
+    หมู่โขดหิน {@ #named}
+  </name>
+
+<name id="ManaPumpZone" tags="n at the">
+    เครื่องสูบมานา {@ #named}
+  </name>
+
+<name id="ManaGeneratorZone" tags="n at the">
+    เครื่องกำเนิดมานา {@ #named}
+  </name>
+
+<name id="Village" tags="n in">
+    หมู่บ้าน {@ #named}
+  </name>
+
+<name id="House" tags="m in">
+    บ้านของ {@ #named}
+  </name>
+
+<name id="OldHut" tags="m in the">
+    กระท่อมเก่า
+  </name>
+
+<name id="Inn" tags="n in an the">
+    โรงเตี๊ยม {@ #named}
+  </name>
+
+<name id="ItemShop" tags="n in an the">
+    ร้านขายไอเทม
+  </name>
+
+<name id="WeaponShop" tags="n in the">
+    ร้านอาวุธ
+  </name>
+
+<name id="ArmorShop" tags="n in an the">
+    ร้านชุดเกราะ
+  </name>
+
+<name id="IdentifiersShop" tags="n in an the">
+    ร้านตรวจสอบไอเทม
+  </name>
+
+<name id="CarpentersShop" tags="n in the">
+    ร้านช่างไม้
+  </name>
+
+<name id="TailorsShop" tags="n in the">
+    ร้านช่างตัดเสื้อ
+  </name>
+
+<name id="Smithy" tags="n in the">
+    โรงตีเหล็ก
+  </name>
+
+<name id="ShrineOfLife" tags="n at the">
+    ศาลเจ้าแห่งชีวิต
+  </name>
+
+<name id="MenhirOfPower" tags="n at the">
+    เสาหินแห่งพลัง
+  </name>
+
+<name id="Menhir" tags="n at the">
+    เสาหิน {@ #named}
+  </name>
+
+<name id="ManaWell" tags="n at the">
+    บ่อมานา
+  </name>
+
+<name id="ShrineOfFinesse" tags="n at the">
+    ศาลเจ้าแห่งความประณีต
+  </name>
+
+<name id="Farm" tags="m in">
+    ฟาร์มของ {@ #named}
+  </name>
+
+<name id="Village" tags="n in">
+    หมู่บ้าน {@ #named}
+  </name>
+
+<name id="Hut" tags="m in">
+    กระท่อมของ {@ #named}
+  </name>
+
+<name id="Bridge" tags="n on the">
+    สะพาน {@ #named}
+  </name>
+
+<name id="Crossroads" tags="n on the p">
+    ทางแยก {@ #named}
+  </name>
+
+<name id="Crypt" tags="m in the">
+    ห้องใต้ดินสุสาน {@ #named}
+  </name>
+
+<name id="Tomb" tags="m in the">
+    หลุมศพ {แห่ง @ #named}
+  </name>
+
+<name id="Shrine" tags="m at the">
+    ศาลเจ้า {แห่ง @ #named}
+  </name>
+
+<name id="Chapel" tags="m in the">
+    โบสถ์น้อย {@ #named}
+  </name>
+
+<name id="Vault" tags="m in the">
+    ห้องนิรภัย {@ #named}
+  </name>
+
+<name id="Altar" tags="m an at the">
+    { แท่นบูชา #plural | แท่นบูชา } {แห่ง @ #named}
+  </name>
+
+<name id="Sanctuary" tags="m at the">
+    { วิหารศักดิ์สิทธิ์ #plural | วิหารศักดิ์สิทธิ์ } {@ #named}
+  </name>
+
+<name id="Ship" tags="m on the">
+    เรือ {@ #named}
+  </name>
+
+<name id="Mine" tags="m in the">
+    เหมือง {@ #named}
+  </name>
+
+<name id="Tree" tags="m at the">
+    { ต้นไม้มานา #plural | ต้นไม้มานา }
+  </name>
+
+<name id="Peak" tags="m on">
+    ยอดเขา {@ #named}
+  </name>
+
+<name id="Island" tags="n an on">
+    เกาะ {@ #named}
+  </name>
+
+<name id="Pyramid" tags="n on">
+    พีระมิด {@ #named}
+  </name>
+
+<name id="Temple" tags="n in the">
+    วิหาร {แห่ง @ #named}
+  </name>
+
+<name id="Arena" tags="n on">
+    ลานประลอง {@ #named}
+  </name>
+
+<name id="Vault" tags="n in the">
+    ห้องนิรภัย {แห่ง @ #named}
+  </name>
+
+<name id="Reef" tags="n on">
+    แนวปะการัง {@ #named}
+  </name>
+
+<name id="Crater" tags="n in the">
+    ปล่องภูเขาไฟ {@ #named}
+  </name>
+
+<name id="Volcano" tags="n at the">
+    ภูเขาไฟ {@ #named}
+  </name>
+
+<name id="Cave" tags="n in the">
+    ถ้ำ {@ #named}
+  </name>
+
+<name id="Grotto" tags="n in the">
+    ถ้ำน้ำ {@ #named}
+  </name>
+
+<name id="Sewers" tags="p in the">
+    ท่อระบายน้ำ {@ #named}
+  </name>
+
+<name id="Mines" tags="p in the">
+    เหมืองแห่ง {@ #named}
+  </name>
+
+<name id="Foundry" tags="n in the">
+    โรงหลอม {@ #named}
+  </name>
+
+<name id="Portal" tags="n the">
+    ประตูมิติ {แห่ง @ #named}
+  </name>
+
+<name id="Fortress" tags="n in">
+    ป้อมปราการ {@ #named}
+  </name>
+
+<name id="Castle" tags="n in">
+    ปราสาท {@ #named}
+  </name>
+
+<name id="Catacombs" tags="p in the">
+    สุสานใต้ดิน {แห่ง @ #named}
+  </name>
+
+<name id="Palace" tags="m in">
+    พระราชวัง {@ #named}
+  </name>
+
+<name id="Temple" tags="m in the">
+    วิหาร {แห่ง @ #named}
+  </name>
+
+<name id="Pyramid" tags="f in the">
+    พีระมิด {@ #named}
+  </name>
+
+<name id="Fort" tags="n in">
+    ป้อม {@ #named}
+  </name>
+
+<name id="Citadel" tags="n in the">
+    ป้อมปราสาท {@ #named}
+  </name>
+
+<name id="Stronghold" tags="n in the">
+    ฐานที่มั่น {@ #named}
+  </name>
+
+<name id="Tower" tags="n in">
+    หอคอยของ {@ #named}
+  </name>
+
+<name id="Bastion" tags="n in the">
+    ป้อมปราการ {แห่ง @ #named}
+  </name>
+
+<name id="Outpost" tags="n at the">
+    ด่านหน้า {@ #named}
+  </name>
+
+<name id="Grove" tags="n in the">
+    ดงไม้ {@ #named}
+  </name>
+
+<name id="Arena" tags="n in the">
+    ลานประลอง {@ #named}
+  </name>
+
+<name id="Camp" tags="n in the">
+    ค่าย
+  </name>
+
+<name id="BanditCamp" tags="n in the">
+    ค่ายโจร
+  </name>
+
+<name id="BreedingGround" tags="n on the">
+    แหล่งเพาะพันธุ์
+  </name>
+
+<name id="NPCCamp" tags="n in">
+    ค่ายของ {@ #named}
+  </name>
+
+<name id="Spire" tags="m on the">
+    ยอดแหลม {แห่ง @ #named}
+  </name>
+
+<name id="Riverside" tags="n at the">
+    ริมแม่น้ำ {@ #named}
+  </name>
+
+<name id="Plains" tags="n p the">
+    ที่ราบ {@ #named}
+  </name>
+
+<name id="Heights" tags="n p on the">
+    ที่ราบสูง {@ #named}
+  </name>
+
+<name id="Hills" tags="n p the">
+    เนินเขา {@ #named}
+  </name>
+
+<name id="Hill" tags="n on the">
+    เนินเขา {@ #named}
+  </name>
+
+<name id="Lands" tags="n p in the">
+    ดินแดน {แห่ง @ #named}
+  </name>
+
+<name id="Snowlands" tags="n p in the">
+    ดินแดนหิมะ {@ #named}
+  </name>
+
+<name id="Firelands" tags="n p in the">
+    ดินแดนอัคคี {แห่ง @ #named}
+  </name>
+
+<name id="Deadlands" tags="n p in the">
+    ดินแดนมรณะ {แห่ง @ #named}
+  </name>
+
+<name id="Ocean" tags="n in the">
+    มหาสมุทร {@ #named}
+  </name>
+
+<name id="SpiritWorld" tags="n in the">
+    โลกวิญญาณ
+  </name>
+
+<name id="City" tags="n in">
+    นคร {@ #named}
+  </name>
+
+<name id="Wilderness" tags="n in the">
+    ดินแดนรกร้าง {@ #named}
+  </name>
+
+<name id="Reef" tags="n in the">
+    แนวปะการัง {@ #named}
+  </name>
+
+<name id="Plateau" tags="on the">
+    ที่ราบสูง {@ #named}
+  </name>
+
+<name id="Shallows" tags="n in the">
+    น่านน้ำตื้น {@ #named}
+  </name>
+
+<name id="Waters" tags="n in the">
+    น่านน้ำ {@ #named}
+  </name>
+
+<name id="Beach" tags="n on the">
+    ชายหาด {@ #named}
+  </name>
+
+<name id="Plain" tags="n on the">
+    ทุ่งราบ {@ #named}
+  </name>
+
+<name id="Crater" tags="n in the">
+    หลุมอุกกาบาต {@ #named}
+  </name>
+
+<name id="Savannah" tags="n in the">
+    ทุ่งหญ้าสะวันนา {@ #named}
+  </name>
+
+<name id="Desert" tags="n in the">
+    ทะเลทราย {@ #named}
+  </name>
+
+<name id="Wasteland" tags="n in the">
+    แดนรกร้าง {@ #named}
+  </name>
+
+<!--Rarity 0-->
+
+<name id="item:shabby">
+    {#the }@materialitem(*,item) ซอมซ่อ
+  </name>
+
+<name id="item:plain">
+    {#the }@materialitem(*,item) เรียบง่าย
+  </name>
+
+<name id="item:battered">
+    {#the }@materialitem(*,item) บุบสลาย
+  </name>
+
+<name id="item:artless">
+    {#the }@materialitem(*,item) หยาบ
+  </name>
+
+<name id="item:unwieldy">
+    {#the }@materialitem(*,item) เทอะทะ
+  </name>
+
+<name id="item:used">
+    {#the }@materialitem(*,item) ผ่านการใช้งาน
+  </name>
+
+<name id="item:dusty">
+    {#the }@materialitem(*,item) จับฝุ่น
+  </name>
+
+<name id="item:scratched">
+    {#the }@materialitem(*,item) มีรอยขีดข่วน
+  </name>
+
+<name id="item:worn">
+    {#the }@materialitem(*,item) สึกหรอ
+  </name>
+
+<name id="item:common">
+    {#the }@materialitem(*,item) ธรรมดา
+  </name>
+
+<!--Rarity 1-->
+
+<name id="item:adjusted" tags="an">
+    {#the }@materialitem(*,item) ปรับแต่งแล้ว
+  </name>
+
+<name id="item:balanced">
+    {#the }@materialitem(*,item) สมดุล
+  </name>
+
+<name id="item:battletested">
+    {#the }@materialitem(*,item) ผ่านศึก
+  </name>
+
+<name id="item:good">
+    {#the }@materialitem(*,item) คุณภาพดี
+  </name>
+
+<name id="item:handmade">
+    {#the }@materialitem(*,item) ทำมือ
+  </name>
+
+<name id="item:fair">
+    {#the }@materialitem(*,item) พอใช้
+  </name>
+
+<name id="item:neat">
+    {#the }@materialitem(*,item) ประณีต
+  </name>
+
+<name id="item:clean">
+    {#the }@materialitem(*,item) สะอาดสะอ้าน
+  </name>
+
+<name id="item:undamaged" tags="an">
+    {#the }@materialitem(*,item) ไร้ตำหนิ
+  </name>
+
+<name id="item:flawless">
+    {#the }@materialitem(*,item) ไร้ที่ติ
+  </name>
+
+<!--Rarity 2-->
+
+<name id="item:exceptional" tags="an">
+    {#the }@materialitem(*,item) ชั้นเลิศ
+  </name>
+
+<name id="item:polished">
+    {#the }@materialitem(*,item) ขัดเงา
+  </name>
+
+<name id="item:extraordinary" tags="an">
+    {#the }@materialitem(*,item) วิเศษ
+  </name>
+
+<name id="item:exquisite" tags="an">
+    {#the }@materialitem(*,item) วิจิตรบรรจง
+  </name>
+
+<name id="item:superb">
+    {#the }@materialitem(*,item) ยอดเยี่ยม
+  </name>
+
+<name id="item:unique">
+    {#the }@materialitem(*,item) หนึ่งเดียว
+  </name>
+
+<name id="item:handsome">
+    {#the }@materialitem(*,item) สง่างาม
+  </name>
+
+<name id="item:grand">
+    {#the }@materialitem(*,item) ยิ่งใหญ่
+  </name>
+
+<name id="item:magic">
+    {#the }@materialitem(*,item) เวทมนตร์
+  </name>
+
+<name id="item:decorated">
+    {#the }@materialitem(*,item) ประดับวิจิตร
+  </name>
+
+<!--Rarity 3-->
+
+<name id="item:exceptional2">
+    @materialitem(*,item) ชั้นเลิศ ของ @name
+  </name>
+
+<name id="item:polished2">
+    {#the }@materialitem(*,item) ขัดเงา แห่ง @name
+  </name>
+
+<name id="item:extraordinary2">
+    {#the }@materialitem(*,item) วิเศษ แห่ง @name
+  </name>
+
+<name id="item:exquisite2">
+    {#the }@materialitem(*,item) วิจิตรบรรจง แห่ง @name
+  </name>
+
+<name id="item:superb2">
+    @materialitem(*,item) ยอดเยี่ยม ของ @name
+  </name>
+
+<name id="item:unique2">
+    {#the }@materialitem(*,item) หนึ่งเดียว แห่ง @name
+  </name>
+
+<name id="item:handsome2">
+    @materialitem(*,item) สง่างาม ของ @name
+  </name>
+
+<name id="item:grand2">
+    {#the }@materialitem(*,item) ยิ่งใหญ่ แห่ง @name
+  </name>
+
+<name id="item:magic2">
+    {#the }@materialitem(*,item) เวทมนตร์ แห่ง @name
+  </name>
+
+<name id="item:decorated2">
+    {#the }@materialitem(*,item) ประดับวิจิตร แห่ง @name
+  </name>
+
+<!--Rarity 4-->
+
+<name id="item:brilliant">
+    @materialitem(*,item) เจิดจรัส ของ @name
+  </name>
+
+<name id="item:shining">
+    {#the }@materialitem(*,item) เปล่งประกาย แห่ง @name
+  </name>
+
+<name id="item:magnificent">
+    {#the }@materialitem(*,item) ตระการตา แห่ง @name
+  </name>
+
+<name id="item:sublime">
+    {#the }@materialitem(*,item) อันสูงส่ง แห่ง @name
+  </name>

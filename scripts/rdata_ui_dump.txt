@@ -1,0 +1,375 @@
+﻿0x42E748	You were invited by 
+0x42EBB8	Normal Attack
+0x42EBD8	Special Attack
+0x42EBF8	Move Forward
+0x42EC18	Move Backward
+0x42EC38	Move Left
+0x42EC50	Move Right
+0x42EC68	Jump
+0x42EC78	Dodge
+0x42EC88	Use/Interact
+0x42ECA8	Lamp
+0x42ECB8	Ultimate Skill
+0x42ECD8	Class Skill
+0x42ECF0	Walk
+0x42ED00	Call Pet
+0x42ED18	World Map
+0x42ED30	Use Quick Item
+0x42ED50	Ring Menu
+0x42ED68	Inventory
+0x42ED80	Multiplayer Menu
+0x42EDA8	Crafting Menu
+0x42EDC8	System Menu
+0x42EDE0	Zoom In
+0x42EDF0	Zoom Out
+0x42EE08	Unknown 
+0x42F648	Left Control
+0x42F698	Left Shift
+0x42F6D8	Right Shift
+0x42F708	Left Alt
+0x42F730	Caps Lock
+0x42F798	Num Lock
+0x42F7B0	Scroll Lock
+0x42F8E8	Numpad .
+0x42F950	No Convert
+0x42F990	Previous Track
+0x42FA00	Next Track
+0x42FA18	Numpad Enter
+0x42FA38	Right Control
+0x42FA98	Media Stop
+0x42FAE0	Web Home
+0x42FB38	Right Alt
+0x42FB70	Up Arrow
+0x42FB88	Page Up
+0x42FB98	Left Arrow
+0x42FBB0	Right Arrow
+0x42FBD0	Down Arrow
+0x42FBE8	Page Down
+0x42FC20	Windows Left
+0x42FC40	Windows Right
+0x42FC60	App Menu
+0x42FC78	System Power
+0x42FC98	System Sleep
+0x42FCB8	System Wake
+0x42FCD0	Web Search
+0x42FCE8	Web Favorites
+0x42FD08	Web Refresh
+0x42FD20	Web Stop
+0x42FD38	Web Forward
+0x42FD50	Web Back
+0x42FD68	My Computer
+0x42FD90	Media Select
+0x430000	Mouse 
+0x434F00	Arrival in 
+0x435178	You gain 
+0x4351B8	You reached level 
+0x435A60	Pick up
+0x435E10	LV 
+0x435E18	Possessed 
+0x435E40	Increases hang gliding speed.
+0x435E80	You can climb faster.
+0x435EB0	Increases sailing speed.
+0x435EE8	Increases swimming speed.
+0x435F20	You consume less stamina when diving.
+0x435F70	Increases riding speed.
+0x435FA0	Increases the radius of your lamp.
+0x435FE8	RANK 
+0x435FF8	Warrior 
+0x436010	Ranger 
+0x436020	Mage 
+0x436030	Rogue 
+0x436368	You receive 
+0x4364F0	Spinning Wheel
+0x436540	Customization Bench
+0x43F8E0	Back
+0x43F8F0	Select
+0x43F900	Delete Character
+0x43F928	Create Character
+0x43F950	gold
+0x43F960	100
+0x43F968	contextitem
+0x43F980	Delete World
+0x43F9A0	Name
+0x43F9B0	worldName
+0x43F9C8	Seed (must be a number)
+0x43F9F8	worldSeed
+0x43FA10	Create World
+0x43FA30	charactername
+0x43FA50	Multiplayer Worlds...
+0x43FA80	recentlands
+0x43FA98	land
+0x43FAA8	playername
+0x43FAC0	LV 1
+0x43FAD0	levelinfo
+0x43FAE8	xpbar
+0x43FAF8	hpbar
+0x43FB08	mpbar
+0x43FB18	chargebar
+0x43FB30	experiencebar
+0x43FB50	castbar
+0x43FB60	staminabar
+0x43FB78	quickbutton
+0x43FB90	cooldown
+0x43FBA8	disabled
+0x43FBC0	sprite
+0x43FBD0	missiontag-white
+0x43FBF8	speech-end
+0x43FC10	speech-next
+0x43FC28	crosshair
+0x43FC40	zoomcrosshair
+0x43FC60	lockedtarget
+0x43FC80	highlightedtarget
+0x43FCA8	selector
+0x43FCC0	wideitembox
+0x43FCD8	tab
+0x43FCE0	equipment
+0x43FCF8	background
+0x43FD10	questitems
+0x43FD28	consumables
+0x43FD40	ingredients
+0x43FD58	pets
+0x43FD68	artifacts
+0x43FD80	itemselector
+0x43FDA0	craftbar
+0x43FDB8	craftbutton
+0x43FDD0	itemshadow
+0x43FDE8	vendor-buy
+0x43FE00	vendor-undo
+0x43FE18	equipmentboxleft
+0x43FE40	equipmentboxright
+0x43FE72	Weapon
+0x43FE8C	Weapon
+0x43FEA0	Left Ring
+0x43FEB8	Right Ring
+0x43FED0	Neck
+0x43FEE0	Shoulder
+0x43FEF8	Chest
+0x43FF08	Hands
+0x43FF18	Feet
+0x43FF28	preview
+0x43FF38	menubutton
+0x43FF50	crafting-menu
+0x43FF70	inventory-menu
+0x43FF90	worldmap-menu
+0x43FFB0	system-menu
+0x43FFC8	multiplayer-menu
+0x43FFF0	help-menu
+0x440008	rightarrow
+0x440020	itemframe
+0x440038	cursor.plx
+0x440056	_Create
+0x440070	COORDS 
+0x440080	  
+0x440088	TIME 
+0x440098	  TEMP -
+0x4400B0	  HUM -
+0x4400C8	  TEMP 
+0x4400D8	  HUM 
+0x4400E8	  ZOOM 1:
+0x440100	Stealth
+0x440110	Assassinate
+0x440128	Block Power
+0x440140	frame
+0x440150	left
+0x440160	right
+0x440170	     
+0x440180	 HIT
+0x440190	 HITS
+0x4401A0	hit
+0x4401A8	icon
+0x4401B8	craft-warrior-weapons
+0x4401E8	craft-warrior-armor
+0x440210	craft-ranger-weapons
+0x440240	craft-ranger-armor
+0x440268	craft-rogue-weapons
+0x440290	craft-rogue-armor
+0x4402B8	craft-mage-weapons
+0x4402E0	craft-mage-armor
+0x443980	Cube World Splash
+0x443AA0	Cube World
+0x44C420	tag 
+0x44CB28	Glyph of 
+0x4629C8	out of memory
+0x462A00	library routine called out of sequence
+0x46BD30	Requires water
+0x46BD50	Requires Spinning Wheel
+0x46BD80	Requires Loom
+0x46BDA0	Requires Furnace
+0x46BDC8	Requires Anvil
+0x46BDE8	Requires Saw
+0x46BE08	Requires Workbench
+0x46BE30	Requires Campfire
+0x46C050	New character
+0x46C648	Face 
+0x46C668	Haircut 
+0x46C690	Hair color
+0x46C930	LEVEL 
+0x46C940	Weapon Level
+0x46C960	Armor Level
+0x46C990	HIT POINTS
+0x46C9A8	SPELL POWER 
+0x46C9C8	ATTACK POWER 
+0x46C9E8	ARMOR
+0x46C9F8	RESISTANCE
+0x46CA10	CRITICAL
+0x46CA28	HASTE
+0x46CA38	REGENERATION
+0x46CA58	MANA GENERATION
+0x46CA78	Hang Gliding Speed
+0x46CAA0	Climbing Speed
+0x46CAC0	Sailing Speed
+0x46CAE0	Swimming Speed
+0x46CB00	Diving Skill
+0x46CB20	Riding Speed
+0x46CB40	Light Radius
+0x46CB60	 stam/s
+0x46CC02	P@
+0x46CC2A	P0
+0x46CC52	PH
+0x46CDD8	Defaults
+0x46CDEC	OK
+0x46CDF8	Press a key
+0x46CE72	P 
+0x46D020	Identification
+0x46D06A	P 
+0x46D092	P0
+0x46D218	[25 STAMINA]
+0x46D238	HOLD 
+0x46D248	[ALL MP]
+0x46D260	[CHARGE]
+0x46D278	Hold 
+0x46D288	[STAMINA]
+0x46D2A0	Move + 
+0x46D2B0	Tap 
+0x46D2C0	[100 STAMINA]
+0x46D2E0	[100 MANA]
+0x46D2F8	[50 STAMINA]
+0x46D318	Call/Ride Pet
+0x46D382	P@
+0x46D3AA	PX
+0x46D3D2	PH
+0x46D558	Leave
+0x46D568	Friends
+0x46D578	 (host)
+0x46D588	 (joined)
+0x46D5A0	 (invited)
+0x46D5B8	uninvite
+0x46D5D0	invite
+0x46D5E0	leave
+0x46D5F0	join
+0x46D672	P@
+0x46D6C2	P@
+0x46D6EA	PH
+0x46D712	PH
+0x46D73A	P 
+0x46D762	P 
+0x46D8E8	Equipment
+0x46D900	Items
+0x46D910	Ingredients
+0x46D928	Pets
+0x46D938	Specials
+0x46D950	Artifacts
+0x46D968	Crafting: 
+0x46D980	Weapons
+0x46D990	Armor
+0x46D9A0	Amulets
+0x46D9B0	Cooking
+0x46D9C0	Alchemy
+0x46D9D0	Repair
+0x46D9E0	Formulas
+0x46D9F8	Vendor
+0x46DA08	[E] 
+0x46DA14	 (
+0x46DA62	P 
+0x46DAB2	P 
+0x46DADA	P 
+0x46DB02	P0
+0x46DB2A	P0
+0x46DB52	P0
+0x46DB7A	P 
+0x46DBA2	P 
+0x46DBCA	P 
+0x46DBF2	P 
+0x46DD78	NEW
+0x46DDD2	P@
+0x46DE22	PH
+0x46DFA8	Apply
+0x46DFB8	Windowed
+0x46DFD0	Fullscreen
+0x46DFE8	Mode
+0x46DFF8	Resolution
+0x46E010	 Hz
+0x46E018	Refresh Rate
+0x46E038	OFF
+0x46E040	ON
+0x46E048	VSync
+0x46E058	Render Distance
+0x46E078	FULL
+0x46E088	REDUCED
+0x46E098	CPU Usage
+0x46E0B0	Sound FX Volume
+0x46E0D0	Music Volume
+0x46E0F0	Loop Music
+0x46E108	Camera Speed
+0x46E128	Camera Smoothness
+0x46E14E	sInvert Y Axis
+0x46E178	FPS Limit
+0x46E190	Language
+0x46E1C8	Rarity
+0x46E272	P(
+0x46E29A	P 
+0x46E2C2	Pp
+0x46E2EA	PX
+0x46E312	PX
+0x46E33A	P0
+0x46E362	Ph
+0x46E4E8	star1
+0x46E4F8	star2
+0x46E508	star3
+0x46E518	star4
+0x46E528	Currently equipped:
+0x46E550	description:SpecializationBerserker
+0x46E5A0	description:SpecializationGuardian
+0x46E5F0	description:SpecializationScout
+0x46E630	description:SpecializationSniper
+0x46E678	description:SpecializationFire
+0x46E6C0	description:SpecializationWater
+0x46E700	description:SpecializationAssassin
+0x46E750	description:SpecializationNinja
+0x46E790	description:
+0x46E7B0	skill:level
+0x46E7C8	details:
+0x46E7E0	Lore 
+0x46E7F0	Flight point
+0x46E810	Distance: 
+0x46E828	Flight time: 
+0x46E848	 gold
+0x46E858	Purchase for: 
+0x46E878	Cost: 
+0x46E8D2	P 
+0x46EA7A	P 
+0x46EAA2	PH
+0x46EC4A	P 
+0x46EDF2	P 
+0x46EE1A	P0
+0x46EFA0	Start Game
+0x46EFB8	Continue
+0x46EFD0	Options
+0x46EFE0	Exit
+0x46EFF0	Copyright (c) 2019 Picroma e.K.
+0x46F052	P 
+0x46F07A	P0
+0x46F0A2	PH
+0x46F228	Controls
+0x46F240	Start Menu
+0x46F258	Exit Game
+0x46F2A2	P 
+0x46F2CA	PP
+0x46F450	Weapon Customization
+0x46F480	Upgrades 
+0x46F4B2	P 
+0x46F4DA	PH
+0x46F660	New world
+0x46F688	Explored: 
+0x46F6A0	Seed: 
+0x46F7EA	P0

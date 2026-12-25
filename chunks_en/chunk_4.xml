@@ -1,0 +1,1025 @@
+<speech id="sign-southwest">
+    *zone: @distance km southwest
+  </speech>
+
+<speech id="hello">
+    { Hello | Oh, hello | Hello there | Good day | Greetings | Hey | Hi } {!|.|...}
+  </speech>
+
+<speech id="my_name_is">
+    { I'm | I am | My name is | You can call me } *mob_name {.|!}
+  </speech>
+
+<speech id="nice_to_meet_you">
+    { [ It's ] nice to meet you! | [ It's ] good to see you! | How are you [doing] [today]? | How is it going? }
+  </speech>
+
+<speech id="its_hot">
+    It's { really | very | so | } hot { today | here }!
+  </speech>
+
+<speech id="its_warm">
+    It's [really] warm { today | here }!
+  </speech>
+
+<speech id="its_pleasant">
+    The weather is [really] pleasant today!
+  </speech>
+
+<speech id="its_cold">
+    It's { really | very | so | } cold  { today | here }!
+  </speech>
+
+<speech id="welcome_to_location">
+    Welcome to *the_zone {!|.}
+  </speech>
+
+<speech id="how_do_you_like_our_zone">
+    { { How do you | Do you } like our @zone()? | I hope you like our  @zone()!}
+  </speech>
+
+<speech id="im_in_this_zone_to_do_tasks">
+    I'm { *in_the_zone | here | visiting *the_zone } to
+    { buy { glass flasks $stress} #glassflasks
+    | buy {sugar cubes $stress} #sugarcubes
+    | buy {bombs $stress} #bombs
+    | buy {pet food $stress} #petfood
+    | book an {eagle flight $stress} #flight
+    | rest in an {inn $stress} #inn
+    | buy a [new] {weapon $stress} #buyweapon
+    | craft a [new] {weapon $stress} #craftweapon
+    | buy a [new] piece of {armor $stress} #buyarmor
+    | craft a [new] piece of {armor $stress} #craftarmor
+    | identify {leftovers $stress} #identify
+    | change my {specialization $stress} #specialization
+    | talk to the {villagers $stress} #villagers
+    | meet my {friends $stress} #friends
+    | sell my {loot $stress} #sell
+    } {!|.}
+  </speech>
+
+<speech id="so_you_are_a_warrior">
+    { { So | I guess | It seems } you are a { warrior $stress } {.|!|...} | Are you a { warrior $stress }?}
+  </speech>
+
+<speech id="so_you_are_a_mage">
+    { { So | I guess | It seems } you are a { mage $stress } {.|!|...} | Are you a { mage $stress }?}
+  </speech>
+
+<speech id="so_you_are_a_rogue">
+    { { So | I guess | It seems } you are a { rogue $stress } {.|!|...} | Are you a { rogue $stress }?}
+  </speech>
+
+<speech id="so_you_are_a_ranger">
+    { { So | I guess | It seems } you are a { ranger $stress } {.|!|...} | Are you a { ranger $stress }?}
+  </speech>
+
+<speech id="warriors_are_the_strongest">
+    { I think | In my [humble] opinion, | Obviously, | } { warriors $stress } are the { strongest | most powerful | best | only true } [class]!
+  </speech>
+
+<speech id="mages_are_the_strongest">
+    { I think | In my [humble] opinion, | Obviously, | } { mages $stress } are the { strongest | most powerful | best | only true } [class]!
+  </speech>
+
+<speech id="rogues_are_the_strongest">
+    { I think | In my [humble] opinion, | Obviously, | } { rogues $stress } are the { strongest | most powerful | best | only true } [class]!
+  </speech>
+
+<speech id="rangers_are_the_strongest">
+    { I think | In my [humble] opinion, | Obviously, | } { rangers $stress } are the { strongest | most powerful | best | only true } [class]!
+  </speech>
+
+<speech id="i_want_to_be_the_best_warrior">
+    { I want to be | My aim is to be | One day I will be | Soon I will be } the { strongest | most powerful | best | mightiest } { warrior $stress } {ever | in the world | in history | }!
+  </speech>
+
+<speech id="i_want_to_be_the_best_mage">
+    { I want to be | My aim is to be | One day I will be | Soon I will be } the { strongest | most powerful | best | mightiest } { mage $stress } {ever | in the world | in history | }!
+  </speech>
+
+<speech id="i_want_to_be_the_best_rogue">
+    { I want to be | My aim is to be | One day I will be | Soon I will be } the { strongest | most powerful | best | mightiest } { rogue $stress } {ever | in the world | in history | }!
+  </speech>
+
+<speech id="i_want_to_be_the_best_ranger">
+    { I want to be | My aim is to be | One day I will be | Soon I will be } the { strongest | most powerful | best | mightiest } { ranger $stress } {ever | in the world | in history | }!
+  </speech>
+
+<speech id="im_looking_for_an_artifact">
+    I'm { looking for | on a quest to find | on a mission to find | searching | in search of } { an old | an ancient | a magic | a mighty | a valuable | an invaluable | a powerful | a mysterious } { *realm_adjective { artifact $realm } | { artifact $realm } from *the_named_realm } {.|!|...}
+  </speech>
+
+<speech id="i_wonder_where_it_could_be">
+    { I wonder where {#item_p they | it } { could be | can be found | { #item_p are | is } hidden } {.|...} | Do you know where {#item_p they | it } { could be | can be found | { #item_p are | is } hidden }? }
+  </speech>
+
+<speech id="you_found_the_artifact">
+    { Huh? | Really? | Wow! | What? | Woah! | For real? } You found *item_it [already] {?|!}
+  </speech>
+
+<speech id="are_you_looking_for_it">
+    Are you { searching | looking } for *item_it?
+  </speech>
+
+<speech id="i_wonder_if_it_really_exists">
+    I wonder if { *item_it really { #item_p exist | exists } | the { stories | myths | legends | tales } are true } {!|.|...}
+  </speech>
+
+<speech id="it_is_called">
+    { #item_p They are | it is } { called | known as } the *item!
+  </speech>
+
+<speech id="goid_choice">
+    { Nice | Good } choice!
+  </speech>
+
+<speech id="history_time">
+    { { [It's] history time! $shake } | { Let me | I'd like to } tell you something about the history of *the_land!  | Let's talk about the history of *the_land! }
+  </speech>
+
+<speech id="did_you_meet_any_residents">
+    { Did you { meet | run into | see } { any { *residents | *resident } | { anyone | someone } from *the_named_realm} yet?
+    | Did you already { meet | run into | see } { any { *residents | *resident } | { anyone | someone } from *the_named_realm}?
+    }
+  </speech>
+
+<speech id="did_you_meet_any">
+    Did you [already] { meet | run into | see } any?
+  </speech>
+
+<speech id="their_ruler_is_famous">
+    { Their *ruler [, *mob_name, ] | they are ruled by *a_ruler [called *mob_name] who } is {quite|very|really|rather|} { famous | well-known } {!|.}
+  </speech>
+
+<speech id="their_ruler_was_famous">
+    { Their *ruler [, *mob_name, ] | they were ruled by *a_ruler [called *mob_name] who } was {quite|very|really|rather|} { famous | well-known } {!|.}
+  </speech>
+
+<speech id="many_years_ago_the_land_was_full_of_residents">
+   { Many years ago | Long ago | Decades ago | Centuries ago | A long time ago }, { *the_land { #land_p were | was} { inhabited | populated } by *residents | there were { a lot of | many } *residents *in_the_land | *residents were common *in_the_land }.
+  </speech>
+
+<speech id="there_are_still_some_residents_in_the_land">
+    { There are [still] some *residents *in_the_land | *residents are [still] common *in_the_land | *residents can [still] be { met | found } *in_the_land }.
+  </speech>
+
+<speech id="there_is_a_perished_civilization">
+    { There is | there are { legends | stories | tales | myths } about | { legends | stories | tales | myths } are told about } a perished civilization { called | : } *the_named_realm {.|...}
+  </speech>
+
+<speech id="have_you_heard_about_the_realm">
+    { Have you heard about | Do you know } *the_named_realm?
+  </speech>
+
+<speech id="its_a_nation_of_creatures">
+    It's a nation of *mobs.
+  </speech>
+
+<speech id="the_residents_are_a_realm_of_creatures">
+    The *residents are *a_realm of *mobs.
+  </speech>
+
+<speech id="you_can_find_realm_ruins_everywhere">
+    { You can { find | discover } | There are }  *realm_adjective { ruins | buildings | structures | sanctuaries | remnants | relics } { everywhere | in many places | all over [the place] | anywhere | all about }.
+  </speech>
+
+<speech id="you_can_still_find_realm_ruins_everywhere">
+    { You can still { find | discover } | There are still }  *realm_adjective { ruins | buildings | structures | sanctuaries | remnants | relics } { everywhere | in many places | all over [the place] | anywhere | all about }.
+  </speech>
+
+<speech id="there_are_legends_about_realm_artifacts">
+    { There are { legends | stories | tales | rumors | myths } about | { legends | stories | tales | myths } are told about } { old | ancient | magic | mighty | valuable | invaluable | powerful | mysterious }  { *realm_adjective { artifacts $realm} | { artifacts $realm} from *the_named_realm }  {.|...}
+  </speech>
+
+<speech id="do_you_know_what_creatures_eat">
+    Do you know what *mobs { like to | usually | love to | } eat?
+  </speech>
+
+<speech id="items_of_course">
+    *item_general {, of course! | ! What else? | ! | is the [right] answer!}
+  </speech>
+
+<speech id="my_favorite_pet_is">
+    { My favourite pet is *mob! | *mobs are my favourite pets! }
+  </speech>
+
+<speech id="i_like_your_style">
+    { I like your | Nice | You got } style!
+  </speech>
+
+<speech id="you_look_strange">
+    You [really] look { strange | weird}!
+  </speech>
+
+<speech id="do_we_know_each_other">
+    { Do I know you? | Do you know me? | Do we know each other? | Have we met before? }
+  </speech>
+
+<speech id="dont_you_have_a_pet">
+    Don't you have a pet?
+  </speech>
+
+<speech id="your_pet_is_adorable">
+    { Your *mob is {really | so | very | } { adorable | cute | lovely }! | I [really] like your *mob! | Nice *mob! }
+  </speech>
+
+<speech id="may_i_pet_it">
+    { May I | Can I | Am I allowed to } pet *mob_him?
+  </speech>
+
+<speech id="i_have_a_new_pet">
+    { I have a new {pet $stress} {.|!} It's a *mob {!|.} | I have a new *mob {.|!}}
+  </speech>
+
+<speech id="i_love_him">
+    I love *mob_him!
+  </speech>
+
+<speech id="he_is_cheeky">
+    *mob_he is { very | so } { cheeky | wild | impertinent }!
+  </speech>
+
+<speech id="i_like_your_name">
+    { { I like your | Nice | Cool | You have a { nice | cool } } name | Your name sounds { nice | cool } }.
+  </speech>
+
+<speech id="are_you_an_adventurer">
+    { Are you { an adventurer | an explorer | a traveler | a treasure hunter }? | You look like  { an adventurer | an explorer | a traveler | a treasure hunter }! }
+  </speech>
+
+<speech id="i_love_hang_gliding">
+    { I love | My favourite sport is | I like } {hang gliding $stress}!
+  </speech>
+
+<speech id="do_you_like_hang_gliding">
+     { Do you like | Are you interested in } {hang gliding $stress}?
+  </speech>
+
+<speech id="are_you_a_good_climber">
+    { Are you { a good {climber $stress} | good at {climbing $stress} }? | Do you like {climbing $stress}? }
+  </speech>
+
+<speech id="do_you_like_sailing">
+   { Do you like | Are you interested in } {sailing $stress}?
+  </speech>
+
+<speech id="i_dont_have_a_boat">
+   [ Unfortunately, ] I don't have a { boat $stress} {.|!|...}
+  </speech>
+
+<speech id="i_love_nature">
+    I love nature!
+  </speech>
+
+<speech id="i_love_the_beach">
+    I { love | like } { going to | lying on | } the beach!
+  </speech>
+
+<speech id="i_love_the_river">
+    I { love | like } { going to | swimming in | sitting by | the sounds of } the river!
+  </speech>
+
+<speech id="i_love_the_lake">
+    I { love | like } { going to | swimming in | sitting by } the lake!
+  </speech>
+
+<speech id="i_love_the_forest">
+    I { love | like } { going to | walking in | } the forest!
+  </speech>
+
+<speech id="i_love_the_mountains">
+    I { love | like } { going to | hiking in | } the mountains!
+  </speech>
+
+<speech id="i_want_to_have_a_pet">
+    I { would love | would like | want } to have a *mob pet.
+  </speech>
+
+<speech id="i_dont_like_walking">
+    I don't like { hiking | walking | running} {.|...|!}
+  </speech>
+
+<speech id="i_prefer_riding">
+    I prefer { riding $stress}!
+  </speech>
+
+<speech id="creatures_are_really_strong">
+    *mobs are { really | so | very } { strong | dangerous | scary }!
+  </speech>
+
+<speech id="how_can_i_help_you">
+    { How can I help you? | Is there anything you need? }
+  </speech>
+
+<speech id="goodbye">
+    { Goodbye! | Bye! | Bye bye! | Take care! | Farewell! | See you! }
+  </speech>
+
+<speech id="hello_listener">
+    Hey there, {@listener_name $name}!
+  </speech>
+
+<speech id="attention">
+    { Attention! | Caution! | Look out! | Oh, look! | What the... }
+  </speech>
+
+<speech id="hey_you">
+    { Hey! | Hey you! | Hey, you over there! | Uhm... }
+  </speech>
+
+<speech id="help">
+    { { Help! | [Please] help me! | { Can | Could } you [please] help me? | I need help! | I need your help.
+    | Maybe you can help me. | Could you maybe help me? } $shake }
+  </speech>
+
+<speech id="hahaha">
+    { Hah! | Hahaha! | Huhuhu! | Mwahaha! }
+  </speech>
+
+<speech id="are_you_looking_for_the_item">
+    { Are you { looking | searching } for the *item? | Do you want the *item? | { So | It seems } you're looking for the *item! }
+  </speech>
+
+<speech id="come_and_get_it">
+    { Come and get it! | I won't give it to you [voluntarily]! | First you need to take it from me! }
+  </speech>
+
+<speech id="you_wont_take_my_item">
+    { You won't { take | get } { my | the } *item! | I won't give you { my | the } *item ! | You won't get the *item from me! }
+  </speech>
+
+<speech id="the_enemies_are_attacking">
+    The *mobs are attacking!
+  </speech>
+
+<speech id="someone_is_approaching">
+    [ { i think | it believe | it seems like } ] someone is approaching {!|...}
+  </speech>
+
+<speech id="i_hear_footsteps">
+    [ { i think | it believe } ] i hear footsteps {!|...}
+  </speech>
+
+<speech id="enemies_are_attacking_npc">
+    { *mobs are attacking *mob2_name! | *mob2_name is attacked by *mobs! }
+  </speech>
+
+<speech id="they_are_attacking_npc">
+    { They are attacking *mob2_name! | *mob2_name is attacked by them! }
+  </speech>
+
+<speech id="enemies_are_attacking_him">
+    { *mobs are attacking *mob2_him! | *mob2_he is attacked by *mobs! }
+  </speech>
+
+<speech id="boss_is_attacking">
+    *mob_name is attacking!
+  </speech>
+
+<speech id="boss_is_attacking_npc">
+    { *mob_name is attacking *mob2_name! | *mob2_name is attacked by *mob_name! }
+  </speech>
+
+<speech id="he_is_attacking_npc">
+    { *mob_he is attacking *mob2_name! | *mob2_name is attacked by *mob_him! }
+  </speech>
+
+<speech id="boss_is_attacking_him">
+    { *mob_name is attacking *mob2_him! | *mob2_h is attacked by *mob_name! }
+  </speech>
+
+<speech id="you_found_the_item">
+    You found the *item.
+  </speech>
+
+<speech id="you_found_an_item">
+    You found *an_item.
+  </speech>
+
+<speech id="you_received_the_item">
+    You received *the_item.
+  </speech>
+
+<speech id="you_received_an_item">
+    You received *an_item.
+  </speech>
+
+<speech id="you_learned_how_to_craft_the_item">
+    You learned how to craft the *item.
+  </speech>
+
+<speech id="you_opened_the_object_with_the_item">
+    You opened the *mob with the *item.
+  </speech>
+
+<speech id="so_you_found_the_item">
+    So you { found | obtained } the *item {!|.|?}
+  </speech>
+
+<speech id="you_should_bring_it_to_npc">
+    [You should] bring it to *mob_name.
+  </speech>
+
+<speech id="you_should_show_it_to_npc">
+    [You should] show it to *mob_name.
+  </speech>
+
+<speech id="you_should_bring_it_to_the_object">
+    [You should] bring it to the *mob.
+  </speech>
+
+<speech id="you_should_bring_them_to_npc">
+    [You should] bring them to *mob_name.
+  </speech>
+
+<speech id="you-should-bring-them2-to-npc">
+    [You should] bring them to *mob_name.
+  </speech>
+
+<speech id="good_work">
+   { { [That was] { Good | Nice | Great } work! | Well done! | [Very] Nice! | Great! | [That was] awesome! | [That was] amazing! | Fantastic! } $shake }
+  </speech>
+
+<speech id="thank_you">
+    { Thank you [{very | so} much]! | Thanks { a lot | so much } ! | Thank you, thank you! | I'm [very] grateful {.|!} | I appreciate it [very much] {!|.} }
+  </speech>
+
+<speech id="npc_needs_your_help">
+    { *mob_name [the *mob] needs your help.
+    | It seems that *mob_name [the *mob] needs you help.
+    | *a_mob named *mob_name needs your help.
+    | *mob_name seems to want something from you.
+    | [It seems that] *mob_name wants something from you!
+    | [It seems that] *mob_name has a { request | problem }!
+    | *a_mob named *mob_name has a { request | problem }!
+    | *mob_name seems to have a { request | problem }!
+    }
+  </speech>
+
+<speech id="he_needs_your_help">
+    { *mob_he needs your help.
+    | It seems that *mob_he needs you help.
+    | *mob_he needs your help.
+    | *mob_he seems to want something from you.
+    | [It seems that] *mob_he wants something from you!
+    | [It seems that] *mob_he has a { request | problem }!
+    | *mob_he seems to have a { request | problem }!
+    }
+  </speech>
+
+<speech id="you_should_look_for_npc">
+    { You should { search | look } for *mob_name. | It would be best to { search | look } for *mob_name {!|.} | You { must | have to } find *mob_name! }
+  </speech>
+
+<speech id="you_should_look_for_the_object">
+    { You should { search | look } for the *mob. | It would be best to { search | look } for the *mob {!|.} | You { must | have to } find the *mob! }
+  </speech>
+
+<speech id="you_should_talk_to_npc">
+    { You should talk to *mob_name. | It would be best to talk to *mob_name {!|.} }
+  </speech>
+
+<speech id="you_should_talk_to_him">
+    { You should talk to *mob_him. | It would be best to talk to *mob_him {!|.} }
+  </speech>
+
+<speech id="you_should_talk_to_creatures">
+    { You should talk to the *mobs. | It would be best to talk to the *mobs {!|.} }
+  </speech>
+
+<speech id="you_must_defeat_them">
+    { You { must | have to | should } { defeat | fight } them!
+    | { defeat | fight } them!
+    }
+  </speech>
+
+<speech id="defeat_the_creatures">
+    [You { must | have to | should }] { defeat | fight } the *mobs!
+  </speech>
+
+<speech id="you_must_destroy_them">
+    { You { must | have to | should } destroy them!
+    | destroy them!
+    }
+  </speech>
+
+<speech id="there_must_be_a_way_to_repel_them">
+    { [You { must | have to | should }] find a way to repel them!
+    | There { must | has to | should } be a way to repel them!
+    }
+  </speech>
+
+<speech id="you_repelled_the_creatures">
+    You repelled the *mobs.
+  </speech>
+
+<speech id="you_repelled_the_creatures_from_the_zone">
+    You repelled the *mobs from *the_zone.
+  </speech>
+
+<speech id="you_discovered_the_zone">
+      You discovered *the_zone.
+  </speech>
+
+<speech id="you_discovered_a_zone">
+    You discovered *a_zone.
+  </speech>
+
+<speech id="you_should_explore_it">
+    You should explore *zone_it!
+  </speech>
+
+<speech id="you_should_explore_this_zone">
+    You should explore *this_zone!
+  </speech>
+
+<speech id="you_must_defeat_the_enemies">
+    { You { must | have to | should } { defeat | fight } the *mobs!
+    | { defeat | fight } the *mobs!
+    }
+  </speech>
+
+<speech id="you_must_defeat_the_enemies_in_zone">
+    { You { must | have to | should } { defeat | fight } the *mobs
+    | { defeat | fight } the *mobs
+    }
+    *in_the_zone {!|.}
+  </speech>
+
+<speech id="destroy_the_object">
+    { You { must | have to | should } destroy the *mob!
+    | destroy the *mob!
+    }
+  </speech>
+
+<speech id="you_must_destroy_the_objects">
+    { You { must | have to | should } destroy the *mobs!
+    | destroy the *mobs!
+    }
+  </speech>
+
+<speech id="you_must_destroy_the_objects_in_zone">
+    { You { must | have to | should } destroy the *mobs
+    | destroy the *mobs
+    }
+    *in_the_zone {!|.}
+  </speech>
+
+<speech id="you_must_find_the_creatures">
+    { You { must | have to | should } find the *mobs!
+    | Find the *mobs!
+    }
+  </speech>
+
+<speech id="you_must_defeat_boss">
+    { You { must | have to | should } { defeat | fight } *mob_name
+    | { Defeat | Fight } *mob_name
+    }
+    {!|.}
+  </speech>
+
+<speech id="you_must_defeat_bosses">
+    { You { must | have to | should } { defeat | fight } *mob_name and *mob2_name
+    | { Defeat | Fight } *mob_name and *mob2_name
+    }
+    {!|.}
+  </speech>
+
+<speech id="you_must_defeat_the_enemy">
+    { You { must | have to | should } { defeat | fight } the *mob
+    | { Defeat | Fight } the *mob
+    } {!|.}
+  </speech>
+
+<speech id="my_name_is">
+    My name is *mob_name {!|.}
+  </speech>
+
+<speech id="his_name_is">
+    *mob_his name is *mob_name {!|.}
+  </speech>
+
+<speech id="there_is_a_creature">
+    { There is *a_mob.
+    | You {found | discovered | ran into} *a_mob.
+    }
+  </speech>
+
+<speech id="there_is_a_huge_creature">
+    { There is a { huge | giant | colossal } *mob.
+    | You {found | discovered | ran into} a { huge | giant | colossal } *mob.
+    }
+  </speech>
+
+<speech id="there_is_a_creature_in_zone">
+    {  { There is | There's } *a_mob | *a_mob is located } *in_the_zone.
+  </speech>
+
+<speech id="there_is_a_huge_creature_in_zone">
+    {  { There is | There's } a { huge | giant | colossal } *mob | a { huge | giant | colossal } *mob is located } *in_the_zone.
+  </speech>
+
+<speech id="there_is_a_boss">
+    { There is *a_mob named *mob_name.
+    | You {found | discovered | ran into} *a_mob named *mob_name.
+    }
+  </speech>
+
+<speech id="there_is_a_boss_in_zone">
+    {  { There is | There's } *a_mob named *mob_name | *a_mob named *mob_name is located } *in_the_zone.
+  </speech>
+
+<speech id="you_found_a_creature">
+    { You {found | discovered | ran into} *a_mob. }
+  </speech>
+
+<speech id="you_must_defeat_him">
+    { You { must | have to | should } { defeat | fight } *mob_him!
+    | { defeat | fight } *mob_him!
+    }
+  </speech>
+
+<speech id="you_must_destroy_the_creature">
+    { You { must | have to | should } destroy the *mob!
+    | Destroy the *mob!
+    }
+  </speech>
+
+<speech id="you_must_destroy_it">
+    { You { must | have to | should } destroy *mob_him!
+    | destroy *mob_him!
+    }
+  </speech>
+
+<speech id="npc_wants_you_to_defeat_them">
+    *mob_name { wants | demands | wishes} that you { fight | defeat } them.
+  </speech>
+
+<speech id="they_have_stolen_my_item">
+    { They have { stolen | snitched | thieved } my *item.
+    | They have { robbed | mugged } me! My *item is { gone | missing }!
+    }
+  </speech>
+
+<speech id="they_have_stolen_npcs_item">
+    They have { stolen | snitched | thieved } *mob_names *item
+  </speech>
+
+<speech id="bring_it_back_to_me">
+    { [Please] bring it back [to me]! | You { must | have to } bring it back! }
+  </speech>
+
+<speech id="you_must_get_it">
+    { You { must | have to } | please } get it {!|.}
+  </speech>
+
+<speech id="npc_wants_you_to_bring_the_item_back">    
+    *mob_name wants you to bring the *item back [to *mob_him].
+  </speech>
+
+<speech id="after_defeating_the_enemies_their_leader_appeared">
+    { After { defeating | you defeated } the *mobs, [suddenly] their leader *mob2_name { appeared | showed up }!
+    | You defeated the *mobs, but [suddenly] their leader *mob2_name { appeared | showed up }!
+  </speech>
+
+<speech id="boss_dropped_the_item">
+    { After { defeating | you defeated | the fight with } the *mob *mob_name, *mob_he dropped the *item.
+    | You defeated *mob_name and *mob_he { dropped the *item | had the *item with *mob_him }.
+    }
+  </speech>
+
+<speech id="the_item">
+    The *item!
+  </speech>
+
+<speech id="take_it">
+    { [You should] Take *item_it! | [You should] Pick *item_it up! }
+  </speech>
+
+<speech id="use_the_item">
+    [You should] Use the *item!
+  </speech>
+
+<speech id="use_the_items">
+    [You should] Use the *items!
+  </speech>
+
+<speech id="use_it">
+    [You should] Use *item_it!
+  </speech>
+
+<speech id="use_them">
+    [You should] Use them!
+  </speech>
+
+<speech id="read_the_item">
+    [You should] Read the *item!
+  </speech>
+
+<speech id="read_it">
+    [You should] Read *item_it!
+  </speech>
+
+<speech id="find_the_item">
+    { [You { should | have to | must }] { look for | search [for] } the *item! | [You { must | have to } ] find the *item! }
+  </speech>
+
+<speech id="take_the_item">
+    { [You should] Take the *item! | [You should] Pick the *item up! }
+  </speech>
+
+<speech id="with_the_found_item_you_can_open_the_object">
+    { With the { found | obtained } *item you can open the *mob.
+    | You {found | obtained} *an_item! You { can | should be able to } open the *mob with it.
+    }
+  </speech>
+
+<speech id="with_the_found_item_you_can_deactivate_the_object">
+    { With the { found | obtained } *item you can deactivate the *mob.
+    | You {found | obtained} *an_item! You { can | should be able to } deactivate the *mob with it.
+    }
+  </speech>
+
+<speech id="with_the_found_item_you_can_extinguish_the_object">
+    { With the { found | obtained } *item you can extinguish the *mob.
+    | You {found | obtained} *an_item! You { can | should be able to } extinguish the *mob with it.
+    }
+  </speech>
+
+<speech id="you_need_an_item_to_open_the_object">
+    {  You { need | require } *an_item to open the *mob.
+    | You can open the *mob [only] with *an_item.
+    }
+  </speech>
+
+<speech id="you_need_an_item_to_open_it">
+    {  You { need | require } *an_item to open *mob_him.
+    | You can open *mob_him [only] with *an_item.
+    }
+  </speech>
+
+<speech id="there_is_an_item_in_the_item">
+   { There is | There's} *an_item in the *item2 {!|.|...}
+  </speech>
+
+<speech id="you_need_an_item_to_break_the_spell">
+    {  You { need | require } *an_item to break the spell.
+    | You can break the spell only with *an_item.
+    }
+  </speech>
+
+<speech id="there_was_an_item_in_the_object">
+    { Es befand sich *ein_item in *dem_mob. | In *dem_mob befand sich *ein_item. | *ein_item war in *dem_mob. }
+  </speech>
+
+<speech id="the_searched_item_was_in_the_object">
+    {  The searched *item was in the *mob.
+    | The *item you were { looking | searching } for was in the *mob.
+    | You found the searched *item in the *mob.
+    }
+  </speech>
+
+<speech id="enemies_have_stolen_npcs_objects">
+    *mobs have stolen *mob2_names *mobs3.
+  </speech>
+
+<speech id="wait_until_the_object_is_activated">
+    Wait until the *mob is activated.
+  </speech>
+
+<speech id="the_object_is_empty">
+    The *mob is empty.
+  </speech>
+
+<speech id="a_creature_has_stolen_my_item">
+    *a_mob has { stolen | snitched } my *item!
+  </speech>
+
+<speech id="a_creature_has_stolen_npcs_item">
+    *a_mob has { stolen | snitched } *mob2_names *item!
+  </speech>
+
+<speech id="a_creature_has_stolen_my_item_and_locked_it_in_an_object">
+    *a_mob has { stolen | snitched } my *item and locked it in *a_mob2!    
+  </speech>
+
+<speech id="a_creature_has_stolen_npcs_item_and_locked_it_in_an_object">
+    *a_mob has { stolen | snitched } *mob2_names *item and locked it in *a_mob3!
+  </speech>
+
+<speech id="the_enemy_camp_is_direction_of_here">
+    { The *mob camp is [located] | You can find the *mob camp } *direction_of_here.
+  </speech>
+
+<speech id="he_is_direction_of_here">
+    { *mob_he { #mob_p are | is | should be } | You { can | should [be able to] } find *mob_him } *direction_of_here!
+  </speech>
+
+<speech id="they_are_direction_of_here">
+    { They { are | should be } | You { can | should [be able to] } find them } *direction_of_here!
+  </speech>
+
+<speech id="he_is_in_zone">
+    { *mob_he { #mob_p are | is | should be } | You { can | should [be able to] } find *mob_him } *in_the_zone {!|.}
+  </speech>
+
+<speech id="he_is_in_zone_direction_of_here">
+    { *mob_he { #mob_p are | is | should be } | You { can | should [be able to] } find *mob_him } *in_the_zone *direction_of_here {!|.}
+  </speech>
+
+<speech id="the_creature_is_direction_of_here">
+    { The *mob { #mob_p are | is | should be } | You { can | should [be able to] } find the *mob } *direction_of_here {!|.}
+  </speech>
+
+<speech id="the_enemies_have_a_camp_somewhere">
+    { The *mobs have a camp somewhere. | There {is | should be} a camp of the *mobs somewhere. }
+  </speech>
+
+<speech id="the_enemies_are_in_zone">
+    { The *mobs are [ { hanging around | lingering} ] *in_the_zone. | You should find the *mobs *in_the_zone! }
+  </speech>
+
+<speech id="the_enemies_are_in_zone_direction_of_here">
+    { The *mobs are [ { hanging around | lingering} ] *in_the_zone *direction_of_here. | You should find the *mobs *in_the_zone *direction_of_here! }
+  </speech>
+
+<speech id="there_are_enemies_in_zone_direction_of_here">
+    There are *mobs *in_the_zone *direction_of_here.
+  </speech>
+
+<speech id="there_are_enemies_in_zone">
+    { *mobs are [ { hanging around | lingering} ] | There are *mobs } *in_the_zone
+  </speech>
+
+<speech id="the_object_is_locked">
+    The *mob is [tightly] locked.
+  </speech>
+
+<speech id="maybe_npc_can_help_you">
+    { Maybe | Perhaps } { *mob_name { can | could } help you | *mob_name has an idea } {.|!}
+  </speech>
+
+<speech id="the_object_is_protected_by_enemies">
+    The *mob is { protected | guarded } by [{ multiple | a few | some }] *mobs2 {.|!}
+  </speech>
+
+<speech id="they_are_protecting_the_object">
+    { The *mob2 is { protected | guarded } by them | They are { protecting | guarding } the *mob2 } {.|!}
+  </speech>
+
+<speech id="the_object_is_protected_by_boss">
+    The *mob is { protected | guarded } by [*a_mob2 named] *mob2_name {!|.}
+  </speech>
+
+<speech id="he_is_protecting_the_object">
+    *mob_he is { protecting | guarding } the *mob2 {!|.}
+  </speech>
+
+<speech id="the_object_is_locked_and_is_protected_by_enemies">
+    The *mob is locked and { protected | guarded } by [{ multiple | a few | some }] *mobs2!
+  </speech>
+
+<speech id="the_object_is_locked_and_is_protected_by_boss">
+    The *mob is locked and { protected | guarded } by *a_mob2 named *mob2_name!
+  </speech>
+
+<speech id="thats_our_object">
+    { [What are you doing?] That's our *mob! |  The *mob belongs to us! | What are you doing with our *mob? }
+  </speech>
+
+<speech id="thats_my_object">
+    { [What are you doing?] That's my *mob! |  The *mob belongs to me! | What are you doing with my *mob? }
+  </speech>
+
+<speech id="you_will_pay">
+    { You will pay! | How dare you? | Revenge! | You will regret that! | Take this! }
+  </speech>
+
+<speech id="take_this">
+    { Attaaack! | Take this! | Ha! | I will get you! }
+  </speech>
+
+<speech id="give_me_your_money">
+    { Give me | I will take | I want } [all] your { money | gold }!
+  </speech>
+
+<speech id="give_me_your_item">
+    { Nice *item [you have there]! { I want *item_it! | Give *item_it to me! | I will take *item_it! }
+    | { Give me | I want } your *item!
+    }
+  </speech>
+
+<speech id="what_are_you_doing">
+    { What are you doing? | What are you up to? }
+  </speech>
+
+<speech id="so_the_object_is_locked">
+    { [What [are yous saying]?]  The *mob ist locked?
+    | So the *mob is locked.
+    | The *mob ist locked, you say?
+    }
+  </speech>
+
+<speech id="so_you_cant_find_the_item">
+    [{What? | Huh?}]
+    { You can't find the *item?
+    | The *item isn't there?
+    | [So] you { couldn't | didn't } find the *item?
+    | So the *item isn't there...
+    }
+  </speech>
+
+<speech id="you_cant_find_the_item">
+    { You can't find the *item.  | The *item isn't there. | You couldn't find the *item. }
+  </speech>
+
+<speech id="i_have_an_idea">
+    { Wait... | I got it! | I have an idea! }
+  </speech>
+
+<speech id="maybe_you_can_find_the_item_in_boss_object">
+    { { Maybe | Perhaps } you can find the *item in *mob_names *mob2!
+    | { Maybe | Perhaps } the *item is in *mob_names *mob2!
+    | The *item {could | might} be in *mob_names *mob2!
+    }
+  </speech>
+
+<speech id="maybe_you_can_find_the_item_in_it">
+    { { Maybe | Perhaps } you can find the *item in it!
+    | { Maybe | Perhaps } the *item is in it!
+    | The *item {could | might} be in it!
+    }
+  </speech>
+
+<speech id="maybe_you_can_open_it_with_the_item">
+    { Maybe | Perhaps | I think | Possibly | I guess } you can open *mob_him with the *item {!|.|...}    
+  </speech>
+
+<speech id="probably_boss_has_the_item">
+    Probably *mob_name, the leader of the *mobs, has the *item!
+  </speech>
+
+<speech id="probably_he_has_the_item">
+    Probably *mob_he has the *item!
+  </speech>
+
+<speech id="he_should_be_close_to_the_camp">
+    *mob_he { should be | is probably } [ hanging around ] [somewhere] { close to the camp $zone }
+  </speech>
+
+<speech id="he_should_be_close_to_the-zone">
+    *mob_he { should be | is probably } [ hanging around ] [somewhere ] close to *the_zone.
+  </speech>
+
+<speech id="you_discovered_a_monster">
+    You { found | discovered | ran into } a dangerous *mob!
+  </speech>
+
+<speech id="you_discovered_a_boss">
+    You { found | discovered | ran into } a dangerous *mob named *mob_name!
+  </speech>
+
+<speech id="you_discovered_dungeon_boss">
+    You { found | discovered | ran into } *mob_name, the leader of *the_zone {.|!}
+  </speech>
+
+<speech id="you_discovered_an_object">
+    You { found | discovered } *a_mob.
+  </speech>
+
+<speech id="you_found_the_object">
+    You found the *mob.
+  </speech>
+
+<speech id="you_should_examine_the_object">
+    You should examine the *mob {!|.}
+  </speech>
+
+<speech id="you_should_examine_the_objects">
+    You should examine the *mobs {!|.}
+  </speech>
+
+<speech id="over_there">
+    [Over] there!
+  </speech>
+
+<speech id="free_me">
+    [{ Please | You {must | have to}}] free me!
+  </speech>
+
+<speech id="the_creatures_want_to_cook_me">
+    { The | Those } *mobs { want to | wanna } cook me!
+  </speech>
+
+<speech id="the_creatures_shackled_me">
+    { The | Those } *mobs shackled me!
+  </speech>
+
+<speech id="hurry">
+    Hurry [up]!
+  </speech>
+
+<speech id="you_should_use_the_object">
+    You should use the *mob {!|.}
+  </speech>

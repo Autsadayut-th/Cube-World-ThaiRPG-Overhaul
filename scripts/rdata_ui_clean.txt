@@ -1,0 +1,223 @@
+﻿0x42E748	You were invited by 
+0x42EBB8	Normal Attack
+0x42EBD8	Special Attack
+0x42EBF8	Move Forward
+0x42EC18	Move Backward
+0x42EC38	Move Left
+0x42EC50	Move Right
+0x42EC68	Jump
+0x42EC78	Dodge
+0x42ECA8	Lamp
+0x42ECD8	Class Skill
+0x42ECF0	Walk
+0x42ED00	Call Pet
+0x42ED18	World Map
+0x42ED30	Use Quick Item
+0x42ED50	Ring Menu
+0x42ED80	Multiplayer Menu
+0x42EDA8	Crafting Menu
+0x42EDC8	System Menu
+0x42EDE0	Zoom In
+0x42EDF0	Zoom Out
+0x42F5E8	Backspace
+0x42F648	Left Control
+0x42F698	Left Shift
+0x42F6D8	Right Shift
+0x42F708	Left Alt
+0x42F7B0	Scroll Lock
+0x42F950	No Convert
+0x42FA38	Right Control
+0x42FAB0	Volume -
+0x42FAC8	Volume +
+0x42FB38	Right Alt
+0x42FB50	Pause
+0x42FB98	Left Arrow
+0x42FBB0	Right Arrow
+0x42FC10	Delete
+0x42FC78	System Power
+0x42FC98	System Sleep
+0x42FCB8	System Wake
+0x430000	Mouse 
+0x435178	You gain 
+0x4351B8	You reached level 
+0x435B50	Cancel
+0x435E40	Increases hang gliding speed.
+0x435E80	You can climb faster.
+0x435EB0	Increases sailing speed.
+0x435EE8	Increases swimming speed.
+0x435F20	You consume less stamina when diving.
+0x435F70	Increases riding speed.
+0x435FA0	Increases the radius of your lamp.
+0x435FF8	Warrior 
+0x436010	Ranger 
+0x436020	Mage 
+0x436030	Rogue 
+0x4362D8	Singleplayer worlds...
+0x436308	Multiplayer worlds...
+0x436368	You receive 
+0x4363B8	Climb
+0x436430	Interact
+0x436448	Open
+0x436478	Close
+0x43F2D8	Please wait...
+0x43F8E0	Back
+0x43F900	Delete Character
+0x43F928	Create Character
+0x43F980	Delete World
+0x43FA10	Create World
+0x43FA50	Multiplayer Worlds...
+0x43FE72	Weapon
+0x43FE8C	Weapon
+0x43FEA0	Left Ring
+0x43FEB8	Right Ring
+0x440100	Stealth
+0x440128	Block Power
+0x447598	ElfMale
+0x4475A8	ElfFemale
+0x4475C0	HumanMale
+0x4475D8	HumanFemale
+0x4475F0	GoblinMale
+0x447608	GoblinFemale
+0x447640	LizardmanMale
+0x447660	LizardmanFemale
+0x447680	FrogmanMale
+0x447698	FrogmanFemale
+0x447920	DwarfMale
+0x447938	DwarfFemale
+0x447D80	RuneGiant
+0x447E68	OrcMale
+0x447E78	OrcFemale
+0x4480A8	Bomb
+0x4480B8	UndeadMale
+0x4480D0	UndeadFemale
+0x4483F0	GoldKnightHorse
+0x448470	GoldDeposit
+0x448588	NomadMale
+0x4485A0	NomadFemale
+0x448648	ManaDeer
+0x448950	RuneCube
+0x448AA0	LockedLever
+0x448B20	ManaPump
+0x448B38	ManaInductor
+0x448B58	ManaGenerator
+0x448C60	LegendaryPaladin
+0x448C98	ManaMech
+0x448D40	RunePortal
+0x449078	Amulet
+0x449088	Ring
+0x449190	Shield
+0x449200	Coin
+0x449258	Boat
+0x4492A0	RareCraftingBook
+0x4492C8	EpicCraftingBook
+0x4492F0	LegendaryCraftingBook
+0x449320	ClimbingSpikes
+0x449340	ManaCube
+0x449358	GoldBag
+0x449368	ManaSpirit
+0x449C98	Hair
+0x449E20	ManaOrchid
+0x449F60	Amulet1
+0x449F70	Amulet2
+0x449F98	GoldKey
+0x44A158	ItemTreasure
+0x44A178	ItemTreasureStatue
+0x44A1A0	ItemTreasureJewel
+0x44A1C8	ItemTreasureVase
+0x44A2A8	WalkingStick
+0x44A370	RareCrystal
+0x44A3C8	RareFiber
+0x44A3E0	RareBlossom
+0x44A470	EnchantedTimber
+0x44A4F0	StaminaPotion
+0x44A528	Note
+0x44A538	Scroll
+0x44A658	ArtifactVase
+0x44A678	ArtifactAmulet
+0x44A698	ArtifactRing
+0x44A6B8	ArtifactStone
+0x44A6D8	ArtifactGem
+0x44A6F0	ArtifactCrown
+0x44A710	ArtifactScepter
+0x44A730	Leftovers
+0x44B470	SpecializationBerserker
+0x44B4A0	SpecializationGuardian
+0x44B4D0	SpecializationSniper
+0x44B500	SpecializationScout
+0x44B528	SpecializationFire
+0x44B550	SpecializationWater
+0x44B578	SpecializationAssassin
+0x44B5A8	SpecializationNinja
+0x44BC30	EnchantedForest
+0x44BD48	ManaWell
+0x44BDA0	Lands
+0x46B5E0	Upgrade
+0x46C050	New character
+0x46C0C8	Specialization: 
+0x46C558	Human
+0x46C568	Elf
+0x46C570	Dwarf
+0x46C580	Orc
+0x46C588	Goblin
+0x46C5A8	Undead
+0x46C5B8	Frogman
+0x46C5C8	Race
+0x46C5E8	Gender
+0x46C5F8	Warrior
+0x46C608	Ranger
+0x46C618	Mage
+0x46C628	Rogue
+0x46C638	Class
+0x46C648	Face 
+0x46C658	Face
+0x46C668	Haircut 
+0x46C680	Haircut
+0x46C690	Hair color
+0x46C930	LEVEL 
+0x46C940	Weapon Level
+0x46C960	Armor Level
+0x46C9C8	ATTACK POWER 
+0x46C9E8	ARMOR
+0x46C9F8	RESISTANCE
+0x46CA10	CRITICAL
+0x46CA28	HASTE
+0x46CA38	REGENERATION
+0x46CA58	MANA GENERATION
+0x46CAA0	Climbing Speed
+0x46CAC0	Sailing Speed
+0x46CAE0	Swimming Speed
+0x46CB40	Light Radius
+0x46CDD8	Defaults
+0x46CDF8	Press a key
+0x46D238	HOLD 
+0x46D278	Hold 
+0x46D2A0	Move + 
+0x46D2B0	Tap 
+0x46D568	Friends
+0x46D8E8	Equipment
+0x46D900	Items
+0x46D938	Specials
+0x46D950	Artifacts
+0x46D968	Crafting: 
+0x46D980	Weapons
+0x46D990	Armor
+0x46D9A0	Amulets
+0x46D9D0	Repair
+0x46DFA8	Apply
+0x46DFB8	Windowed
+0x46DFD0	Fullscreen
+0x46DFF8	Resolution
+0x46E048	VSync
+0x46E0B0	Sound FX Volume
+0x46E0D0	Music Volume
+0x46E1C8	Rarity
+0x46EFA0	Start Game
+0x46EFB8	Continue
+0x46EFD0	Options
+0x46EFE0	Exit
+0x46F228	Controls
+0x46F240	Start Menu
+0x46F258	Exit Game
+0x46F450	Weapon Customization
+0x46F480	Upgrades 
+0x46F660	New world

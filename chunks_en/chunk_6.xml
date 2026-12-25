@@ -1,0 +1,885 @@
+<speech id="oh_you_already_have_the_item">
+    [ Oh {!|,} ] { [so] you [already] have [ { found | obtained | discovered } ] *the_item? | { #item_p are those | is that } *an_item? | [ [it] looks like] you have [found] *the_item! }
+  </speech>
+
+<speech id="nice">
+    { [That's] nice! | [That's] great! | [That's] awesome! | [That's] amazing! | Nice work! | Good work! | Nice job! | Good job! | Not bad! | Wow! }
+  </speech>
+
+<speech id="im_jealous">
+    I'm { really | so | } jealous!
+  </speech>
+
+<speech id="nice_equipment_item">
+    [{ Wow! | Woah! | Hey! | Yay! | Oh! }] You have { #item_p | a } [really] { nice [looking] | good | well-made | high quality } { @item() $item}!
+  </speech>
+
+<speech id="what_a_shame">
+    { [What a] bummer! | What a shame! | What a pity! }
+  </speech>
+
+<speech id="im_curious_what_you_will_craft_with_it">
+    { I'm { [{ really | so | already}] { curious | excited } | wondering } what you will craft with it! | What are you going to craft with it [next}]? }
+  </speech>
+
+<speech id="how_does_it_feel_to_fly">
+    { I wonder how it feels to [be able to] { fly | take it to skies } {.|...|!} | How does it feel to [be able to] { fly | take it to skies }? }
+  </speech>
+
+<speech id="i_wish_i_could_fly">
+    { I'm dreaming of being able to | I wish I could | My dream is to be able | I dreamed that I { could | was able to }} fly {!|...}
+  </speech>
+
+<speech id="arent_you_afraid_of_heights">
+    { Aren't you { afraid | scared } of heights? $shake }
+  </speech>
+
+<speech id="i_wonder_whats_on_the_other_side_of_the_ocean">
+    { I wonder | Sometimes I ask myself | You need to find out } what's on the other side of the ocean {!|...}
+  </speech>
+
+<speech id="i_wish_you_a_safe_journey">
+    [ I wish you a ] safe journey!
+  </speech>
+
+<speech id="id_love_to_sail_from_island_to_island">
+    { I'd love to | I wish I could | If I was you, I would } { travel | sail } from island to island!
+  </speech>
+
+<speech id="my_relative_was_a_sailor">
+    My { dad | mom | uncle | aunt | grandpa | gramdma | father | mother | grandfather | grandmother } was a sailor!
+  </speech>
+
+<speech id="whats_the_tallest_mountain_that_you_climbed">
+    [ I wonder] { what's | which is} the { tallest | highest } mountain that you climbed?
+  </speech>
+
+<speech id="be_careful_during_climbing">
+    [ Please ] be careful when climbing those { mountains | rocks | walls }!
+  </speech>
+
+<speech id="i_wonder_if_the_bird_statues_have_to_do_with_it">
+    I wonder if the { bird statues $stress } have [ { something | anything } ] to do with it {.|!|...}
+  </speech>
+
+<speech id="it_has_a_nice_sound">
+    { It has a nice sound! | It sounds nice! | I { love | like } its sound! }
+  </speech>
+
+<speech id="it_looks_so_nice">
+    [ I think ] it looks { really | very | so } { nice | pretty | beautiful }!
+  </speech>
+
+<speech id="whats_your_favorite_pet_to_ride">
+    { What is | what is } your favourite pet to ride?
+  </speech>
+
+<speech id="i_wish_i_could_ride">
+    I wish I { could | was able to | would be able to | could learn how to } ride {!|...}
+  </speech>
+
+<speech id="i_would_ride_through_the_land">
+    { I'd love to | I wish I could | If I was you, I would | I would } ride through the { jungle | deadlands | firelands | desert | savannah | mountains | snowlands}!
+  </speech>
+
+<speech id="how_fast_can_you_ride">
+    How fast can you ride?
+  </speech>
+
+<speech id="how_far_can_you_fly">
+    How far can you { fly | glide } ?
+  </speech>
+
+<speech id="how_high_can_you_fly">
+    How high can you { fly | glide } ?
+  </speech>
+
+<speech id="where_will_you_ride_next">
+   Where will you ride next?
+  </speech>
+
+<speech id="spooky">
+    { Spooky! $shake}
+  </speech>
+
+<speech id="i_wish_you_good_luck_finding_the_item">
+     [I wish you] good luck finding *the_item {!|.}
+  </speech>
+
+<speech id="i_wish_you_good_luck_finding_it">
+    [{Well, | Anyways, }] [I wish you] good luck finding *item_it {!|.}
+  </speech>
+
+<speech id="havent_you_found_the_item_yet">
+    { [So] you haven't found | [So] you couldn't find | Haven't you found | Couldn't you find } *the_item yet?
+  </speech>
+
+<speech id="havent_you_found_the_gnome_yet">
+    { [So] you haven't found | [So] you couldn't find | Haven't you found | Couldn't you find } the { [supplier] gnome $creature } yet?
+  </speech>
+
+<speech id="it_should_be_in_the_location">
+    { #item_p They | It } { should | must | { #item_p have | has } to } be [somewhere] *in_the_zone {!|.|...}
+  </speech>
+
+<speech id="he_should_be_in_the_location">
+    He { should | must | has to } be [somewhere] *in_the_zone {!|.|...}
+  </speech>
+
+<speech id="i_wish_you_good_luck_finding_that_monster_in_the_location">
+    I wish you [{good | all the }] luck { fighting | defeating | battling } that *mob *in_the_zone {!|.}
+  </speech>
+
+<speech id="i_wish_you_good_luck_rescuing_the_gnome_in_the_location">
+    [I wish you] [{good | all the }] luck { rescuing | helping | freeing } the { [supplier] gnome $creature } *in_the_zone {!|.}
+  </speech>
+
+<speech id="so_you_defeated_that_monster_in_the_location">
+    [{So | What? | Huh?}] you { defeated | could defeat | were able to defeat } that {{ huge | dangerous | big | terrible } *mob $shake} *in_the_zone?
+  </speech>
+
+<speech id="i_found_one_in_the_location">
+    [{I think | Maybe | Possibly | I suppose}] { I { saw | discovered | found } | there { is | should be | could be }} *item_one *in_the_zone *direction_of_here {!|.|...}
+  </speech>
+
+<speech id="my_friend_found_an_item_in_the_location">
+    {  [I think] my friend [*mob_name] | my friend [*mob_name] told me [that] *mob_he } { saw | discovered | found } *an_item *in_the_zone *direction_of_here {!|.|...}
+  </speech>
+
+<speech id="my_friend_found_one_in_the_location">
+    {  [I think] my friend [*mob_name] | my friend [*mob_name] told me [that] *mob_he } { saw | discovered | found } *item_one *in_the_zone *direction_of_here {!|.|...}
+  </speech>
+
+<speech id="my_friend_is_an_adventurer">
+    { My friend [*mob_name] | I have a friend [called *mob_name] who } is { an adventurer | an explorer | a gatherer | an archeologist | a researcher | a warrior | a rogue | a mage | a ranger }.
+  </speech>
+
+<speech id="when_he_was_exploring_the_location_he_found_an_item">
+    When *mob_he { was exploring *the_zone | traveled to *the_zone }  *direction_of_here, *mob_he { saw | discovered | found } { something! % *an_item! | *an_item! }
+  </speech>
+
+<speech id="i_dont_know_if_its_true_but">
+    { I don't know | I'm not sure | Nobody knows } if { it's | it is | the { rumors | stories | reports } are } true, but...
+  </speech>
+
+<speech id="there_are_rumors_about_an_item_in_the_location">
+    { { There are | I heard } { rumors | stories | reports } about | [{Apparently | Supposedly | I think}] someone { saw | discovered | found } | Someone told me there is } *an_item *in_the_zone *direction_of_here{!|.|...}
+  </speech>
+
+<speech id="i_heard_a_gnome_screaming">
+    Suddenly I heard { a {gnome $creature} { $shake screaming } [for help]! | a voice { $shake screaming } [for help]! [I think] it was a {gnome $creature}! }
+  </speech>
+
+<speech id="he_was_captured_by_creatures">
+    [{ I think | I guess | I suppose | it seems [like] | maybe | perhaps}] { he was captured by *mobs ! | *mobs captured him! }
+  </speech>
+
+<speech id="i_hope_someone_is_going_to_help_him">
+    { { I hope | Hopefully } someone is going to { help | rescue } him! | Someone { must | has to | should } { help | rescue } him! | He { must | has to | should } be rescued! }
+  </speech>
+
+<speech id="a_supplier_gnome_went_missing_in_the_location">
+    { One of the { supplier gnomes $creature } | A { supplier gnome $creature } } { went missing | disappeared | was last seen } *in_the_zone {!|.|...}
+  </speech>
+
+<speech id="so_you_already_helped_the_gnome_in_location">
+    [{So | Looks like| Seems like}] you already { helped | rescued | freed } the { supplier gnome $creature } *in_the_zone {?|!}
+  </speech>
+
+<speech id="are_you_looking_for_items">
+    { Are you looking for | Are you searching for | Do you need | Do you want to gather | Do you require } *items?
+  </speech>
+
+<speech id="you_can_find_some_in_the_location">
+    You can find some *in_the_zone *direction_of_here {!|.}
+  </speech>
+
+<speech id="you_can_find_items_in_the_location">
+    You can { find | gather | obtain | get } *items *in_the_zone *direction_of_here {!|.}
+  </speech>
+
+<speech id="a_monster_was_sighted_in_the_location">
+    A {{ huge | dangerous | big | terrible } *mob $shake}  { was sighted | was seen | was discovered | appeared } *in_the_zone *direction_of_here!
+  </speech>
+
+<speech id="suffix:ia">
+   { ia | ian #adjective #resident | ians #residents }
+  </speech>
+
+<speech id="suffix:a">
+   { a | an #adjective #resident | ans #residents }
+  </speech>
+
+<speech id="suffix:t">
+   { t | tian #adjective #resident | tians #residents }
+  </speech>
+
+<speech id="suffix:ar">
+    { ar | arian #adjective #resident | arians #residents }
+  </speech>
+
+<macro id="realmname">
+    { @prefix=@suffix() $realm }
+  </macro>
+
+<macro id="realm_adjective">
+    { @prefix=@suffix(resident) $realm }
+  </macro>
+
+<macro id="resident">
+    { @prefix=@suffix(resident) $realm }
+  </macro>
+
+<macro id="the_resident">
+    the { @prefix=@suffix(resident) $realm }
+  </macro>
+
+<macro id="the_residents">
+    the { @prefix=@suffix(residents) $realm }
+  </macro>
+
+<macro id="residents">
+    { @prefix=@suffix(residents) $realm }
+  </macro>
+
+<speech id="RealmFactionKingdom">
+    { #named *realmname } Kingdom
+  </speech>
+
+<speech id="RealmFactionKingdomOf" tags="the">
+    Kingdom { #named of *realmname }
+  </speech>
+
+<speech id="RealmFactionKingdoms" tags="the p">
+    { #named *realmname } Kingdoms
+  </speech>
+
+<speech id="RealmFactionKingdomsOf" tags="the p">
+    Kingdoms { #named of *realmname }
+  </speech>
+
+<speech id="RealmFactionRealm" tags="the">
+    { #named *realmname } Realm
+  </speech>
+
+<speech id="RealmFactionRealmOf" tags="the">
+    Realm { #named of *realmname }
+  </speech>
+
+<speech id="RealmFactionRealms" tags="the p">
+    { #named *realmname } Realms
+  </speech>
+
+<speech id="RealmFactionRealmsOf" tags="the p">
+    Realms { #named of *realmname }
+  </speech>
+
+<speech id="RealmFactionTribe" tags="the">
+    { #named *realmname } Tribe
+  </speech>
+
+<speech id="RealmFactionCult" tags="the">
+    { #named *realmname } Cult
+  </speech>
+
+<speech id="RealmFactionCultOf" tags="the">
+    Cult { #named of *realmname }
+  </speech>
+
+<speech id="RulerKing" tags="m title">
+    King
+  </speech>
+
+<speech id="RulerQueen" tags="f title">
+    Queen
+  </speech>
+
+<speech id="RulerCultistMale" tags="m">
+    Cultist
+  </speech>
+
+<speech id="RulerCultistFemale" tags="f">
+    Cultist
+  </speech>
+
+<speech id="RulerEmperor" tags="m an title">
+    Emperor
+  </speech>
+
+<speech id="RulerEmpress" tags="f an title">
+    Empress
+  </speech>
+
+<speech id="RulerLord" tags="m title">
+    Lord
+  </speech>
+
+<speech id="RulerLady" tags="f title">
+    Lady
+  </speech>
+
+<speech id="RulerWizard" tags="m">
+    Wizard
+  </speech>
+
+<speech id="RulerWitch" tags="f">
+    Witch
+  </speech>
+
+<speech id="RulerSorcerer" tags="m">
+    Sorcerer
+  </speech>
+
+<speech id="RulerSorceress" tags="f">
+    Sorceress
+  </speech>
+
+<speech id="RulerPrince" tags="m title">
+    Prince
+  </speech>
+
+<speech id="RulerPrincess" tags="f title">
+    Princess
+  </speech>
+
+<speech id="RulerChieftainMale" tags="m title">
+    Chieftain
+  </speech>
+
+<speech id="RulerChieftainFemale" tags="f title">
+    Chieftain
+  </speech>
+
+<speech id="RulerSeer" tags="m">
+    Seer
+  </speech>
+
+<speech id="RulerSeeress" tags="f">
+    Seeress
+  </speech>
+
+<speech id="RulerElderMale" tags="m an">
+    Elder
+  </speech>
+
+<speech id="RulerElderFemale" tags="f an">
+    Elder
+  </speech>
+
+<speech id="RulerShamanMale" tags="m">
+    Shaman
+  </speech>
+
+<speech id="RulerShamanFemale" tags="f">
+    Shaman
+  </speech>
+
+<speech id="RulerKnightMale" tags="m">
+    Knight
+  </speech>
+
+<speech id="RulerKnightFemale" tags="f">
+    Knight
+  </speech>
+
+<speech id="RulerPreacherMale" tags="m">
+    Preacher
+  </speech>
+
+<speech id="RulerPreacherFemale" tags="f">
+    Preacher
+  </speech>
+
+<macro id="a_ruler">
+    { #ruler_an an | a } { @ruler() $realm }
+  </macro>
+
+<macro id="ruler">
+    { @ruler() $realm }
+  </macro>
+
+<macro id="a_realm">
+    { #realm_p | #realm_an an | a} @realm()
+  </macro>
+
+<macro id="the_realm">
+    { #realm_the the} @realm()
+  </macro>
+
+<macro id="the_named_realm">
+    { #realm_the the} { @realm(named) $realm }
+  </macro>
+
+<macro id="named_realm">
+    { @realm(named) $realm }
+  </macro>
+
+<macro id="the_year">
+    the { year @number $number }
+  </macro>
+
+<speech id="the_realm_exists_since_the_year">
+    { Legend has it that | According to legend, | }
+    { *the_named_realm { #realm_p exist | exists } since *the_year |
+    *the_named_realm { originated | came into existance | came into being } in *the_year |
+    *the_named_realm { #realm_p were | was } { formed | founded} *the_year |
+    In *the_year, *the_named_realm { #realm_p were | was } { formed | founded} |
+    the history of *the_named_realm began in *the_year} .
+  </speech>
+
+<speech id="in_the_year_there_was_a_realm">
+    In *the_year there { #realm_p were | was } { *a_realm called *realmname | *the_named_realm }.
+  </speech>
+
+<speech id="once_there_was_a_realm">
+    { Once | according to legend, | Legend has it that | a long time ago | many years ago | in the ancient times } there { #realm_p were | was } { *a_realm called *realmname | *the_named_realm }.
+  </speech>
+
+<speech id="in_the_year_there_was_a_named_ruler">
+    In *the_year there { was | lived } *a_ruler called *mob_name.
+  </speech>
+
+<speech id="once_there_was_a_a_named_ruler">
+    { Once | according to legend, | Legend has it that | a long time ago | many years ago | in the ancient times } there { was | lived } *a_ruler called *mob_name.
+  </speech>
+
+<speech id="he_founded_the_realm">
+    { *mob_he { founded | established | formed | created } *the_named_realm | *the_named_realm { #realm_p were | was } { founded | established | formed | created } by *mob_him }.
+  </speech>
+
+<speech id="the_residents_had_a_ruler">
+    *the_residents were led by  *a_ruler.
+  </speech>
+
+<speech id="the_realm_was_ruled_by">
+    {*the_named_realm { #realm_p were | was } ruled | *the_residents were led } by { #ruler_title @ruler() *mob_name | { *a_ruler called *mob_name | *mob_name the @ruler() }} .
+  </speech>
+
+<speech id="the_realm_is_ruled_by">
+    {*the_named_realm { #realm_p are | is } ruled | *the_residents are led } by { #ruler_title @ruler() *mob_name | { *a_ruler called *mob_name | *mob_name the @ruler() }} .
+  </speech>
+
+<speech id="it_is_ruled_by">
+    { #realm_p They are | it is } ruled by { #ruler_title @ruler() *mob_name | { *a_ruler called *mob_name | *mob_name the @ruler() }} .
+  </speech>
+
+<speech id="realmname">
+    *named_realm
+  </speech>
+
+<speech id="his_name_was">
+    { *mob_his name was | *mob_he was called } *mob_name.
+  </speech>
+
+<speech id="npc_life_span">
+    {R.I.P.} *mob_name [{ the *mob | *the_resident }]
+    %
+    { @number - @number2 Era of Gods $number }    
+  </speech>
+
+<speech id="here_rests_hero_of_the_realm">
+    { Here rests { in peace | peacefully | forever | in eternity | eternally | } *mob_name | [ This is the ] { grave | tomb | last resting-place } of *mob_name | Rest in peace, *mob_name | R.I.P. *mob_name },  [{legendary | famous | fallen | deceased | honored}] hero of *the_named_realm.
+  </speech>
+
+<speech id="here_rests_resident">
+    { Here rests [{ in peace | peacefully | forever | in eternity | eternally }] *mob_name | [ This is the ] { grave | tomb | last resting-place } of *mob_name | Rest in peace, *mob_name | R.I.P. *mob_name } [{ *the_resident | the *mob }].
+  </speech>
+
+<macro id="trait">
+    {
+    kindness #kindness |
+    friendliness #friendliness |
+    goodness #goodness |
+    gentleness #gentleness |
+    honesty #honesty |
+    pureness #pureness |
+    loyalty #loyalty |
+    fairness #fairness |
+    generosity #generosity |
+    happiness #happyness |
+    brutality #brutality |
+    cruelty #cruelty |
+    harshness #harshness |
+    relentlessness #relentlessness |
+    unmercifulness #unmercifulness |
+    ruthlessness #ruthlessness |
+    underhandedness  #underhandedness |
+    meanness #meanness |
+    bad mood #badmood |
+    badness #badness |
+    viciousness #viciousness
+    }
+  </macro>
+
+<speech id="he_is_known_for_his_trait">
+    *mob_he was known for *mob_his *trait.
+  </speech>
+
+<speech id="he_was_known_for_his_trait">
+    *mob_he was known for *mob_his *trait.
+  </speech>
+
+<speech id="he_lived_a_full_life">
+    *mob_he lived { a full life | a life of ease | a happy life | a long fulfilled life | a life full of happiness }.
+  </speech>
+
+<speech id="he_lived_for_years">
+    *mob_he lived for @number [{ happy | fulfilled }] years.
+  </speech>
+
+<speech id="he_died_in_the_war_against_the_faction">
+    *mob_he { fell | died | gave *mob_his life | lost *mob_his life | was killed | was defeated | was slain } { in | during } the war against *the_faction.
+  </speech>
+
+<speech id="he_was_killed_by_a_faction_member">
+    *mob_he { was killed | was defeated | was slain } by a member of *the_faction.
+  </speech>
+
+<speech id="he_was_killed_by_npc">
+    *mob_he { was killed | was defeated | was slain } by *mob2_name [ the *mob2 ].
+  </speech>
+
+<speech id="he_was_killed_by_a_monster">
+    *mob_he { was killed by | was defeated by | was slain by | lost a fight against | fell during a fight against }  *a_mob2.
+  </speech>
+
+<speech id="he_was_poisoned_by_a_creature">
+    *mob_he was poisoned by *a_mob2.
+  </speech>
+
+<speech id="npc">
+    *mob_name [ the *mob ]
+  </speech>
+
+<speech id="npc_lived_in_a_location">
+    *mob_name  { was born | was [born and] raised | lived | spent *mob_his early life | grew up } { on {a small | an } island #island | in a [small] village #village | near the ocean #ocean | in the mountains #mountains | in the snowlands #snowlands | in the deadlands #deadlands | on a farm #farm | in a [big] #city | in a palace #palace }.
+  </speech>
+
+<speech id="during_the_faction_war_he_had_to_flee_to_the_land">
+    { During the [great] war [ against *the_faction ] | When the [great] war [ against *the_faction] { began | broke out } } *mob_he had to flee to *the_land.
+  </speech>
+
+<speech id="later_he_moved_to_the_land">
+    { Later | When *mob_he was older | As an adult } *mob_he { moved to | traveled to | made a jorney to } *the_land.
+  </speech>
+
+<speech id="one_day_he_explored_the_land">
+    One day *mob_he { decided to explore | explored | decided to travel to | traveled to | { decided to make | made} a journey to | discovered } *the_land.
+  </speech>
+
+<speech id="there_he_fought_against_the_faction">
+    There *mob_he fought against *the_faction.
+  </speech>
+
+<speech id="there_he_explored_ancient_ruins_and_dungeons">
+    There *mob_he explored { ancient | forgotten | old } ruins and dungeons.
+  </speech>
+
+<macro id="realm_magic">
+    {
+    {
+    rune magic #rune_magic |
+    blood magic #blood_magic |
+    demonology #demonology |
+    gem magic #gem_magic |
+    dark magic #dark_magic |
+    black magic #black_magic |
+    unholy magic #unholy_magic |
+    holy magic #holy_magic |
+    divine magic #divine_magic |
+    life magic #life_magic |
+    death magic #death_magic |
+    mana transformation #mana_transformation |
+    matter transformation #matter_transformation |
+    mana infusion #mana_infusion |
+    particle fusion #particle_fusion |
+    advanced alchemy #advanced_alchemy
+    }
+    $stress }
+  </macro>
+
+<speech id="there_he_learned_about_realm_magic">
+    There *mob_he learned { about | the art of | the secrets of } *realm_magic.
+  </speech>
+
+<speech id="after_some_years_he_founded_the_realm">
+    { After { some | many | a few } years | { some | many | a few | } years later } { *mob_he { founded | established | formed | created } *the_named_realm | *the_named_realm { #realm_p were | was } { founded | established | formed | created } by *mob_him }.
+  </speech>
+
+<speech id="there_are_many_legends_about_his_adventures">
+    { There are { many | countless } { legends | tales | songs } | { many | countless } { legends | tales | songs } are told} about *mob_his adventures.
+  </speech>
+
+<speech id="he_was_a_warrior">
+     *mob_he was a warrior.
+  </speech>
+
+<speech id="he_was_a_ranger">
+     *mob_he was a ranger.
+  </speech>
+
+<speech id="he_was_a_rogue">
+     *mob_he was a rogue.
+  </speech>
+
+<speech id="he_was_a_mage">
+     *mob_he was a mage.
+  </speech>
+
+<speech id="during_his_time_in_land_npc_discovered_wisdom">
+    { During *mob_his time *in_the_land | During *mob_his journeys *in_the_land | During *mob_his adventures *in_the_land | While *mob_he was *in_the_land, | While *mob_he explored *the_land, | While exploring *the_land | While traveling through *the_land | *in_the_land } *mob_name 
+    {
+    { discovered | found | obtained } an ancient inscription #ancient_inscription |
+    { discovered | found | obtained } an old inscription #old_inscription |
+    { discovered | found | obtained } a magic inscription #magic_inscription |
+    { discovered | found | obtained } a stone tablet #stone_tablet |
+    { discovered | found | obtained } an inscribed tablet #inscribed_tablet |
+    { discovered | found | obtained } an ancient scroll #ancient_scroll |
+    { discovered | found | obtained } an old scroll #old_scroll |
+    { discovered | found | obtained } a magic scroll #magic_scroll |
+    { discovered | found | obtained } an ancient book #ancient_book |
+    { discovered | found | obtained } a magic book #magic_book |
+    { discovered | found | obtained } an old book #old_book |
+    { met | found } a witch #witch |
+    { met | found } a wise man #wise_man |
+    { met | found } a wise woman #wise_woman |
+    { met | found } a sorcerer #sorcerer |
+    { met | found } a sorceress #sorceress |
+    { met | found } a wizard #wizard |
+    { met | found } a ghost #ghost |
+    { met | found } a spirit #spirit |
+    { met | found } a vampire #vampire |
+    { met | found } a djinn #djinn |
+    { met | found } a demon #demon
+    }
+    from which *mob_he learned { about | the art of | the secrets of } *realm_magic.
+  </speech>
+
+<speech id="npc_used_his_realm_magic_skills_to_explore_dangerous_dungeons">
+    *mob_name used *mob_his *realm_magic skills to explore dangerous dungeons.
+  </speech>
+
+<speech id="npc_used_his_realm_magic_skills_to_explore_the_land">
+    *mob_name used *mob_his *realm_magic skills to { explore [the {mysteries|secrets}] | travel to } *the_land.
+  </speech>
+
+<speech id="npc_used_his_realm_magic_skills_to_fight_the_faction">
+    *mob_name used *mob_his *realm_magic skills to fight *the_faction.
+  </speech>
+
+<speech id="using_realm_magic_npc_was_able_to_increase_his_power">
+    Using *realm_magic *mob_name
+    {
+    was able to { increase | multiply } *mob_his { power | skills | might | wisdom } { by a large amount | by far | a lot | immensely } |
+    gained { immense | boundless | limitless | huge } { power | might | wisdom }
+    }.
+  </speech>
+
+<speech id="npc_spent_a_lot_of_time_exploring_the_land">
+    *mob_name spent a lot of time { exploring [the {mysteries|secrets} of] } *the_land.
+  </speech>
+
+<speech id="he_is_a_master_of_realm_magic">
+    *mob_he is a master of *realm_magic.
+  </speech>
+
+<speech id="he_was_a_master_of_realm_magic">
+    *mob_he was a master of *realm_magic.
+  </speech>
+
+<speech id="some_residents_use_realm_magic">
+    { [Some] *residents { practicise | are practictioners of | are users of | are able to use | are masters of } *realm_magic |
+    *realm_magic is widely { practicised | used | mastered } in *the_named_realm }.
+  </speech>
+
+<speech id="some_residents_used_realm_magic">
+    { [Some] *residents { practicised | were practictioners of | were users of | were able to use | mastered } *realm_magic |
+    *realm_magic was widely { practicised | used | mastered } in *the_named_realm }.
+  </speech>
+
+<speech id="the_residents_feared_their_ruler">
+    The *residents { feared | dreaded | were afraid of | were frightened of | were suppressed by } their *ruler.
+  </speech>
+
+<speech id="praise_the_ruler">
+    Praise { [*mob_name] the *ruler | *mob_name }!
+  </speech>
+
+<speech id="the_residents_loved_their_ruler">
+    The *residents { loved | worshipped | admired | idolised } their *ruler.
+  </speech>
+
+<speech id="the_capital_of_the_realm_was_called">
+    The capital of *the_named_realm was called { @name $stress }.
+  </speech>
+
+<speech id="the_capital_of_the_realm_was_built_in_year">
+    { @name $stress }, the capital of *the_named_realm, was built in [the year] { @number $number }.
+  </speech>
+
+<speech id="the_capital_of_the_realm_was_destroyed_during_a_war_against_the_faction">
+    { @name $stress }, the capital of *the_named_realm, was destroyed { during the { war | battle } against *the_faction | by *the_faction }.
+  </speech>
+
+<speech id="the_capital_of_the_realm_sunk_in_the_ocean">
+    { @name $stress }, the capital of *the_named_realm, sunk in the { ocean $stress } { a long time ago | long ago | many years ago}.
+  </speech>
+
+<speech id="the_capital_of_the_realm_was_destroyed_by_a_meteor">
+    { @name $stress }, the capital of *the_named_realm, was destroyed by a { meteor $stress }.
+  </speech>
+
+<speech id="the_capital_of_the_realm_was_destroyed_by_an_earthquake">
+    { @name $stress }, the capital of *the_named_realm, was destroyed by an { earthquake $stress }.
+  </speech>
+
+<speech id="the_capital_of_the_realm_was_destroyed_by_a_volcanic_eruption">
+    { @name $stress }, the capital of *the_named_realm, was destroyed by a { volcanic eruption $stress }.
+  </speech>
+
+<speech id="the_capital_of_the_realm_was_destroyed_by_a_titan">
+    { @name $stress }, the capital of *the_named_realm, was destroyed by a { titan $stress }.
+  </speech>
+
+<speech id="the_capital_of_the_realm_was_destroyed_by_a_megasaurian">
+    { @name $stress }, the capital of *the_named_realm, was destroyed by a { megasaurian $stress }.
+  </speech>
+
+<speech id="the_capital_of_the_realm_was_destroyed_by_a_demon">
+    { @name $stress }, the capital of *the_named_realm, was destroyed by a { demon $stress }.
+  </speech>
+
+<speech id="archeologists_are_looking_for_the_ruins_of_the_capital_of_the_realm">
+    Archeologists { are [still] | have been } { searching | looking } for the { ruins | remains } of { @name $stress }, the capital of *the_named_realm.
+  </speech>
+
+<speech id="until_now_their_efforts_were_useless">
+    { Until now | up to now } [all] their { endeaveours | efforts } were { vain | wasted | without avail | useless }.
+  </speech>
+
+<speech id="the_land_was_inhabited_by_residents">
+    { A long time ago | Long ago | Many years ago | in ancient times },
+    { *the_land { #land_p were | was } inhabited by *residents | *residents { lived in | inhabited } *the_land } .
+  </speech>
+
+<speech id="the_land_is_inhabited_by_residents_since_year">
+    { *the_land { #land_p are | is } inhabited by *residents since [the year] {  @number $number } | since [the year] { @number $number } *the_land { #land_p are | is } inhabited by *residents }.
+  </speech>
+
+<speech id="the_land_was_populated_by_residents_in_year">
+    { *the_land { #land_p were | was } { populated | settled | colonized } by *residents in [the year] { @number $number } | In [the year] { @number $number }, *the_land { #land_p were | was } { populated | settled | colonized } by *residents }.
+  </speech>
+
+<speech id="long_ago_there_was_a_war_in_the_land_between_the_realm_and_the_faction">
+    { A long time ago | Long ago | Many years ago | in ancient times }, there was a { fierce | long | } { war | battle } in *the_land between *the_named_realm and *the_faction.
+  </speech>
+
+<macro id="in_ruler_home">
+    { #temple in a { temple $stress }
+    | #pyramid in a { pyramid $stress }
+    | #palace in a { palace $stress }
+    | #grotto in a { grotto $stress }
+    | #cave in a { cave $stress }
+    | #citadel in a { citadel $stress }
+    | #castle in a { castle $stress }
+    | #cathedral in a { cathedral $stress }
+    | #fortress in a { fortress $stress }
+    | #fortress in a { tower $stress }
+    | #fortress on a { volcano $stress }
+    }
+
+    { #island on an { island $stress }
+    | #mountains high in the { mountains $stress }
+    | #ocean near the { ocean $stress }
+    | #snowlands deep in the { snowlands $stress }
+    | #deadlands in the { deadlands $stress }
+    | #forest deep in the { forest $stress }
+    | #desert in the { desert $stress }
+    }
+  </macro>
+
+<speech id="the_ruler_lives_in">
+    { *mob_name, the *ruler of *the_named_realm, | the *ruler of *the_named_realm | *mob_name [the *ruler] } { lives | resides } *in_ruler_home.
+  </speech>
+
+<speech id="the_ruler_was_buried_in">
+    { { *mob_name, the *ruler of *the_named_realm, | the *ruler of *the_named_realm | *mob_name [the *ruler] } was buried | { *mob_names { grave | tomb } |  the { grave | tomb } of { *mob_name, the *ruler of *the_named_realm, | the *ruler of *the_named_realm | *mob_name [the *ruler] }} is [located] } *in_ruler_home.
+  </speech>
+
+<speech id="there_is_a_legend_about_an_artifact">
+    { { There is a { legend | tale } | { legends | tales } are told } about { an ancient | an old | a magic | a mighty | a rare } { *realm_adjective artifact | artifact of *the_named_realm }: the *item.
+    | { An old | a common | a popular | a traditional } *realm_adjective { legend | tale } tells about { an ancient | an old | a magic | a mighty | a rare } artifact: the *item.
+    | The { legend | tale } of the *item was often told { in *the_named_realm | among *residents }.   }
+  </speech>
+
+<speech id="there_is_a_mighty_artifact">
+    { Supposedly, | According to legend, | Legend has it that } There is { a powerful | a mighty | a magic | an arcane | a miracoulus | a rare } { *realm_adjective artifact | artifact { of | that comes from | stemming from } *the_named_realm }: the *item.
+    
+  </speech>
+
+<speech id="the_item_was_a_mighty_artifact">
+    { The *item is { a powerful | a mighty | a magic | an arcane | a miracoulus | a rare } { *realm_adjective artifact | artifact { of | that comes from | [stemming] from } *the_named_realm }. 
+    | The *item is an artifact with { magic | supernatural | arcane  | miracoulus } powers { that comes from | [stemming] from } *the_named_realm. }
+  </speech>
+
+<speech id="it_is_said_to_be_located_in_the_dungeon">
+    { It is said to be | Allegedly, it is | Presumably, it is | Supposedly, it is | It is supposed to be } { located | hidden } { deep in | in the depths of | down in | deep inside }  the *zone.
+  </speech>
+
+<speech id="it_is_said_to_be_located_in_the_location">
+    { It is said to be | Allegedly, it is | Presumably, it is | Supposedly, it is | It is supposed to be } { located | hidden } [somewhere] *in_the_zone.
+  </speech>
+
+<!-- Quests -->
+
+<speech id="he_is_petrified">
+    *mob_he is { petrified $stress}.
+  </speech>
+
+<speech id="so_you_defeated_the_witch">
+    [So] you { defeated | were able to defeat | could defeat } the { witch $creature }?
+  </speech>
+
+<speech id="so_you_destroyed_the_demon_portal">
+    [So] you { destroyed | were able to destroy | could destroy | closed | were able to close } the { demon portal $creature }?
+  </speech>
+
+<speech id="a_witch_lives_in_location_direction_of_here">
+    { A { witch $creature } lives | there is a { witch $creature }} *in_the_zone *direction_of_here!
+  </speech>
+
+<speech id="she_has_petrified_the_villagers_of_the_location">
+    She has petrified [all] the { villagers | residents } of *the_zone!
+  </speech>
+
+<speech id="you_must_defeat_her_to_break_the_curse">
+    { You { must | have to } | Someone { must | has too } } defeat her to { break | lift } the { { curse | spell } $stress } {!|...}
+  </speech>
+
+<speech id="a_demon_portal_was_seen_in_location_direction_of_here">
+    A { big | huge | giant } { demon portal $creature } was { seen | sighted | discovered }  *in_the_zone *direction_of_here!
+  </speech>
+
+<speech id="the_demons_are_possessing_the_residents_of_the_land">
+   The { demons $creature } are { possessing $stress } the residents of *the_land!
+  </speech>
+
+<speech id="the_location_is_full_of_creatures">
+      { The { @zone() $zone } is full of *mobs! | There are so many *mobs *in_the_unnamed_zone! | The { @zone() $zone } is in danger! *mobs are attacking! | *mobs have invaded the { @zone() $zone }! }
+  </speech>
+
+<speech id="the_location_is_full_of_plant_creatures">
+      { The { @zone() $zone } is full of { plant creatures $creature}! | There are so many { plant creatures $creature} *in_the_unnamed_zone! | The { @zone() $zone } is in danger! { plant creatures $creature} are attacking! | { plant creatures $creature} have invaded the { @zone() $zone }! }
+  </speech>
+
+<speech id="the_location_is_full_of_insects">
+      { The { @zone() $zone } is full of { insects $creature}! | There are so many { insects $creature} *in_the_unnamed_zone! | The { @zone() $zone } is in danger! { insects $creature} are attacking! | { insects $creature} have invaded the { @zone() $zone }! }
+  </speech>
+
+<speech id="a_new_challenger_entered_the_arena">
+   A new { challenger | contender } entered the arena!
+  </speech>
+
+<speech id="congratulations">
+    Congratulations!  
+  </speech>

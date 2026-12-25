@@ -1,0 +1,1729 @@
+<name id="Carrot" tags="n">
+    { #plural Carrots | Carrot }
+  </name>
+
+<name id="PumpkinMash" tags="n s">
+    { #plural Pumpkin Mashes | Pumpkin Mash }
+  </name>
+
+<name id="BananaMash" tags="n s">
+    { #plural Banana Mashes | Banana Mash }
+  </name>
+
+<name id="MixedSalad" tags="n s">
+    { #plural Mixed Salads | Mixed Salad }
+  </name>
+
+<name id="RadicchioSalad" tags="n s">
+    { #plural Radicchio Salads | Radicchio Salad }
+  </name>
+
+<name id="CabbageRolls" tags="p">
+    { #plural Cabbage Rolls | Cabbage Rolls }
+  </name>
+
+<name id="Candy" tags="n s">
+    { #plural Candies | Candy }
+  </name>
+
+<name id="Lollipop" tags="n">
+    { #plural Lollipops | Lollipop }
+  </name>
+
+<name id="Softice" tags="n s">
+    { #plural Softices | Softice }
+  </name>
+
+<name id="ChocolateDonut" tags="n">
+    { #plural Chocolate Donuts | Chocolate Donut }
+  </name>
+
+<name id="CottonCandy" tags="n s">
+    { #plural Cotton Candies | Cotton Candy }
+  </name>
+
+<name id="Popcorn" tags="n s">
+    { #plural Popcorn | Popcorn }
+  </name>
+
+<name id="CerealBar" tags="n">
+    { #plural Cereal Bars | Cereal Bar }
+  </name>
+
+<name id="StrawberryCake" tags="n s">
+    { #plural Strawberry Cakes | Strawberry Cake }
+  </name>
+
+<name id="ChocolateCake" tags="n s">
+    { #plural Chocolate Cakes | Chocolate Cake }
+  </name>
+
+<name id="ChocolateCupcake" tags="n s">
+    { #plural Chocolate Cupcakes | Chocolate Cupcake }
+  </name>
+
+<name id="VanillaCupcake" tags="n s">
+    { #plural Vanilla Cupcakes | Vanilla Cupcake }
+  </name>
+
+<name id="BananaSplit" tags="n s">
+    { #plural Banana Splits | Banana Split }
+  </name>
+
+<name id="Croissant" tags="n">
+    { #plural Croissants | Croissant }
+  </name>
+
+<name id="Bread" tags="n s">
+    { #plural Breads | Bread }
+  </name>
+
+<name id="Lolly" tags="n">
+    { #plural Lollies | Lolly }
+  </name>
+
+<name id="LemonTart" tags="n s">
+    { #plural Lemon Tarts | Lemon Tart }
+  </name>
+
+<name id="ChocolateCookie" tags="n">
+    { #plural Chocolate Cookies | Chocolate Cookie }
+  </name>
+
+<name id="BubbleGum" tags="n s">
+    { #plural Bubble Gums | Bubble Gum }
+  </name>
+
+<name id="LicoriceCandy" tags="n s">
+    { #plural >Licorice Candies | Licorice Candy }
+  </name>
+
+<name id="CinnamonRole" tags="n">
+    { #plural Cinnamon Rolls | Cinnamon Role }
+  </name>
+
+<name id="AppleRing" tags="n">
+    { #plural Apple Rings | Apple Ring }
+  </name>
+
+<name id="Waffle" tags="n">
+    { #plural Waffles | Waffle }
+  </name>
+
+<name id="WaterIce" tags="n s">
+    { #plural Water Ices | Water Ice }
+  </name>
+
+<name id="DateCookie" tags="n">
+    { #plural Date Cookies | Date Cookie }
+  </name>
+
+<name id="CandiedApple" tags="n">
+    { #plural Candied Apples | Candied Apple }
+  </name>
+
+<name id="StrawberryCocktail" tags="n">
+    { #plural Strawberry Cocktails | Strawberry Cocktail }
+  </name>
+
+<name id="MilkChocolateBar" tags="n">
+    Rice { #plural Milk Chocolate Bars | Milk Chocolate Bar }
+  </name>
+
+<name id="CaramelChocolateBar" tags="n">
+    { #plural Caramel Chocolate Bars | Caramel Chocolate Bar }
+  </name>
+
+<name id="MintChocolateBar" tags="n">
+    { #plural Mint Chocolate Bars | Mint Chocolate Bar }
+  </name>
+
+<name id="WhiteChocolateBar" tags="n">
+    { #plural White Chocolate Bars | White Chocolate Bar }
+  </name>
+
+<name id="SugarCandy" tags="n s">
+    { #plural Sugar Candies | Sugar Candy }
+  </name>
+
+<name id="BlackberryMarmelade" tags="n s">
+    { #plural Blackberry Marmelades | Blackberry Marmelade }
+  </name>
+
+<name id="SaltedCaramel" tags="n s">
+    { #plural Salted Caramels | Salted Caramel }
+  </name>
+
+<name id="GingerTartlet" tags="n">
+    { #plural Ginger Tartlets | Ginger Tartlet }
+  </name>
+
+<name id="MangoJuice" tags="n s">
+    { #plural Mango Juices | Mango Juice }
+  </name>
+
+<name id="FruitBasket" tags="n">
+    { #plural Fruit Baskets | Fruit Basket }
+  </name>
+
+<name id="MelonIceCream" tags="n s">
+    { #plural Melon Ice Creams | Melon Ice Cream }
+  </name>
+
+<name id="BloodOrangeJuice" tags="n s">
+    { #plural Bloodorange Juices | Bloodorange Juice }
+  </name>
+
+<name id="RaspberryJuice" tags="n s">
+    { #plural Raspberry Juices | Raspberry Juice }
+  </name>
+
+<name id="Pancakes" tags="n p">
+    Pancakes
+  </name>
+
+<name id="Curry" tags="n s">
+    { #plural Curries | Curry }
+  </name>
+
+<name id="BiscuitRole" tags="n">
+    { #plural Biscuit Roles | Biscuit Role }
+  </name>
+
+<name id="Buckhorn" tags="n s">
+    { #plural Buckhorns | Buckhorn }
+  </name>
+
+<name id="EucalyptusCandy" tags="n s">
+    { #plural Eucalyptus Candies | Eucalyptus Candy }
+  </name>
+
+<name id="MineralWater" tags="n s">
+    { #plural Mineral Waters | Mineral Water }
+  </name>
+
+<name id="SpringWater" tags="n s">
+    { #plural Spring Waters | Spring Water }
+  </name>
+
+<name id="Peanut" tags="n">
+    { #plural Peanuts | Peanut }
+  </name>
+
+<name id="ChocolateIceCream" tags="n s">
+    { #plural Chocolate Ice Creams | Chocolate Ice Cream }
+  </name>
+
+<name id="Pumpkin" tags="n">
+    { #plural Pumpkins | Pumpkin }
+  </name>
+
+<name id="Pineapple" tags="n">
+    { #plural Pineapples | Pineapple }
+  </name>
+
+<name id="PineappleSlice" tags="n">
+    { #plural Pineapple Slices | Pineapple Slice }
+  </name>
+
+<name id="PumpkinMuffin" tags="n">
+    { #plural Pumpkin Muffins | Pumpkin Muffin }
+  </name>
+
+<name id="LifePotion" tags="n">
+    { #plural Life Potions | Life Potion }
+  </name>
+
+<name id="GreaterLifePotion" tags="n">
+    { #plural Greater Life Potions | Greater Life Potion }
+  </name>
+
+<name id="CactusPotion" tags="n">
+    { #plural Cactus Potions | Cactus Potion }
+  </name>
+
+<name id="ManaPotion" tags="n">
+    { #plural Mana Potions | Mana Potion }
+  </name>
+
+<name id="EssenceOfWisdom" tags="n">
+    { #plural Essences of Wisdom | Essence of Wisdom }
+  </name>
+
+<name id="ElixirOfLife" tags="n">
+    { #plural Elixirs of Life | Elixir of Life }
+  </name>
+
+<name id="ElixirOfPower" tags="n">
+    { #plural Elixirs Of Power | Elixir Of Power }
+  </name>
+
+<name id="ElixirOfToughness" tags="n">
+    { #plural Elixirs Of Toughness | Elixir Of Toughness }
+  </name>
+
+<name id="ElixirOfSanity" tags="n">
+    { #plural Elixirs Of Sanity | Elixir Of Sanity }
+  </name>
+
+<name id="Lemonade" tags="n">
+    { #plural Lemonades | Lemonade }
+  </name>
+
+<name id="HotChocolate" tags="n">
+    { #plural Chot Chocolates | Hot Chocolate }
+  </name>
+
+<name id="GreenSmoothie" tags="n">
+    { #plural Green Smoothies | Green Smoothie }
+  </name>
+
+<name id="Heartflower" tags="n">
+    { #plural Heartflowers | Heartflower }
+  </name>
+
+<name id="PricklyPear" tags="n">
+    { #plural Prickly Pears | Prickly Pear }
+  </name>
+
+<name id="FrozenHeartflower" tags="n">
+    { #plural Iceflowers | Iceflower }
+  </name>
+
+<name id="SoulFlower" tags="n">
+    { #plural SoulFlowers | SoulFlower }
+  </name>
+
+<name id="Mindflower" tags="n">
+    { #plural Mindflowers | Mindflower }
+  </name>
+
+<name id="ManaOrchid" tags="n">
+    { #plural Mana Orchids | ManaOrchid }
+  </name>
+
+<name id="Spiritflower" tags="n">
+    { #plural Spiritflowers | Spiritflower }
+  </name>
+
+<name id="GinsengSoup" tags="n">
+    { #plural Ginseng Soups | Ginseng Soup }
+  </name>
+
+<name id="RadishSlice" tags="n">
+    { #plural Radish Slices | Radish Slice }
+  </name>
+
+<name id="OnionSlice" tags="n">
+    { #plural Onion Slices | Onion Slice }
+  </name>
+
+<name id="WaterFlask" tags="n">
+    { #plural Water Flasks | Water Flask }
+  </name>
+
+<name id="Bomb" tags="n">
+    { #plural Bombs | Bomb }
+  </name>
+
+<name id="PortalStone" tags="n">
+    { #plural Portal Stones | Portal Stone }
+  </name>
+
+<name id="DragonRoot" tags="n">
+    { #plural Dragon Roots | Dragon Root }
+  </name>
+
+<name id="Nugget" tags="n">
+    { #plural Nuggets | Nugget }
+  </name>
+
+<name id="Log" tags="n">
+    { #plural Logs | Log }
+  </name>
+
+<name id="Feather" tags="n">
+    { #plural Feathers | Feather }
+  </name>
+
+<name id="Horn" tags="n">
+    { #plural Horns | Horn }
+  </name>
+
+<name id="Claw" tags="n">
+    { #plural Claws | Claw }
+  </name>
+
+<name id="Fiber" tags="n">
+    { #plural Fibers | Fiber }
+  </name>
+
+<name id="Cobweb" tags="n">
+    { #plural Cobwebs | Cobweb }
+  </name>
+
+<name id="Hair" tags="n">
+    { #plural Hairs | Hair }
+  </name>
+
+<name id="Crystal" tags="n">
+    { #plural Crystals | Crystal }
+  </name>
+
+<name id="PlatinumCoin" tags="n">
+    { #plural Platinum Coins | Platinum Coin }
+  </name>
+
+<name id="Yarn" tags="n">
+    { #plural Yarns | Yarn }
+  </name>
+
+<name id="Cube" tags="n">
+    { #plural Cubes | Cube }
+  </name>
+
+<name id="Orb" tags="n">
+    { #plural Orbs | Orb }
+  </name>
+
+<name id="Spirit" tags="n">
+    { #plural Spirits | Spirit }
+  </name>
+
+<name id="Flask" tags="n">
+    { #plural Flasks | Flask }
+  </name>
+
+<name id="Beak" tags="n">
+    { #plural Beaks | Beak }
+  </name>
+
+<name id="JewelCase" tags="n">
+    { #plural Jewel Cases | Jewel Case }
+  </name>
+
+<name id="Letter" tags="n">
+    { #plural Letters | Letter }
+  </name>
+
+<name id="Note" tags="n">
+    { #plural Notes | Note }
+  </name>
+
+<name id="Scroll" tags="n">
+    { #plural Scrolls | Scroll }
+  </name>
+
+<name id="Map" tags="n">
+    { #plural Maps | Map }
+  </name>
+
+<name id="Tablet" tags="n">
+    { #plural Tablets | Tablet }
+  </name>
+
+<name id="Bag" tags="n">
+    { #plural Bags | Bag }
+  </name>
+
+<name id="Pouch" tags="n">
+    { #plural Pouches | Pouch }
+  </name>
+
+<name id="EternalEmber" tags="n an">
+    { #plural Eternal Embers | Eternal Ember }
+  </name>
+
+<name id="Flute" tags="n">
+    {#the the} { #plural Magic Flutes | Magic Flute }
+  </name>
+
+<name id="Harp" tags="n">
+    {#the the} { #plural Divine Harps | Divine Harp }
+  </name>
+
+<name id="TreasureSpirit" tags="n">
+    {#the the} { #plural Treasure Spirits | Treasure Spirit }
+  </name>
+
+<name id="Fiddle" tags="n">
+    {#the the} { #plural Fiddles | Fiddle }
+  </name>
+
+<name id="Whistle" tags="n">
+    {#the the} { #plural Sky Whistles | Sky Whistle }
+  </name>
+
+<name id="Bell" tags="n">
+    {#the the} { #plural Spirit Bells | Spirit Bell }
+  </name>
+
+<name id="Lute" tags="n">
+    {#the the}{ #plural Lutes | Lute }
+  </name>
+
+<name id="Nightingale" tags="n">
+    {#the the}{ #plural Nightingales | Nightingale }
+  </name>
+
+<name id="MagicBean" tags="n">
+    {#the the} { #plural Magic Beans | Magic Bean }
+  </name>
+
+<name id="Key" tags="n">
+    { #plural Keys | Key }
+  </name>
+
+<name id="GateKey" tags="n">
+    { #plural Gate Keys | Gate Key }
+  </name>
+
+<name id="RustyKey" tags="n">
+    { #plural rusty keys | rusty key }
+  </name>
+
+<name id="GoldKey" tags="n">
+    { #plural gold keys | gold key }
+  </name>
+
+<name id="BoneKey" tags="n">
+    { #plural bone keys | bone key }
+  </name>
+
+<name id="BronzeKey" tags="n">
+    { #plural bronze keys | bronze key }
+  </name>
+
+<name id="SilverKey" tags="n">
+    { #plural silver keys | silver key }
+  </name>
+
+<name id="SkullKey" tags="n">
+    { #plural skull keys | skull key }
+  </name>
+
+<name id="IronKey" tags="n an">
+    { #plural iron keys | iron key }
+  </name>
+
+<name id="ScratchedKey" tags="n">
+    { #plural scratched keys | scratched key }
+  </name>
+
+<name id="AdornedKey" tags="n an">
+    { #plural adorned keys | adorned key }
+  </name>
+
+<name id="CopperKey" tags="n">
+    { #plural copper keys | copper key }
+  </name>
+
+<name id="ObsidianKey" tags="n an">
+    { #plural obisidian keys | obisidian key }
+  </name>
+
+<name id="SteelKey" tags="n">
+    { #plural steel keys | steel key }
+  </name>
+
+<name id="TwistedKey" tags="n">
+    { #plural twisted keys | twisted key }
+  </name>
+
+<name id="SmallKey" tags="n">
+    { #plural small keys | small key }
+  </name>
+
+<name id="HeavyKey" tags="n">
+    { #plural heavy keys | heavy key }
+  </name>
+
+<name id="MassiveKey" tags="n">
+    { #plural massive keys | massive key }
+  </name>
+
+<name id="WoodKey" tags="n">
+    { #plural wood keys | wood key }
+  </name>
+
+<name id="StoneKey" tags="n">
+    { #plural stone keys | stone key }
+  </name>
+
+<name id="TinyKey" tags="n">
+    { #plural tiny keys | tiny key }
+  </name>
+
+<name id="DelicateKey" tags="n">
+    { #plural delicate keys | delicate key }
+  </name>
+
+<name id="ItemTreasure" tags="n">
+    { #plural Treasures of @ | Treasure of @ }
+  </name>
+
+<name id="ItemTreasureStatue" tags="n">
+    { #plural @ Statues | @ Statue }
+  </name>
+
+<name id="ItemTreasureJewel" tags="n">
+    { #plural Jewels of @ | Jewel of @ }
+  </name>
+
+<name id="ItemTreasureVase" tags="n">
+    { #plural @ Vases | @ Vase }
+  </name>
+
+<name id="DemonIdol" tags="n">
+    { #plural Demon Idols | Demon Idol }
+  </name>
+
+<name id="BloodaxeClanBanner" tags="n">
+    { #plural Bloodaxe Clan Banners | Bloodaxe Clan Banner }
+  </name>
+
+<name id="Herb" tags="n">
+    { #plural @ Herbs | @ Herb }
+  </name>
+
+<name id="Flower" tags="n">
+    { #plural @ Flowers | @ Flower }
+  </name>
+
+<name id="Treasure" tags="n">
+    { #plural Treasures | Treasure }
+  </name>
+
+<name id="TreasureStatue" tags="n">
+    { #plural Statues | Statue }
+  </name>
+
+<name id="TreasureJewel" tags="n">
+    { #plural Jewels | Jewel }
+  </name>
+
+<name id="TreasureVase" tags="n">
+    { #plural Vases | Vase }
+  </name>
+
+<name id="Medicine" tags="n">
+    { #plural Medicines | Medicine }
+  </name>
+
+<name id="Antivenom" tags="n an">
+    { #plural Antivenoms | Antivenom }
+  </name>
+
+<name id="Painkiller" tags="n">
+    { #plural Painkillers | Painkiller }
+  </name>
+
+<name id="StaminaPotion" tags="n">
+    { #plural Stamina Potions | Stamina Potion }
+  </name>
+
+<name id="BandAid" tags="n">
+    { #plural Band Aids | Band Aid }
+  </name>
+
+<name id="Crutch" tags="n">
+    { #plural Crutches | Crutch }    
+  </name>
+
+<name id="Bandage" tags="n">
+    { #plural Bandages | Bandage }
+  </name>
+
+<name id="Salve" tags="n">
+    { #plural Salves | Salve }
+  </name>
+
+<name id="DragonDrool" tags="n">
+    { #plural Dragon Drools | Dragon Drool }
+  </name>
+
+<name id="FrogSlime" tags="n">
+    { #plural Frog Slimes | Frog Slime }
+  </name>
+
+<name id="GargoyleTooth" tags="n">
+    { #plural Gargoyle Teeth | Gargoyle Tooth }
+  </name>
+
+<name id="SlimyEye" tags="n">
+    { #plural Slimy Eyes | Slimy Eye }
+  </name>
+
+<name id="Broom" tags="n">
+    { #plural Brooms | Broom }
+  </name>
+
+<name id="Anchor" tags="n an">
+    { #plural Anchors | Anchor }
+  </name>
+
+<name id="WalkingStick" tags="n">
+    { #plural Walking Sticks | Walking Stick }
+  </name>
+
+<name id="TrollFingernail" tags="n">
+    { #plural Troll Fingernails | Troll Fingernail }
+  </name>
+
+<name id="Spoon" tags="n">
+    { #plural Spoons | Spoon }
+  </name>
+
+<name id="Socks" tags="n">
+    { #plural Pairs of Socks | Pair of Socks }
+  </name>
+
+<name id="PicnicBasket" tags="n">
+    { #plural Picnic Baskets | Picnic Basket }
+  </name>
+
+<name id="Pan" tags="n">
+    { #plural Pans | Pan }
+  </name>
+
+<name id="LunchBox" tags="n">
+    { #plural Lunch Boxes | Lunch Box }
+  </name>
+
+<name id="LuckyCharm" tags="n">
+    { #plural Lucky Charms | Lucky Charm }
+  </name>
+
+<name id="Belt" tags="n">
+    { #plural Belts | Belt }
+  </name>
+
+<name id="RareCrystal" tags="n">
+    { #plural Rare @ Crystals | Rare @ Crystal }
+  </name>
+
+<name id="FabricScrap" tags="n">
+    { #plural @ Fabric Scraps | @ Fabric Scrap }
+  </name>
+
+<name id="Button" tags="n">
+    { #plural Buttons | Button }
+  </name>
+
+<name id="Fruit" tags="n">
+    { #plural @ Fruits | @ Fruit }
+  </name>
+
+<name id="Nut" tags="n">
+    { #plural @ Nuts | @ Nut }
+  </name>
+
+<name id="RareFiber" tags="n">
+    { #plural Rare @ Fibers | Rare @ Fiber }
+  </name>
+
+<name id="RareBlossom" tags="n">
+    { #plural Rare @ Blossoms | Rare @ Blossom }
+  </name>
+
+<name id="MagicBook" tags="n">
+    { #plural Magic Books | Magic Book }
+  </name>
+
+<name id="SpellBook" tags="n">
+    { #pluralSpellbooks |Spellbook }
+  </name>
+
+<name id="MagicallyLockedBook" tags="n">
+    { #plural Magically Locked Books | Magically Locked Book }
+  </name>
+
+<name id="BrokenWeapon" tags="n">
+    { #plural Broken Weapons | Broken Weapon }
+  </name>
+
+<name id="EnchantedTimber" tags="n an">
+    { #plural Enchanted @ Timbers | Enchanted @ Timber }
+  </name>
+
+<name id="GhostRemains" tags="n p">
+    Ghost Remains
+  </name>
+
+<name id="Leftovers" tags="n p">
+    Leftovers
+  </name>
+
+<name id="Painting" tags="n">
+    { #plural Paintings | Painting }
+  </name>
+
+<name id="MaterialIron" tags="an">
+    Iron { #item @item(*) }
+  </name>
+
+<name id="MaterialWood">
+    Wood { #item @item(*) }
+  </name>
+
+<name id="MaterialGold">
+    Gold { #item @item(*) }
+  </name>
+
+<name id="MaterialIce" tags="an">
+    Ice { #item @item(*) }
+  </name>
+
+<name id="MaterialLight">
+    Light { #item @item(*) }
+  </name>
+
+<name id="MaterialGlass">
+    Glass { #item @item(*) }
+  </name>
+
+<name id="MaterialSatin">
+    Satin { #item @item(*) }
+  </name>
+
+<name id="MaterialSilk">
+    Silk { #item @item(*) }
+  </name>
+
+<name id="MaterialLinen">
+    Linen { #item @item(*) }
+  </name>
+
+<name id="MaterialCotton">
+    Cotton { #item @item(*) }
+  </name>
+
+<name id="MaterialSilver">
+    Silver { #item @item(*) }
+  </name>
+
+<name id="MaterialPlatinum">
+    Platinum { #item @item(*) }
+  </name>
+
+<name id="MaterialCopper">
+    Copper { #item @item(*) }
+  </name>
+
+<name id="MaterialSandstone">
+    Sandstone { #item @item(*) }
+  </name>
+
+<name id="MaterialEmerald" tags="an">
+    Emerald { #item @item(*) }
+  </name>
+
+<name id="MaterialSapphire">
+    Sapphire { #item @item(*) }
+  </name>
+
+<name id="MaterialRuby">
+    Ruby { #item @item(*) }
+  </name>
+
+<name id="MaterialDiamond">
+    Diamond { #item @item(*) }
+  </name>
+
+<name id="MaterialObsidian">
+    Obsidian { #item @item(*) }
+  </name>
+
+<name id="MaterialSaurian">
+    Saurian { #item @item(*) }
+  </name>
+
+<name id="MaterialParrot">
+    Parrot { #item @item(*) }
+  </name>
+
+<name id="MaterialMammoth">
+    Mammoth { #item @item(*) }
+  </name>
+
+<name id="MaterialPlant">
+    Plant { #item @item(*) }
+  </name>
+
+<name id="MaterialBone">
+    Bone { #item @item(*) }
+  </name>
+
+<name id="MaterialFire">
+    Fire { #item @item(*) }
+  </name>
+
+<name id="MaterialUnholy" tags="an">
+    Unholy { #item @item(*) }
+  </name>
+
+<name id="MaterialWind">
+    Wind { #item @item(*) }
+  </name>
+
+<name id="MaterialBronze">
+    Bronze { #item @item(*) }
+  </name>
+
+<name id="MaterialCalico">
+    Calico { #item @item(*) }
+  </name>
+
+<name id="MaterialFelt">
+    Felt { #item @item(*) }
+  </name>
+
+<name id="MaterialFlannell">
+    Flannell { #item @item(*) }
+  </name>
+
+<name id="MaterialSteel">
+    Steel { #item @item(*) }
+  </name>
+
+<name id="MaterialMail">
+    Mail { #item @item(*) }
+  </name>
+
+<name id="MaterialRivet">
+    Rivet { #item @item(*) }
+  </name>
+
+<name id="MaterialFilament">
+    Filament { #item @item(*) }
+  </name>
+
+<name id="MaterialSpike">
+    Spike { #item @item(*) }
+  </name>
+
+<name id="MaterialFiber">
+    Fiber { #item @item(*) }
+  </name>
+
+<name id="MaterialScale">
+    Scale { #item @item(*) }
+  </name>
+
+<name id="MaterialWeb">
+    Web { #item @item(*) }
+  </name>
+
+<name id="MaterialShadow">
+    Shadow { #item @item(*) }
+  </name>
+
+<name id="MaterialDark">
+    Dark { #item @item(*) }
+  </name>
+
+<name id="MaterialDemon">
+    Demon { #item @item(*) }
+  </name>
+
+<name id="MaterialDruid">
+    Druid { #item @item(*) }
+  </name>
+
+<name id="MaterialClothing">
+    Cloth { #item @item(*) }
+  </name>
+
+<name id="OrderOfTheLight">
+    Order of the Light
+  </name>
+
+<name id="ObsidianKnights">
+    Obsidian Knights
+  </name>
+
+<name id="BloodaxeClan">
+    Bloodaxe Clan
+  </name>
+
+<name id="CultOfDoom">
+    Cult of Doom
+  </name>
+
+<name id="UnholyPact">
+    Unholy Pact
+  </name>
+
+<name id="SteelEmpire">
+    Steel Empire
+  </name>
+
+<name id="ExplorersGuild">
+    Explorers Guild
+  </name>
+
+<name id="MonsterHunters">
+    Monster Hunters
+  </name>
+
+<name id="DruidsOfMana">
+    Druids of Mana
+  </name>
+
+<name id="Gang">
+    @'s Gang
+  </name>
+
+<name id="FactionLoreTribe">
+    @ Tribe
+  </name>
+
+<name id="FactionLoreBrotherhood">
+    @ Brotherhood
+  </name>
+
+<name id="FactionLoreEmpire">
+    @ Empire
+  </name>
+
+<name id="FactionLoreKingdom">
+    Kingdom of @
+  </name>
+
+<name id="FactionLoreClan">
+    @ Clan
+  </name>
+
+<name id="FactionLoreCult">
+    @ Cult
+  </name>
+
+<name id="FactionLorePact">
+    @ Pact
+  </name>
+
+<name id="FactionLoreKnights">
+    @ Knights
+  </name>
+
+<name id="RestlessWarrior">
+    Restless Warrior
+  </name>
+
+<name id="Trade Quarter" tags="n in the">
+    Trade District
+  </name>
+
+<name id="Crafting Quarter" tags="n in the">
+    Crafting District
+  </name>
+
+<name id="Class Quarter" tags="n in the">
+    Adventurer District
+  </name>
+
+<name id="Pet Quarter" tags="n in the">
+    Pet District
+  </name>
+
+<name id="Mountains" tags="p in the">
+    {@ #named} Mountains
+  </name>
+
+<name id="Mountain" tags="on">
+    { Mount @ #named | Mountain }
+  </name>
+
+<name id="Valley" tags="n in">
+    {@ #named} Valley
+  </name>
+
+<name id="Forest" tags="m in">
+    {@ #named} Forest
+  </name>
+
+<name id="Woodlands" tags="m in the p">
+    {@ #named} Woodlands
+  </name>
+
+<name id="Wood" tags="m in the">
+    {@ #named} Wood
+  </name>
+
+<name id="GiantForest" tags="m in the">
+    Giant Forest {of @ #named}
+  </name>
+
+<name id="SnowForest" tags="m in the">
+    Snowy {@ #named} Forest
+  </name>
+
+<name id="DarkForest" tags="m in the">
+    Dark Forest {of @ #named}
+  </name>
+
+<name id="DarkWoods" tags="in the p">
+    Dark @ Woods
+  </name>
+
+<name id="EnchantedForest" tags="m in the">
+    Enchanted {@ #named} Forest
+  </name>
+
+<name id="Wetlands" tags="m in the">
+    {@ #named} Wetlands
+  </name>
+
+<name id="Glade" tags="m on the">
+    {@ #named} Glade
+  </name>
+
+<name id="Airship" tags="on the">
+    {@ #named} Airship
+  </name>
+
+<name id="Jungle" tags="in the">
+    {@ #named} Jungle
+  </name>
+
+<name id="Lake" tags="at the">
+    {@ #named} Lake
+  </name>
+
+<name id="LavaLake" tags="at the">
+    {@ #named} Lava Lake
+  </name>
+
+<name id="LavaFlow" tags="at the">
+    {@ #named} Lava Flow
+  </name>
+
+<name id="PlaguePool" tags="at the">
+    {@ #named} Plague Pool
+  </name>
+
+<name id="PlagueStream" tags="at the">
+    {@ #named} Plague Stream
+  </name>
+
+<name id="River" tags="m at the">
+    {@ #named} River
+  </name>
+
+<name id="Road" tags="on the">
+    {@ #named} Road
+  </name>
+
+<name id="Ruins" tags="p in the">
+    Ruins {of @ #named}
+  </name>
+
+<name id="Graveyard" tags="n at the">
+    {@ #named} Graveyard
+  </name>
+
+<name id="AncientRuins" tags="p in the">
+    Ancient Ruins {of @ #named}
+  </name>
+
+<name id="AncientRuins" tags="p in the">
+    Ancient Ruins {of @ #named}
+  </name>
+
+<name id="CircleOfPower" tags="at the">
+   Circle of Power
+  </name>
+
+<name id="JungleRuins" tags="p in the">
+    Ancient Ruins {of @ #named}
+  </name>
+
+<name id="ForgottenRuins" tags="p in the">
+    Forgotten Ruins {of @ #named}
+  </name>
+
+<name id="DarkSanctuary" tags="p in the">
+    Dark Sanctuary {of @ #named}
+  </name>
+
+<name id="Cemetery" tags="n at">
+    {@ #named} Cemetery
+  </name>
+
+<name id="Barrow" tags="in the">
+    {@ #named} Barrow
+  </name>
+
+<name id="Thicket" tags="in the">
+    {@ #named} Thicket
+  </name>
+
+<name id="Mine" tags="in the">
+    {@ #named} Mine
+  </name>
+
+<name id="BloodaxeBase" tags="p in the">
+    Bloodaxe Base {of @ #named}
+  </name>
+
+<name id="Canyon" tags="in the">
+    {@ #named} Canyon
+  </name>
+
+<name id="Gorge" tags="in the">
+    {@ #named} Gorge
+  </name>
+
+<name id="Rock" tags="m on the">
+    {@ #named }Rock 
+  </name>
+
+<name id="Rocks" tags="m at the p">
+    {@ #named} Rocks
+  </name>
+
+<name id="ManaPumpZone" tags="n at the">
+    {@ #named} Mana Pump
+  </name>
+
+<name id="ManaGeneratorZone" tags="n at the">
+    {@ #named} Mana Generator
+  </name>
+
+<name id="Village" tags="n in">
+    {@ #named} Village
+  </name>
+
+<name id="House" tags="m in">
+    {@'s #named} House
+  </name>
+
+<name id="OldHut" tags="m in the">
+    Old Hut
+  </name>
+
+<name id="Inn" tags="n in an the">
+    {@ #named} Inn
+  </name>
+
+<name id="ItemShop" tags="n in an the">
+    Item Shop
+  </name>
+
+<name id="WeaponShop" tags="n in the">
+    Weapon Shop
+  </name>
+
+<name id="ArmorShop" tags="n in an the">
+    Armor Shop
+  </name>
+
+<name id="IdentifiersShop" tags="n in an the">
+    Identifier
+  </name>
+
+<name id="CarpentersShop" tags="n in the">
+    Carpenter's Shop
+  </name>
+
+<name id="TailorsShop" tags="n in the">
+    Tailor's Shop
+  </name>
+
+<name id="Smithy" tags="n in the">
+    Smithy
+  </name>
+
+<name id="ShrineOfLife" tags="n at the">
+    Shrine of Life
+  </name>
+
+<name id="MenhirOfPower" tags="n at the">
+    Menhir of Power
+  </name>
+
+<name id="Menhir" tags="n at the">
+   {@ #named}  Menhir
+  </name>
+
+<name id="ManaWell" tags="n at the">
+   Mana Well
+  </name>
+
+<name id="ShrineOfFinesse" tags="n at the">
+    Shrine of Finesse
+  </name>
+
+<name id="Farm" tags="m in">
+    {@'s #named} Farm
+  </name>
+
+<name id="Village" tags="n in">
+    {@ #named} Village
+  </name>
+
+<name id="Hut" tags="m in">
+    {@'s #named} Hut
+  </name>
+
+<name id="Bridge" tags="n on the">
+    {@ #named} Bridge
+  </name>
+
+<name id="Crossroads" tags="n on the p">
+    {@ #named} Crossroads
+  </name>
+
+<name id="Crypt" tags="m in the">
+    {@ #named} Crypt
+  </name>
+
+<name id="Tomb" tags="m in the">
+    Tomb {of @ #named}
+  </name>
+
+<name id="Shrine" tags="m at the">
+    Shrine {of @ #named}
+  </name>
+
+<name id="Chapel" tags="m in the">
+    {@ #named} Chapel
+  </name>
+
+<name id="Vault" tags="m in the">
+    {@ #named} Vault
+  </name>
+
+<name id="Altar" tags="m an at the">
+    { Altars #plural | Altar } {of @ #named}
+  </name>
+
+<name id="Sanctuary" tags="m at the">
+    {@ #named} { Sanctuaries #plural | Sanctuary } 
+  </name>
+
+<name id="Ship" tags="m on the">
+    {@ #named} Ship
+  </name>
+
+<name id="Mine" tags="m in the">
+    {@ #named} Mine
+  </name>
+
+<name id="Tree" tags="m at the">
+    Mana { Trees #plural | Tree }
+  </name>
+
+<name id="Peak" tags="m on">
+    {@ #named} Peak
+  </name>
+
+<name id="Island" tags="n an on">
+    {@ #named} Island
+  </name>
+
+<name id="Pyramid" tags="n on">
+    {@ #named} Pyramid
+  </name>
+
+<name id="Temple" tags="n in the">
+    Temple {of @ #named}
+  </name>
+
+<name id="Arena" tags="n on">
+    {@ #named} Arena
+  </name>
+
+<name id="Vault" tags="n in the">
+    Vault {of @ #named}
+  </name>
+
+<name id="Reef" tags="n on">
+    {@ #named} Reef
+  </name>
+
+<name id="Crater" tags="n in the">
+    {@ #named} Crater
+  </name>
+
+<name id="Volcano" tags="n at the">
+    {@ #named} Volcano
+  </name>
+
+<name id="Cave" tags="n in the">
+    {@ #named} Cave
+  </name>
+
+<name id="Grotto" tags="n in the">
+    {@ #named} Grotto
+  </name>
+
+<name id="Sewers" tags="p in the">
+    {@ #named} Sewers
+  </name>
+
+<name id="Mines" tags="p in the">
+    Mines of {@ #named}
+  </name>
+
+<name id="Foundry" tags="n in the">
+    {@ #named} Foundry
+  </name>
+
+<name id="Portal" tags="n the">
+    Portal {of @ #named}
+  </name>
+
+<name id="Fortress" tags="n in">
+    {@ #named} Fortress
+  </name>
+
+<name id="Castle" tags="n in">
+    {@ #named} Castle
+  </name>
+
+<name id="Catacombs" tags="p in the">
+    Catacombs {of @ #named}
+  </name>
+
+<name id="Palace" tags="m in">
+    {@ #named} Palace
+  </name>
+
+<name id="Temple" tags="m in the">
+    Temple {of @ #named}
+  </name>
+
+<name id="Pyramid" tags="f in the">
+    {@ #named} Pyramid
+  </name>
+
+<name id="Fort" tags="n in">
+    Fort {@ #named}
+  </name>
+
+<name id="Citadel" tags="n in the">
+    {@ #named} Citadel
+  </name>
+
+<name id="Stronghold" tags="n in the">
+    {@ #named} Stronghold
+  </name>
+
+<name id="Tower" tags="n in">
+    {@'s #named} Tower
+  </name>
+
+<name id="Bastion" tags="n in the">
+    Bastion {of @ #named}
+  </name>
+
+<name id="Outpost" tags="n at the">
+    {@ #named} Outpost
+  </name>
+
+<name id="Grove" tags="n in the">
+    {@ #named} Grove
+  </name>
+
+<name id="Arena" tags="n in the">
+    {@ #named} Arena
+  </name>
+
+<name id="Camp" tags="n in the">
+   Camp
+  </name>
+
+<name id="BanditCamp" tags="n in the">
+   Bandit Camp
+  </name>
+
+<name id="BreedingGround" tags="n on the">
+    Breeding Ground
+  </name>
+
+<name id="NPCCamp" tags="n in">
+    {@'s #named} Camp
+  </name>
+
+<name id="Spire" tags="m on the">
+    Spire {of @ #named}
+  </name>
+
+<name id="Riverside" tags="n at the">
+    {@ #named} Riverside
+  </name>
+
+<name id="Plains" tags="n p the">
+    {@ #named} Plains
+  </name>
+
+<name id="Heights" tags="n p on the">
+    {@ #named} Heights
+  </name>
+
+<name id="Hills" tags="n p the">
+    {@ #named} Hills
+  </name>
+
+<name id="Hill" tags="n on the">
+    {@ #named} Hill
+  </name>
+
+<name id="Lands" tags="n p in the">
+    Lands {of @ #named}
+  </name>
+
+<name id="Snowlands" tags="n p in the">
+    {@ #named} Snowlands
+  </name>
+
+<name id="Firelands" tags="n p in the">
+    Firelands {of @ #named}
+  </name>
+
+<name id="Deadlands" tags="n p in the">
+    Deadlands {of @ #named}
+  </name>
+
+<name id="Ocean" tags="n in the">
+    {@ #named} Ocean
+  </name>
+
+<name id="SpiritWorld" tags="n in the">
+    The Spirit World
+  </name>
+
+<name id="City" tags="n in">
+    {@ #named} City
+  </name>
+
+<name id="Wilderness" tags="n in the">
+    {@ #named} Wilderness
+  </name>
+
+<name id="Reef" tags="n in the">
+    {@ #named} Reef
+  </name>
+
+<name id="Plateau" tags="on the">
+    {@ #named} Plateau
+  </name>
+
+<name id="Shallows" tags="n in the">
+    {@ #named} Shallows
+  </name>
+
+<name id="Waters" tags="n in the">
+    {@ #named} Waters
+  </name>
+
+<name id="Beach" tags="n on the">
+    {@ #named} Beach
+  </name>
+
+<name id="Plain" tags="n on the">
+    {@ #named} Plain
+  </name>
+
+<name id="Crater" tags="n in the">
+    {@ #named} Crater
+  </name>
+
+<name id="Savannah" tags="n in the">
+    {@ #named} Savannah
+  </name>
+
+<name id="Desert" tags="n in the">
+    {@ #named} Desert
+  </name>
+
+<name id="Wasteland" tags="n in the">
+    {@ #named} Wasteland
+  </name>
+
+<!--Rarity 0-->
+
+<name id="item:shabby">
+    {#the the} shabby @materialitem(*,item)
+  </name>
+
+<name id="item:plain">
+    {#the the} plain @materialitem(*,item)
+  </name>
+
+<name id="item:battered">
+    {#the the} battered @materialitem(*,item)
+  </name>
+
+<name id="item:artless">
+    {#the the} artless @materialitem(*,item)
+  </name>
+
+<name id="item:unwieldy">
+    {#the the} unwieldy @materialitem(*,item)
+  </name>
+
+<name id="item:used">
+    {#the the} used @materialitem(*,item)
+  </name>
+
+<name id="item:dusty">
+    {#the the} dusty @materialitem(*,item)
+  </name>
+
+<name id="item:scratched">
+    {#the the} scratched @materialitem(*,item)
+  </name>
+
+<name id="item:worn">
+    {#the the} worn @materialitem(*,item)
+  </name>
+
+<name id="item:common">
+    {#the the} common @materialitem(*,item)
+  </name>
+
+<!--Rarity 1-->
+
+<name id="item:adjusted" tags="an">
+    {#the the} adjusted @materialitem(*,item)
+  </name>
+
+<name id="item:balanced">
+    {#the the} balanced @materialitem(*,item)
+  </name>
+
+<name id="item:battletested">
+    {#the the} battle-tested @materialitem(*,item)
+  </name>
+
+<name id="item:good">
+    {#the the} good @materialitem(*,item)
+  </name>
+
+<name id="item:handmade">
+    {#the the} handmade @materialitem(*,item)
+  </name>
+
+<name id="item:fair">
+    {#the the} fair @materialitem(*,item)
+  </name>
+
+<name id="item:neat">
+    {#the the} neat @materialitem(*,item)
+  </name>
+
+<name id="item:clean">
+    {#the the} clean @materialitem(*,item)
+  </name>
+
+<name id="item:undamaged" tags="an">
+    {#the the} undamaged @materialitem(*,item)
+  </name>
+
+<name id="item:flawless">
+    {#the the} flawless @materialitem(*,item)
+  </name>
+
+<!--Rarity 2-->
+
+<name id="item:exceptional" tags="an">
+    {#the the} exceptional @materialitem(*,item)
+  </name>
+
+<name id="item:polished">
+    {#the the} polished @materialitem(*,item)
+  </name>
+
+<name id="item:extraordinary" tags="an">
+    {#the the} extraordinary @materialitem(*,item)
+  </name>
+
+<name id="item:exquisite" tags="an">
+    {#the the} exquisite @materialitem(*,item)
+  </name>
+
+<name id="item:superb">
+    {#the the} superb @materialitem(*,item)
+  </name>
+
+<name id="item:unique">
+    {#the the} unique @materialitem(*,item)
+  </name>
+
+<name id="item:handsome">
+    {#the the} handsome @materialitem(*,item)
+  </name>
+
+<name id="item:grand">
+    {#the the} grand @materialitem(*,item)
+  </name>
+
+<name id="item:magic">
+    {#the the} magic @materialitem(*,item)
+  </name>
+
+<name id="item:decorated">
+    {#the the} decorated @materialitem(*,item)
+  </name>
+
+<!--Rarity 3-->
+
+<name id="item:exceptional2">
+    @name's exceptional @materialitem(*,item)
+  </name>
+
+<name id="item:polished2">
+    {#the the} polished @materialitem(*,item) of @name
+  </name>
+
+<name id="item:extraordinary2">
+    {#the the} extraordinary @materialitem(*,item) of @name
+  </name>
+
+<name id="item:exquisite2">
+    {#the the} exquisite @materialitem(*,item) of @name
+  </name>
+
+<name id="item:superb2">
+    @name's superb @materialitem(*,item)
+  </name>
+
+<name id="item:unique2">
+    {#the the} unique @materialitem(*,item) of @name
+  </name>
+
+<name id="item:handsome2">
+    @name's handsome @materialitem(*,item)
+  </name>
+
+<name id="item:grand2">
+    {#the the} grand @materialitem(*,item) of @name
+  </name>
+
+<name id="item:magic2">
+    {#the the} magic @materialitem(*,item) of @name
+  </name>
+
+<name id="item:decorated2">
+    {#the the} decorated @materialitem(*,item) of @name
+  </name>
+
+<!--Rarity 4-->
+
+<name id="item:brilliant">
+    @name's brilliant @materialitem(*,item)
+  </name>
+
+<name id="item:shining">
+    {#the the} shining @materialitem(*,item) of @name
+  </name>
+
+<name id="item:magnificent">
+    {#the the} magnificent @materialitem(*,item) of @name
+  </name>
+
+<name id="item:sublime">
+    {#the the} sublime @materialitem(*,item) of @name
+  </name>

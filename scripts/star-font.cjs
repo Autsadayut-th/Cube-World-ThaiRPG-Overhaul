@@ -1,0 +1,12 @@
+const fs=require('fs');function parse(f){let b=fs.readFileSync(f),u=i=>b.readUInt16BE(i),l=i=>b.readUInt32BE(i),t={},dirs={};for(let i=12;i<12+16*u(4);i+=16){let k=b.toString('ascii',i,i+4);dirs[k]=i;t[k]=l(i+8)}let c=t.cmap,ids=new Set;for(let j=c+4;j<c+4+8*u(c+2);j+=8){let p=c+l(j+4);if(u(p)==4){let n=u(p+6)/2;for(let i=0;i<n;i++){let e=p+14+i*2,a=e+2*n+2,d=a+2*n,r=d+2*n;if(u(a)<=177&&u(e)>=177)ids.add(((u(r)?u(r+u(r)+2*(177-u(a))):177)+u(d))&65535)}}}let off=i=>u(t.head+50)?l(t.loca+i*4):2*u(t.loca+i*2),g=[...ids][0];return {b,t,dirs,u,l,ids,g,off}};function check(b){let n=0;for(let i=0;i<b.length;i+=4)n=(n+b.readUInt32BE(i))>>>0;return n}
+function patch(f){
+let {b,t,dirs,u,l,g,off,ids}=parse(f);if(ids.size!==1||!g||g>=u(t.hhea+34))throw Error(f);
+let E=u(t.head+18),scale=x=>Math.round(E*x/16),pts=[[6,14],[8,14],[8,12],[9,12],[9,10],[13,10],[13,8],[12,8],[12,7],[11,7],[11,6],[10,6],[10,5],[11,5],[11,2],[9,2],[9,3],[8,3],[8,4],[6,4],[6,3],[5,3],[5,2],[3,2],[3,5],[4,5],[4,6],[3,6],[3,7],[2,7],[2,8],[1,8],[1,10],[5,10],[5,12],[6,12]];
+let n=pts.length,G=Buffer.alloc((14+n*5+3)&~3);[1,scale(1),scale(2),scale(13),scale(14),n-1,0].forEach((v,i)=>G.writeUInt16BE(v,i*2));G.fill(1,14,14+n);for(let a=0;a<2;a++){let prev=0;pts.forEach((p,i)=>{let v=scale(p[a]);G.writeInt16BE(v-prev,14+n+2*(i+n*a));prev=v})}
+let tables={},offset=12+Object.keys(t).length*16;for(let k in t)tables[k]=Buffer.from(b.subarray(t[k],t[k]+l(dirs[k]+12)));
+let T=tables;T.glyf=Buffer.concat([T.glyf.subarray(0,off(g)),G,T.glyf.subarray(off(g+1))]);let delta=G.length-off(g+1)+off(g);
+for(let i=g+1;i<=u(t.maxp+4);i++){let v=off(i)+delta;if(u(t.head+50))T.loca.writeUInt32BE(v,i*4);else T.loca.writeUInt16BE(v/2,i*2)}
+T.hmtx.writeUInt16BE(scale(14),g*4);T.hmtx.writeInt16BE(scale(1),g*4+2);T.head.writeUInt32BE(0,8);T.maxp.writeUInt16BE(Math.max(n,u(t.maxp+6)),6);
+let hdr=Buffer.from(b.subarray(0,offset)),parts=[hdr],head;for(let k in t){let v=T[k],buf=Buffer.alloc((v.length+3)&~3);v.copy(buf);let d=dirs[k];hdr.writeUInt32BE(check(buf),d+4);hdr.writeUInt32BE(offset,d+8);hdr.writeUInt32BE(v.length,d+12);if(k==='head')head=offset;offset+=buf.length;parts.push(buf)}
+let out=Buffer.concat(parts);out.writeUInt32BE((0xb1b0afba-check(out))>>>0,head+8);if(check(out)!==0xb1b0afba)throw Error('checksum');return out}
+for(let f of process.argv.slice(2)){let result=patch(f);fs.writeFileSync(f,result);let {off,g,b,t,u}=parse(f);if(u(t.glyf+off(g)+10)!==35)throw Error(f);console.log(f,g)}

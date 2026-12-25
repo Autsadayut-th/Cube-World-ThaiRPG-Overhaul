@@ -1,0 +1,1520 @@
+<name id="item:pompous">
+    @name's pompous @materialitem(*,item)
+  </name>
+
+<name id="item:glorious">
+    {#the the} glorious @materialitem(*,item) of @name
+  </name>
+
+<name id="item:splendid">
+    @name's splendid @materialitem(*,item)
+  </name>
+
+<name id="item:famous">
+    {#the the} famous @materialitem(*,item) of @name
+  </name>
+
+<name id="item:legendary">
+    {#the the} legendary @materialitem(*,item) of @name
+  </name>
+
+<name id="item:fabulous">
+    {#the the} fabulous @materialitem(*,item) of @name
+  </name>
+
+<!-- Specializations -->
+
+<speech id="SpecializationBerserker">
+    Berserker
+  </speech>
+
+<speech id="SpecializationGuardian">
+    Guardian
+  </speech>
+
+<speech id="SpecializationSniper">
+    Sniper
+  </speech>
+
+<speech id="SpecializationScout">
+    Scout
+  </speech>
+
+<speech id="SpecializationFire">
+    Fire Magic
+  </speech>
+
+<speech id="SpecializationWater">
+    Water Magic
+  </speech>
+
+<speech id="SpecializationAssassin">
+    Assassin
+  </speech>
+
+<speech id="SpecializationNinja">
+    Ninja
+  </speech>
+
+<speech id="description:SpecializationBerserker">
+    {Berserker $stress}
+    %
+    Berserkers jump into the fray to defeat their enemies with furious strikes.
+    %
+    {Berserker Rage $stress}: Your attack speed is increased with each hit.
+  </speech>
+
+<speech id="description:SpecializationGuardian">
+    {Guardian $stress}
+    %
+    Guardians withstand the hardest attacks and biggest enemy crowds. They're well-suited to avert damage from allies.
+    %
+    {Toughness $stress}: Your health is increased by {25% $number}.
+    %
+    {Barricade $stress}: Your shield block lasts twice as long as normal. Additionally you can parry damage with all weapons.
+  </speech>
+
+<speech id="description:SpecializationScout">
+    {Scout $stress}
+    %
+    Scouts are swift ranged combatants that fight their enemies with quick attacks.
+    %
+    {Intuition $stress}: Your attacks have a chance to make your next special attack instantly chargeable.
+  </speech>
+
+<speech id="description:SpecializationSniper">
+    {Sniper $stress}
+    %
+    Snipers use to hide away to eliminate their enemies with aimed shots.
+    %
+    {Hit Series $stress}: Your attack speed is increased with each hit.
+  </speech>
+
+<speech id="description:SpecializationFire">
+    {Fire Magic $stress}
+    %
+    Fire Mages use the force of fire to burn their enemies with dangerous fire spells.
+    %
+    {Fire Spark $stress}: Your attacks have a chance to make your next special attack a free instant cast.
+  </speech>
+
+<speech id="description:SpecializationWater">
+    {Water Magic $stress}
+    %
+    Water Mages cast mighty water spells to fight enemies and heal allies.
+    %
+    {Torrent $stress}: Your attack speed is increased with each hit.
+  </speech>
+
+<speech id="description:SpecializationAssassin">
+    {Assassin $stress}
+    %
+    Assassins are specialized on sneaking and stealth attacks.
+    %
+    {Way of the shadows $stress}: Each special attack increases your stealth. {Stealth $stress} increases damage, critical strike chance and regenerates MP.
+  </speech>
+
+<speech id="description:SpecializationNinja">
+    {Ninja $stress}
+    %
+    Ninjas are quick melee fighters who are specialized on evasion and counterattacks.
+    %
+    {Counter Strike $stress}: You dodge all attacks while performing a special attack.
+    %
+    {Elusiveness $stress}: Each time you dodge an attack, you gain {25 MP $number} and your next special attack will be critical.
+  </speech>
+
+<!--Skills-->
+
+<speech id="SkillPetTaming">
+    Pet Master
+  </speech>
+
+<speech id="SkillPetRiding">
+    Pet Riding
+  </speech>
+
+<speech id="SkillClimbing">
+    Climbing
+  </speech>
+
+<speech id="SkillHangGliding">
+    Hang Gliding
+  </speech>
+
+<speech id="SkillSwimming">
+    Swimming
+  </speech>
+
+<speech id="SkillBoatDriving">
+    Sailing
+  </speech>
+
+<speech id="SkillSmash">
+    Smash
+  </speech>
+
+<speech id="SkillCyclone">
+    Cyclone
+  </speech>
+
+<speech id="SkillBulwark">
+    Bulwark
+  </speech>
+
+<speech id="SkillHeroicShout">
+    Heroic Shout
+  </speech>
+
+<speech id="SkillRockFist">
+    Rock Fist
+  </speech>
+
+<speech id="SkillSprint">
+    Sprint
+  </speech>
+
+<speech id="SkillThrowPoisonVial">
+    Poison Vial
+  </speech>
+
+<speech id="SkillFireBreath">
+    Breath of Fire
+  </speech>
+
+<speech id="SkillLavaPuddle">
+   Lava Puddle
+  </speech>
+
+<speech id="SkillFireMissiles">
+    Fire Missiles
+  </speech>
+
+<speech id="SkillFireSwirl">
+    Fire Swirl
+  </speech>
+
+<speech id="SkillFireSwirl">
+    Fire Swirl
+  </speech>
+
+<speech id="SkillFireVortex">
+    Fire Vortex
+  </speech>
+
+<speech id="SkillFirebolt">
+    Firebolt
+  </speech>
+
+<speech id="SkillFireball">
+    Fireball
+  </speech>
+
+<speech id="SkillFireRay">
+    Fire Ray
+  </speech>
+
+<speech id="SkillFireBeam">
+    Fire Beam
+  </speech>
+
+<speech id="SkillWaterSwirl">
+    Water Swirl
+  </speech>
+
+<speech id="SkillWaterSwirl">
+    Water Swirl
+  </speech>
+
+<speech id="SkillWaterVortex">
+    Water Vortex
+  </speech>
+
+<speech id="SkillWaterbolt">
+    Waterbolt
+  </speech>
+
+<speech id="SkillWaterball">
+    Waterball
+  </speech>
+
+<speech id="SkillWaterRay">
+    Water Ray
+  </speech>
+
+<speech id="SkillWaterBeam">
+    Water Beam
+  </speech>
+
+<speech id="SkillPortCity">
+    Travel
+  </speech>
+
+<speech id="SkillWarFrenzy">
+    War Frenzy
+  </speech>
+
+<speech id="SkillRangerKick">
+    Kick
+  </speech>
+
+<speech id="SkillRetreat">
+    Retreat
+  </speech>
+
+<speech id="SkillAim">
+    Aim
+  </speech>
+
+<speech id="SkillSwiftness">
+    Scout's Swiftness
+  </speech>
+
+<speech id="SkillQuicksandTrap">
+    Quicksand Trap
+  </speech>
+
+<speech id="SkillShadowClone">
+    Shadow Shooter
+  </speech>
+
+<speech id="SkillFireExplosion">
+    Fire Explosion
+  </speech>
+
+<speech id="SkillManaShield">
+    Mana Shield
+  </speech>
+
+<speech id="SkillTeleport">
+    Teleport
+  </speech>
+
+<speech id="SkillHealingStream">
+    Healing Stream
+  </speech>
+
+<speech id="SkillFloat">
+    Float
+  </speech>
+
+<speech id="SkillChargedBoomerang">
+    Charged Boomerang
+  </speech>
+
+<speech id="SkillSalvo">
+    Salvo
+  </speech>
+
+<speech id="SkillChargedShot">
+    Charged Shot
+  </speech>
+
+<speech id="SkillAttack">
+    Attack
+  </speech>
+
+<speech id="SkillCrush">
+    Crush
+  </speech>
+
+<speech id="SkillSwirl">
+    Swirl
+  </speech>
+
+<speech id="SkillBlock">
+    Block
+  </speech>
+
+<speech id="SkillPerforate">
+    Perforate
+  </speech>
+
+<speech id="SkillShuriken">
+    Shuriken
+  </speech>
+
+<speech id="SkillIntercept">
+    Intercept
+  </speech>
+
+<speech id="SkillAmbush">
+    Ambush
+  </speech>
+
+<speech id="SkillIntercept">
+    Intercept
+  </speech>
+
+<speech id="SkillKick">
+    Kick
+  </speech>
+
+<speech id="SkillCamouflage">
+    Camouflage
+  </speech>
+
+<speech id="SkillSneak">
+    Sneak
+  </speech>
+
+<speech id="SkillAssassinate">
+    Assassinate
+  </speech>
+
+<speech id="SkillNinjutsu">
+    Ninjutsu
+  </speech>
+
+<speech id="SkillFlameRush">
+    Flame Rush
+  </speech>
+
+<speech id="SkillWaterBubbles">
+    Water Bubbles
+  </speech>
+
+<speech id="skill:level">
+    %
+    % {LEVEL @level $number} %
+  </speech>
+
+<speech id="skill:nextlevel">
+    % {Next Level $stress} %
+  </speech>
+
+<speech id="description:SkillWeaponPower">
+    {Weapon Skill $stress}
+    %
+    Increases your damage and enables you to equip powerful weapons.
+  </speech>
+
+<speech id="details:SkillWeaponPower">
+    Increases your damage by {@weapondamage $number} and your weapon skill by {@weaponskill $number}.
+  </speech>
+
+<speech id="description:SkillArmorPower">
+    {Armor Skill $stress}
+    %
+    Increases your armor and resistance and enables you to equip powerful armor.
+  </speech>
+
+<speech id="details:SkillArmorPower">
+    Increases armor and resistance by {@armoramount $number} and your armor skill by {@armorskill $number}
+  </speech>
+
+<speech id="description:SkillPetTaming">
+    {Pet Master $stress}
+    %
+    Your pets become stronger.
+  </speech>
+
+<speech id="details:SkillPetTaming">
+    The health of your pet is increased by {@health $number}.
+  </speech>
+
+<speech id="description:SkillPetRiding">
+    {Riding $stress}
+    %
+    Enables pet riding for fast traveling.
+  </speech>
+
+<speech id="details:SkillPetRiding">
+    Your riding speed amounts to {@ridingspeed $number}.
+  </speech>
+
+<speech id="description:SkillClimbing">
+    {Climbing $stress}
+    %
+    Enables more effective climbing on steep walls.
+  </speech>
+
+<speech id="details:SkillClimbing">
+    You consume {@climbingpower $number} less stamina during climbing.
+  </speech>
+
+<speech id="description:SkillHangGliding">
+    {Hang Gliding $stress}
+    %
+    Enables usage of hang gliders.
+  </speech>
+
+<speech id="details:SkillHangGliding">
+    You consume {@flyingpower $number} less stamina during hang gliding.
+  </speech>
+
+<speech id="description:SkillSwimming">
+    {Swimming $stress}
+    %
+    Enables faster swimming in water.
+  </speech>
+
+<speech id="details:SkillSwimming">
+    Your swimming speed amounts to {@swimmingspeed $number}.
+  </speech>
+
+<speech id="description:SkillBoatDriving">
+    {Sailing $stress}
+    %
+    Enables usage of boats.
+  </speech>
+
+<speech id="details:SkillBoatDriving">
+    Your boat speed amounts to {@boatspeed $number}.
+  </speech>
+
+<speech id="description:SkillSmash">
+    {Smash $stress}
+    %
+    You jump to the selected spot and smash nearby enemies.
+  </speech>
+
+<speech id="details:SkillSmash">
+    The cooldown lasts {@smashcooldown $number} seconds.
+  </speech>
+
+<speech id="description:SkillCyclone">
+    {Cyclone $stress}
+    %
+    You spin around for {@cycloneduration $number} seconds and attack all enemies around you.
+  </speech>
+
+<speech id="details:SkillCyclone">
+    The cooldown lasts {@cyclonecooldown $number} seconds.
+  </speech>
+
+<speech id="description:SkillBulwark">
+    {Bulwark $stress}
+    %
+    You mobilize your forces to become immune against stuns and suffer less damage.
+    %
+    Can be used while you are stunned.
+    %
+    Lasts {@bulwarkduration $number} seconds.
+  </speech>
+
+<speech id="details:SkillBulwark">
+    The cooldown lasts {@bulwarkcooldown $number} seconds and you suffer {@bulwarkamount $number} less damage.
+  </speech>
+
+<speech id="details:SkillHeroicShout">
+    The cooldown lasts {@heroicshoutcooldown $number} seconds and allies are healed by {@heroicshoutamount $number} per second.
+  </speech>
+
+<speech id="description:SkillHeroicShout">
+    {Heroic Shout $stress}
+    %
+    You shout to taunt your enemies and motivate yourself and your allies.
+    Lasts {@heroicshoutduration $number} seconds.
+  </speech>
+
+<speech id="description:SkillWarFrenzy">
+    {War Frenzy $stress}
+    %
+    You enter a war frenzy and can charge your special attacks faster.
+    %
+    Lasts {@warfrenzyduration $number} seconds.
+  </speech>
+
+<speech id="details:SkillWarFrenzy">
+    The cooldown lasts {@warfrenzycooldown $number} seconds and you can charge special attacks {@warfrenzyamount $number} faster.
+  </speech>
+
+<speech id="description:SkillRangerKick">
+    {Kick $stress}
+    %
+    You repulse all enemies in melee range with a bold kick. Enemies can be stunned thereby.
+  </speech>
+
+<speech id="details:SkillRangerKick">
+    The cooldown lasts {@rangerkickcooldown $number} seconds and the repulsion is increased by {@rangerkickknockback $number}.
+  </speech>
+
+<speech id="description:SkillRetreat">
+    {Retreat $stress}
+    %
+    You jump back to seek shelter.
+  </speech>
+
+<speech id="details:SkillRetreat">
+    The cooldown lasts {@retreatcooldown $number} seconds and the jump distance is increased by {@retreatdistance $number}.
+  </speech>
+
+<speech id="description:SkillAim">
+    {Aim $stress}
+    %
+    You lay down and camouflage yourself in stealth. {Stealth $stress} increases damage, critical strike chance and regenerates MP.
+    %
+    Gets canceled by movement.
+  </speech>
+
+<speech id="details:SkillAim">
+    The cooldown lasts {@aimcooldown $number} seconds and you enter stealth {@aimstealth $number} faster.
+  </speech>
+
+<speech id="description:SkillSwiftness">
+    {Scout's Swiftness $stress}
+    %
+    Thanks to your agility you can move and attack faster.
+    %
+    Lasts {@swiftnessduration $number} seconds.
+  </speech>
+
+<speech id="details:SkillSwiftness">
+    Your movement and attack speed is increased by {@swiftnessamount $number}. The cooldown lasts {@swiftnesscooldown $number} seconds.
+  </speech>
+
+<speech id="description:SkillQuicksandTrap">
+    {Quicksand Trap $stress}
+    %
+    TODO
+  </speech>
+
+<speech id="details:SkillQuicksandTrap">
+   TODO
+  </speech>
+
+<speech id="description:SkillShadowShooter">
+    {Shadow Shooter $stress}
+    %
+    TODO
+  </speech>
+
+<speech id="details:SkillShadowShooter">
+    TODO
+  </speech>
+
+<speech id="description:SkillFireExplosion">
+    {Fire Explosion $stress}
+    %
+    You cast a powerful explosion, that burns close enemies and knocks them back. Has a chance to stun enemies.
+  </speech>
+
+<speech id="details:SkillFireExplosion">
+    The cooldown lasts {@fireexplosioncooldown $number} seconds and the knock-back is increased by {@fireexplosionknockback $number}.
+  </speech>
+
+<speech id="description:SkillFlameRush">
+    {Flame Rush $stress}
+    %
+    TODO
+  </speech>
+
+<speech id="details:SkillFlameRush">
+    TODO
+  </speech>
+
+<speech id="description:SkillWaterBubbles">
+    {Water Bubbles $stress}
+    %
+    TODO
+  </speech>
+
+<speech id="details:SkillWaterBubbles">
+    TODO
+  </speech>
+
+<speech id="description:SkillManaShield">
+    {Mana Shield $stress}
+    %
+    You are protected by a magic shield which aborbs damage for up to {@manashieldduration $number} seconds.
+  </speech>
+
+<speech id="details:SkillManaShield">
+    The cooldown lasts {@manashieldcooldown $number} seconds and you absorb {@manashieldpower $number} more damage.
+  </speech>
+
+<speech id="description:SkillTeleport">
+    {Teleport $stress}
+    %
+    You teleport to the selected location.
+  </speech>
+
+<speech id="details:SkillTeleport">
+    The cooldown lasts {@teleportcooldown $number} seconds.
+  </speech>
+
+<speech id="description:SkillHealingStream">
+    {Healing Stream $stress}
+    %
+    You cast a stream of magic water to heal the selected ally or yourself.
+  </speech>
+
+<speech id="details:SkillHealingStream">
+    The mana costs amount to {@healingstreamcost $number} MP.
+  </speech>
+
+<speech id="description:SkillIntercept">
+    {Intercept $stress}
+    %
+    You move quickly to the selected location and attack close enemies with your special skill.
+  </speech>
+
+<speech id="details:SkillIntercept">
+    The cooldown lasts {@interceptcooldown $number} seconds.
+  </speech>
+
+<speech id="description:SkillShuriken">
+    {Shuriken Attack $stress}
+    %
+    You perform a backflip to seek shelter and throw multiple shuriken at your enemies.
+  </speech>
+
+<speech id="details:SkillShuriken">
+    The cooldown lasts {@shurikencooldown $number} seconds.
+  </speech>
+
+<speech id="description:SkillCamouflage">
+    {Camouflage $stress}
+    %
+    You camouflage yourself from enemies and stay in stealth even in combat. {Stealth $stress} increases damage, critical strike chance and MP regeneration.
+  </speech>
+
+<speech id="details:SkillCamouflage">
+    The cooldown lasts {@camouflagecooldown $number} seconds and the duration {@camouflageduration $number} seconds.
+  </speech>
+
+<speech id="description:SkillSneak">
+    {Sneak $stress}
+    %
+    You hide in the shadows to camouflage youself. {Stealth $stress} increases damage, critical strike chance and MP regeneration.
+  </speech>
+
+<speech id="details:SkillSneak">
+    Your sneaking speed is increased by {@sneakspeed $number} and your stealth skill is increased by {@sneakstealth $number}.
+  </speech>
+
+<speech id="description:SkillNinjutsu">
+    {Ninjutsu $stress}
+    %
+    You concentrate your {Ki $stress} to improve your combat skills:
+    %
+    The cooldowns of your {Intercept $stress} and {Shuriken Attack $stress} last only { 2 $number} seconds.
+  </speech>
+
+<speech id="details:SkillNinjutsu">
+    The {Ninjutsu $stress} cooldown lasts {@ninjutsucooldown $number} seconds and the duration {@ninjutsuduration $number} seconds.
+  </speech>
+
+<speech id="explored">
+    Have you already explored *thescenery?
+    %
+    Look, I've marked the location on your [map $stress]!
+  </speech>
+
+<speech id="random:1">
+    How are you?
+  </speech>
+
+<speech id="random:2">
+    The weather is nice!
+  </speech>
+
+<speech id="random:3">
+    I love camping.
+    %
+    In [Cube World $stress]!
+  </speech>
+
+<speech id="random:4">
+    You look like an adventurer!
+  </speech>
+
+<speech id="random:5">
+    Are you looking for [@itemvendoritem_plural $item]?
+    You should visit the [Item Shop $stress]!
+  </speech>
+
+<speech id="random:6">
+    Are you looking for Weapons?
+    You should visit the [Weapon Shop $stress]!
+  </speech>
+
+<speech id="random:7">
+    Have you found [Leftovers $stress]?
+    You should visit the [Identifier $stress]!
+  </speech>
+
+<speech id="random:8">
+    I like your style!
+  </speech>
+
+<speech id="random:9">
+    You are strange looking!
+  </speech>
+
+<speech id="random:10">
+    Do I know you?
+  </speech>
+
+<speech id="random:11">
+    My [@pet_singular $creature] is adorable!
+  </speech>
+
+<speech id="random:12">
+    I have a new [Pet $stress]. It's a [@pet_singular $creature]. I love it!
+  </speech>
+
+<speech id="random:13">
+    I like your name.
+  </speech>
+
+<speech id="random:14">
+    I haven't seen you before. Are you an adventurer?
+  </speech>
+
+<speech id="random:15">
+    My favourite sport is [Hang Gliding $stress].
+  </speech>
+
+<speech id="random:16">
+    My climbing skill is 285. I'm probably the best climber in Cube World!
+  </speech>
+
+<speech id="random:17">
+    I love sailing!
+  </speech>
+
+<speech id="random:18">
+    I love nature!
+  </speech>
+
+<speech id="random:19">
+    I would love to have a [@pet_singular $creature] pet.
+  </speech>
+
+<speech id="random:20">
+    I don't like hiking. I prefer riding.
+  </speech>
+
+<speech id="random:21">
+    [@monster_plural $creature] are really strong.
+  </speech>
+
+<speech id="random:22">
+    Dungeons are really dangerous places. Don't forget to take some potions with you.
+  </speech>
+
+<speech id="random:23">
+    I have my own house!
+  </speech>
+
+<speech id="random:24">
+    My favourite food is Ginseng Soup.
+  </speech>
+
+<speech id="random:25">
+    You can use better bombs when you become stronger.
+  </speech>
+
+<speech id="random:26">
+    Some rocks can be destroyed with bombs.
+    %
+    You can purchase them in the [Item Shop $stress]!
+  </speech>
+
+<speech id="random:27">
+    I'm saving money to buy a hang glider.
+  </speech>
+
+<speech id="random:28">
+    I'm saving money to buy a boat.
+  </speech>
+
+<speech id="random:29">
+    I love traveling to cities of different lands.
+  </speech>
+
+<speech id="random:30">
+    I love traveling from city to city.
+  </speech>
+
+<speech id="petfood">
+    Do you know what *creatures like to eat? [@food_plural $item], of course!
+  </speech>
+
+<speech id="tent">
+    You can rest between [six 'o clock in the evening $stress] and [six 'o clock in the morning $stress].
+  </speech>
+
+<macro id="direction_of_here">
+    { east of here #east | north of here #north | west of here #west | south of here #south |
+    northeast of here #northeast | northwest of here #northwest | southeast of here #southeast | southwest of here #southwest | nearby }
+  </macro>
+
+<macro id="direction_of_this_zone2">
+    { east of #east | north of #north | west of #west | south of #south |
+    northeast of #northeast | northwest of #northwest | southeast of #southeast | southwest of #southwest | near }  *this_zone2
+  </macro>
+
+<macro id="mob">
+    {@mob() $creature}
+  </macro>
+
+<macro id="mobs">
+    {@mob(plural) $creature}
+  </macro>
+
+<macro id="a_mob">
+    { #mob_an an | a } { @mob() $creature}
+  </macro>
+
+<macro id="mob_he">
+    { #mob_f she | #mob_m he | #mob_p they | it }
+  </macro>
+
+<macro id="mob_him">
+    { #mob_f her | #mob_m him | #mob_p them | it }
+  </macro>
+
+<macro id="mob_his">
+    { #mob_f her | #mob_m his | #mob_p their | its }
+  </macro>
+
+<macro id="mob_name">
+    {@mob_name $name}
+  </macro>
+
+<macro id="mob_names">
+    {@mob_name=s $name}
+  </macro>
+
+<macro id="mob2">
+    {@mob2() $creature}
+  </macro>
+
+<macro id="mobs2">
+    {@mob2(plural) $creature}
+  </macro>
+
+<macro id="a_mob2">
+    { #mob2_an an | a } { @mob2() $creature}
+  </macro>
+
+<macro id="mob2_he">
+    { #mob2_f she | #mob2_m he | it }
+  </macro>
+
+<macro id="mob2_him">
+    { #mob2_f her | #mob2_m him | it }
+  </macro>
+
+<macro id="mob2_his">
+    { #mob2_f her | #mob2_m his | its }
+  </macro>
+
+<macro id="mob2_name">
+    {@mob2_name $name}
+  </macro>
+
+<macro id="mob2_names">
+    {@mob2_name=s $name}
+  </macro>
+
+<macro id="mob3">
+    {@mob3() $creature}
+  </macro>
+
+<macro id="mobs3">
+    {@mob3(plural) $creature}
+  </macro>
+
+<macro id="a_mob3">
+    { #mob3_an an | a } { @mob3() $creature}
+  </macro>
+
+<macro id="mob3_he">
+    { #mob3_f she | #mob3_m he | it }
+  </macro>
+
+<macro id="mob3_him">
+    { #mob3_f her | #mob3_m him | it }
+  </macro>
+
+<macro id="mob3_his">
+    { #mob3_f her | #mob3_m his | its }
+  </macro>
+
+<macro id="mob3_name">
+    {@mob3_name $name}
+  </macro>
+
+<macro id="mob3_names">
+    {@mob3_name=s $name}
+  </macro>
+
+<macro id="item">
+    {{#completeitem @completeitem(item) | #materialitem @materialitem(item) | @item() } $item}
+  </macro>
+
+<macro id="the_item">
+    {{#completeitem @completeitem(item,the) | #materialitem @materialitem(item,the) | @item(the) } $item}
+  </macro>
+
+<macro id="items">
+    {{#completeitem @completeitem(item, plural) | #materialitem @materialitem(item, plural) | @item(plural) $item}
+  </macro>
+
+<macro id="an_item">
+    {{ #item_p | #completeitem_an an | a } #completeitem @completeitem(item) | #materialitem { #item_an an | #item_p | a } {@materialitem(item) $item} | { #item_an an | #item_p | a } {@item() $item} }
+  </macro>
+
+<macro id="item_it">
+    { #item_p them | it }
+  </macro>
+
+<macro id="item_one">
+    { #item_p some | one }
+  </macro>
+
+<macro id="item_general">
+    { #item_s @item() $item | @item(plural) $item }
+  </macro>
+
+<macro id="item2">
+    {@item2() $item}
+  </macro>
+
+<macro id="item2_it">
+    { #item2_p them | it }
+  </macro>
+
+<macro id="items2">
+    {@item2(plural) $item}
+  </macro>
+
+<macro id="an_item2">
+    { #item2_an an | #item_p | a } {@item2() $item}
+  </macro>
+
+<macro id="npcs_item">
+    *mob_names {@item() $item}
+  </macro>
+
+<macro id="zone">
+    {@zone(named) $zone}
+  </macro>
+
+<macro id="in_the_zone">
+    { #zone_on on | #zone_at at | in } { #zone_the the } {@zone(named) $zone}
+  </macro>
+
+<macro id="in_the_unnamed_zone">
+    { #zone_on on | #zone_at at | in } the {@zone() $zone}
+  </macro>
+
+<macro id="the_zone">
+    { #zone_the the } {@zone(named) $zone}
+  </macro>
+
+<macro id="zone_it">
+    { #zone_p them | it
+  </macro>
+
+<macro id="this_zone">
+    { #zone_p these | this } {@zone() $zone}
+  </macro>
+
+<macro id="this_zone2">
+    { #zone2_p these | this } {@zone2() $zone}
+  </macro>
+
+<macro id="in_this_zone2">
+    { #zone2_on on | #zone2_at at | in } { #zone2_p these | this } {@zone2() $zone}
+  </macro>
+
+<macro id="in_the_zone2">
+    { #zone2_on on | #zone2_at at | in } { #zone2_the the } {@zone2(named) $zone}
+  </macro>
+
+<macro id="that_zone">
+    { #zone_p those | that } {@zone() $zone}
+  </macro>
+
+<macro id="a_zone">
+    { #zone_an an | #zone_p | a} {@zone(*) $zone}
+  </macro>
+
+<macro id="land">
+    {@land(named) $zone}
+  </macro>
+
+<macro id="the_land">
+    { #land_the the } {@land(named) $zone}
+  </macro>
+
+<macro id="in_the_land">
+    { #land_on on | in }  { #land_the the } {@land(named) $zone}
+  </macro>
+
+<macro id="the_faction">
+    { the @faction() $stress }
+  </macro>
+
+<speech id="objective_find_creature">
+    Find the *mob.
+  </speech>
+
+<speech id="solved_find_creature">
+    You found the *mob.
+  </speech>
+
+<speech id="objective_cure_npc_with_item">
+    Cure @mob_name with the *item.
+  </speech>
+
+<speech id="solved_cure_npc_with_item">
+    You cured @mob_name with the *item.
+  </speech>
+
+<speech id="objective_cure_creature_with_item">
+    Cure the *mob with the *item.
+  </speech>
+
+<speech id="solved_cure_creature_with_item">
+    You cured the *mob with the *item.
+  </speech>
+
+<speech id="objective_feed_npc_with_item">
+    feed @mob_name with the *item.
+  </speech>
+
+<speech id="solved_feed_npc_with_item">
+    You fed @mob_name with the *item.
+  </speech>
+
+<speech id="objective_feed_creature_with_item">
+    Feed the *mob with the *item.
+  </speech>
+
+<speech id="solved_feed_creature_with_item">
+    You fed the *mob with the *item.
+  </speech>
+
+<speech id="objective_free_npc">
+    Free @mob_name.
+  </speech>
+
+<speech id="solved_free_npc">
+    You freed @mob_name.
+  </speech>
+
+<speech id="objective_free_creature">
+    Free the *mob.
+  </speech>
+
+<speech id="solved_free_creature">
+    You freed the *mob.
+  </speech>
+
+<speech id="objective_free_npcs">
+    Free the *mobs.
+  </speech>
+
+<speech id="solved_free_npcs">
+    You freed the *mobs.
+  </speech>
+
+<speech id="objective_find_object">
+    Find the *mob.
+  </speech>
+
+<speech id="solved_find_object">
+    You found the *mob.
+  </speech>
+
+<speech id="objective_find_npc">
+    Find *mob_name.
+  </speech>
+
+<speech id="solved_find_npc">
+    You found *mob_name.
+  </speech>
+
+<speech id="objective_wait_until_object_is_activated">
+    Wait until the *mob is activated.
+  </speech>
+
+<speech id="solved_wait_until_object_is_activated">
+    The *mob was activated.
+  </speech>
+
+<speech id="objective_observe_the_creatures">
+    Observe the *mobs.
+  </speech>
+
+<speech id="solved_observe_the_creatures">
+    You observed the *mobs.
+  </speech>
+
+<speech id="objective_eavesdrop_on_npc">
+    Eavesdrop on @mob_name.
+  </speech>
+
+<speech id="solved_eavesdrop_on_npc">
+    You eavesdropped on @mob_name.
+  </speech>
+
+<speech id="objective_eavesdrop_on_npc_and_npc2">
+    Eavesdrop on @mob_name and @mob2_name.
+  </speech>
+
+<speech id="solved_eavesdrop_on_npc_and_npc2">
+    You eavesdropped on @mob_name and @mob2_name.
+  </speech>
+
+<speech id="objective_listen_to_npc">
+    Eavesdrop on @mob_name.
+  </speech>
+
+<speech id="solved_listen_to_npc">
+    You eavesdropped on @mob_name.
+  </speech>
+
+<speech id="objective_listen_to_npc_and_npc2">
+    Eavesdrop on @mob_name and @mob2_name.
+  </speech>
+
+<speech id="solved_listen_to_npc_and_npc2">
+    You eavesdropped on @mob_name and @mob2_name.
+  </speech>
+
+<speech id="objective_open_object">
+    Open the *mob.
+  </speech>
+
+<speech id="solved_open_object">
+    You opened the *mob.
+  </speech>
+
+<speech id="objective_find_item">
+    Find the *item.
+  </speech>
+
+<speech id="solved_find_item">
+    You found the *item.
+  </speech>
+
+<speech id="objective_take_item">
+    Take the *item.
+  </speech>
+
+<speech id="solved_take_item">
+    You took the *item.
+  </speech>
+
+<speech id="objective_take_item2">
+    Take the *item2.
+  </speech>
+
+<speech id="solved_take_item2">
+    You took the *item2.
+  </speech>
+
+<speech id="objective_gather_items">
+    Gather some *items.
+  </speech>
+
+<speech id="solved_gather_items">
+    You gathered some *items.
+  </speech>
+
+<speech id="objective_bring_item_to_npc">
+    Bring *mob_name the *item.
+  </speech>
+
+<speech id="solved_bring_item_to_npc">
+    You brought *mob_name the *item.
+  </speech>
+
+<speech id="objective_show_item_to_npc">
+    Show *mob_name the *item.
+  </speech>
+
+<speech id="solved_show_item_to_npc">
+    You showed *mob_name the *item.
+  </speech>
+
+<speech id="objective_show_items_to_npc">
+    Show *mob_name the *items.
+  </speech>
+
+<speech id="solved_show_items_to_npc">
+    You showed *mob_name the *items.
+  </speech>
+
+<speech id="objective_bring_item_to_the_object">
+    Bring the *item to the *mob.
+  </speech>
+
+<speech id="solved_bring_item_to_the_object">
+    You brought the *item to the *mob.
+  </speech>
+
+<speech id="objective_bring_items_to_npc">
+    Bring *mob_name the *items.
+  </speech>
+
+<speech id="solved_bring_items_to_npc">
+    You brought *mob_name the *items.
+  </speech>
+
+<speech id="objective_put_items_into_object">
+    Put the *items into the *mob.
+  </speech>
+
+<speech id="solved_put_items_into_object">
+    You put the *items into the *mob.
+  </speech>
+
+<speech id="objective_throw_items_into_object">
+    Throw the *items into the *mob.
+  </speech>
+
+<speech id="solved_throw_items_into_object">
+    You threw the *items into the *mob.
+  </speech>
+
+<speech id="objective_bring_npc_the_object">
+    Bring *mob_name the *mob2.
+  </speech>
+
+<speech id="solved_bring_npc_the_object">
+    You brought *mob_name the *mob2.
+  </speech>
+
+<speech id="objective_bring_npc_the_objects">
+    Bring *mob_name the *mobs2.
+  </speech>
+
+<speech id="solved_bring_npc_the_objects">
+    You brought *mob_name the *mobs2.
+  </speech>
+
+<speech id="objective_carry_npc_to_npc2">
+    Carry *mob_name to *mob2_name.
+  </speech>
+
+<speech id="solved_carry_npc_to_npc2">
+    You carried *mob_name to *mob2_name.
+  </speech>
+
+<speech id="objective_carry_npc_to_object">
+    Carry *mob_name to the *mob2.
+  </speech>
+
+<speech id="solved_carry_npc_to_object">
+    You carried *mob_name to the *mob2.
+  </speech>
+
+<speech id="objective_carry_object_to_object">
+    Carry the *mob to the *mob2.
+  </speech>
+
+<speech id="solved_carry_object_to_object">
+    You carried the *mob to the *mob2.
+  </speech>
+
+<speech id="objective_place_object_on_object">
+    Place the *mob on the *mob2.
+  </speech>
+
+<speech id="solved_place_object_on_object">
+    You place the *mob on the *mob2.
+  </speech>
+
+<speech id="objective_speak_npc">
+    Talk to *mob_name.
+  </speech>
+
+<speech id="solved_speak_npc">
+    You talked to *mob_name.
+  </speech>
+
+<speech id="objective_speak_npcs">
+    Talk to the *mobs.
+  </speech>
+
+<speech id="solved_speak_npcs">
+    You talked to the *mobs.
+  </speech>
+
+<speech id="objective_speak_npcs">
+    Talk to the *mobs.
+  </speech>
+
+<speech id="solved_speak_npcs">
+    You talked to the *mobs.
+  </speech>
+
+<speech id="objective_examine_object">
+    Examine the *mob.
+  </speech>
+
+<speech id="solved_examine_object">
+    You examined the *mob.
+  </speech>
+
+<speech id="objective_use_object">
+    Use the *mob.
+  </speech>
+
+<speech id="solved_use_object">
+    You used the *mob.
+  </speech>
+
+<speech id="objective_destroy_object">
+    Destroy the *mob.
+  </speech>
+
+<speech id="solved_destroy_object">
+    You destroyed the *mob.
+  </speech>
+
+<speech id="objective_defeat_enemy">
+    Defeat the *mob.
+  </speech>
+
+<speech id="solved_defeat_enemy">
+    You defeated the *mob.
+  </speech>
+
+<speech id="objective_defeat_huge_enemy">
+    Defeat the huge *mob.
+  </speech>
+
+<speech id="solved_defeat_huge_enemy">
+    You defeated the huge *mob.
+  </speech>
+
+<speech id="objective_defeat_huge_enemy_in_zone">
+    Defeat the huge *mob *in_the_zone.
+  </speech>
+
+<speech id="solved_defeat_huge_enemy_in_zone">
+    You defeated the huge *mob *in_the_zone.
+  </speech>
+
+<speech id="objective_defeat_boss">
+    Defeat *mob_name.
+  </speech>
+
+<speech id="solved_defeat_boss">
+    You defeated *mob_name.
+  </speech>
+
+<speech id="objective_defeat_bosses">
+    Defeat *mob_name and *mob2_name.
+  </speech>
+
+<speech id="solved_defeat_bosses">
+    You defeated *mob_name and *mob2_name.
+  </speech>
+
+<speech id="objective_defeat_enemies">
+    Defeat the *mobs.
+  </speech>
+
+<speech id="solved_defeat_enemies">
+    You defeated the *mobs.
+  </speech>
+
+<speech id="solved_defeat_gang">
+    You defeated *the_faction.
+  </speech>
+
+<speech id="objective_defeat_enemies_in_zone">
+    Defeat the *mobs *in_the_zone.
+  </speech>
+
+<speech id="solved_defeat_enemies_in_zone">
+    You defeated the *mobs *in_the_zone.
+  </speech>
+
+<speech id="objective_defeat_enemies_in_land">
+    Defeat the *mobs *in_the_land.
+  </speech>
+
+<speech id="solved_defeat_enemies_in_land">
+    You defeated the *mobs *in_the_land.
+  </speech>
+
+<speech id="objective_destroy_objects">
+    Destroy the *mobs.
+  </speech>
+
+<speech id="solved_destroy_objects">
+    You destroyed the *mobs.
+  </speech>
+
+<speech id="objective_destroy_objects_in_zone">
+    Destroy the *mobs *in_the_zone.
+  </speech>
+
+<speech id="solved_destroy_objects_in_zone">
+    You destroyed the *mobs *in_the_zone.
+  </speech>
+
+<speech id="objective_use_item">
+    Use the *item.
+  </speech>
+
+<speech id="solved_use_item">
+    You used the *item.
+  </speech>
+
+<speech id="objective_use_items">
+    Use the *items.
+  </speech>
+
+<speech id="solved_use_items">
+    You used the *items.
+  </speech>
+
+<speech id="objective_read_item">
+    Read the *item.
+  </speech>
+
+<speech id="solved_read_item">
+    You read the *item.
+  </speech>
+
+<speech id="objective_go_to_zone">
+    Go to *the_zone.
+  </speech>
+
+<speech id="solved_go_to_zone">
+    You went to *the_zone.
+  </speech>
+
+<speech id="go_to_zone">
+    You should go to *the_zone.
+  </speech>
+
+<speech id="sign-east">
+    *zone: @distance km east
+  </speech>
+
+<speech id="sign-west">
+    *zone: @distance km west
+  </speech>
+
+<speech id="sign-north">
+    *zone: @distance km north
+  </speech>
+
+<speech id="sign-south">
+    *zone: @distance km south
+  </speech>
+
+<speech id="sign-northeast">
+    *zone: @distance km northeast
+  </speech>
+
+<speech id="sign-southeast">
+    *zone: @distance km southeast
+  </speech>
+
+<speech id="sign-northwest">
+    *zone: @distance km northwest
+  </speech>

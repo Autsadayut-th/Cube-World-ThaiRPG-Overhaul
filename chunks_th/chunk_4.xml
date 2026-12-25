@@ -1,0 +1,1025 @@
+<speech id="sign-southwest">
+    *zone: @distance กม. ทางตะวันตกเฉียงใต้
+  </speech>
+
+<speech id="hello">
+    { สวัสดี | โอ้ สวัสดี | สวัสดีนะ | อรุณสวัสดิ์ | ยินดีที่ได้พบ | เฮ้ | หวัดดี } {!|.|...}
+  </speech>
+
+<speech id="my_name_is">
+    { ข้าคือ | ฉันคือ | ข้าชื่อ | เจ้าเรียกข้าว่า } *mob_name {.|!}
+  </speech>
+
+<speech id="nice_to_meet_you">
+    { [ยินดีที่ได้] รู้จักนะ! | ดีใจที่ได้เจอเจ้านะ! | [วันนี้] เป็นอย่างไรบ้าง? | สบายดีไหม? }
+  </speech>
+
+<speech id="its_hot">
+    { วันนี้ | ที่นี่ } อากาศร้อน { มาก | จริงๆ | สุดๆ | } เลย!
+  </speech>
+
+<speech id="its_warm">
+    { วันนี้ | ที่นี่ } อากาศอบอุ่น [ดีจริงๆ] เลย!
+  </speech>
+
+<speech id="its_pleasant">
+    วันนี้อากาศดี [มากๆ] เลย!
+  </speech>
+
+<speech id="its_cold">
+    { วันนี้ | ที่นี่ } อากาศหนาว { มาก | จริงๆ | สุดๆ | } เลย!
+  </speech>
+
+<speech id="welcome_to_location">
+    ยินดีต้อนรับสู่ *the_zone {!|.}
+  </speech>
+
+<speech id="how_do_you_like_our_zone">
+    { เจ้าชอบ @zone() ของเรา { ไหม | แค่ไหน }? | หวังว่าเจ้าจะชอบ @zone() ของเรานะ! }
+  </speech>
+
+<speech id="im_in_this_zone_to_do_tasks">
+    ข้า { *in_the_zone | อยู่ที่นี่ | มาเยือน *the_zone } เพื่อมา
+    { ซื้อ { ขวดแก้ว $stress} #glassflasks
+    | ซื้อ { น้ำตาลก้อน $stress} #sugarcubes
+    | ซื้อ { ระเบิด $stress} #bombs
+    | ซื้อ { อาหารสัตว์เลี้ยง $stress} #petfood
+    | จอง { เที่ยวบินอินทรี $stress} #flight
+    | พักผ่อนที่ { โรงเตี๊ยม $stress} #inn
+    | ซื้อ { อาวุธ $stress} [ใหม่] #buyweapon
+    | สร้าง { อาวุธ $stress} [ใหม่] #craftweapon
+    | ซื้อ { ชุดเกราะ $stress} [ใหม่] #buyarmor
+    | สร้าง { ชุดเกราะ $stress} [ใหม่] #craftarmor
+    | ตรวจสอบ { ของที่เหลือ $stress} #identify
+    | เปลี่ยน { สายอาชีพเฉพาะ $stress} #specialization
+    | คุยกับ { ชาวบ้าน $stress} #villagers
+    | พบปะ { เพื่อนๆ $stress} #friends
+    | ขาย { ของที่ได้มา $stress} #sell
+    } {!|.}
+  </speech>
+
+<speech id="so_you_are_a_warrior">
+    { { งั้น | ข้าเดาว่า | ดูเหมือนว่า } เจ้าจะเป็น { นักรบ $stress } สินะ {.|!|...} | เจ้าเป็น { นักรบ $stress } หรือเปล่า? }
+  </speech>
+
+<speech id="so_you_are_a_mage">
+    { { งั้น | ข้าเดาว่า | ดูเหมือนว่า } เจ้าจะเป็น { จอมเวท $stress } สินะ {.|!|...} | เจ้าเป็น { จอมเวท $stress } หรือเปล่า? }
+  </speech>
+
+<speech id="so_you_are_a_rogue">
+    { { งั้น | ข้าเดาว่า | ดูเหมือนว่า } เจ้าจะเป็น { โจร $stress } สินะ {.|!|...} | เจ้าเป็น { โจร $stress } หรือเปล่า? }
+  </speech>
+
+<speech id="so_you_are_a_ranger">
+    { { งั้น | ข้าเดาว่า | ดูเหมือนว่า } เจ้าจะเป็น { เรนเจอร์ $stress } สินะ {.|!|...} | เจ้าเป็น { เรนเจอร์ $stress } หรือเปล่า? }
+  </speech>
+
+<speech id="warriors_are_the_strongest">
+    { ข้าคิดว่า | ในความเห็น [ส่วนตัว] ของข้า | แน่นอนอยู่แล้วว่า | } [อาชีพ] { นักรบ $stress } นั้น { แข็งแกร่งที่สุด | ทรงพลังที่สุด | ยอดเยี่ยมที่สุด | แท้จริงที่สุด }!
+  </speech>
+
+<speech id="mages_are_the_strongest">
+    { ข้าคิดว่า | ในความเห็น [ส่วนตัว] ของข้า | แน่นอนอยู่แล้วว่า | } [อาชีพ] { จอมเวท $stress } นั้น { แข็งแกร่งที่สุด | ทรงพลังที่สุด | ยอดเยี่ยมที่สุด | แท้จริงที่สุด }!
+  </speech>
+
+<speech id="rogues_are_the_strongest">
+    { ข้าคิดว่า | ในความเห็น [ส่วนตัว] ของข้า | แน่นอนอยู่แล้วว่า | } [อาชีพ] { โจร $stress } นั้น { แข็งแกร่งที่สุด | ทรงพลังที่สุด | ยอดเยี่ยมที่สุด | แท้จริงที่สุด }!
+  </speech>
+
+<speech id="rangers_are_the_strongest">
+    { ข้าคิดว่า | ในความเห็น [ส่วนตัว] ของข้า | แน่นอนอยู่แล้วว่า | } [อาชีพ] { เรนเจอร์ $stress } นั้น { แข็งแกร่งที่สุด | ทรงพลังที่สุด | ยอดเยี่ยมที่สุด | แท้จริงที่สุด }!
+  </speech>
+
+<speech id="i_want_to_be_the_best_warrior">
+    { ข้าอยากเป็น | เป้าหมายของข้าคือการเป็น | สักวันข้าจะเป็น | อีกไม่นานข้าจะเป็น } { นักรบ $stress } ที่ { แข็งแกร่งที่สุด | ทรงพลังที่สุด | เก่งที่สุด | ยิ่งใหญ่ที่สุด } { ตลอดกาล | ในโลก | ในประวัติศาสตร์ | }!
+  </speech>
+
+<speech id="i_want_to_be_the_best_mage">
+    { ข้าอยากเป็น | เป้าหมายของข้าคือการเป็น | สักวันข้าจะเป็น | อีกไม่นานข้าจะเป็น } { จอมเวท $stress } ที่ { แข็งแกร่งที่สุด | ทรงพลังที่สุด | เก่งที่สุด | ยิ่งใหญ่ที่สุด } { ตลอดกาล | ในโลก | ในประวัติศาสตร์ | }!
+  </speech>
+
+<speech id="i_want_to_be_the_best_rogue">
+    { ข้าอยากเป็น | เป้าหมายของข้าคือการเป็น | สักวันข้าจะเป็น | อีกไม่นานข้าจะเป็น } { โจร $stress } ที่ { แข็งแกร่งที่สุด | ทรงพลังที่สุด | เก่งที่สุด | ยิ่งใหญ่ที่สุด } { ตลอดกาล | ในโลก | ในประวัติศาสตร์ | }!
+  </speech>
+
+<speech id="i_want_to_be_the_best_ranger">
+    { ข้าอยากเป็น | เป้าหมายของข้าคือการเป็น | สักวันข้าจะเป็น | อีกไม่นานข้าจะเป็น } { เรนเจอร์ $stress } ที่ { แข็งแกร่งที่สุด | ทรงพลังที่สุด | เก่งที่สุด | ยิ่งใหญ่ที่สุด } { ตลอดกาล | ในโลก | ในประวัติศาสตร์ | }!
+  </speech>
+
+<speech id="im_looking_for_an_artifact">
+    ข้ากำลัง { ตามหา | ทำภารกิจตามหา | ออกตามหา | ค้นหา | เสาะหา } { { โบราณวัตถุ $realm } *realm_adjective | { โบราณวัตถุ $realm } จาก *the_named_realm } ที่ { เก่าแก่ | โบราณ | ต้องมนต์ | ยิ่งใหญ่ | ล้ำค่า | ประเมินค่ามิได้ | ทรงพลัง | ลึกลับ } {.|!|...}
+  </speech>
+
+<speech id="i_wonder_where_it_could_be">
+    { ข้าสงสัยจังว่า {#item_p พวกมัน | มัน } จะ { อยู่ที่ไหน | หาเจอได้ที่ไหน | { #item_p ซ่อนอยู่ที่ไหน | ซ่อนอยู่ที่ไหน } } {.|...} | เจ้ารู้ไหมว่า {#item_p พวกมัน | มัน } จะ { อยู่ที่ไหน | หาเจอได้ที่ไหน | { #item_p ซ่อนอยู่ที่ไหน | ซ่อนอยู่ที่ไหน } }? }
+  </speech>
+
+<speech id="you_found_the_artifact">
+    { หา? | จริงเหรอ? | ว้าว! | อะไรนะ? | โอ้โห! | เอาจริงดิ? } เจ้าหา *item_it เจอ [แล้ว] {?|!}
+  </speech>
+
+<speech id="are_you_looking_for_it">
+    เจ้ากำลัง { ตามหา | ค้นหา } *item_it อยู่เหรอ?
+  </speech>
+
+<speech id="i_wonder_if_it_really_exists">
+    ข้าสงสัยจังว่า { *item_it { #item_p มีอยู่จริงไหม | มีอยู่จริงหรือเปล่า } | { เรื่องเล่า | นิทานปรัมปรา | ตำนาน | เรื่องราว } พวกนั้นจะเป็นจริงไหม } {!|.|...}
+  </speech>
+
+<speech id="it_is_called">
+    { #item_p พวกมัน | มัน } { ถูกเรียกว่า | เป็นที่รู้จักในนาม } *item!
+  </speech>
+
+<speech id="goid_choice">
+    { เลือกได้เยี่ยมมาก | เป็นตัวเลือกที่ดี }!
+  </speech>
+
+<speech id="history_time">
+    { { [ถึงเวลา] เล่าประวัติศาสตร์แล้ว! $shake } | { ขอให้ข้า | ข้าอยากจะ } เล่าอะไรบางอย่างเกี่ยวกับประวัติศาสตร์ของ *the_land ให้เจ้าฟัง! | มาคุยเรื่องประวัติศาสตร์ของ *the_land กันเถอะ! }
+  </speech>
+
+<speech id="did_you_meet_any_residents">
+    { เจ้าได้ { พบ | เจอ | เห็น } { *residents | *resident | { ใครสักคน | คน } จาก *the_named_realm } บ้างหรือยัง?
+    | เจ้า { พบ | เจอ | เห็น } { *residents | *resident | { ใครสักคน | คน } จาก *the_named_realm } ไปแล้วเหรอ?
+    }
+  </speech>
+
+<speech id="did_you_meet_any">
+    เจ้าได้ { พบ | เจอ | เห็น } บ้าง [แล้ว] หรือยัง?
+  </speech>
+
+<speech id="their_ruler_is_famous">
+    { *ruler ของพวกเขา [, *mob_name, ] | พวกเขาปกครองโดย *a_ruler [ชื่อ *mob_name] ซึ่ง } { ค่อนข้าง | มาก | จริงๆ | ออกจะ | } { มีชื่อเสียง | เป็นที่รู้จักอย่างกว้างขวาง } {!|.}
+  </speech>
+
+<speech id="their_ruler_was_famous">
+    { *ruler ของพวกเขา [, *mob_name, ] | พวกเขาเคยปกครองโดย *a_ruler [ชื่อ *mob_name] ซึ่ง } เคย { ค่อนข้าง | มาก | จริงๆ | ออกจะ | } { มีชื่อเสียง | เป็นที่รู้จักอย่างกว้างขวาง } {!|.}
+  </speech>
+
+<speech id="many_years_ago_the_land_was_full_of_residents">
+    { เมื่อหลายปีก่อน | นานมาแล้ว | หลายสิบปีก่อน | หลายศตวรรษก่อน | เมื่อกาลครั้งหนึ่งนานมาแล้ว }, { *the_land { #land_p เคย | เคย } มี *residents อาศัยอยู่ | เคยมี *residents { เยอะมาก | มากมาย } *in_the_land | *residents เคยพบเห็นได้ทั่วไป *in_the_land }.
+  </speech>
+
+<speech id="there_are_still_some_residents_in_the_land">
+    { [ยังคง] มี *residents บางส่วน *in_the_land | *residents [ยังคง] พบเห็นได้ทั่วไป *in_the_land | [ยังคง] สามารถ { พบ | เจอ } *residents ได้ *in_the_land }.
+  </speech>
+
+<speech id="there_is_a_perished_civilization">
+    { มี | มี { ตำนาน | เรื่องเล่า | นิทาน | นิทานปรัมปรา } เกี่ยวกับ | ผู้คนเล่าขาน { ตำนาน | เรื่องเล่า | นิทาน | นิทานปรัมปรา } เกี่ยวกับ } อารยธรรมที่ล่มสลายไปแล้ว { ซึ่งมีชื่อว่า | : } *the_named_realm {.|...}
+  </speech>
+
+<speech id="have_you_heard_about_the_realm">
+    { เจ้าเคยได้ยินเกี่ยวกับ | เจ้ารู้จัก } *the_named_realm ไหม?
+  </speech>
+
+<speech id="its_a_nation_of_creatures">
+    มันเป็นดินแดนของเหล่า *mobs
+  </speech>
+
+<speech id="the_residents_are_a_realm_of_creatures">
+    *residents เป็น *a_realm แห่งเหล่า *mobs
+  </speech>
+
+<speech id="you_can_find_realm_ruins_everywhere">
+    { เจ้าสามารถ { พบ | ค้นพบ } | มี } { ซากปรักหักพัง | สิ่งปลูกสร้าง | โครงสร้าง | วิหาร | ร่องรอย | วัตถุโบราณ } *realm_adjective ได้ { ทุกที่ | หลายแห่ง | ทั่ว [บริเวณ] | ที่ไหนก็ได้ | ไปทั่ว }
+  </speech>
+
+<speech id="you_can_still_find_realm_ruins_everywhere">
+    { เจ้ายังคงสามารถ { พบ | ค้นพบ } | ยังคงมี } { ซากปรักหักพัง | สิ่งปลูกสร้าง | โครงสร้าง | วิหาร | ร่องรอย | วัตถุโบราณ } *realm_adjective ได้ { ทุกที่ | หลายแห่ง | ทั่ว [บริเวณ] | ที่ไหนก็ได้ | ไปทั่ว }
+  </speech>
+
+<speech id="there_are_legends_about_realm_artifacts">
+    { มี { ตำนาน | เรื่องเล่า | นิทาน | ข่าวลือ | นิทานปรัมปรา } เกี่ยวกับ | ผู้คนเล่าขาน { ตำนาน | เรื่องเล่า | นิทาน | นิทานปรัมปรา } เกี่ยวกับ } { { โบราณวัตถุ $realm } *realm_adjective | { โบราณวัตถุ $realm } จาก *the_named_realm } ที่ { เก่าแก่ | โบราณ | ต้องมนต์ | ยิ่งใหญ่ | ล้ำค่า | ประเมินค่ามิได้ | ทรงพลัง | ลึกลับ } {.|...}
+  </speech>
+
+<speech id="do_you_know_what_creatures_eat">
+    เจ้ารู้ไหมว่า *mobs { ชอบ | มักจะ | โปรดปรานที่จะ | } กินอะไร?
+  </speech>
+
+<speech id="items_of_course">
+    *item_general { แน่นอนอยู่แล้ว! | ! จะอะไรอีกล่ะ? | ! | คือคำตอบ [ที่ถูกต้อง]!}
+  </speech>
+
+<speech id="my_favorite_pet_is">
+    { สัตว์เลี้ยงตัวโปรดของข้าคือ *mob! | *mobs เป็นสัตว์เลี้ยงตัวโปรดของข้าเลย! }
+  </speech>
+
+<speech id="i_like_your_style">
+    { ข้าชอบสไตล์ของเจ้า | สไตล์ดีนี่ | เจ้าแต่งตัวเท่ }!
+  </speech>
+
+<speech id="you_look_strange">
+    เจ้าดู { แปลกๆ | ประหลาดๆ } [จริงๆ] เลย!
+  </speech>
+
+<speech id="do_we_know_each_other">
+    { ข้ารู้จักเจ้าหรือเปล่า? | เจ้ารู้จักข้าหรือเปล่า? | เรารู้จักกันไหม? | เราเคยเจอกันมาก่อนไหม? }
+  </speech>
+
+<speech id="dont_you_have_a_pet">
+    เจ้าไม่มีสัตว์เลี้ยงเหรอ?
+  </speech>
+
+<speech id="your_pet_is_adorable">
+    { *mob ของเจ้าน่ารัก { จริงๆ | มาก | สุดๆ | } { น่าเอ็นดู | น่ารัก | น่ากอด } เลย! | ข้าชอบ *mob ของเจ้า [จริงๆ] เลย! | *mob ของเจ้าดูดีมาก! }
+  </speech>
+
+<speech id="may_i_pet_it">
+    { ข้าขอ | ข้าสามารถ | ข้าได้รับอนุญาตให้ } ลูบ *mob_him ได้ไหม?
+  </speech>
+
+<speech id="i_have_a_new_pet">
+    { ข้ามี { สัตว์เลี้ยง $stress} ตัวใหม่ {.|!} มันคือ *mob {!|.} | ข้าได้ *mob ตัวใหม่มา {.|!} }
+  </speech>
+
+<speech id="i_love_him">
+    ข้ารัก *mob_him!
+  </speech>
+
+<speech id="he_is_cheeky">
+    *mob_he { ขี้เล่น | ซน | แสบ } { มาก | จริงๆ }!
+  </speech>
+
+<speech id="i_like_your_name">
+    { { ข้าชอบชื่อเจ้า | ชื่อเพราะดีนะ | ชื่อเท่ดีนะ | เจ้ามีชื่อที่ { เพราะ | เท่ } ดีนะ } | ชื่อของเจ้าฟังดู { เพราะ | เท่ } ดีนะ }.
+  </speech>
+
+<speech id="are_you_an_adventurer">
+    { เจ้าเป็น { นักผจญภัย | นักสำรวจ | นักเดินทาง | นักล่าสมบัติ } หรือเปล่า? | เจ้าดูเหมือน { นักผจญภัย | นักสำรวจ | นักเดินทาง | นักล่าสมบัติ } เลย! }
+  </speech>
+
+<speech id="i_love_hang_gliding">
+    { ข้ารัก | กีฬาโปรดของข้าคือ | ข้าชอบ } { การร่อนเครื่องร่อน $stress}!
+  </speech>
+
+<speech id="do_you_like_hang_gliding">
+    { เจ้าชอบ | เจ้าสนใจ } { การร่อนเครื่องร่อน $stress} ไหม?
+  </speech>
+
+<speech id="are_you_a_good_climber">
+    { เจ้าเป็น { นักปีนป่าย $stress} ที่เก่งไหม? | เจ้า { ปีนป่าย $stress} เก่งไหม? | เจ้าชอบ { การปีนป่าย $stress} ไหม? }
+  </speech>
+
+<speech id="do_you_like_sailing">
+    { เจ้าชอบ | เจ้าสนใจ } { การล่องเรือ $stress} ไหม?
+  </speech>
+
+<speech id="i_dont_have_a_boat">
+    [น่าเสียดายที่] ข้าไม่มี { เรือ $stress} {.|!|...}
+  </speech>
+
+<speech id="i_love_nature">
+    ข้ารักธรรมชาติ!
+  </speech>
+
+<speech id="i_love_the_beach">
+    ข้า { รัก | ชอบ } { ไป | นอนเล่นที่ | } ชายหาด!
+  </speech>
+
+<speech id="i_love_the_river">
+    ข้า { รัก | ชอบ } { ไป | ว่ายน้ำใน | นั่งริม | ฟังเสียงของ } แม่น้ำ!
+  </speech>
+
+<speech id="i_love_the_lake">
+    ข้า { รัก | ชอบ } { ไป | ว่ายน้ำใน | นั่งริม } ทะเลสาบ!
+  </speech>
+
+<speech id="i_love_the_forest">
+    ข้า { รัก | ชอบ } { ไป | เดินเล่นใน | } ป่า!
+  </speech>
+
+<speech id="i_love_the_mountains">
+    ข้า { รัก | ชอบ } { ไป | ปีนเขาใน | } ภูเขา!
+  </speech>
+
+<speech id="i_want_to_have_a_pet">
+    ข้า { อยากมี | หวังจะมี | ต้องการ } *mob เป็นสัตว์เลี้ยงจัง
+  </speech>
+
+<speech id="i_dont_like_walking">
+    ข้าไม่ชอบ { เดินป่า | เดิน | วิ่ง } เลย {.|...|!}
+  </speech>
+
+<speech id="i_prefer_riding">
+    ข้าชอบ { การขี่สัตว์ $stress} มากกว่า!
+  </speech>
+
+<speech id="creatures_are_really_strong">
+    *mobs { แข็งแกร่ง | อันตราย | น่ากลัว } { มาก | สุดๆ | จริงๆ }!
+  </speech>
+
+<speech id="how_can_i_help_you">
+    { มีอะไรให้ข้าช่วยไหม? | เจ้าต้องการอะไรหรือเปล่า? }
+  </speech>
+
+<speech id="goodbye">
+    { ลาก่อน! | บาย! | บ๊ายบาย! | ดูแลตัวเองด้วย! | ขอให้โชคดี! | แล้วพบกันใหม่! }
+  </speech>
+
+<speech id="hello_listener">
+    หวัดดี, {@listener_name $name}!
+  </speech>
+
+<speech id="attention">
+    { ระวัง! | โปรดระวัง! | ระวังตัว! | โอ้ ดูนั่นสิ! | อะไรกันเนี่ย... }
+  </speech>
+
+<speech id="hey_you">
+    { เฮ้! | เฮ้ เจ้า! | เฮ้ เจ้าตรงนั้นน่ะ! | เอ่อ... }
+  </speech>
+
+<speech id="help">
+    { { ช่วยด้วย! | [ได้โปรด] ช่วยข้าที! | เจ้าช่วยข้า [หน่อย] { ได้ไหม | ได้หรือเปล่า }? | ข้าต้องการความช่วยเหลือ! | ข้าต้องการให้เจ้าช่วย
+    | บางทีเจ้าอาจช่วยข้าได้นะ | เจ้าพอจะช่วยข้าได้ไหม? } $shake }
+  </speech>
+
+<speech id="hahaha">
+    { ฮ่า! | ฮ่าๆ! | หึหึหึ! | วะฮ่าๆ! }
+  </speech>
+
+<speech id="are_you_looking_for_the_item">
+    { เจ้ากำลัง { ตามหา | ค้นหา } *item อยู่เหรอ? | เจ้าอยากได้ *item ไหม? | { งั้น | ดูเหมือนว่า } เจ้ากำลังตามหา *item สินะ! }
+  </speech>
+
+<speech id="come_and_get_it">
+    { เข้ามาเอาเองสิ! | ข้าไม่ยอมยกให้ [ดีๆ] หรอก! | เจ้าต้องแย่งมันไปจากข้าให้ได้ก่อน! }
+  </speech>
+
+<speech id="you_wont_take_my_item">
+    { เจ้าไม่มีวันได้ *item [ของข้า] ไปหรอก! | ข้าจะไม่ยก *item [ของข้า] ให้เจ้าหรอก! | เจ้าไม่มีทางแย่ง *item ไปจากข้าได้! }
+  </speech>
+
+<speech id="the_enemies_are_attacking">
+    *mobs กำลังโจมตี!
+  </speech>
+
+<speech id="someone_is_approaching">
+    [ { ข้าคิดว่า | ข้าเชื่อว่า | ดูเหมือนว่า } ] มีบางคนกำลังเข้ามา {!|...}
+  </speech>
+
+<speech id="i_hear_footsteps">
+    [ { ข้าคิดว่า | ข้าเชื่อว่า } ] ข้าได้ยินเสียงฝีเท้า {!|...}
+  </speech>
+
+<speech id="enemies_are_attacking_npc">
+    { *mobs กำลังโจมตี *mob2_name! | *mob2_name กำลังถูก *mobs โจมตี! }
+  </speech>
+
+<speech id="they_are_attacking_npc">
+    { พวกมันกำลังโจมตี *mob2_name! | *mob2_name กำลังถูกพวกมันโจมตี! }
+  </speech>
+
+<speech id="enemies_are_attacking_him">
+    { *mobs กำลังโจมตี *mob2_him! | *mob2_he กำลังถูก *mobs โจมตี! }
+  </speech>
+
+<speech id="boss_is_attacking">
+    *mob_name กำลังโจมตี!
+  </speech>
+
+<speech id="boss_is_attacking_npc">
+    { *mob_name กำลังโจมตี *mob2_name! | *mob2_name กำลังถูก *mob_name โจมตี! }
+  </speech>
+
+<speech id="he_is_attacking_npc">
+    { *mob_he กำลังโจมตี *mob2_name! | *mob2_name กำลังถูก *mob_him โจมตี! }
+  </speech>
+
+<speech id="boss_is_attacking_him">
+    { *mob_name กำลังโจมตี *mob2_him! | *mob2_h กำลังถูก *mob_name โจมตี! }
+  </speech>
+
+<speech id="you_found_the_item">
+    เจ้าพบ *item แล้ว
+  </speech>
+
+<speech id="you_found_an_item">
+    เจ้าพบ *an_item แล้ว
+  </speech>
+
+<speech id="you_received_the_item">
+    เจ้าได้รับ *the_item แล้ว
+  </speech>
+
+<speech id="you_received_an_item">
+    เจ้าได้รับ *an_item แล้ว
+  </speech>
+
+<speech id="you_learned_how_to_craft_the_item">
+    เจ้าเรียนรู้วิธีสร้าง *item แล้ว
+  </speech>
+
+<speech id="you_opened_the_object_with_the_item">
+    เจ้าเปิด *mob ด้วย *item แล้ว
+  </speech>
+
+<speech id="so_you_found_the_item">
+    งั้นเจ้าก็ { พบ | ได้รับ } *item แล้วสินะ {!|.|?}
+  </speech>
+
+<speech id="you_should_bring_it_to_npc">
+    [เจ้าควร] นำมันไปให้ *mob_name
+  </speech>
+
+<speech id="you_should_show_it_to_npc">
+    [เจ้าควร] นำมันไปให้ *mob_name ดู
+  </speech>
+
+<speech id="you_should_bring_it_to_the_object">
+    [เจ้าควร] นำมันไปที่ *mob
+  </speech>
+
+<speech id="you_should_bring_them_to_npc">
+    [เจ้าควร] นำพวกมันไปให้ *mob_name
+  </speech>
+
+<speech id="you-should-bring-them2-to-npc">
+    [เจ้าควร] นำพวกมันไปให้ *mob_name
+  </speech>
+
+<speech id="good_work">
+    { { [ทำได้] { ดีมาก | เยี่ยมมาก | ยอดเยี่ยมมาก }! | เก่งมาก! | เจ๋ง [มากๆ]! | เยี่ยมเลย! | สุดยอด [ไปเลย]! | น่าทึ่ง [จริงๆ]! | มหัศจรรย์มาก! } $shake }
+  </speech>
+
+<speech id="thank_you">
+    { ขอบคุณ [{ มาก | สุดๆ }]! | ขอบใจ { มาก | จริงๆ }! | ขอบคุณจริงๆ ขอบคุณมาก! | ข้าซาบซึ้งใจ [มาก] {.|!} | ข้าขอขอบคุณจากใจ [จริงๆ] {!|.} }
+  </speech>
+
+<speech id="npc_needs_your_help">
+    { *mob_name [*mob] ต้องการความช่วยเหลือจากเจ้า
+    | ดูเหมือนว่า *mob_name [*mob] จะต้องการความช่วยเหลือจากเจ้า
+    | *a_mob ชื่อ *mob_name ต้องการความช่วยเหลือจากเจ้า
+    | *mob_name ดูเหมือนต้องการบางอย่างจากเจ้า
+    | [ดูเหมือนว่า] *mob_name ต้องการบางอย่างจากเจ้า!
+    | [ดูเหมือนว่า] *mob_name มี { เรื่องขอร้อง | ปัญหา }!
+    | *a_mob ชื่อ *mob_name มี { เรื่องขอร้อง | ปัญหา }!
+    | *mob_name ดูเหมือนจะมี { เรื่องขอร้อง | ปัญหา }!
+    }
+  </speech>
+
+<speech id="he_needs_your_help">
+    { *mob_he ต้องการความช่วยเหลือจากเจ้า
+    | ดูเหมือนว่า *mob_he จะต้องการความช่วยเหลือจากเจ้า
+    | *mob_he ต้องการความช่วยเหลือจากเจ้า
+    | *mob_he ดูเหมือนต้องการบางอย่างจากเจ้า
+    | [ดูเหมือนว่า] *mob_he ต้องการบางอย่างจากเจ้า!
+    | [ดูเหมือนว่า] *mob_he มี { เรื่องขอร้อง | ปัญหา }!
+    | *mob_he ดูเหมือนจะมี { เรื่องขอร้อง | ปัญหา }!
+    }
+  </speech>
+
+<speech id="you_should_look_for_npc">
+    { เจ้าควร { ค้นหา | ตามหา } *mob_name | ทางที่ดีเจ้าควร { ค้นหา | ตามหา } *mob_name {!|.} | เจ้า { ต้อง | จำเป็นต้อง } หา *mob_name ให้เจอ! }
+  </speech>
+
+<speech id="you_should_look_for_the_object">
+    { เจ้าควร { ค้นหา | ตามหา } *mob | ทางที่ดีเจ้าควร { ค้นหา | ตามหา } *mob {!|.} | เจ้า { ต้อง | จำเป็นต้อง } หา *mob ให้เจอ! }
+  </speech>
+
+<speech id="you_should_talk_to_npc">
+    { เจ้าควรคุยกับ *mob_name | ทางที่ดีเจ้าควรคุยกับ *mob_name {!|.} }
+  </speech>
+
+<speech id="you_should_talk_to_him">
+    { เจ้าควรคุยกับ *mob_him | ทางที่ดีเจ้าควรคุยกับ *mob_him {!|.} }
+  </speech>
+
+<speech id="you_should_talk_to_creatures">
+    { เจ้าควรคุยกับ *mobs | ทางที่ดีเจ้าควรคุยกับ *mobs {!|.} }
+  </speech>
+
+<speech id="you_must_defeat_them">
+    { เจ้า { ต้อง | จำเป็นต้อง | ควร } { เอาชนะ | ต่อสู้กับ } พวกมัน!
+    | { เอาชนะ | ต่อสู้กับ } พวกมันซะ!
+    }
+  </speech>
+
+<speech id="defeat_the_creatures">
+    [เจ้า { ต้อง | จำเป็นต้อง | ควร }] { เอาชนะ | ต่อสู้กับ } *mobs!
+  </speech>
+
+<speech id="you_must_destroy_them">
+    { เจ้า { ต้อง | จำเป็นต้อง | ควร } ทำลายพวกมัน!
+    | ทำลายพวกมันซะ!
+    }
+  </speech>
+
+<speech id="there_must_be_a_way_to_repel_them">
+    { [เจ้า { ต้อง | จำเป็นต้อง | ควร }] หาทางขับไล่พวกมันไป!
+    | { ต้อง | จำเป็นต้อง | น่าจะ } มีวิธีขับไล่พวกมันไปได้สิ!
+    }
+  </speech>
+
+<speech id="you_repelled_the_creatures">
+    เจ้าขับไล่ *mobs ไปได้แล้ว
+  </speech>
+
+<speech id="you_repelled_the_creatures_from_the_zone">
+    เจ้าขับไล่ *mobs ออกจาก *the_zone ได้แล้ว
+  </speech>
+
+<speech id="you_discovered_the_zone">
+    เจ้าค้นพบ *the_zone แล้ว
+  </speech>
+
+<speech id="you_discovered_a_zone">
+    เจ้าค้นพบ *a_zone แล้ว
+  </speech>
+
+<speech id="you_should_explore_it">
+    เจ้าควรสำรวจ *zone_it!
+  </speech>
+
+<speech id="you_should_explore_this_zone">
+    เจ้าควรสำรวจ *this_zone!
+  </speech>
+
+<speech id="you_must_defeat_the_enemies">
+    { เจ้า { ต้อง | จำเป็นต้อง | ควร } { เอาชนะ | ต่อสู้กับ } *mobs!
+    | { เอาชนะ | ต่อสู้กับ } *mobs ซะ!
+    }
+  </speech>
+
+<speech id="you_must_defeat_the_enemies_in_zone">
+    { เจ้า { ต้อง | จำเป็นต้อง | ควร } { เอาชนะ | ต่อสู้กับ } *mobs
+    | { เอาชนะ | ต่อสู้กับ } *mobs
+    }
+    *in_the_zone {!|.}
+  </speech>
+
+<speech id="destroy_the_object">
+    { เจ้า { ต้อง | จำเป็นต้อง | ควร } ทำลาย *mob!
+    | ทำลาย *mob ซะ!
+    }
+  </speech>
+
+<speech id="you_must_destroy_the_objects">
+    { เจ้า { ต้อง | จำเป็นต้อง | ควร } ทำลาย *mobs!
+    | ทำลาย *mobs ซะ!
+    }
+  </speech>
+
+<speech id="you_must_destroy_the_objects_in_zone">
+    { เจ้า { ต้อง | จำเป็นต้อง | ควร } ทำลาย *mobs
+    | ทำลาย *mobs
+    }
+    *in_the_zone {!|.}
+  </speech>
+
+<speech id="you_must_find_the_creatures">
+    { เจ้า { ต้อง | จำเป็นต้อง | ควร } หา *mobs ให้เจอ!
+    | ตามหา *mobs ซะ!
+    }
+  </speech>
+
+<speech id="you_must_defeat_boss">
+    { เจ้า { ต้อง | จำเป็นต้อง | ควร } { เอาชนะ | ต่อสู้กับ } *mob_name
+    | { เอาชนะ | ต่อสู้กับ } *mob_name
+    }
+    {!|.}
+  </speech>
+
+<speech id="you_must_defeat_bosses">
+    { เจ้า { ต้อง | จำเป็นต้อง | ควร } { เอาชนะ | ต่อสู้กับ } *mob_name และ *mob2_name
+    | { เอาชนะ | ต่อสู้กับ } *mob_name และ *mob2_name
+    }
+    {!|.}
+  </speech>
+
+<speech id="you_must_defeat_the_enemy">
+    { เจ้า { ต้อง | จำเป็นต้อง | ควร } { เอาชนะ | ต่อสู้กับ } *mob
+    | { เอาชนะ | ต่อสู้กับ } *mob
+    } {!|.}
+  </speech>
+
+<speech id="my_name_is">
+    ข้าชื่อ *mob_name {!|.}
+  </speech>
+
+<speech id="his_name_is">
+    ชื่อของ *mob_his คือ *mob_name {!|.}
+  </speech>
+
+<speech id="there_is_a_creature">
+    { มี *a_mob อยู่
+    | เจ้า { พบ | ค้นพบ | เจอ } *a_mob
+    }
+  </speech>
+
+<speech id="there_is_a_huge_creature">
+    { มี *mob ตัว { มหึมา | ยักษ์ | ใหญ่โต } อยู่
+    | เจ้า { พบ | ค้นพบ | เจอ } *mob ตัว { มหึมา | ยักษ์ | ใหญ่โต }
+    }
+  </speech>
+
+<speech id="there_is_a_creature_in_zone">
+    { { มี | ปรากฏว่ามี } *a_mob อยู่ | *a_mob อยู่ที่ } *in_the_zone
+  </speech>
+
+<speech id="there_is_a_huge_creature_in_zone">
+    { { มี | ปรากฏว่ามี } *mob ตัว { มหึมา | ยักษ์ | ใหญ่โต } อยู่ | *mob ตัว { มหึมา | ยักษ์ | ใหญ่โต } อยู่ที่ } *in_the_zone
+  </speech>
+
+<speech id="there_is_a_boss">
+    { มี *a_mob ชื่อ *mob_name อยู่
+    | เจ้า { พบ | ค้นพบ | เจอ } *a_mob ชื่อ *mob_name
+    }
+  </speech>
+
+<speech id="there_is_a_boss_in_zone">
+    { { มี | ปรากฏว่ามี } *a_mob ชื่อ *mob_name อยู่ | *a_mob ชื่อ *mob_name อยู่ที่ } *in_the_zone
+  </speech>
+
+<speech id="you_found_a_creature">
+    { เจ้า { พบ | ค้นพบ | เจอ } *a_mob }
+  </speech>
+
+<speech id="you_must_defeat_him">
+    { เจ้า { ต้อง | จำเป็นต้อง | ควร } { เอาชนะ | ต่อสู้กับ } *mob_him!
+    | { เอาชนะ | ต่อสู้กับ } *mob_him ซะ!
+    }
+  </speech>
+
+<speech id="you_must_destroy_the_creature">
+    { เจ้า { ต้อง | จำเป็นต้อง | ควร } ทำลาย *mob!
+    | ทำลาย *mob ซะ!
+    }
+  </speech>
+
+<speech id="you_must_destroy_it">
+    { เจ้า { ต้อง | จำเป็นต้อง | ควร } ทำลาย *mob_him!
+    | ทำลาย *mob_him ซะ!
+    }
+  </speech>
+
+<speech id="npc_wants_you_to_defeat_them">
+    *mob_name { ต้องการ | สั่ง | ปรารถนา } ให้เจ้า { ต่อสู้กับ | เอาชนะ } พวกมัน
+  </speech>
+
+<speech id="they_have_stolen_my_item">
+    { พวกมัน { ขโมย | ฉก | ลัก } *item ของข้าไป
+    | พวกมัน { ปล้น | ดักปล้น } ข้า! *item ของข้า { หายไป | สูญหายไป } แล้ว!
+    }
+  </speech>
+
+<speech id="they_have_stolen_npcs_item">
+    พวกมัน { ขโมย | ฉก | ลัก } *item ของ *mob_names ไป
+  </speech>
+
+<speech id="bring_it_back_to_me">
+    { [ได้โปรด] นำมันกลับมา [ให้ข้าที]! | เจ้า { ต้อง | จำเป็นต้อง } นำมันกลับมา! }
+  </speech>
+
+<speech id="you_must_get_it">
+    { เจ้า { ต้อง | จำเป็นต้อง } | ได้โปรด } เอามันมา {!|.}
+  </speech>
+
+<speech id="npc_wants_you_to_bring_the_item_back">
+    *mob_name ต้องการให้เจ้านำ *item กลับมา [ให้ *mob_him]
+  </speech>
+
+<speech id="after_defeating_the_enemies_their_leader_appeared">
+    { หลังจาก { เอาชนะ | เจ้าเอาชนะ } *mobs แล้ว [จู่ๆ] หัวหน้าของพวกมัน *mob2_name ก็ { ปรากฏตัวขึ้น | โผล่มา }!
+    | เจ้าเอาชนะ *mobs ได้แล้ว แต่ [จู่ๆ] หัวหน้าของพวกมัน *mob2_name ก็ { ปรากฏตัวขึ้น | โผล่มา }! }
+  </speech>
+
+<speech id="boss_dropped_the_item">
+    { หลังจาก { เอาชนะ | เจ้าเอาชนะ | การต่อสู้กับ } *mob *mob_name แล้ว *mob_he ก็ทำ *item ตกไว้
+    | เจ้าเอาชนะ *mob_name ได้แล้ว และ *mob_he { ทำ *item ตกไว้ | มี *item อยู่กับ *mob_him }
+    }
+  </speech>
+
+<speech id="the_item">
+    *item!
+  </speech>
+
+<speech id="take_it">
+    { [เจ้าควร] เก็บ *item_it! | [เจ้าควร] หยิบ *item_it ขึ้นมา! }
+  </speech>
+
+<speech id="use_the_item">
+    [เจ้าควร] ใช้ *item!
+  </speech>
+
+<speech id="use_the_items">
+    [เจ้าควร] ใช้ *items!
+  </speech>
+
+<speech id="use_it">
+    [เจ้าควร] ใช้ *item_it!
+  </speech>
+
+<speech id="use_them">
+    [เจ้าควร] ใช้พวกมัน!
+  </speech>
+
+<speech id="read_the_item">
+    [เจ้าควร] อ่าน *item!
+  </speech>
+
+<speech id="read_it">
+    [เจ้าควร] อ่าน *item_it!
+  </speech>
+
+<speech id="find_the_item">
+    { [เจ้า { ควร | จำเป็นต้อง | ต้อง }] { ตามหา | ค้นหา } *item! | [เจ้า { ต้อง | จำเป็นต้อง }] หา *item ให้เจอ! }
+  </speech>
+
+<speech id="take_the_item">
+    { [เจ้าควร] เก็บ *item! | [เจ้าควร] หยิบ *item ขึ้นมา! }
+  </speech>
+
+<speech id="with_the_found_item_you_can_open_the_object">
+    { ด้วย *item ที่ { พบ | ได้มา } เจ้าสามารถเปิด *mob ได้
+    | เจ้า { พบ | ได้รับ } *an_item แล้ว! เจ้า { สามารถ | น่าจะสามารถ } ใช้มันเปิด *mob ได้
+    }
+  </speech>
+
+<speech id="with_the_found_item_you_can_deactivate_the_object">
+    { ด้วย *item ที่ { พบ | ได้มา } เจ้าสามารถปิดการทำงานของ *mob ได้
+    | เจ้า { พบ | ได้รับ } *an_item แล้ว! เจ้า { สามารถ | น่าจะสามารถ } ใช้มันปิดการทำงานของ *mob ได้
+    }
+  </speech>
+
+<speech id="with_the_found_item_you_can_extinguish_the_object">
+    { ด้วย *item ที่ { พบ | ได้มา } เจ้าสามารถดับ *mob ได้
+    | เจ้า { พบ | ได้รับ } *an_item แล้ว! เจ้า { สามารถ | น่าจะสามารถ } ใช้มันดับ *mob ได้
+    }
+  </speech>
+
+<speech id="you_need_an_item_to_open_the_object">
+    { เจ้า { ต้องการ | จำเป็นต้องใช้ } *an_item เพื่อเปิด *mob
+    | เจ้าสามารถเปิด *mob ได้ [ก็ต่อเมื่อมี] *an_item [เท่านั้น]
+    }
+  </speech>
+
+<speech id="you_need_an_item_to_open_it">
+    { เจ้า { ต้องการ | จำเป็นต้องใช้ } *an_item เพื่อเปิด *mob_him
+    | เจ้าสามารถเปิด *mob_him ได้ [ก็ต่อเมื่อมี] *an_item [เท่านั้น]
+    }
+  </speech>
+
+<speech id="there_is_an_item_in_the_item">
+    { มี | ปรากฏว่ามี } *an_item อยู่ใน *item2 {!|.|...}
+  </speech>
+
+<speech id="you_need_an_item_to_break_the_spell">
+    { เจ้า { ต้องการ | จำเป็นต้องใช้ } *an_item เพื่อทำลายคำสาป
+    | เจ้าสามารถทำลายคำสาปได้ด้วย *an_item เท่านั้น
+    }
+  </speech>
+
+<speech id="there_was_an_item_in_the_object">
+    { มี *ein_item อยู่ใน *dem_mob | ภายใน *dem_mob มี *ein_item อยู่ | *ein_item เคยอยู่ใน *dem_mob }
+  </speech>
+
+<speech id="the_searched_item_was_in_the_object">
+    { *item ที่ตามหาอยู่ใน *mob
+    | *item ที่เจ้ากำลัง { ตามหา | ค้นหา } อยู่ใน *mob
+    | เจ้าพบ *item ที่ตามหาใน *mob แล้ว
+    }
+  </speech>
+
+<speech id="enemies_have_stolen_npcs_objects">
+    *mobs ขโมย *mobs3 ของ *mob2_names ไป
+  </speech>
+
+<speech id="wait_until_the_object_is_activated">
+    รอจนกว่า *mob จะทำงาน
+  </speech>
+
+<speech id="the_object_is_empty">
+    *mob ว่างเปล่า
+  </speech>
+
+<speech id="a_creature_has_stolen_my_item">
+    *a_mob { ขโมย | ฉก } *item ของข้าไป!
+  </speech>
+
+<speech id="a_creature_has_stolen_npcs_item">
+    *a_mob { ขโมย | ฉก } *item ของ *mob2_names ไป!
+  </speech>
+
+<speech id="a_creature_has_stolen_my_item_and_locked_it_in_an_object">
+    *a_mob { ขโมย | ฉก } *item ของข้าไปและขังไว้ใน *a_mob2!
+  </speech>
+
+<speech id="a_creature_has_stolen_npcs_item_and_locked_it_in_an_object">
+    *a_mob { ขโมย | ฉก } *item ของ *mob2_names ไปและขังไว้ใน *a_mob3!
+  </speech>
+
+<speech id="the_enemy_camp_is_direction_of_here">
+    { ค่ายของ *mob [ตั้ง] อยู่ | เจ้าสามารถหาค่ายของ *mob ได้ } *direction_of_here
+  </speech>
+
+<speech id="he_is_direction_of_here">
+    { *mob_he { #mob_p อยู่ | อยู่ | น่าจะอยู่ } | เจ้า { สามารถ | น่าจะ [สามารถ] } หา *mob_him ได้ } *direction_of_here!
+  </speech>
+
+<speech id="they_are_direction_of_here">
+    { พวกมัน { อยู่ | น่าจะอยู่ } | เจ้า { สามารถ | น่าจะ [สามารถ] } หาพวกมันได้ } *direction_of_here!
+  </speech>
+
+<speech id="he_is_in_zone">
+    { *mob_he { #mob_p อยู่ | อยู่ | น่าจะอยู่ } | เจ้า { สามารถ | น่าจะ [สามารถ] } หา *mob_him ได้ } *in_the_zone {!|.}
+  </speech>
+
+<speech id="he_is_in_zone_direction_of_here">
+    { *mob_he { #mob_p อยู่ | อยู่ | น่าจะอยู่ } | เจ้า { สามารถ | น่าจะ [สามารถ] } หา *mob_him ได้ } *in_the_zone *direction_of_here {!|.}
+  </speech>
+
+<speech id="the_creature_is_direction_of_here">
+    { *mob { #mob_p อยู่ | อยู่ | น่าจะอยู่ } | เจ้า { สามารถ | น่าจะ [สามารถ] } หา *mob ได้ } *direction_of_here {!|.}
+  </speech>
+
+<speech id="the_enemies_have_a_camp_somewhere">
+    { *mobs มีค่ายอยู่ที่ไหนสักแห่ง | { มี | น่าจะมี } ค่ายของ *mobs อยู่ที่ไหนสักแห่ง }
+  </speech>
+
+<speech id="the_enemies_are_in_zone">
+    { *mobs [{ เพ่นพ่าน | ป้วนเปี้ยน }] *in_the_zone | เจ้าควรเจอ *mobs *in_the_zone! }
+  </speech>
+
+<speech id="the_enemies_are_in_zone_direction_of_here">
+    { *mobs [{ เพ่นพ่าน | ป้วนเปี้ยน }] *in_the_zone *direction_of_here | เจ้าควรเจอ *mobs *in_the_zone *direction_of_here! }
+  </speech>
+
+<speech id="there_are_enemies_in_zone_direction_of_here">
+    มี *mobs *in_the_zone *direction_of_here
+  </speech>
+
+<speech id="there_are_enemies_in_zone">
+    { *mobs [{ เพ่นพ่าน | ป้วนเปี้ยน }] | มี *mobs } *in_the_zone
+  </speech>
+
+<speech id="the_object_is_locked">
+    *mob ถูกล็อกไว้ [อย่างแน่นหนา]
+  </speech>
+
+<speech id="maybe_npc_can_help_you">
+    { บางที | อาจเป็นไปได้ว่า } { *mob_name { สามารถ | อาจ } ช่วยเจ้าได้ | *mob_name มีความคิดดีๆ } {.|!}
+  </speech>
+
+<speech id="the_object_is_protected_by_enemies">
+    *mob ถูก { ปกป้อง | เฝ้า } โดย *mobs2 [{ หลายตัว | สองสามตัว | บางตัว }] {.|!}
+  </speech>
+
+<speech id="they_are_protecting_the_object">
+    { *mob2 ถูกพวกมัน { ปกป้อง | เฝ้า } อยู่ | พวกมันกำลัง { ปกป้อง | เฝ้า } *mob2 อยู่ } {.|!}
+  </speech>
+
+<speech id="the_object_is_protected_by_boss">
+    *mob ถูก { ปกป้อง | เฝ้า } โดย [*a_mob2 ชื่อ] *mob2_name {!|.}
+  </speech>
+
+<speech id="he_is_protecting_the_object">
+    *mob_he กำลัง { ปกป้อง | เฝ้า } *mob2 {!|.}
+  </speech>
+
+<speech id="the_object_is_locked_and_is_protected_by_enemies">
+    *mob ถูกล็อกไว้และถูก { ปกป้อง | เฝ้า } โดย *mobs2 [{ หลายตัว | สองสามตัว | บางตัว }]!
+  </speech>
+
+<speech id="the_object_is_locked_and_is_protected_by_boss">
+    *mob ถูกล็อกไว้และถูก { ปกป้อง | เฝ้า } โดย *a_mob2 ชื่อ *mob2_name!
+  </speech>
+
+<speech id="thats_our_object">
+    { [เจ้าทำอะไรน่ะ?] นั่นมัน *mob ของพวกเรา! | *mob เป็นของพวกเรานะ! | เจ้าทำอะไรกับ *mob ของพวกเรา? }
+  </speech>
+
+<speech id="thats_my_object">
+    { [เจ้าทำอะไรน่ะ?] นั่นมัน *mob ของข้า! | *mob เป็นของข้านะ! | เจ้าทำอะไรกับ *mob ของข้า? }
+  </speech>
+
+<speech id="you_will_pay">
+    { เจ้าต้องชดใช้! | กล้าดียังไง? | ล้างแค้น! | เจ้าจะต้องเสียใจ! | รับนี่ไปซะ! }
+  </speech>
+
+<speech id="take_this">
+    { โจมตี! | รับนี่ไปซะ! | ฮ่า! | ข้าจะจัดการเจ้า! }
+  </speech>
+
+<speech id="give_me_your_money">
+    { ส่ง | ข้าจะเอา | ข้าต้องการ } { เงิน | ทอง } ของเจ้า [มาให้หมด]!
+  </speech>
+
+<speech id="give_me_your_item">
+    { *item สวยดีนี่ [ที่เจ้ามีอยู่]! { ข้าอยากได้ *item_it! | ส่ง *item_it มาให้ข้า! | ข้าจะเอา *item_it! }
+    | { ส่ง | ข้าต้องการ } *item ของเจ้ามา!
+    }
+  </speech>
+
+<speech id="what_are_you_doing">
+    { เจ้ากำลังทำอะไรอยู่? | เจ้ามีแผนอะไรอยู่? }
+  </speech>
+
+<speech id="so_the_object_is_locked">
+    { [อะไร [เจ้าพูดว่าอะไรนะ]?] *mob ถูกล็อกเหรอ?
+    | งั้น *mob ก็ถูกล็อกไว้น่ะสิ
+    | เจ้าบอกว่า *mob ถูกล็อกไว้งั้นเหรอ?
+    }
+  </speech>
+
+<speech id="so_you_cant_find_the_item">
+    [{อะไรนะ? | หา?}]
+    { เจ้าหา *item ไม่เจอเหรอ?
+    | *item ไม่ได้อยู่ที่นั่นเหรอ?
+    | [งั้น] เจ้า { หาไม่เจอ | ไม่พบ } *item เหรอ?
+    | งั้น *item ก็ไม่ได้อยู่ที่นั่นสินะ...
+    }
+  </speech>
+
+<speech id="you_cant_find_the_item">
+    { เจ้าหา *item ไม่เจอ | *item ไม่ได้อยู่ที่นั่น | เจ้าไม่พบ *item }
+  </speech>
+
+<speech id="i_have_an_idea">
+    { เดี๋ยวก่อน... | ข้าคิดออกแล้ว! | ข้ามีไอเดียแล้ว! }
+  </speech>
+
+<speech id="maybe_you_can_find_the_item_in_boss_object">
+    { { บางที | อาจเป็นไปได้ว่า } เจ้าอาจเจอ *item ใน *mob2 ของ *mob_names!
+    | { บางที | อาจเป็นไปได้ว่า } *item อาจอยู่ใน *mob2 ของ *mob_names!
+    | *item { อาจ | น่าจะ } อยู่ใน *mob2 ของ *mob_names!
+    }
+  </speech>
+
+<speech id="maybe_you_can_find_the_item_in_it">
+    { { บางที | อาจเป็นไปได้ว่า } เจ้าอาจเจอ *item ในนั้น!
+    | { บางที | อาจเป็นไปได้ว่า } *item อาจอยู่ในนั้น!
+    | *item { อาจ | น่าจะ } อยู่ในนั้น!
+    }
+  </speech>
+
+<speech id="maybe_you_can_open_it_with_the_item">
+    { บางที | อาจเป็นไปได้ว่า | ข้าคิดว่า | มีความเป็นไปได้ว่า | ข้าเดาว่า } เจ้าอาจจะเปิด *mob_him ด้วย *item ได้นะ {!|.|...}
+  </speech>
+
+<speech id="probably_boss_has_the_item">
+    บางที *mob_name หัวหน้าของ *mobs อาจจะมี *item อยู่ก็ได้!
+  </speech>
+
+<speech id="probably_he_has_the_item">
+    บางที *mob_he อาจจะมี *item อยู่ก็ได้!
+  </speech>
+
+<speech id="he_should_be_close_to_the_camp">
+    *mob_he { น่าจะ | คงจะ } [เพ่นพ่านอยู่] [แถวๆ] { ใกล้ๆ ค่าย $zone }
+  </speech>
+
+<speech id="he_should_be_close_to_the-zone">
+    *mob_he { น่าจะ | คงจะ } [เพ่นพ่านอยู่] [แถวๆ] ใกล้ๆ *the_zone
+  </speech>
+
+<speech id="you_discovered_a_monster">
+    เจ้า { พบ | ค้นพบ | เจอ } *mob สุดอันตรายเข้าแล้ว!
+  </speech>
+
+<speech id="you_discovered_a_boss">
+    เจ้า { พบ | ค้นพบ | เจอ } *mob สุดอันตรายชื่อ *mob_name เข้าแล้ว!
+  </speech>
+
+<speech id="you_discovered_dungeon_boss">
+    เจ้า { พบ | ค้นพบ | เจอ } *mob_name ผู้นำของ *the_zone แล้ว {.|!}
+  </speech>
+
+<speech id="you_discovered_an_object">
+    เจ้า { พบ | ค้นพบ } *a_mob แล้ว
+  </speech>
+
+<speech id="you_found_the_object">
+    เจ้าพบ *mob แล้ว
+  </speech>
+
+<speech id="you_should_examine_the_object">
+    เจ้าควรตรวจสอบ *mob {!|.}
+  </speech>
+
+<speech id="you_should_examine_the_objects">
+    เจ้าควรตรวจสอบ *mobs {!|.}
+  </speech>
+
+<speech id="over_there">
+    [ทาง] โน้น!
+  </speech>
+
+<speech id="free_me">
+    [{ ได้โปรด | เจ้า { ต้อง | จำเป็นต้อง } }] ปล่อยข้าที!
+  </speech>
+
+<speech id="the_creatures_want_to_cook_me">
+    { พวก | ไอ้พวก } *mobs { อยากจะ | จะ } จับข้าไปต้มกิน!
+  </speech>
+
+<speech id="the_creatures_shackled_me">
+    { พวก | ไอ้พวก } *mobs ล่ามโซ่ข้าไว้!
+  </speech>
+
+<speech id="hurry">
+    เร็ว [เข้า]!
+  </speech>
+
+<speech id="you_should_use_the_object">
+    เจ้าควรใช้ *mob {!|.}
+  </speech>

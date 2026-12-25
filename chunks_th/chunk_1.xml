@@ -1,0 +1,1687 @@
+<name id="Wizard" tags="m">
+    { #plural พ่อมด | พ่อมด }
+  </name>
+
+<name id="Sorcerer" tags="m">
+    { #plural จอมเวท | จอมเวท }
+  </name>
+
+<name id="Necromancer" tags="m">
+    { #plural เนโครแมนเซอร์ | เนโครแมนเซอร์ }
+  </name>
+
+<name id="OldMan" tags="m an">
+    { #plural ชายชรา | ชายชรา }
+  </name>
+
+<name id="LizardmanMale" tags="m">
+    { #plural มนุษย์กิ้งก่า | มนุษย์กิ้งก่า }
+  </name>
+
+<name id="LizardmanFemale" tags="f">
+    { #plural มนุษย์กิ้งก่า | มนุษย์กิ้งก่า }
+  </name>
+
+<name id="GoblinMale" tags="m">
+    { #plural ก็อบลิน | ก็อบลิน }
+  </name>
+
+<name id="GoblinFemale" tags="f">
+    { #plural ก็อบลิน | ก็อบลิน }
+  </name>
+
+<name id="Crow" tags="n">
+    { #plural อีกา | อีกา }
+  </name>
+
+<name id="Parrot" tags="n">
+    { #plural นกแก้ว | นกแก้ว }
+  </name>
+
+<name id="Peacock" tags="n">
+    { #plural นกยูง | นกยูง }
+  </name>
+
+<name id="Seagull" tags="n">
+    { #plural นกนางนวล | นกนางนวล }
+  </name>
+
+<name id="Bat" tags="n">
+    { #plural ค้างคาว | ค้างคาว }
+  </name>
+
+<name id="Toucan" tags="n">
+    { #plural นกทูแคน | นกทูแคน }
+  </name>
+
+<name id="Flamingo" tags="n">
+    { #plural นกฟลามิงโก | นกฟลามิงโก }
+  </name>
+
+<name id="Hornet" tags="n">
+    { #plural แตน | แตน }
+  </name>
+
+<name id="Bumblebee" tags="n">
+    { #plural แมลงภู่ | แมลงภู่ }
+  </name>
+
+<name id="Koala" tags="n">
+    { #plural โคอาล่า | โคอาล่า }
+  </name>
+
+<name id="Beaver" tags="n">
+    { #plural บีเวอร์ | บีเวอร์ }
+  </name>
+
+<name id="Moose" tags="n">
+    { #plural กวางมูส | กวางมูส }
+  </name>
+
+<name id="ManaDeer" tags="m">
+    { #plural กวางมานา | กวางมานา }
+  </name>
+
+<name id="Zebra" tags="n">
+    { #plural ม้าลาย | ม้าลาย }
+  </name>
+
+<name id="Elephant" tags="n an">
+    { #plural ช้าง | ช้าง }
+  </name>
+
+<name id="Iceling" tags="n an">
+    { #plural ภูตน้ำแข็ง | ภูตน้ำแข็ง }
+  </name>
+
+<name id="Rhino" tags="n">
+    { #plural แรด | แรด }
+  </name>
+
+<name id="LionMale" tags="n">
+    { #plural สิงโต | สิงโต }
+  </name>
+
+<name id="LionFemale" tags="n">
+    { #plural สิงโต | สิงโต }
+  </name>
+
+<name id="SnowLionMale" tags="n">
+    { #plural สิงโตหิมะ | สิงโตหิมะ }
+  </name>
+
+<name id="SnowLionFemale" tags="n">
+    { #plural สิงโตหิมะ | สิงโตหิมะ }
+  </name>
+
+<name id="SnowLeopard" tags="n">
+    { #plural เสือดาวหิมะ | เสือดาวหิมะ }
+  </name>
+
+<name id="SilverLion" tags="n">
+    { #plural สิงโตเงิน | สิงโตเงิน }
+  </name>
+
+<name id="Ostrich" tags="n">
+    { #plural นกกระจอกเทศ | นกกระจอกเทศ }
+  </name>
+
+<name id="InsectGuard" tags="m an">
+    { #plural ทหารแมลง | ทหารแมลง }
+  </name>
+
+<name id="Mantis" tags="m">
+    { #plural ตั๊กแตนตำข้าว | ตั๊กแตนตำข้าว }
+  </name>
+
+<name id="PlainRunner" tags="n">
+    { #plural นักวิ่งทุ่งราบ | นักวิ่งทุ่งราบ }
+  </name>
+
+<name id="LeafRunner" tags="n">
+    { #plural นักวิ่งใบไม้ | นักวิ่งใบไม้ }
+  </name>
+
+<name id="SnowRunner" tags="n">
+    { #plural นักวิ่งหิมะ | นักวิ่งหิมะ }
+  </name>
+
+<name id="DesertRunner" tags="n">
+    { #plural นักวิ่งทะเลทราย | นักวิ่งทะเลทราย }
+  </name>
+
+<name id="Frog" tags="n">
+    { #plural กบ | กบ }
+  </name>
+
+<name id="DwarfMale" tags="m">
+    { #plural คนแคระ | คนแคระ }
+  </name>
+
+<name id="DwarfFemale" tags="f">
+    { #plural คนแคระ | คนแคระ }
+  </name>
+
+<name id="FrogmanMale" tags="m">
+    { #plural มนุษย์กบ | มนุษย์กบ }
+  </name>
+
+<name id="FrogmanFemale" tags="f">
+    { #plural มนุษย์กบ | มนุษย์กบ }
+  </name>
+
+<name id="Mole" tags="n">
+    { #plural ตัวตุ่น | ตัวตุ่น }
+  </name>
+
+<name id="Horus" tags="m">
+    { #plural ผู้พิทักษ์โบราณ | ผู้พิทักษ์โบราณ }
+  </name>
+
+<name id="Anubis" tags="m">
+    { #plural ผู้พิทักษ์โบราณ | ผู้พิทักษ์โบราณ }
+  </name>
+
+<name id="Biter" tags="n">
+    { #plural ไบเตอร์ | ไบเตอร์ }
+  </name>
+
+<name id="Squirrel" tags="n">
+    { #plural กระรอก | กระรอก }
+  </name>
+
+<name id="Raccoon" tags="n">
+    { #plural แรคคูน | แรคคูน }
+  </name>
+
+<name id="Duckbill" tags="n">
+    { #plural ตุ่นปากเป็ด | ตุ่นปากเป็ด }
+  </name>
+
+<name id="Crocodile" tags="n">
+    { #plural จระเข้ | จระเข้ }
+  </name>
+
+<name id="Owl" tags="n an">
+    { #plural นกฮูก | นกฮูก }
+  </name>
+
+<name id="Crab" tags="n">
+    { #plural ปู | ปู }
+  </name>
+
+<name id="Crawler" tags="n">
+    { #plural ตัวคลาน | ตัวคลาน }
+  </name>
+
+<name id="BarkBeetle" tags="n">
+    { #plural ด้วงเปลือกไม้ | ด้วงเปลือกไม้ }
+  </name>
+
+<name id="Caterpillar" tags="n">
+    { #plural หนอนผีเสื้อ | หนอนผีเสื้อ }
+  </name>
+
+<name id="EarthCaterpillar" tags="n">
+    { #plural หนอนดิน | หนอนดิน }
+  </name>
+
+<name id="Snail" tags="n">
+    { #plural หอยทาก | หอยทาก }
+  </name>
+
+<name id="SnoutBeetle" tags="n">
+    { #plural ด้วงจมูกยาว | ด้วงจมูกยาว }
+  </name>
+
+<name id="LemonBeetle" tags="n">
+    { #plural ด้วงมะนาว | ด้วงมะนาว }
+  </name>
+
+<name id="FireBeetle" tags="n">
+    { #plural ด้วงไฟ | ด้วงไฟ }
+  </name>
+
+<name id="LemonFish" tags="n">
+    { #plural ปลาเลมอน | ปลาเลมอน }
+  </name>
+
+<name id="SapphireFish" tags="n">
+    { #plural ปลาแซฟไฟร์ | ปลาแซฟไฟร์ }
+  </name>
+
+<name id="Shark" tags="n">
+    { #plural ฉลาม | ฉลาม }
+  </name>
+
+<name id="LanternFish" tags="n">
+    { #plural ปลาโคมไฟ | ปลาโคมไฟ }
+  </name>
+
+<name id="MawFish" tags="n">
+    { #plural ปลาปากกว้าง | ปลาปากกว้าง }
+  </name>
+
+<name id="Piranha" tags="n">
+    { #plural ปิรันย่า | ปิรันย่า }
+  </name>
+
+<name id="Blowfish" tags="n">
+    { #plural ปลาปักเป้า | ปลาปักเป้า }
+  </name>
+
+<name id="Seahorse" tags="n">
+    { #plural ม้าน้ำ | ม้าน้ำ }
+  </name>
+
+<name id="ArtifactVase" tags="n">
+      แจกัน @
+  </name>
+
+<name id="ArtifactAmulet" tags="n">
+      เครื่องรางแห่ง @
+  </name>
+
+<name id="ArtifactRing" tags="n">
+    แหวนแห่ง @
+  </name>
+
+<name id="ArtifactStone" tags="n">
+    ศิลา @
+  </name>
+
+<name id="ArtifactGem" tags="n">
+    อัญมณี @
+  </name>
+
+<name id="ArtifactCrown" tags="n">
+    มงกุฎแห่ง @
+  </name>
+
+<name id="ArtifactScepter" tags="n">
+    คทาแห่ง @
+  </name>
+
+<name id="SeaCrab" tags="n">
+    { #plural ปูทะเล | ปูทะเล }
+  </name>
+
+<name id="Penguin" tags="n">
+    { #plural เพนกวิน | เพนกวิน }
+  </name>
+
+<name id="OrcMale" tags="m an">
+    { #plural ออร์ค | ออร์ค }
+  </name>
+
+<name id="OrcFemale" tags="f an">
+    { #plural ออร์ค | ออร์ค }
+  </name>
+
+<name id="UndeadMale" tags="m an">
+    { #plural อันเดด | อันเดด }
+  </name>
+
+<name id="UndeadFemale" tags="f an">
+    { #plural อันเดด | อันเดด }
+  </name>
+
+<name id="Skeleton" tags="n">
+    { #plural โครงกระดูก | โครงกระดูก }
+  </name>
+
+<name id="SkeletonKnight" tags="m">
+    { #plural อัศวินโครงกระดูก | อัศวินโครงกระดูก }
+  </name>
+
+<name id="SkeletonHorse" tags="n">
+    { #plural ม้าโครงกระดูก | ม้าโครงกระดูก }
+  </name>
+
+<name id="GoldKnightHorse" tags="n">
+    { #plural ม้า | ม้า }
+  </name>
+
+<name id="Dragon" tags="n">
+    { #plural มังกร | มังกร }
+  </name>
+
+<name id="IronDeposit" tags="n">
+    { #plural สายแร่เหล็ก | สายแร่เหล็ก }
+  </name>
+
+<name id="GoldDeposit" tags="n">
+    { #plural สายแร่ทอง | สายแร่ทอง }
+  </name>
+
+<name id="SilverDeposit" tags="n">
+    { #plural สายแร่เงิน | สายแร่เงิน }
+  </name>
+
+<name id="SandstoneDeposit" tags="n">
+    { #plural สายแร่หินทราย | สายแร่หินทราย }
+  </name>
+
+<name id="IceCrystalDeposit" tags="n">
+    { #plural สายแร่คริสตัลน้ำแข็ง | สายแร่คริสตัลน้ำแข็ง }
+  </name>
+
+<name id="EmeraldDeposit" tags="n">
+    { #plural สายแร่มรกต | สายแร่มรกต }
+  </name>
+
+<name id="DiamondDeposit" tags="n">
+    { #plural สายแร่เพชร | สายแร่เพชร }
+  </name>
+
+<name id="RubyDeposit" tags="n">
+    { #plural สายแร่ทับทิม | สายแร่ทับทิม }
+  </name>
+
+<name id="SapphireDeposit" tags="n">
+    { #plural สายแร่แซฟไฟร์ | สายแร่แซฟไฟร์ }
+  </name>
+
+<name id="Emerald" tags="n">
+    { #plural มรกต | มรกต }
+  </name>
+
+<name id="Sapphire" tags="n">
+    { #plural แซฟไฟร์ | แซฟไฟร์ }
+  </name>
+
+<name id="Ruby" tags="n">
+    { #plural ทับทิม | ทับทิม }
+  </name>
+
+<name id="Diamond" tags="n">
+    { #plural เพชร | เพชร }
+  </name>
+
+<name id="HumanMale" tags="m">
+    { #plural มนุษย์ | มนุษย์ }
+  </name>
+
+<name id="HumanFemale" tags="f">
+    { #plural มนุษย์ | มนุษย์ }
+  </name>
+
+<name id="ElfMale" tags="m an">
+    { #plural เอลฟ์ | เอลฟ์ }
+  </name>
+
+<name id="ElfFemale" tags="f an">
+    { #plural เอลฟ์ | เอลฟ์ }
+  </name>
+
+<name id="Bunny" tags="n">
+    { #plural กระต่าย | กระต่าย }
+  </name>
+
+<name id="Porcupine" tags="n">
+    { #plural เม่น | เม่น }
+  </name>
+
+<name id="Collie" tags="n">
+    { #plural สุนัขคอลลี่ | สุนัขคอลลี่ }
+  </name>
+
+<name id="SavageDog" tags="n">
+    { #plural สุนัขดุร้าย | สุนัขดุร้าย }
+  </name>
+
+<name id="AlphaDog" tags="n">
+    { #plural จ่าฝูงสุนัข | จ่าฝูงสุนัข }
+  </name>
+
+<name id="ShepherdDog" tags="n">
+    { #plural สุนัขต้อนแกะ | สุนัขต้อนแกะ }
+  </name>
+
+<name id="Cow" tags="n">
+    { #plural วัว | วัว }
+  </name>
+
+<name id="Alpaca" tags="n">
+    { #plural อัลปาก้า | อัลปาก้า }
+  </name>
+
+<name id="BrownAlpaca" tags="n">
+    { #plural อัลปาก้า | อัลปาก้า }
+  </name>
+
+<name id="SkullBull" tags="n">
+    { #plural วัวกะโหลก | วัวกะโหลก }
+  </name>
+
+<name id="Egg" tags="n">
+    { #plural ไข่ | ไข่ }
+  </name>
+
+<name id="Turtle" tags="n">
+    { #plural เต่า | เต่า }
+  </name>
+
+<name id="BlueTurtle" tags="n">
+    { #plural เต่า | เต่า }
+  </name>
+
+<name id="LavaTurtle" tags="n">
+    { #plural เต่าลาวา | เต่าลาวา }
+  </name>
+
+<name id="Terrier" tags="n">
+    { #plural สุนัขเทอร์เรียร์ | สุนัขเทอร์เรียร์ }
+  </name>
+
+<name id="ScottishTerrier" tags="n">
+    { #plural สุนัขสก็อตติชเทอร์เรียร์ | สุนัขสก็อตติชเทอร์เรียร์ }
+  </name>
+
+<name id="Panther" tags="n">
+    { #plural เสือดำ | เสือดำ }
+  </name>
+
+<name id="Cat" tags="n">
+    { #plural แมว | แมว }
+  </name>
+
+<name id="BrownCat" tags="n">
+    { #plural แมว | แมว }
+  </name>
+
+<name id="WhiteCat" tags="n">
+    { #plural แมว | แมว }
+  </name>
+
+<name id="Pig" tags="n">
+    { #plural หมู | หมู }
+  </name>
+
+<name id="Sheep" tags="n">
+    { #plural แกะ | แกะ }
+  </name>
+
+<name id="Horse" tags="n">
+    { #plural ม้า | ม้า }
+  </name>
+
+<name id="Camel" tags="n">
+    { #plural อูฐ | อูฐ }
+  </name>
+
+<name id="Monkey" tags="n">
+    { #plural ลิง | ลิง }
+  </name>
+
+<name id="Makake" tags="n">
+    { #plural ลิงแสม | ลิงแสม }
+  </name>
+
+<name id="SkeletonDog" tags="n">
+    { #plural สุนัขโครงกระดูก | สุนัขโครงกระดูก }
+  </name>
+
+<name id="Chicken" tags="n">
+    { #plural ไก่ | ไก่ }
+  </name>
+
+<name id="Wolf" tags="n">
+    { #plural หมาป่า | หมาป่า }
+  </name>
+
+<name id="Hyena" tags="n">
+    { #plural ไฮยีน่า | ไฮยีน่า }
+  </name>
+
+<name id="Giraffe" tags="n">
+    { #plural ยีราฟ | ยีราฟ }
+  </name>
+
+<name id="Warthog" tags="n">
+    { #plural หมูป่า | หมูป่า }
+  </name>
+
+<name id="Antelope" tags="n">
+    { #plural แอนทีโลป | แอนทีโลป }
+  </name>
+
+<name id="Devourer" tags="n">
+    { #plural อสูรเขมือบ | อสูรเขมือบ }
+  </name>
+
+<name id="Fly" tags="n">
+    { #plural แมลงวัน | แมลงวัน }
+  </name>
+
+<name id="Midge" tags="n">
+    { #plural ริ้น | ริ้น }
+  </name>
+
+<name id="Mosquito" tags="n">
+    { #plural ยุง | ยุง }
+  </name>
+
+<name id="GreenSlime" tags="n">
+    { #plural สไลม์ | สไลม์ }
+  </name>
+
+<name id="PinkSlime" tags="n">
+    { #plural สไลม์ | สไลม์ }
+  </name>
+
+<name id="YellowSlime" tags="n">
+    { #plural สไลม์ | สไลม์ }
+  </name>
+
+<name id="BlueSlime" tags="n">
+    { #plural สไลม์ | สไลม์ }
+  </name>
+
+<name id="Witch" tags="f">
+    { #plural แม่มด | แม่มด }
+  </name>
+
+<name id="Gnobold" tags="m">
+    { #plural โนโบลด์ | โนโบลด์ }
+  </name>
+
+<name id="SnowGnobold" tags="m">
+    { #plural โนโบลด์หิมะ | โนโบลด์หิมะ }
+  </name>
+
+<name id="Gnome" tags="m">
+    { #plural โนม | โนม }
+  </name>
+
+<name id="Insectoid" tags="m an">
+    { #plural มนุษย์แมลง | มนุษย์แมลง }
+  </name>
+
+<name id="Jester" tags="m">
+    { #plural ตัวตลก | ตัวตลก }
+  </name>
+
+<name id="DarkJester" tags="m">
+    { #plural ตัวตลกมืด | ตัวตลกมืด }
+  </name>
+
+<name id="Gnoll" tags="m">
+    { #plural โนลล์ | โนลล์ }
+  </name>
+
+<name id="PolarGnoll" tags="m">
+    { #plural โนลล์ขั้วโลก | โนลล์ขั้วโลก }
+  </name>
+
+<name id="Mermaid" tags="f">
+    { #plural นางเงือก | นางเงือก }
+  </name>
+
+<name id="Merman" tags="m">
+    { #plural นายเงือก | นายเงือก }
+  </name>
+
+<name id="EmpireSoldierMale" tags="m">
+    { #plural ทหาร | ทหาร }
+  </name>
+
+<name id="EmpireSoldierFemale" tags="f">
+    { #plural ทหาร | ทหาร }
+  </name>
+
+<name id="Empress" tags="f">
+    { #plural จักรพรรดินี | จักรพรรดินี }
+  </name>
+
+<name id="HalfDemon" tags="m">
+    { #plural ครึ่งปีศาจ | ครึ่งปีศาจ }
+  </name>
+
+<name id="Archdruid" tags="m">
+    { #plural มหาดรูอิด | มหาดรูอิด }
+  </name>
+
+<name id="GhostPreacher" tags="m">
+    { #plural นักเทศน์วิญญาณ | นักเทศน์วิญญาณ }
+  </name>
+
+<name id="LegendaryPaladin" tags="m">
+    { #plural พาลาดินในตำนาน | พาลาดินในตำนาน }
+  </name>
+
+<name id="Angel" tags="f">
+    { #plural ทูตสวรรค์ | ทูตสวรรค์ }
+  </name>
+
+<name id="ManaMech" tags="m">
+    { #plural จักรกลมานา | จักรกลมานา }
+  </name>
+
+<name id="Treant" tags="m">
+    { #plural พฤกษายักษ์ | พฤกษายักษ์ }
+  </name>
+
+<name id="FireRunestone" tags="m">
+    { #plural หินรูนไฟ | หินรูนไฟ }
+  </name>
+
+<name id="WaterRunestone" tags="m">
+    { #plural หินรูนน้ำ | หินรูนน้ำ }
+  </name>
+
+<name id="IceRunestone" tags="m">
+    { #plural หินรูนน้ำแข็ง | หินรูนน้ำแข็ง }
+  </name>
+
+<name id="WindRunestone" tags="m">
+    { #plural หินรูนลม | หินรูนลม }
+  </name>
+
+<name id="RunePortal" tags="n">
+    { #plural ประตูมิติรูน | ประตูมิติรูน }
+  </name>
+
+<name id="Monstrosity" tags="n">
+    { #plural อสุรกาย | อสุรกาย }
+  </name>
+
+<name id="SkullSlater" tags="n">
+    { #plural กะโหลกสเลเตอร์ | กะโหลกสเลเตอร์ }
+  </name>
+
+<name id="TortureRack" tags="n">
+    { #plural เครื่องทรมาน | เครื่องทรมาน }
+  </name>
+
+<name id="LegIrons" tags="n p">
+    ตรวนขา
+  </name>
+
+<name id="Pole" tags="n">
+    { #plural เสา | เสา }
+  </name>
+
+<name id="CeilingChain" tags="n">
+    { #plural โซ่ | โซ่ }
+  </name>
+
+<name id="Mammoth" tags="n">
+    { #plural แมมมอธ | แมมมอธ }
+  </name>
+
+<name id="Cyclops" tags="m">
+    { #plural ไซคลอปส์ | ไซคลอปส์ }
+  </name>
+
+<name id="RuneGiant" tags="m">
+    { #plural ยักษ์รูน | ยักษ์รูน }
+  </name>
+
+<name id="Yeti" tags="m">
+    { #plural เยติ | เยติ }
+  </name>
+
+<name id="Golem" tags="m">
+    { #plural โกเลม | โกเลม }
+  </name>
+
+<name id="EmberGolem" tags="m an">
+    { #plural โกเลมถ่านไฟ | โกเลมถ่านไฟ }
+  </name>
+
+<name id="SnowGolem" tags="m">
+    { #plural โกเลมหิมะ | โกเลมหิมะ }
+  </name>
+
+<name id="HellDemon" tags="m">
+    { #plural ปีศาจนรก | ปีศาจนรก }
+  </name>
+
+<name id="Ogre" tags="m an">
+    { #plural โอเกอร์ | โอเกอร์ }
+  </name>
+
+<name id="Rockling" tags="n">
+    { #plural ภูตหิน | ภูตหิน }
+  </name>
+
+<name id="SpikeCreature" tags="n">
+    { #plural อสูรหนาม | อสูรหนาม }
+  </name>
+
+<name id="Spectrino" tags="m">
+    { #plural สเปกตริโน | สเปกตริโน }
+  </name>
+
+<name id="Djinn" tags="m">
+    { #plural จินนี่ | จินนี่ }
+  </name>
+
+<name id="Minotaur" tags="m">
+    { #plural มิโนทอร์ | มิโนทอร์ }
+  </name>
+
+<name id="Frightener" tags="n">
+    { #plural อสูรเขย่าขวัญ | อสูรเขย่าขวัญ }
+  </name>
+
+<name id="Wraith" tags="n">
+    { #plural เรธ | เรธ }
+  </name>
+
+<name id="SandHorror" tags="n">
+    { #plural อสูรทราย | อสูรทราย }
+  </name>
+
+<name id="Imp" tags="an n">
+    { #plural อิมป์ | อิมป์ }
+  </name>
+
+<name id="Vampire" tags="m">
+    { #plural แวมไพร์ | แวมไพร์ }
+  </name>
+
+<name id="Spitter" tags="n">
+    { #plural ตัวพ่นพิษ | ตัวพ่นพิษ }
+  </name>
+
+<name id="PlantCreature" tags="m">
+    { #plural ภูตพืช | ภูตพืช }
+  </name>
+
+<name id="BabyElephant" tags="n">
+    { #plural ลูกช้าง | ลูกช้าง }
+  </name>
+
+<name id="BabyMammoth" tags="n">
+    { #plural ลูกแมมมอธ | ลูกแมมมอธ }
+  </name>
+
+<name id="PlantCreatureSprout" tags="n">
+    { #plural หน่อภูตพืช | หน่อภูตพืช }
+  </name>
+
+<name id="RadishCreature" tags="m">
+    { #plural ภูตหัวไชเท้า | ภูตหัวไชเท้า }
+  </name>
+
+<name id="RadishCreatureSprout" tags="n">
+    { #plural หน่อภูตหัวไชเท้า | หน่อภูตหัวไชเท้า }
+  </name>
+
+<name id="Onionling" tags="m an">
+    { #plural ภูตหัวหอม | ภูตหัวหอม }
+  </name>
+
+<name id="Chiling" tags="m">
+    { #plural ภูตพริก | ภูตพริก }
+  </name>
+
+<name id="ChilingSprout" tags="m">
+    { #plural หน่อภูตพริก | หน่อภูตพริก }
+  </name>
+
+<name id="Habanero" tags="m">
+    { #plural ภูตพริกฮาบาเนโร | ภูตพริกฮาบาเนโร }
+  </name>
+
+<name id="Bloomling" tags="m">
+    { #plural ภูตดอกไม้ | ภูตดอกไม้ }
+  </name>
+
+<name id="DesertOnionling" tags="m">
+    { #plural ภูตหัวหอมทะเลทราย | ภูตหัวหอมทะเลทราย }
+  </name>
+
+<name id="Ginseng" tags="n">
+    { #plural โสม | โสม }
+  </name>
+
+<name id="Bush" tags="n">
+    { #plural พุ่มไม้ | พุ่มไม้ }
+  </name>
+
+<name id="SnowBush" tags="n">
+    { #plural พุ่มไม้ | พุ่มไม้ }
+  </name>
+
+<name id="SnowBerryBush" tags="n">
+    { #plural พุ่มสโนว์เบอร์รี | พุ่มสโนว์เบอร์รี }
+  </name>
+
+<name id="SnowBerry" tags="n">
+    { #plural สโนว์เบอร์รี | สโนว์เบอร์รี }
+  </name>
+
+<name id="SnowBerryMash" tags="n">
+    { #plural สโนว์เบอร์รีบด | สโนว์เบอร์รีบด }
+  </name>
+
+<name id="ThornTree" tags="n">
+    { #plural ต้นหนาม | ต้นหนาม }
+  </name>
+
+<name id="Cactus" tags="n">
+    { #plural กระบองเพชร | กระบองเพชร }
+  </name>
+
+<name id="Dummy" tags="n">
+    { #plural หุ่นซ้อม | หุ่นซ้อม }
+  </name>
+
+<name id="Aim" tags="n">
+    { #plural เป้ายิง | เป้ายิง }
+  </name>
+
+<name id="DemonPortal" tags="at the n">
+    { #plural ประตูปีศาจ | ประตูปีศาจ }
+  </name>
+
+<name id="SlimeWell" tags="n">
+    { #plural บ่อสไลม์ | บ่อสไลม์ }
+  </name>
+
+<name id="HornetsNest" tags="n">
+    { #plural รังแตน | รังแตน }
+  </name>
+
+<name id="UnholyTomb" tags="n an">
+    { #plural สุสานต้องสาป | สุสานต้องสาป }
+  </name>
+
+<name id="BonePile" tags="n">
+    { #plural กองกระดูก | กองกระดูก }
+  </name>
+
+<name id="Molehill" tags="n">
+    { #plural เนินตัวตุ่น | เนินตัวตุ่น }
+  </name>
+
+<name id="EarthPile" tags="n an">
+    { #plural กองดิน | กองดิน }
+  </name>
+
+<name id="CottonPlant" tags="n">
+    { #plural ต้นฝ้าย | ต้นฝ้าย }
+  </name>
+
+<name id="Capsule" tags="n">
+    { #plural แคปซูล | แคปซูล }
+  </name>
+
+<name id="Scrub" tags="n">
+    { #plural พุ่มไม้เตี้ย | พุ่มไม้เตี้ย }
+  </name>
+
+<name id="CobwebScrub" tags="n">
+    { #plural พุ่มไม้เตี้ย | พุ่มไม้เตี้ย }
+  </name>
+
+<name id="FireScrub" tags="n">
+    { #plural พุ่มไม้ไฟ | พุ่มไม้ไฟ }
+  </name>
+
+<name id="Scarecrow" tags="n">
+    { #plural หุ่นไล่กา | หุ่นไล่กา }
+  </name>
+
+<name id="NomadMale" tags="m">
+    { #plural ชนเร่ร่อน | ชนเร่ร่อน }
+  </name>
+
+<name id="NomadFemale" tags="f">
+    { #plural ชนเร่ร่อน | ชนเร่ร่อน }
+  </name>
+
+<name id="DarkCultistMale" tags="m">
+    { #plural สาวกลัทธิมืด | สาวกลัทธิมืด }
+  </name>
+
+<name id="DarkCultistFemale" tags="f">
+    { #plural สาวกลัทธิมืด | สาวกลัทธิมืด }
+  </name>
+
+<name id="PirateMale" tags="m">
+    { #plural โจรสลัด | โจรสลัด }
+  </name>
+
+<name id="PirateFemale" tags="f">
+    { #plural โจรสลัด | โจรสลัด }
+  </name>
+
+<name id="Saurian" tags="n">
+    { #plural ซอเรียน | ซอเรียน }
+  </name>
+
+<name id="Zombie" tags="n">
+    { #plural ซอมบี้ | ซอมบี้ }
+  </name>
+
+<name id="Lich" tags="m">
+    { #plural ลิช | ลิช }
+  </name>
+
+<name id="Troll" tags="m">
+    { #plural โทรลล์ | โทรลล์ }
+  </name>
+
+<name id="Werewolf" tags="m">
+    { #plural มนุษย์หมาป่า | มนุษย์หมาป่า }
+  </name>
+
+<name id="DemonMarauder" tags="m">
+    { #plural ปีศาจผู้ปล้นสะดม | ปีศาจผู้ปล้นสะดม }
+  </name>
+
+<name id="FlyingEye" tags="n">
+    { #plural เนตรลอยฟ้า | เนตรลอยฟ้า }
+  </name>
+
+<name id="DarkTroll" tags="m">
+    { #plural โทรลล์มืด | โทรลล์มืด }
+  </name>
+
+<name id="StoneTablet" tags="n">
+    { #plural แผ่นศิลา | แผ่นศิลา }
+  </name>
+
+<name id="Artifact" tags="n">
+    { #plural โบราณวัตถุ | โบราณวัตถุ }
+  </name>
+
+<name id="Amulet" tags="n an">
+    { #plural เครื่องราง | เครื่องราง }
+  </name>
+
+<name id="Ring" tags="m">
+    { #plural แหวน | แหวน }
+  </name>
+
+<name id="Amulet1" tags="n an">
+    { #plural เครื่องราง | เครื่องราง }
+  </name>
+
+<name id="Amulet2" tags="n an">
+    { #plural เครื่องราง | เครื่องราง }
+  </name>
+
+<name id="Statue" tags="n">
+    { #plural รูปปั้น | รูปปั้น }
+  </name>
+
+<name id="Door" tags="n">
+    { #plural ประตู | ประตู }
+  </name>
+
+<name id="Hatch" tags="n">
+    { #plural ประตูกล | ประตูกล }
+  </name>
+
+<name id="BigDoor" tags="n">
+    { #plural ประตู | ประตู }
+  </name>
+
+<name id="Window" tags="n">
+    { #plural หน้าต่าง | หน้าต่าง }
+  </name>
+
+<name id="CastleWindow" tags="n">
+    { #plural หน้าต่าง | หน้าต่าง }
+  </name>
+
+<name id="Gate" tags="n">
+    { #plural ประตูรั้ว | ประตูรั้ว }
+  </name>
+
+<name id="Spiderweb" tags="n">
+    { #plural ใยแมงมุม | ใยแมงมุม }
+  </name>
+
+<name id="Wall" tags="n">
+    { #plural กำแพง | กำแพง }
+  </name>
+
+<name id="MagicBarrier" tags="n">
+    { #plural ม่านพลังเวท | ม่านพลังเวท }
+  </name>
+
+<name id="MagicCrystal" tags="n">
+    { #plural คริสตัลเวท | คริสตัลเวท }
+  </name>
+
+<name id="FireTrap" tags="n">
+    { #plural กับดักไฟ | กับดักไฟ }
+  </name>
+
+<name id="SpikeTrap" tags="n">
+    { #plural กับดักหนาม | กับดักหนาม }
+  </name>
+
+<name id="StompTrap" tags="n">
+    { #plural กับดักทุบ | กับดักทุบ }
+  </name>
+
+<name id="Lever" tags="n">
+    { #plural คันโยก | คันโยก }
+  </name>
+
+<name id="LockedLever" tags="n">
+    { #plural คันโยก | คันโยก }
+  </name>
+
+<name id="Tombstone" tags="n">
+    { #plural ป้ายหลุมศพ | ป้ายหลุมศพ }
+  </name>
+
+<name id="ManaPump" tags="at the n">
+    { #plural เครื่องสูบมานา | เครื่องสูบมานา }
+  </name>
+
+<name id="ManaInductor" tags="at the n">
+    { #plural ตัวเหนี่ยวนำมานา | ตัวเหนี่ยวนำมานา }
+  </name>
+
+<name id="ManaGenerator" tags="at the n">
+    { #plural เครื่องกำเนิดมานา | เครื่องกำเนิดมานา }
+  </name>
+
+<name id="Chest" tags="n">
+    { #plural หีบ | หีบ }
+  </name>
+
+<name id="WoodChest" tags="n">
+    { #plural หีบไม้ | หีบไม้ }
+  </name>
+
+<name id="SkullChest" tags="n">
+    { #plural หีบกะโหลก | หีบกะโหลก }
+  </name>
+
+<name id="ObsidianChest" tags="an n">
+    { #plural หีบออบซิเดียน | หีบออบซิเดียน }
+  </name>
+
+<name id="BoneChest" tags="n">
+    { #plural หีบกระดูก | หีบกระดูก }
+  </name>
+
+<name id="Table" tags="n">
+    { #plural โต๊ะ | โต๊ะ }
+  </name>
+
+<name id="Stool" tags="n">
+    { #plural เก้าอี้สตูล | เก้าอี้สตูล }
+  </name>
+
+<name id="Bench" tags="n">
+    { #plural ม้านั่ง | ม้านั่ง }
+  </name>
+
+<name id="Bed" tags="n">
+    { #plural เตียง | เตียง }
+  </name>
+
+<name id="BedTable" tags="n">
+    { #plural โต๊ะข้างเตียง | โต๊ะข้างเตียง }
+  </name>
+
+<name id="MarketStand1" tags="n">
+    { #plural แผงตลาด | แผงตลาด }
+  </name>
+
+<name id="MarketStand2" tags="n">
+    { #plural แผงตลาด | แผงตลาด }
+  </name>
+
+<name id="MarketStand3" tags="n">
+    { #plural แผงตลาด | แผงตลาด }
+  </name>
+
+<name id="Barrel" tags="n">
+    { #plural ถังไม้ | ถังไม้ }
+  </name>
+
+<name id="Crate" tags="n">
+    { #plural ลังไม้ | ลังไม้ }
+  </name>
+
+<name id="OpenCrate" tags="n">
+    { #plural ลังไม้ | ลังไม้ }
+  </name>
+
+<name id="Sack" tags="n">
+    { #plural กระสอบ | กระสอบ }
+  </name>
+
+<name id="Shelter" tags="n">
+    { #plural ที่พักพิง | ที่พักพิง }
+  </name>
+
+<name id="Cupboard" tags="n">
+    { #plural ตู้เก็บของ | ตู้เก็บของ }
+  </name>
+
+<name id="Desktop" tags="n">
+    { #plural โต๊ะทำงาน | โต๊ะทำงาน }
+  </name>
+
+<name id="Counter" tags="n">
+    { #plural เคาน์เตอร์ | เคาน์เตอร์ }
+  </name>
+
+<name id="Shelf1" tags="n">
+    { #plural ชั้นวางของ | ชั้นวางของ }
+  </name>
+
+<name id="Shelf2" tags="n">
+    { #plural ชั้นวางของ | ชั้นวางของ }
+  </name>
+
+<name id="Shelf3" tags="n">
+    { #plural ชั้นวางของ | ชั้นวางของ }
+  </name>
+
+<name id="Corpse" tags="n">
+    { #plural ศพ | ศพ }
+  </name>
+
+<name id="RuneStone" tags="n">
+    { #plural หินรูน | หินรูน }
+  </name>
+
+<name id="Artifact" tags="n">
+    { #plural โบราณวัตถุ | โบราณวัตถุ }
+  </name>
+
+<name id="FlowerBox1" tags="n">
+    { #plural กระถางดอกไม้ | กระถางดอกไม้ }
+  </name>
+
+<name id="FlowerBox2" tags="n">
+    { #plural กระถางดอกไม้ | กระถางดอกไม้ }
+  </name>
+
+<name id="FlowerBox3" tags="n">
+    { #plural กระถางดอกไม้ | กระถางดอกไม้ }
+  </name>
+
+<name id="StreetLight" tags="n">
+    { #plural โคมไฟถนน | โคมไฟถนน }
+  </name>
+
+<name id="FireStreetLight" tags="n">
+    { #plural โคมไฟถนน | โคมไฟถนน }
+  </name>
+
+<name id="Fence1" tags="n">
+    { #plural รั้ว | รั้ว }
+  </name>
+
+<name id="Fence2" tags="n">
+    { #plural รั้ว | รั้ว }
+  </name>
+
+<name id="Fence3" tags="n">
+    { #plural รั้ว | รั้ว }
+  </name>
+
+<name id="Fence4" tags="n">
+    { #plural รั้ว | รั้ว }
+  </name>
+
+<name id="Furnace" tags="n">
+    { #plural เตาหลอม | เตาหลอม }
+  </name>
+
+<name id="Anvil" tags="n">
+    { #plural ทั่งตีเหล็ก | ทั่งตีเหล็ก }
+  </name>
+
+<name id="SpinningWheel" tags="n">
+    { #plural กงล้อปั่นด้าย | กงล้อปั่นด้าย }
+  </name>
+
+<name id="Loom" tags="n">
+    { #plural กี่ทอผ้า | กี่ทอผ้า }
+  </name>
+
+<name id="SawBench" tags="n">
+    { #plural เลื่อย | เลื่อย }
+  </name>
+
+<name id="Workbench" tags="n">
+    { #plural โต๊ะช่าง | โต๊ะช่าง }
+  </name>
+
+<name id="CustomizationBench" tags="n">
+    { #plural โต๊ะปรับแต่ง | โต๊ะปรับแต่ง }
+  </name>
+
+<name id="Vase1" tags="n">
+    { #plural แจกัน | แจกัน }
+  </name>
+
+<name id="Vase2" tags="n">
+    { #plural แจกัน | แจกัน }
+  </name>
+
+<name id="Vase3" tags="n">
+    { #plural แจกัน | แจกัน }
+  </name>
+
+<name id="Vase4" tags="n">
+    { #plural แจกัน | แจกัน }
+  </name>
+
+<name id="Vase5" tags="n">
+    { #plural แจกัน | แจกัน }
+  </name>
+
+<name id="Vase6" tags="n">
+    { #plural แจกัน | แจกัน }
+  </name>
+
+<name id="Vase7" tags="n">
+    { #plural แจกัน | แจกัน }
+  </name>
+
+<name id="Vase8" tags="n">
+    { #plural แจกัน | แจกัน }
+  </name>
+
+<name id="Vase9" tags="n">
+    { #plural แจกัน | แจกัน }
+  </name>
+
+<name id="Campfire" tags="n">
+    { #plural กองไฟ | กองไฟ }
+  </name>
+
+<name id="Tent" tags="n">
+    { #plural เต็นท์ | เต็นท์ }
+  </name>
+
+<name id="Sunshade" tags="n">
+    { #plural ร่มกันแดด | ร่มกันแดด }
+  </name>
+
+<name id="Sign" tags="n">
+    { #plural ป้าย | ป้าย }
+  </name>
+
+<name id="BeachTowel" tags="n">
+    { #plural ผ้าเช็ดตัวชายหาด | ผ้าเช็ดตัวชายหาด }
+  </name>
+
+<name id="SleepingMat" tags="n">
+    { #plural เสื่อนอน | เสื่อนอน }
+  </name>
+
+<name id="Cage1" tags="n">
+    { #plural กรง | กรง }
+  </name>
+
+<name id="Cage2" tags="n">
+    { #plural กรง | กรง }
+  </name>
+
+<name id="Cage3" tags="n">
+    { #plural กรง | กรง }
+  </name>
+
+<name id="Cage4" tags="n">
+    { #plural กรง | กรง }
+  </name>
+
+<name id="Cauldron" tags="n">
+    { #plural หม้อปรุงยา | หม้อปรุงยา }
+  </name>
+
+<name id="Seeker" tags="m">
+    { #plural ผู้แสวงหา | ผู้แสวงหา }
+  </name>
+
+<name id="Brazier" tags="n">
+    { #plural กระถางไฟ | กระถางไฟ }
+  </name>
+
+<name id="GhostBrazier" tags="n">
+    { #plural เปลวไฟวิญญาณ | เปลวไฟวิญญาณ }
+  </name>
+
+<name id="UnholyBonfire" tags="n an">
+    { #plural กองไฟต้องสาป | กองไฟต้องสาป }
+  </name>
+
+<name id="Wagon" tags="n">
+    { #plural เกวียน | เกวียน }
+  </name>
+
+<name id="RuneCube" tags="n">
+    { #plural ลูกบาศก์รูน | ลูกบาศก์รูน }
+  </name>
+
+<name id="ShrineOfTheLight" tags="n">
+    { #plural ศาลแห่งแสง | ศาลแห่งแสง }
+  </name>
+
+<name id="Footprints" tags="n p">
+    รอยเท้า
+  </name>
+
+<name id="HorseFootprints" tags="n p">
+    รอยเท้าม้า
+  </name>
+
+<name id="MonsterFootprints" tags="n p">
+    รอยเท้ามอนสเตอร์
+  </name>
+
+<name id="Sarcophagus" tags="n">
+    { #plural โลงหิน | โลงหิน }
+  </name>
+
+<name id="Pedestal" tags="n">
+    { #plural แท่นวาง | แท่นวาง }
+  </name>
+
+<name id="Socket" tags="n">
+    { #plural ช่องใส่ | ช่องใส่ }
+  </name>
+
+<name id="BirdStatue" tags="n">
+    { #plural รูปปั้นนก | รูปปั้นนก }
+  </name>
+
+<name id="MourningStatue" tags="n">
+    { #plural รูปปั้นไว้ทุกข์ | รูปปั้นไว้ทุกข์ }
+  </name>
+
+<name id="Eagle" tags="n">
+    { #plural นกอินทรี | นกอินทรี }
+  </name>
+
+<name id="CreatorMale" tags="m">
+    { #plural ผู้สร้าง | ผู้สร้าง }
+  </name>
+
+<name id="CreatorFemale" tags="m">
+    { #plural ผู้สร้าง | ผู้สร้าง }
+  </name>
+
+<name id="Ghost" tags="n">
+    { #plural ผี | ผี }
+  </name>
+
+<name id="Knight" tags="n">
+    { #plural อัศวิน | อัศวิน }
+  </name>
+
+<name id="Druid" tags="n">
+    { #plural ดรูอิด | ดรูอิด }
+  </name>
+
+<name id="Demon" tags="n">
+    { #plural ปีศาจ | ปีศาจ }
+  </name>
+
+<name id="SteelEmpireForce" tags="n">
+    { #plural กองกำลังจักรวรรดิเหล็ก | กองกำลังจักรวรรดิเหล็ก }
+  </name>
+
+<name id="CultOfDoomAdherer" tags="n">
+    { #plural สาวกลัทธิหายนะ | สาวกลัทธิหายนะ }
+  </name>
+
+<name id="UnholyPactFollower" tags="n an">
+    { #plural ผู้ติดตามพันธสัญญาต้องสาป | ผู้ติดตามพันธสัญญาต้องสาป }
+  </name>
+
+<name id="Bandit" tags="n">
+    { #plural โจร | โจร }
+  </name>
+
+<name id="Assassin" tags="an">
+    { #plural นักฆ่า | นักฆ่า }
+  </name>
+
+<name id="Goods" tags="n p">
+    สินค้า
+  </name>
+
+<name id="Boots" tags="p n">
+    รองเท้าบูท
+  </name>
+
+<name id="Gloves" tags="p n">
+    ถุงมือ
+  </name>
+
+<name id="ChestArmor" tags="n">
+    { #plural เกราะอก | เกราะอก }
+  </name>
+
+<name id="ShoulderArmor" tags="n">
+    { #plural เกราะไหล่ | เกราะไหล่ }
+  </name>
+
+<name id="Sword" tags="n">
+    { #plural ดาบ | ดาบ }
+  </name>
+
+<name id="Dagger" tags="n">
+    { #plural มีดสั้น | มีดสั้น }
+  </name>
+
+<name id="Fist" tags="n">
+    { #plural สนับมือ | สนับมือ }
+  </name>
+
+<name id="Mace" tags="n">
+    { #plural กระบอง | กระบอง }
+  </name>
+
+<name id="Axe" tags="n">
+    { #plural ขวาน | ขวาน }
+  </name>
+
+<name id="Bow" tags="n">
+    { #plural ธนู | ธนู }
+  </name>
+
+<name id="Crossbow" tags="n">
+    { #plural หน้าไม้ | หน้าไม้ }
+  </name>
+
+<name id="Boomerang" tags="n">
+    { #plural บูมเมอแรง | บูมเมอแรง }
+  </name>
+
+<name id="Arrows" tags="p n">
+    ลูกธนู
+  </name>
+
+<name id="Arrow" tags="n">
+    { #plural ลูกธนู | ลูกธนู }
+  </name>
+
+<name id="Torch" tags="n">
+    { #plural คบเพลิง | คบเพลิง }
+  </name>
+
+<name id="Staff" tags="n">
+    { #plural ไม้เท้า | ไม้เท้า }
+  </name>
+
+<name id="Wand" tags="n">
+    { #plural คทาเวท | คทาเวท }
+  </name>
+
+<name id="Bracelet" tags="n">
+    { #plural กำไล | กำไล }
+  </name>
+
+<name id="Shield" tags="n">
+    { #default โล่ | #plural โล่ }
+  </name>
+
+<name id="Greatsword" tags="n">
+    { #plural ดาบใหญ่ | ดาบใหญ่ }
+  </name>
+
+<name id="Greataxe" tags="n">
+    { #plural ขวานใหญ่ | ขวานใหญ่ }
+  </name>
+
+<name id="Greatmace" tags="n">
+    { #plural กระบองใหญ่ | กระบองใหญ่ }
+  </name>
+
+<name id="Longsword" tags="n">
+    { #plural ดาบยาว | ดาบยาว }
+  </name>
+
+<name id="Coin" tags="n">
+    { #plural เหรียญ | เหรียญ }
+  </name>
+
+<name id="Candle" tags="n">
+    { #plural เทียน | เทียน }
+  </name>
+
+<name id="HangGlider" tags="n">
+    {#the } { #plural เครื่องร่อน | เครื่องร่อน }
+  </name>
+
+<name id="Boat" tags="n">
+    {#the } { #plural เรือ | เรือ }
+  </name>
+
+<name id="MagicCraftingBook" tags="n">
+    {#the } { #plural ตำราคราฟต์เวทมนตร์ | ตำราคราฟต์เวทมนตร์ }
+  </name>
+
+<name id="RareCraftingBook" tags="n">
+    {#the } { #plural ตำราคราฟต์หายาก | ตำราคราฟต์หายาก }
+  </name>
+
+<name id="EpicCraftingBook" tags="n an">
+    {#the } { #plural ตำราคราฟต์มหากาพย์ | ตำราคราฟต์มหากาพย์ }
+  </name>
+
+<name id="LegendaryCraftingBook" tags="n">
+    {#the } { #plural ตำราคราฟต์ในตำนาน | ตำราคราฟต์ในตำนาน }
+  </name>
+
+<name id="ClimbingSpikes" tags="n p">
+    {#the } เหล็กปีนเขา
+  </name>
+
+<name id="Reins" tags="n p">
+    {#the } บังเหียน
+  </name>
+
+<name id="TamersWhistle" tags="n p">
+    {#the } นกหวีดฝึกสัตว์
+  </name>
+
+<name id="Lamp" tags="n">
+    { #plural ตะเกียง | ตะเกียง }
+  </name>
+
+<name id="ManaCube" tags="n">
+    { #plural ลูกบาศก์มานา | ลูกบาศก์มานา }
+  </name>
+
+<name id="ManaSpirit" tags="n">
+    { #plural ภูตมานา | ภูตมานา }
+  </name>
+
+<name id="GoldBag" tags="n">
+    { #plural ถุงทอง | ถุงทอง }
+  </name>
+
+<name id="PlatinumBag" tags="n">
+    { #plural ถุงแพลทินัม | ถุงแพลทินัม }
+  </name>
+
+<name id="Dewdrop" tags="n">
+    { #plural หยดน้ำค้าง | หยดน้ำค้าง }
+  </name>
+
+<name id="SugarCube" tags="n">
+    { #plural ก้อนน้ำตาล | ก้อนน้ำตาล }
+  </name>
+
+<name id="IceCube" tags="n">
+    { #plural ก้อนน้ำแข็ง | ก้อนน้ำแข็ง }
+  </name>
+
+<name id="Lemon" tags="n">
+    { #plural เลมอน | เลมอน }
+  </name>
+
+<name id="Banana" tags="n">
+    { #plural กล้วย | กล้วย }
+  </name>
+
+<name id="Kale" tags="n">
+    { #plural คะน้า | คะน้า }
+  </name>
+
+<name id="CocoaBean" tags="n">
+    { #plural เมล็ดโกโก้ | เมล็ดโกโก้ }
+  </name>
+
+<name id="Apple" tags="n">
+    { #plural แอปเปิ้ล | แอปเปิ้ล }
+  </name>
+
+<name id="Meteorite" tags="n">
+    { #plural อุกกาบาต | อุกกาบาต }
+  </name>
+
+<name id="VoidStone" tags="n">
+    { #plural ศิลาความว่างเปล่า | ศิลาความว่างเปล่า }
+  </name>
+
+<name id="Mushroom" tags="n">
+    { #plural เห็ด | เห็ด }
+  </name>
+
+<name id="ShimmerMushroom" tags="n">
+    { #plural เห็ดเรืองแสง | เห็ดเรืองแสง }
+  </name>
+
+<name id="GinsengRoot" tags="n">
+    { #plural รากโสม | รากโสม }
+  </name>
+
+<name id="MushroomSpit" tags="n">
+    { #plural น้ำลายเห็ด | น้ำลายเห็ด }
+  </name>
+
+<name id="Cookie" tags="n">
+    { #plural คุกกี้ | คุกกี้ }
+  </name>
+
+<name id="Bait" tags="n">
+    { #plural อาหารสัตว์เลี้ยง | อาหารสัตว์เลี้ยง }
+  </name>
+
+<name id="BlueJelly" tags="n s">
+    { #plural เยลลี่สีฟ้า | เยลลี่สีฟ้า }
+  </name>
+
+<name id="GreenJelly" tags="n s">
+    { #plural เยลลี่สีเขียว | เยลลี่สีเขียว }
+  </name>
+
+<name id="PinkJelly" tags="n s">
+    { #plural เยลลี่สีชมพู | เยลลี่สีชมพู }
+  </name>
+
+<name id="YellowJelly" tags="n s">
+    { #plural เยลลี่สีเหลือง | เยลลี่สีเหลือง }
+  </name>

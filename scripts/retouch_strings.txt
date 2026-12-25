@@ -1,0 +1,1274 @@
+=== UTF-16LE (304) ===
+Vampire
+Werewolf
+SkillWaterExplosion
+SkillFlameTorrent
+Eccs
+UTF-8
+UTF-16LEUNICODE
+ENU
+ENA
+NLB
+ENC
+ZHH
+ZHI
+CHS
+CHT
+ENL
+ENB
+ENI
+ENJ
+ENZ
+ENS
+ENT
+ENG
+FRB
+FRC
+FRL
+FRS
+DEA
+DEL
+DES
+ITS
+NOR
+NON
+PTB
+ESS
+ESB
+ESL
+ESO
+ESC
+ESD
+ESF
+ESE
+ESG
+ESH
+ESM
+ESN
+ESI
+ESA
+ESZ
+ESR
+ESU
+ESY
+ESV
+SVF
+USA
+GBR
+CHN
+CZE
+NLD
+HKG
+NZL
+PRI
+SVK
+ZAF
+KOR
+TTO
+ City
+Cube World Retouch 1.0, created by Darth Jerky & A-plou
+Buried Crypt
+Exit
+Light
+Borderless
+Options
+All regions
+ seconds
+A player
+Undead Keep
+Ocean
+Retouch
+Continue
+Start Game
+Royal Castle
+Elven Refuge
+ Village
+ second
+Orc Stronghold
+Desert Pyramid
+Requires level %d
+TETHER
+ XP
+DEATH COMBO
+UNDYING
+COMPLETE
+DODGE
+HOMING BARRAGE
+BLOODBOUND
+SECOND WIND
+PROTECTED
+SMOKE BOMB
+ Its seed is %u.
+ You can fight each other.
+ has PvP on.
+ turned PvP on.
+ Its points, reworked, are yours to spend again.
+ turned PvP off.
+ (waits for you to level up)
+ point every level, more ranks, and two skills that change your skill on 4. Your skill points are yours to spend again (
+Your friend is in another world: you went to them (
+ or the quest log (
+ tree (
+Light radius +%d%%
+ reload all the mods!
+PET LEVEL UP!
+RED LANTERN!
+QUEST COMPLETE!
+Mount 
+This is 
+PvP can be switched again in 
+Dorf 
+The wilds of 
+You're in a fight: PvP can be turned off 
+Quest tracker size 
+Every race now has a skill tree of its own and traits, strengths and a weakness: see the 
+You are in the seed world 
+Quest tracker hidden: 
+ smaller, 
+PM
+AM
+dddd, MMMM dd, yyyy
+HH:mm:ss
+spanish-el salvador
+english-trinidad y tobago
+trinidad & tobago
+spanish-puerto rico
+great britain
+american english
+!_is_double
+spanish-dominican republic
+pr china
+south korea
+english-south africa
+spanish-costa rica
+en-NZ
+mi-NZ
+kk-KZ
+ar-DZ
+cs-CZ
+en-BZ
+es-UY
+syr-SY
+ar-SY
+LC_MONETARY
+es-PY
+ms-MY
+ar-LY
+be-BY
+es-MX
+en-ZW
+zh-TW
+ar-KW
+es-SV
+div-MV
+lv-LV
+ru-RU
+tt-RU
+fr-LU
+de-LU
+hu-HU
+en-AU
+en-TT
+pt-PT
+mt-MT
+lt-LT
+it-IT
+zh-CHT
+es-GT
+de-AT
+en-US
+is-IS
+zh-CHS
+eu-ES
+es-ES
+gl-ES
+ca-ES
+tr-TR
+es-PR
+ko-KR
+fa-IR
+hr-HR
+el-GR
+fr-FR
+es-CR
+pt-BR
+es-AR
+ar-IQ
+ja-JP
+OCP
+ACP
+ro-RO
+nn-NO
+smj-NO
+se-NO
+nb-NO
+sma-NO
+zh-MO
+ar-JO
+fo-FO
+es-DO
+es-CO
+quz-BO
+es-BO
+vi-VN
+ar-TN
+mn-MN
+gu-IN
+mr-IN
+kn-IN
+bn-IN
+ml-IN
+kok-IN
+hi-IN
+te-IN
+ta-IN
+sa-IN
+pa-IN
+es-HN
+zh-CN
+ms-BN
+ar-OM
+en-JM
+hy-AM
+pl-PL
+nl-NL
+LC_ALL
+he-IL
+es-CL
+sq-AL
+sk-SK
+ur-PK
+mk-MK
+zh-HK
+da-DK
+sl-SI
+es-NI
+de-LI
+sv-FI
+sms-FI
+smn-FI
+fi-FI
+se-FI
+th-TH
+en-PH
+it-CH
+fr-CH
+de-CH
+ar-BH
+zh-SG
+ky-KG
+ar-EG
+bg-BG
+ar-YE
+es-VE
+LC_COLLATE
+sv-SE
+smj-SE
+se-SE
+sma-SE
+LC_CTYPE
+quz-PE
+es-PE
+LC_TIME
+sw-KE
+en-IE
+ka-GE
+et-EE
+de-DE
+fr-BE
+nl-BE
+ar-AE
+id-ID
+fr-MC
+LC_NUMERIC
+quz-EC
+es-EC
+ar-LB
+cy-GB
+en-GB
+en-CB
+zu-ZA
+ns-ZA
+tn-ZA
+en-ZA
+xh-ZA
+af-ZA
+uk-UA
+ar-SA
+ar-QA
+es-PA
+ar-MA
+fr-CA
+en-CA
+hr-BA
+(null)
+CONOUT$
+
+=== ASCII (967) ===
+UNKN
+DFLT
+Vampire
+Werewolf
+Explored
+AA %G
+USVWATAUAVAW
+                                                                        -    XX           XX    -                                           
+INF
+INITY
+NAN
+(input.pos.xy, 0.f, 1.f));              output.col = input.col;              output.uv  = input.uv;              return output;            }
+V_Target            {            float4 out_col = input.col * texture0.Sample(sampler0, input.uv);             return out_col;             }
+Versatility
+Brutality
+Vitality
+Lethality
+Blood Fury
+Flurry
+Riding: took away reins from the inventory
+Inventory
+Weapon Mastery
+Names: the game read the mod's dictionary
+Scrappy
+an enemy
+Keys: every gate opens with the use key
+Iron Body
+Names: could not write %s; the game's names stay
+Names: none of the kinds to rename are in dict_en.xml; the game's names stay
+Names: dict_en.xml not found; the game's names stay
+Display
+by day
+Day
+ProggyClean.ttf, %dpx
+Mana Flow
+Lanterns: a Light slot under Feet in the equipment window
+much weaker than you
+much stronger than you
+a little above you
+while your pet fights beside you
+%s restored to race %u
+Extra drop: category %d id %d rarity %d needs level %d from race %u
+Seed %u
+YOU ARE HERE - SEED %u
+Start menu: couldn't build the title model; Retouch is drawn as text
+Start menu: model slot %zu unavailable; Retouch is drawn as text
+Text
+Scout
+Bloodthirst
+Your dungeon quest
+Steadfast
+Insert
+Worlds: %s was on the land from before seeds made their own; now at its start
+Settings: settings.ini now holds only preferences (the game's rules are the mod's own); its keys, sizes and switches are kept
+none near, the highest spot
+Lanterns: %s has a lantern of tier %d in the Light slot
+Lanterns: lanterns are equipped in a Light slot
+Killshot
+Split Shot
+Cheap Shot
+Combo Shot
+Count
+Moon Hunt
+Content
+Flame Torrent
+In a joined world (host %llu): kills are found by watching the enemies you hit
+for 4 seconds after you are hit
+Lanterns: the %s code has unexpected bytes; it is left as the game has it
+Class skills: the game's %s code is unexpected; it is left as the game has it
+%s: the game's %s code is unexpected; it is left as the game has it
+Worlds: land at %lld, %lld, height %.1f, with land around it
+at night
+Eagle Sight
+Lord of the Night
+Tadpole's Gift
+name not shown yet
+Skills reset
+ios_base::failbit set
+ios_base::eofbit set
+ios_base::badbit set
+a pet
+Pet
+Blood Pact
+the hang glider and the boat
+Slime Coat
+out of combat
+Brown Cat
+White Cat
+Keys: locked objects open without their keys
+Keys: the use prompt's code is unexpected; doors still ask for their keys
+Feral Claws
+Minus
+ in the menus
+light radius
+mana costs
+Quests
+Enable Asserts
+Effects: a fault while drawing; the skill effects are off until the game restarts
+Ancient Arts
+the defaults
+ traits
+Pets
+Effects
+Brown Cats
+White Cats
+Toughness
+Relentless
+Class skills: Teleport costs %.1f%% less mana a level, up to %.0f%% less
+werewolf without powers
+vampire without powers
+Healing Waters
+Sticky Fingers
+Inventory: the %s code has unexpected bytes; no All regions
+Inventory: the label calls something else; no All regions
+Inventory: the bag's region arrows reach All regions
+Battle Drills
+tbar: skills on 1 to 4; Shift keeps the class skill and Shift + a number uses the second row (warriors have none); R no longer starts skills
+Travel skills: climbing, swimming, riding, hang gliding and sailing speeds count the Adventure skills
+Skills
+Level display: name tags, the character list and the character sheet show Retouch levels
+Gather materials
+Dirty Tricks
+Aegis
+Start menu: unexpected draw function, menu left as it is
+Settings
+Bat Wings
+ minutes
+Class skills: Intercept waits %.1f seconds between uses
+Class skills: Mana Shield waits %d seconds between uses
+Champions: bosses
+Yellow Slimes
+Green Slimes
+Pink Slimes
+Blue Slimes
+Names: the game read its dictionary before the mod could point it to its copy; only the mod's own texts use the new names
+Names: the dictionary load has unexpected bytes; only the mod's own texts use the new names
+Gear levels: the item name code has unexpected bytes; levels still apply but don't show in names
+Effects: drawn with the game's models, lights and flames
+Blue Turtles
+Hardened Scales
+Darting Strikes
+Class skills: the flame torrent aims at enemies
+Class skills: mages' Shift + click: a water explosion that heals for water mages, a flame torrent that burns for fire mages
+Vampire: the creation screen has unexpected code; Vampire isn't added to its races
+Vampire and Werewolf added to the creation screen's races
+Mods
+Riding: the Riding skill replaces reins, and riding artifacts are other kinds
+Acrobatics
+Formulas
+Brown Alpacas
+: their world's stars and levels go by the host's
+Seed terrain: the land is now %s's
+Steam account found: the mod can tell your world from a friend's
+Lanterns: a lantern of tier %d goes into the Light slot%s
+Window mode: Borderless added to the options%s
+Quests in region %d,%d (%s): %d of %d done, kinds %d %d %d %d, %d dungeon(s), %d place(s), party level %d%s
+Stars: enemy race %u is level %d, %d to %d stars, max health %.0f to %.0f, gear level %d%s
+World settings: the host's star chances %d,%d,%d,%d,%d and level cap %d (yours %d,%d,%d,%d,%d and %d)%s
+Window mode: borderless %s
+%s: werewolf powers %s
+%s: vampire powers %s
+%s is %s
+Region lock: %s %s
+Quest tracker %s
+Class skills: the water explosion's charge in water %s, its name on the cast bar %s
+Worlds: %s went from %s to %s
+Alpha dungeons: no %s
+Settings: settings.ini written with %s
+Region lock: effective rarity replaced, gear mode %s
+Progress: [%s] was changed outside the game; %s
+Player in the world: %s
+In window '%s': %s
+Skills: Undying Rage kept the player alive, ready again in %d s
+Progress: the writer thread took over 10 s
+Thick Fur
+Predator
+Death's Door
+Bone Armor
+Warrior
+to break in item call-stack, or
+a player
+spell power
+attack power
+Arcane Power
+Deep Delver
+Pet Master
+Night Hunter
+Pack Hunter
+Treasure Hunter
+Worlds: %d seed worlds saved; the chooser opens after picking a character
+while in water
+Adventurer
+Sniper
+Corner: the game's drawing of the interface's models is unexpected; the coin and the item beside the gold stay in the corner
+Executioner
+Alpha dungeons: the game's spawn pass isn't as expected, so no twenty minute timer
+Haggler
+Berserker
+Night Walker
+Item Picker
+Tether
+Skirmisher
+Undying Hunger
+Ranger
+Forager
+Border
+Reset order###ResetOrder
+Header
+Scholar
+with your pet or a friend near
+Clear
+Hotbar
+Comradeship
+Wind Step
+Regions: the map's label code is unexpected; stars, the daily dungeons and the town houses stay off the map
+Regions: region and place stars, the daily dungeons and the town houses on the world map
+Map
+Inferno
+Infernal Tornado
+Death Combo
+Formulas: %d learned by %s, %d known
+Overlay: the fire Mana Shield icon could not be made; the slot shows the mod's own
+Hit and Run
+right button pick's return
+Swamp Born
+Lantern
+Button
+item comparison
+Semicolon
+Iron Constitution
+Combustion
+Bastion
+Guardian's Protection
+Bloodbound Protection
+health regeneration
+mana regeneration
+Water Explosion
+Fire Explosion
+Evasion
+Soul Siphon
+Assassin
+Goblin
+Wet Skin
+King under the Mountain
+Blood Drain
+%s loaded in the menus as another race or specialization: loading again
+Skills: the old tree's skills of %s are points to spend again
+Woodland Kin
+Settings: settings.ini could not be written
+, and chosen
+Open
+Combat: the hit's first bytes are unexpected; kills give XP to their killer only, and PvP fights aren't seen
+Pen
+Human
+Frogman
+Lizardman
+Guardian
+Column %d%n
+Momentum
+Firestorm
+Eye of the Storm
+Stand Firm
+Steady Aim
+Open FAQ->About ID Stack System
+equipped item
+Healing Stream
+Mana Shield's swirl
+while standing still
+for 8 seconds after a kill
+Size all columns to default###SizeAll
+Size all columns to fit###SizeAll
+Smoke Veil
+Level display: unexpected code at +0x%zX, players show the game's level
+around your level
+Gear levels: item names show their level
+Level
+item model
+General
+Bulwark
+Death Mark
+Grappling Hook
+Copy Link###CopyLink
+ to unlock
+a block
+right button's class pick
+crosshair's pick
+right button pick
+left button pick
+bag click
+Flying Kick
+special item check
+Alpha of the Pack
+Regrowth
+while above 80% health
+while below 50% health
+while below 30% health
+Unholy Strength
+Bog Strength
+Forge Strength
+Blood Oath
+Ambush
+Blood Rush
+%s is a new character: its progress starts fresh
+Backslash
+Slash
+Cube World Retouch
+list too long
+vector too long
+string too long
+while moving
+the preferences it was missing
+Wellspring
+light gathering
+Cunning
+Remaining
+Swimming
+Sailing
+Kindling
+while sneaking
+hang gliding
+Hang Gliding
+Riding
+Climbing
+Rat King
+Bog King
+, the one there into the bag
+Dwarf
+neither vampire nor werewolf
+now a werewolf
+no longer a werewolf
+Elf
+Combat: the hit's armor code is unexpected; hits stay as they were, and pets' protections aren't taken off
+Skill window could not start; the XP bar and skill window are off
+Travel skills: the %s speed code has unexpected bytes; travel skills are off
+Skills: the code taking hits off the player's health has unexpected bytes; dodging, mana shields and the like are off
+ Weight=%.4f
+Keen Eye
+Eagle Eye
+%s: level %d restored from the game's save
+Wide Weave
+Rogue
+1 minute
+Delete
+Mouse
+Pause
+(Hold CTRL to: use
+Corner: the gold, its coin, the item beside it and the effects show with the game's windows, the XP bar otherwise
+Seed terrain: the game's zone code isn't as expected, so seeds don't change the land's noise
+Seed terrain: the number at %x isn't what's expected, so seeds don't change the land's noise
+Adventure
+with a combo of 20 hits or more
+now a vampire
+no longer a vampire
+Class skills: a fire mage's Mana Shield swirls in fire
+Riding: the game's code is unexpected; reins and riding artifacts stay as they were
+Keys: the gates' code is unexpected; gates stay as they are
+Escape
+Haircuts: every race's Haircut choice ends with none
+Gear levels: the gear power code has unexpected bytes; stats go by rarity alone
+None
+Long Line
+Size column to fit###SizeOne
+Home
+Yellow Slime
+Green Slime
+Pink Slime
+Blue Slime
+cast bar's name
+Start menu: title, larger buttons and the mod's name
+Blue Turtle
+Hero of the People
+Nimble
+Table
+Leaping Strike
+Apostrophe
+Fire Explosion's charge
+stoi argument out of range
+Old Grudge
+Homing Barrage
+Bloodrage
+Rampage
+Undying Rage
+Mage
+Fortitude
+Mana Tide
+Tough Hide
+Pale Hide
+Progress: no writer thread (error %lu); each change is written at once
+Mountain Stance
+Endurance
+critical chance
+Window mode: the options' code is unexpected; no Borderless choice
+Haircuts: the creation screen's haircut code is unexpected; no "no haircut" choice
+Timeless Grace
+Backspace
+Space
+its copy in %APPDATA% takes its place
+Race
+Night Shroud
+Warlord
+Keyboard
+Starlight Ward
+Trader's Blood
+Dragon Blood
+Thick Blood
+Wild Blood
+Period
+Soul Bond
+Second Wind
+Last Stand
+Land
+End
+Hosting this world
+own world
+No other players in the world
+Safe load: slowing a fall after entering the world
+Entered the world
+joined world
+the Open World
+Red gear: the rarity color code is unexpected; red gear shows gold
+Fortune: earn gold
+All quests done in %d,%d, bonus +%lld XP, +%d gold
+Quest complete in %d,%d: %s, +%lld XP, +%d gold
+Mana Shield
+Class skills: a mage's plain attacks give back %.0f%% of the mana they did
+Cube World Retouch 1.0 started
+Progress: the copy of [%s] in %%APPDATA%% was changed outside the game; it isn't used
+Processed
+Worlds: the character screen's code is unexpected; only the Open World is offered
+Red gear: shown in red
+Region lock: GetEffectiveRarity has unexpected bytes, gear fix skipped
+has unexpected bytes, skipped
+Vampire faces: model slot %d is in use, skipped
+Battle Hardened
+Enabled
+Progress: %d explored map(s) from before seals sealed
+Progress: %d section(s) from before seals sealed
+Seed terrain: %d noise numbers go by the seed
+attack speed
+Skills: %s has the race trees now, %d race point(s) refunded
+%s: %s tree, was %s, %d point(s) refunded
+%s changed specialization to %s, %d point(s) refunded
+Vampire faces: %d of 12 loaded
+Progress: %zu section(s) loaded
+Gamepad
+Vampire faces: vampire-head.cub not found; vampires wear the game's own vampire head
+Undead
+Fell into a pit at %lld,%lld from %.0f to %.0f: dead
+Column %-2d
+ Order=%d
+ Width=%d
+ Visible=%d
+%s: home region is %d,%d
+%s: race %u, creation slot %d
+Lanterns: the Light slot now holds a lantern of tier %d
+Alpha dungeons: %ls at %d, %d: %d pieces, %d creatures, %d objects, %d decorations, entrance at height %d, lowest room %d
+New pet: %s (race %u) starts at level %d
+Equip refused: needs level %d, player is level %d
+Pet %s reached level %d
+Dungeon complete: %s at %d, %d
+Orc
+Water Magic
+Fire Magic
+ Sort=%d%c
+Smoke Bomb
+Tab
+hit's mana
+while above 80% mana
+Comma
+Ninja
+Brown Alpaca
+TYPE A SEED_
+[ALL STAMINA]
+ MANA]
+WAR FRENZY
+WATER RAY
+FIRE RAY
+DONE FOR TODAY
+ HEALTH REGENERATION BY DAY
+ ARMOR AND RESISTANCE BY DAY
+WATER VORTEX
+FIRE VORTEX
+NINJUTSU
+HEROIC SHOUT
+ROCK FIST
+TELEPORT
+INTERCEPT
+CHARGED SHOT
+SPRINT
+SKILL POINT
+FLAME TORRENT
+WATERBOLT
+FIREBOLT
+ DAMAGE AT NIGHT
+RIGHT SHIFT
+LEFT SHIFT
+NO SKILL POINTS LEFT
+FLOAT
+RETREAT
+QUESTS
+ PTS
+REFUND ALL SPENT SKILL POINTS
+SCOUT'S SWIFTNESS
+ LESS
+SKILLS
+ XP FROM KILLS
+CLICK A SKILL TO LEARN IT  -  HOVER FOR DETAILS
+FIRE MISSILES
+WATER BUBBLES
+ ARMOR
+COLOR
+ SPELL POWER
+ ATTACK POWER
+SHADOW SHOOTER
+ IN WATER
+ SIZE THE TRACKER
+TETHER
+Steam didn't give this account's id: kills in a friend's world won't give XP
+Pet out: %s (race %u), level %d, %lld XP
+QUICKSAND TRAP
+SALVO
+INFERNAL TORNADO
+DEATH COMBO
+POSITION
+GUARDIAN'S PROTECTION
+BLOODBOUND PROTECTION
+ HEALTH REGENERATION
+WATER EXPLOSION
+FIRE EXPLOSION
+SHURIKEN
+AIM
+HEALING STREAM
+WATER BEAM
+FIRE BEAM
+RIGHT CTRL
+LEFT CTRL
+WATER SWIRL
+FIRE SWIRL
+NULL
+WATERBALL
+FIREBALL
+NEXT LEVEL
+POISON VIAL
+BULWARK
+GRAPPLING HOOK
+BLOCK
+KICK
+SPECIAL ATTACK
+SNEAK
+MESSAGE FROM DEAR IMGUI
+ OF YOUR HEALTH
+CRUSH
+AMBUSH
+SMASH
+CHARGED BOOMERANG
+TRAITS TURNED OFF
+PERFORATE
+ LESS STAMINA USE
+ MORE STAMINA USE
+ OR ESC TO CLOSE
+ MORE
+YOU ARE HERE
+CYCLONE
+ QUEST DONE
+ QUESTS DONE
+HOMING BARRAGE
+ LESS FALL DAMAGE
+ MORE FALL DAMAGE
+CAMOUFLAGE
+ RESISTANCE
+ CRITICAL CHANCE
+TEXCOORD
+THE GAME'S OWN WORLD
+ GOLD
+MANA SHIELD
+TYPE A SEED
+ ATTACK SPEED
+ SWIMMING SPEED
+SMOKE BOMB
+APPDATA
+ SKILL POINTS?
+(Hold CTRL to:
+MOUSE 3
+MOUSE 2
+LVL 1
+MOUSE 1
+Find this region's monsters: one kind of them will be your quarry.
+Diving, climbing and running drain stamina more slowly.
+Every kill makes you strike faster and more critically.
+While you move you strike faster and more critically.
+With your pet or a friend near, you strike faster and more critically.
+Close to death, you strike faster and more critically.
+Standing your ground, you strike faster and more critically.
+Guardian's Protection blocks more of each blow, with more shields around your ally.
+Defeat a boss in this region today.
+Warmed by the sun, you hit harder by day.
+Today's daily dungeons are done. New ones come tomorrow.
+ more arrow.
+ more of each blow.
+Heal faster, and every kill heals you.
+Each kill heals you.
+You take less of the damage Bloodbound Protection passes to you.
+ less damage to you.
+While Bloodbound Protection lasts, your hits heal you.
+Hit harder while your pet or a friend fights beside you.
+Faster and tougher with your pet or a friend beside you.
+The list is full: remove a world first.
+, the party's highest.
+Every kill heals you, and your wounds close fast.
+Deadly accuracy while unhurt.
+Faster, harder attacks while unhurt.
+Clear %s: defeat the boss that guards it.
+Faster and deadlier at night.
+Faster and tougher at night.
+Hit harder at night.
+Defeat %d enemies in this region at night.
+More armor and resistance at night.
+Homing Barrage splits into more arrows.
+Death Combo strikes more blows.
+Your wings break your falls and speed your flights.
+Heal much faster between fights.
+Faster boats.
+Hits hurt you less.
+Falls hurt less.
+Heal faster and tire less.
+Faster flights with hang gliders.
+Clear %s: destroy all %d of its stations.
+ less XP from kills.
+ more XP from kills.
+More effective climbing on steep walls.
+Visit %d of this region's places: villages, dungeons and landmarks.
+Ride your pet for %d blocks.
+ more times.
+Set io.ConfigDebugDetectIdConflicts=false to disable this warning in non-programmers builds.
+Your Infernal Tornado grows wider and burns hotter.
+You swim faster, and your boats sail faster.
+You swim faster and heal faster.
+You climb like a squirrel and heal faster.
+Being hit drives you to attack faster.
+More resistance, and your mana comes back faster.
+Mana comes back faster.
+A long string of hits makes you strike faster.
+While you move you strike faster.
+Land critical hits more often and strike faster.
+Faster swimming in water.
+A long string of hits makes your shots deadlier.
+A long string of hits makes your fire deadlier.
+By day you are tougher and deadlier.
+The kick at the end of your Grappling Hook hits harder and throws enemies farther.
+Your Grappling Hook reaches farther.
+Your spells are stronger.
+Your spells, including heals, are stronger.
+Your pets become stronger.
+Your Infernal Tornado drags enemies into it and lasts longer.
+While you move you hit harder.
+Homing Barrage lasts longer and its split arrows hit harder.
+Every kill makes your next blows hit harder.
+Trained in every art of war: your attacks and spells hit harder.
+Raw strength: your attacks and spells hit harder.
+Arms of the forge: your attacks and spells hit harder.
+Centuries of practice: your attacks and spells hit harder.
+Your attacks and spells hit harder.
+Your attacks hit harder.
+Your Tether reaches allies farther away and makes them hit harder.
+Your Smoke Bomb spreads wider and chokes harder.
+Being hit makes you hit back harder.
+While you move you hit much harder.
+While unhurt, you hit much harder.
+Fighting beside your pet or a friend, you hit much harder.
+While unhurt, your attacks and spells hit much harder.
+Death Combo hits enemies below half health much harder.
+Being hit drives you to strike faster and harder.
+ less likely to drop their gear.
+ more likely to drop their gear.
+While Guardian's Protection lasts, you are shielded too.
+Defeat %d bosses or mini-bosses in this region.
+Travel to %d different places in this region.
+Defeat %d %s in this region.
+Defeat %d enemies with %d stars or more in this region.
+Defeat a boss of this region.
+ less of the damage you take on.
+Inside your Smoke Bomb, blows miss you more often.
+Strike faster and land critical hits more often.
+Land critical hits more often.
+Gold bags give more gold and enemies drop their gear more often.
+More gold from gold bags, and enemies drop gear more often.
+Type a seed first, or press Random.
+Every kill quickens your blows and sharpens your aim.
+Your mana guards you: hits do less damage while it is at least half full.
+ less damage while your mana is at least half full.
+Your shots hit much harder while you stand still.
+While unhurt, your aim is deadly and your hand quick.
+ of your health.
+More maximum health.
+More armor and maximum health.
+ harder on enemies below half health.
+Become harder to kill when close to death.
+Much stronger spells while your mana is high.
+An older version of the mod (FixPack.fip) started as well, so it has been switched off. Restart Cube World to play with Cube World Retouch.
+Being hit makes you faster and harder to catch.
+Earn %d gold, any way you like: loot, gold bags, selling.
+Enables pet riding for fast traveling.
+More maximum health and faster healing.
+Press ESC to abort picking.
+Hit much harder while sneaking.
+Critical hits are almost certain while sneaking.
+Attack faster while on the move.
+ of it at once, once a minute.
+At night your aim is deadly and your wounds close.
+Gold bags give more gold and shops pay you more.
+Shops charge you less and pay you more.
+Your Tether heals more.
+Standing your ground, you are as hard as stone.
+ more time.
+Every kill sends you into a fury for a while.
+Every kill feeds your flames for a while.
+Every kill fills you with unholy power for a while.
+Every kill quickens you and sharpens your aim for a while.
+Every kill speeds up your blade for a while.
+Gather %d crafting materials: plants, ores, feathers, claws and the like.
+ of their damage.
+ of hits, taking no damage.
+Now and then you slip past a blow and take no damage.
+ less fall damage.
+ more fall damage.
+Close to death, you catch your breath and heal at once.
+More armor and resistance.
+Hits hurt you much less while you hold your ground.
+ less gold.
+Enemies drop their gear more often and gold bags give more gold.
+Heal much faster when wounded.
+A blow that would kill you leaves you standing instead.
+ less stamina.
+ more stamina.
+Every kill gives back some of your mana.
+Every kill gives you back health and mana.
+WHAT YOUR RACE IS GOOD AND BAD AT, WITH NO POINTS SPENT.
+Kills give more XP.
+ALL DONE HERE. NEW QUESTS WAIT IN EVERY OTHER REGION.
+THE SAME SEED IS THE SAME WORLD, FOR ANYONE.
+Defeat %d enemies of level %d or higher in this region (above your party's best).
+Clear %d different dungeons of this region: defeat the boss of each (a Mana Pump: destroy its stations).
+ stars+
+ DONE  -  BONUS FOR ALL: +
+ XP  +
+*Missing Text*
+it is set aside (no good copy)
+Quest tracker at %d%% (%d px)
+ (new)
+Progress: progress.ini could not be written (error %lu)
+Progress: the copy in %%APPDATA%% could not be written (error %lu)
+Lanterns: a red lantern lies in the chest %lld (race %u)
+ (half: you died first)
+Lanterns: a lantern's stars make the light reach farther (radius %g + %g t)
+ (boss)
+(and more errors)
+Hunt (find monsters)
+Red Lantern (6 Stars)
+Shops: this item shop sells %s (%d items)
+Names: %d kinds of creature have names of their own (slimes by color), %d texts added (the mod's skills)
+Start menu: Retouch built into the logo (%d x %d x %d voxels)
+Red gear: category %d id %d needs level %d from race %u (%s)
+Worlds: land at %lld, %lld, height %.1f (%s)
+ Star)
+(Main menu bar)
+ (from an older version)
+Gear levels: gear stats grow with the gear's level (%.2f%% a level)
+ (fighting)
+Pet health set to full on load (%.1f -> %.1f)
+Skill window ready (%.0fx%.0f)
+Alpha dungeons: a looted chest goes (race %d, health %.0f)
+Worlds: in seed world %s (cell %d)
+Mana Pump station destroyed at %d, %d: %d of %d at %s (%d, %d)
+Keys: doors ask for their keys (NoKeys=0)
+Dear ImGui 1.91.5 (19150)
+Lantern (
+ done (
+Open '%s'
+Combat: rogue hits count %.0f%% of the target's armor, warrior hits %.0f%%, and they land at least %.0f%%
+Progress: progress.ini brought back from the copy in %%APPDATA%%
+%s: progress restored from the copy in %%APPDATA%%
+  <speech id="
+Calling PopFont() too many times!
+Calling PopTextWrapPos() too many times!
+Calling PopStyleColor() too many times!
+Calling PopStyleVar() too many times!
+Calling PopItemWidth() too many times!
+Calling PopItemFlag() too many times!
+Calling PopFocusScope() too many times!
+Calling End() too many times!
+Calling EndDisabled() too many times!
+Calling PopID() too many times!
+Too many PopItemWidth!
+EndMultiSelect() FocusScope mismatch!
+Calling PushStyleVar() variant with wrong type!
+DUNGEON COMPLETE!
+Programmer error: %d visible items with conflicting ID!
+Must call EndChild() and not End()!
+The health of your pet is increased by 
+Your attack and spell power is increased by 
+Your health regeneration is increased by 
+Your health is increased by 
+Your health regeneration is reduced by 
+Your armor and resistance are reduced by 
+Shops charge you 
+Its split arrows hit 
+Linked allies hit 
+Your tornado pulls enemies in at 
+No station is left standing at 
+Death Combo hits 
+Each kill heals 
+Dropping below 25% health heals 
+ is 
+ strikes 
+No boss guards 
+Needs 
+Your 
+While bound, your hits heal you for 
+A killing blow leaves you at 1 health instead. Ready again after 
+lanterns above tier 
+Each hit splits into 
+Your boat speed amounts to 
+Your flying speed amounts to 
+Your swimming speed amounts to 
+Your riding speed amounts to 
+Your climbing speed amounts to 
+Your quest moves on to 
+While you protect an ally, hits do 
+Quests in 
+ points in 
+Today's daily: defeat a boss in 
+ (level 
+ in this world). They go by level 
+Today's daily dungeons are now for the party's level 
+) for the party's level 
+Elite: level 
+Your shields block 
+Each kill gives back 
+Defeat any boss of 
+ levels of 
+Inside your smoke you dodge 
+Spend 
+ and 
+LV 
+TIER 
+DEFEAT THE BOSS IN 
+LVL 
+LEVEL 
+KILLS HEAL 
+DESTROY THE STATIONS OF 
+MOUSE 
+REFUND 
+HOLD 
+Today's daily dungeons: 
+Today's daily dungeon: 
+Elite: 
+SHIFT + 
+ new
+ new[]
+dddd, MMMM dd, yyyy
+directory not empty
+text file busy
+device or resource busy
+no such file or directory
+is a directory
+stream timeout
+timed out
+operator co_await
+connection reset
+network reset
+file exists
+connection already in progress
+operation in progress
+no such device or address
+no such process
+no child process
+too many symbolic link levels
+too many links
+no stream resources
+resource deadlock would occur
+executable format error
+io error
+protocol error
+network down
+no protocol option
+inappropriate io control operation
+argument out of domain
+resource unavailable try again
+too many files open
+too many files open in system
+read only file system
+no link
+cross device link
+operation would block
+argument list too long
+filename too long
+message size
+ delete
+address in use
+wrong protocol type
+broken pipe
+state not recoverable
+address not available
+no lock available
+no message available
+host unreachable
+network unreachable
+value too large
+file too large
+result out of range
+no message
+illegal byte sequence
+no space on device
+no such device
+no buffer space
+identifier removed
+operation not permitted
+address family not supported
+function not supported
+operation not supported
+protocol not supported
+connection aborted
+already connected
+connection refused
+destination address required
+operation canceled
+permission denied
+owner dead
+ delete[]
+ Base Class Descriptor at (
+ Base Class Array'
+ Class Hierarchy Descriptor'
+ Type Descriptor'
+`vector deleting destructor'
+`scalar deleting destructor'
+`vbase destructor'
+`vector copy constructor iterator'
+`eh vector copy constructor iterator'
+`managed vector copy constructor iterator'
+`vector vbase copy constructor iterator'
+`eh vector vbase copy constructor iterator'
+`vector constructor iterator'
+`eh vector constructor iterator'
+`managed vector constructor iterator'
+`vector vbase constructor iterator'
+`eh vector vbase constructor iterator'
+`vector destructor iterator'
+`eh vector destructor iterator'
+`managed vector destructor iterator'
+ Complete Object Locator'
+`virtual displacement map'
+`udt returning'
+`omni callsig'
+`copy constructor closure'
+`default constructor closure'
+`local vftable constructor closure'
+`placement delete closure'
+`placement delete[] closure'
+`local vftable'
+`anonymous namespace'
+`local static thread guard'
+`local static guard'
+`dynamic atexit destructor for '
+`dynamic initializer for '
+operator "" 
+Sleep
+Bx 

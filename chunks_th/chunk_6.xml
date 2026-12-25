@@ -1,0 +1,885 @@
+<speech id="oh_you_already_have_the_item">
+    [ โอ้ {!|,} ] { [งั้น]คุณก็{ พบ | ได้รับ | ค้นพบ } *the_item [แล้ว]เหรอ? | { #item_p พวกนั้นคือ | นั่นคือ } *an_item เหรอ? | [ดูเหมือนว่า]คุณจะ[พบ] *the_item แล้วนะ! }
+  </speech>
+
+<speech id="nice">
+    { ดีจัง! | ยอดเยี่ยม! | สุดยอด! | เจ๋งมาก! | ทำได้ดีมาก! | เก่งมาก! | ฝีมือดีนี่! | ทำได้ดีเลย! | ไม่เลวนี่! | ว้าว! }
+  </speech>
+
+<speech id="im_jealous">
+    ฉันอิจฉา{ มาก | สุดๆ | }เลย!
+  </speech>
+
+<speech id="nice_equipment_item">
+    [{ ว้าว! | โอ้โห! | เฮ้! | เย้! | โอ้! }] คุณมี { #item_p | } { @item() $item} ที่{ ดูดี | ดี | ทำมาอย่างดี | คุณภาพสูง }[มาก]เลยนะ!
+  </speech>
+
+<speech id="what_a_shame">
+    { แย่จังเลย! | น่าเสียดายจัง! | น่าเสียดายจริงๆ! }
+  </speech>
+
+<speech id="im_curious_what_you_will_craft_with_it">
+    { ฉัน{ [{ จริงๆ | สุดๆ | แล้ว}] { อยากรู้ | ตื่นเต้น } | สงสัย }จังว่าคุณจะเอามันไปสร้างอะไร! | คุณจะเอามันไปสร้างอะไร[ต่อไป]เหรอ? }
+  </speech>
+
+<speech id="how_does_it_feel_to_fly">
+    { ฉันสงสัยจังว่าการที่ได้{ บิน | โบยบินสู่ท้องฟ้า }มันรู้สึกยังไง {.|...|!} | การที่ได้{ บิน | โบยบินสู่ท้องฟ้า }มันรู้สึกยังไงเหรอ? }
+  </speech>
+
+<speech id="i_wish_i_could_fly">
+    { ฉันใฝ่ฝันว่าจะได้ | ฉันอยาก | ความฝันของฉันคือการได้ | ฉันฝันว่าฉัน{ สามารถ | ทำได้ }}บินบ้างจัง {!|...}
+  </speech>
+
+<speech id="arent_you_afraid_of_heights">
+    { คุณไม่กลัวความสูงบ้างเหรอ? $shake }
+  </speech>
+
+<speech id="i_wonder_whats_on_the_other_side_of_the_ocean">
+    { ฉันสงสัยจัง | บางครั้งฉันก็ถามตัวเอง | คุณต้องลองไปค้นหาดูนะ }ว่าอีกฟากหนึ่งของมหาสมุทรมีอะไรอยู่ {!|...}
+  </speech>
+
+<speech id="i_wish_you_a_safe_journey">
+    [ขอให้]เดินทางปลอดภัยนะ!
+  </speech>
+
+<speech id="id_love_to_sail_from_island_to_island">
+    { ฉันอยากจะ | ฉันหวังว่าจะได้ | ถ้าฉันเป็นคุณ ฉันคงจะ } { เดินทาง | ล่องเรือ }จากเกาะหนึ่งไปยังอีกเกาะหนึ่ง!
+  </speech>
+
+<speech id="my_relative_was_a_sailor">
+    { พ่อ | แม่ | ลุง | ป้า | ปู่ | ยาย | บิดา | มารดา | ตา | ย่า }ของฉันเคยเป็นกะลาสีเรือนะ!
+  </speech>
+
+<speech id="whats_the_tallest_mountain_that_you_climbed">
+    [ฉันสงสัยจัง] ภูเขาที่{ สูงที่สุด | สูงตระหง่านที่สุด }ที่คุณเคยปีนคือลูกไหนเหรอ?
+  </speech>
+
+<speech id="be_careful_during_climbing">
+    [โปรด]ระวังตัวตอนปีน{ ภูเขา | โขดหิน | ผาหิน }พวกนั้นด้วยนะ!
+  </speech>
+
+<speech id="i_wonder_if_the_bird_statues_have_to_do_with_it">
+    ฉันสงสัยว่า{ รูปปั้นนก $stress }พวกนั้นจะเกี่ยวข้องกับเรื่องนี้[บ้าง]ไหมนะ {.|!|...}
+  </speech>
+
+<speech id="it_has_a_nice_sound">
+    { เสียงของมันเพราะมาก! | ฟังดูดีมากเลย! | ฉัน{ ชอบ | หลงรัก }เสียงของมันจัง! }
+  </speech>
+
+<speech id="it_looks_so_nice">
+    [ฉันคิดว่า]มันดู{ ดี | น่ารัก | สวยงาม }{ มาก | จริงๆ | สุดๆ }เลย!
+  </speech>
+
+<speech id="whats_your_favorite_pet_to_ride">
+    { สัตว์เลี้ยงตัวโปรด | สัตว์เลี้ยงที่ชอบที่สุด }ของคุณสำหรับขี่คือตัวไหนเหรอ?
+  </speech>
+
+<speech id="i_wish_i_could_ride">
+    ฉันอยาก{ จะ | ลอง | ฝึก | เรียนรู้วิธี }ขี่บ้างจัง {!|...}
+  </speech>
+
+<speech id="i_would_ride_through_the_land">
+    { ฉันอยากจะ | ฉันหวังว่าจะได้ | ถ้าฉันเป็นคุณ ฉันคงจะ | ฉันคงจะ }ขี่ตะลุยผ่าน{ ป่าดงดิบ | ดินแดนมรณะ | ดินแดนอัคคี | ทะเลทราย | ทุ่งสะวันนา | เทือกเขา | ดินแดนหิมะ }!
+  </speech>
+
+<speech id="how_fast_can_you_ride">
+    คุณขี่ได้เร็วแค่ไหนเหรอ?
+  </speech>
+
+<speech id="how_far_can_you_fly">
+    คุณ{ บิน | ร่อน }ได้ไกลแค่ไหนเหรอ?
+  </speech>
+
+<speech id="how_high_can_you_fly">
+    คุณ{ บิน | ร่อน }ได้สูงแค่ไหนเหรอ?
+  </speech>
+
+<speech id="where_will_you_ride_next">
+   ต่อไปคุณจะขี่ไปที่ไหนเหรอ?
+  </speech>
+
+<speech id="spooky">
+    { น่าขนลุกชะมัด! $shake}
+  </speech>
+
+<speech id="i_wish_you_good_luck_finding_the_item">
+     [ขอให้]โชคดีในการตามหา *the_item นะ {!|.}
+  </speech>
+
+<speech id="i_wish_you_good_luck_finding_it">
+    [{เอาล่ะ | ยังไงก็เถอะ }] [ขอให้]โชคดีในการตามหา *item_it นะ {!|.}
+  </speech>
+
+<speech id="havent_you_found_the_item_yet">
+    { [งั้น]คุณยังไม่เจอ | [งั้น]คุณยังหาไม่เจอ | คุณยังไม่พบ | คุณหาไม่เจอ } *the_item อีกเหรอ?
+  </speech>
+
+<speech id="havent_you_found_the_gnome_yet">
+    { [งั้น]คุณยังไม่เจอ | [งั้น]คุณยังหาไม่เจอ | คุณยังไม่พบ | คุณหาไม่เจอ } { โนม[เสบียง] $creature } อีกเหรอ?
+  </speech>
+
+<speech id="it_should_be_in_the_location">
+    { #item_p พวกมัน | มัน } { น่าจะ | ต้อง | { #item_p คง | คง } } อยู่[สักแห่ง] *in_the_zone {!|.|...}
+  </speech>
+
+<speech id="he_should_be_in_the_location">
+    เขา{ น่าจะ | ต้อง | คง }อยู่[สักแห่ง] *in_the_zone {!|.|...}
+  </speech>
+
+<speech id="i_wish_you_good_luck_finding_that_monster_in_the_location">
+    ขอให้คุณ[{โชคดี | โชคดีสุดๆ }]ในการ{ ต่อสู้กับ | ปราบ | เผชิญหน้ากับ } *mob ตัวนั้น *in_the_zone {!|.}
+  </speech>
+
+<speech id="i_wish_you_good_luck_rescuing_the_gnome_in_the_location">
+    [ขอให้คุณ][{โชคดี | โชคดีสุดๆ }]ในการ{ ช่วยเหลือ | พาตัว | ปลดปล่อย } { โนม[เสบียง] $creature } *in_the_zone {!|.}
+  </speech>
+
+<speech id="so_you_defeated_that_monster_in_the_location">
+    [{งั้น | อะไรนะ? | ห๊ะ?}] คุณ{ ปราบ | สามารถปราบ | เอาชนะ } { *mob { ยักษ์ | อันตราย | ตัวโต | น่าสะพรึงกลัว } $shake} *in_the_zone ได้แล้วเหรอ?
+  </speech>
+
+<speech id="i_found_one_in_the_location">
+    [{ฉันคิดว่า | บางที | เป็นไปได้ว่า | ฉันเดาว่า}] { ฉัน{ เห็น | ค้นพบ | พบ } | มี } *item_one *in_the_zone *direction_of_here {!|.|...}
+  </speech>
+
+<speech id="my_friend_found_an_item_in_the_location">
+    { [ฉันคิดว่า]เพื่อนของฉัน [*mob_name] | เพื่อนของฉัน [*mob_name] บอกฉันว่า *mob_he } { เห็น | ค้นพบ | พบ } *an_item *in_the_zone *direction_of_here {!|.|...}
+  </speech>
+
+<speech id="my_friend_found_one_in_the_location">
+    { [ฉันคิดว่า]เพื่อนของฉัน [*mob_name] | เพื่อนของฉัน [*mob_name] บอกฉันว่า *mob_he } { เห็น | ค้นพบ | พบ } *item_one *in_the_zone *direction_of_here {!|.|...}
+  </speech>
+
+<speech id="my_friend_is_an_adventurer">
+    { เพื่อนของฉัน [*mob_name] | ฉันมีเพื่อน[ชื่อ *mob_name]ที่ }เป็น{ นักผจญภัย | นักสำรวจ | นักเก็บของป่า | นักโบราณคดี | นักวิจัย | นักรบ | โร้ก | นักเวท | เรนเจอร์ }.
+  </speech>
+
+<speech id="when_he_was_exploring_the_location_he_found_an_item">
+    ตอนที่ *mob_he { กำลังสำรวจ *the_zone | เดินทางไปยัง *the_zone } *direction_of_here *mob_he ได้{ เห็น | ค้นพบ | พบ }{ บางอย่าง! % *an_item! | *an_item! }
+  </speech>
+
+<speech id="i_dont_know_if_its_true_but">
+    { ฉันไม่รู้หรอกนะ | ฉันไม่แน่ใจ | ไม่มีใครรู้ }ว่า{ มัน | เรื่องนั้น | { ข่าวลือ | เรื่องเล่า | รายงาน }พวกนั้น }จริงหรือเปล่า แต่ว่า...
+  </speech>
+
+<speech id="there_are_rumors_about_an_item_in_the_location">
+    { { มี | ฉันได้ยิน }{ ข่าวลือ | เรื่องเล่า | รายงาน }เกี่ยวกับ | [{ดูเหมือนว่า | ว่ากันว่า | ฉันคิดว่า}]มีคน{ เห็น | ค้นพบ | พบ } | มีคนบอกฉันว่ามี } *an_item *in_the_zone *direction_of_here{!|.|...}
+  </speech>
+
+<speech id="i_heard_a_gnome_screaming">
+    จู่ๆ ฉันก็ได้ยิน{ {โนม $creature} { $shake กรีดร้อง }[ขอความช่วยเหลือ]! | เสียง{ $shake กรีดร้อง }[ขอความช่วยเหลือ]! [ฉันคิดว่า]เป็นเสียงของ{โนม $creature}! }
+  </speech>
+
+<speech id="he_was_captured_by_creatures">
+    [{ ฉันคิดว่า | ฉันเดาว่า | ฉันคาดว่า | ดูเหมือนว่า | บางที | อาจจะ}] { เขาถูก *mobs จับตัวไป! | พวก *mobs จับตัวเขาไป! }
+  </speech>
+
+<speech id="i_hope_someone_is_going_to_help_him">
+    { { ฉันหวังว่า | หวังว่า }จะมีใครไป{ ช่วย | ช่วยชีวิต }เขาได้นะ! | ต้องมีใครสักคนไป{ ช่วย | ช่วยชีวิต }เขาแล้ว! | เขาต้องได้รับการช่วยเหลือนะ! }
+  </speech>
+
+<speech id="a_supplier_gnome_went_missing_in_the_location">
+    { หนึ่งใน{ โนมเสบียง $creature } | { โนมเสบียง $creature }คนหนึ่ง } { หายตัวไป | สาบสูญ | ถูกพบเห็นครั้งสุดท้าย } *in_the_zone {!|.|...}
+  </speech>
+
+<speech id="so_you_already_helped_the_gnome_in_location">
+    [{งั้น | ดูเหมือนว่า | ท่าทาง}]คุณจะ{ ช่วย | ช่วยชีวิต | ปลดปล่อย } { โนมเสบียง $creature } *in_the_zone แล้วสินะ {?|!}
+  </speech>
+
+<speech id="are_you_looking_for_items">
+    { คุณกำลังตามหา | คุณกำลังค้นหา | คุณกำลังต้องการ | คุณอยากเก็บ | คุณจำเป็นต้องใช้ } *items อยู่เหรอ?
+  </speech>
+
+<speech id="you_can_find_some_in_the_location">
+    คุณสามารถหาได้บ้าง *in_the_zone *direction_of_here {!|.}
+  </speech>
+
+<speech id="you_can_find_items_in_the_location">
+    คุณสามารถ{ หา | เก็บ | ได้รับ | หา } *items ได้ *in_the_zone *direction_of_here {!|.}
+  </speech>
+
+<speech id="a_monster_was_sighted_in_the_location">
+    { *mob { ยักษ์ | อันตราย | ตัวโต | น่าสะพรึงกลัว } $shake} { ถูกพบเห็น | ปรากฏตัว | ถูกค้นพบ | โผล่มา } *in_the_zone *direction_of_here!
+  </speech>
+
+<speech id="suffix:ia">
+   { เอีย | เอีย #adjective #resident | เอีย #residents }
+  </speech>
+
+<speech id="suffix:a">
+   { อา | อา #adjective #resident | อา #residents }
+  </speech>
+
+<speech id="suffix:t">
+   { ท | ท #adjective #resident | ท #residents }
+  </speech>
+
+<speech id="suffix:ar">
+    { อาร์ | อาร์ #adjective #resident | อาร์ #residents }
+  </speech>
+
+<macro id="realmname">
+    { @prefix=@suffix() $realm }
+  </macro>
+
+<macro id="realm_adjective">
+    ของ { @prefix=@suffix(resident) $realm }
+  </macro>
+
+<macro id="resident">
+    ชาว { @prefix=@suffix(resident) $realm }
+  </macro>
+
+<macro id="the_resident">
+    ชาว { @prefix=@suffix(resident) $realm }
+  </macro>
+
+<macro id="the_residents">
+    ชาว { @prefix=@suffix(residents) $realm }
+  </macro>
+
+<macro id="residents">
+    ชาว { @prefix=@suffix(residents) $realm }
+  </macro>
+
+<speech id="RealmFactionKingdom">
+    อาณาจักร { #named *realmname }
+  </speech>
+
+<speech id="RealmFactionKingdomOf" tags="the">
+    อาณาจักร{ #named แห่ง *realmname }
+  </speech>
+
+<speech id="RealmFactionKingdoms" tags="the p">
+    เหล่าอาณาจักร { #named *realmname }
+  </speech>
+
+<speech id="RealmFactionKingdomsOf" tags="the p">
+    เหล่าอาณาจักร{ #named แห่ง *realmname }
+  </speech>
+
+<speech id="RealmFactionRealm" tags="the">
+    ดินแดน { #named *realmname }
+  </speech>
+
+<speech id="RealmFactionRealmOf" tags="the">
+    ดินแดน{ #named แห่ง *realmname }
+  </speech>
+
+<speech id="RealmFactionRealms" tags="the p">
+    เหล่าดินแดน { #named *realmname }
+  </speech>
+
+<speech id="RealmFactionRealmsOf" tags="the p">
+    เหล่าดินแดน{ #named แห่ง *realmname }
+  </speech>
+
+<speech id="RealmFactionTribe" tags="the">
+    ชนเผ่า { #named *realmname }
+  </speech>
+
+<speech id="RealmFactionCult" tags="the">
+    ลัทธิ { #named *realmname }
+  </speech>
+
+<speech id="RealmFactionCultOf" tags="the">
+    ลัทธิ{ #named แห่ง *realmname }
+  </speech>
+
+<speech id="RulerKing" tags="m title">
+    ราชา
+  </speech>
+
+<speech id="RulerQueen" tags="f title">
+    ราชินี
+  </speech>
+
+<speech id="RulerCultistMale" tags="m">
+    สาวกลัทธิ
+  </speech>
+
+<speech id="RulerCultistFemale" tags="f">
+    สาวกลัทธิ
+  </speech>
+
+<speech id="RulerEmperor" tags="m an title">
+    จักรพรรดิ
+  </speech>
+
+<speech id="RulerEmpress" tags="f an title">
+    จักรพรรดินี
+  </speech>
+
+<speech id="RulerLord" tags="m title">
+    ลอร์ด
+  </speech>
+
+<speech id="RulerLady" tags="f title">
+    เลดี้
+  </speech>
+
+<speech id="RulerWizard" tags="m">
+    พ่อมด
+  </speech>
+
+<speech id="RulerWitch" tags="f">
+    แม่มด
+  </speech>
+
+<speech id="RulerSorcerer" tags="m">
+    จอมเวท
+  </speech>
+
+<speech id="RulerSorceress" tags="f">
+    จอมเวทหญิง
+  </speech>
+
+<speech id="RulerPrince" tags="m title">
+    เจ้าชาย
+  </speech>
+
+<speech id="RulerPrincess" tags="f title">
+    เจ้าหญิง
+  </speech>
+
+<speech id="RulerChieftainMale" tags="m title">
+    หัวหน้าเผ่า
+  </speech>
+
+<speech id="RulerChieftainFemale" tags="f title">
+    หัวหน้าเผ่า
+  </speech>
+
+<speech id="RulerSeer" tags="m">
+    นักพยากรณ์
+  </speech>
+
+<speech id="RulerSeeress" tags="f">
+    นักพยากรณ์หญิง
+  </speech>
+
+<speech id="RulerElderMale" tags="m an">
+    ผู้อาวุโส
+  </speech>
+
+<speech id="RulerElderFemale" tags="f an">
+    ผู้อาวุโส
+  </speech>
+
+<speech id="RulerShamanMale" tags="m">
+    ชาแมน
+  </speech>
+
+<speech id="RulerShamanFemale" tags="f">
+    ชาแมน
+  </speech>
+
+<speech id="RulerKnightMale" tags="m">
+    อัศวิน
+  </speech>
+
+<speech id="RulerKnightFemale" tags="f">
+    อัศวินหญิง
+  </speech>
+
+<speech id="RulerPreacherMale" tags="m">
+    นักเทศน์
+  </speech>
+
+<speech id="RulerPreacherFemale" tags="f">
+    นักเทศน์หญิง
+  </speech>
+
+<macro id="a_ruler">
+    { #ruler_an | } { @ruler() $realm }
+  </macro>
+
+<macro id="ruler">
+    { @ruler() $realm }
+  </macro>
+
+<macro id="a_realm">
+    { #realm_p | #realm_an | } @realm()
+  </macro>
+
+<macro id="the_realm">
+    { #realm_the } @realm()
+  </macro>
+
+<macro id="the_named_realm">
+    { #realm_the } { @realm(named) $realm }
+  </macro>
+
+<macro id="named_realm">
+    { @realm(named) $realm }
+  </macro>
+
+<macro id="the_year">
+    { ปี @number $number }
+  </macro>
+
+<speech id="the_realm_exists_since_the_year">
+    { ตามตำนานกล่าวว่า | เล่ากันว่า | }
+    { *the_named_realm { #realm_p ดำรงอยู่ | ดำรงอยู่ }มาตั้งแต่ *the_year |
+    *the_named_realm { ถือกำเนิดขึ้น | ก่อกำเนิดขึ้น | เกิดขึ้น }ใน *the_year |
+    *the_named_realm { #realm_p ถูกก่อตั้งขึ้น | ถูกก่อตั้งขึ้น }เมื่อ *the_year |
+    ใน *the_year *the_named_realm { #realm_p ถูกก่อตั้งขึ้น | ถูกก่อตั้งขึ้น } |
+    ประวัติศาสตร์ของ *the_named_realm เริ่มต้นขึ้นใน *the_year }.
+  </speech>
+
+<speech id="in_the_year_there_was_a_realm">
+    ใน *the_year มี{ #realm_p | } { *a_realm นามว่า *realmname | *the_named_realm }.
+  </speech>
+
+<speech id="once_there_was_a_realm">
+    { กาลครั้งหนึ่ง | ตามตำนานกล่าวว่า | เล่ากันว่า | นานมาแล้ว | เมื่อหลายปีก่อน | ในยุคโบราณ } มี{ #realm_p | } { *a_realm นามว่า *realmname | *the_named_realm }.
+  </speech>
+
+<speech id="in_the_year_there_was_a_named_ruler">
+    ใน *the_year { เคยมี | มี } *a_ruler นามว่า *mob_name ปกครองอยู่.
+  </speech>
+
+<speech id="once_there_was_a_a_named_ruler">
+    { กาลครั้งหนึ่ง | ตามตำนานกล่าวว่า | เล่ากันว่า | นานมาแล้ว | เมื่อหลายปีก่อน | ในยุคโบราณ } { เคยมี | มี } *a_ruler นามว่า *mob_name ปกครองอยู่.
+  </speech>
+
+<speech id="he_founded_the_realm">
+    { *mob_he เป็นผู้{ ก่อตั้ง | สถาปนา | สร้าง | รวบรวม } *the_named_realm | *the_named_realm { #realm_p ถูก | ถูก }{ ก่อตั้ง | สถาปนา | สร้าง | รวบรวม }โดย *mob_him }.
+  </speech>
+
+<speech id="the_residents_had_a_ruler">
+    *the_residents อยู่ภายใต้การนำของ *a_ruler.
+  </speech>
+
+<speech id="the_realm_was_ruled_by">
+    {*the_named_realm { #realm_p เคยถูก | เคยถูก }ปกครอง | *the_residents เคยอยู่ภายใต้การนำ }โดย { #ruler_title @ruler() *mob_name | { *a_ruler นามว่า *mob_name | *mob_name ผู้เป็น @ruler() }}.
+  </speech>
+
+<speech id="the_realm_is_ruled_by">
+    {*the_named_realm { #realm_p ถูก | ถูก }ปกครอง | *the_residents อยู่ภายใต้การนำ }โดย { #ruler_title @ruler() *mob_name | { *a_ruler นามว่า *mob_name | *mob_name ผู้เป็น @ruler() }}.
+  </speech>
+
+<speech id="it_is_ruled_by">
+    { #realm_p พวกเขา | ที่นั่น }ปกครองโดย { #ruler_title @ruler() *mob_name | { *a_ruler นามว่า *mob_name | *mob_name ผู้เป็น @ruler() }}.
+  </speech>
+
+<speech id="realmname">
+    *named_realm
+  </speech>
+
+<speech id="his_name_was">
+    { *mob_his มีนามว่า | *mob_he ถูกขนานนามว่า } *mob_name.
+  </speech>
+
+<speech id="npc_life_span">
+    {ขอให้ไปสู่สุคติ} *mob_name [{ *mob | *the_resident }]
+    %
+    { @number - @number2 ยุคแห่งทวยเทพ $number }    
+  </speech>
+
+<speech id="here_rests_hero_of_the_realm">
+    { ณ ที่แห่งนี้คือที่พำนัก{ อย่างสงบ | อันเงียบสงบ | ชั่วนิรันดร์ | ตลอดกาล | นิจนิรันดร์ | }ของ *mob_name | [นี่คือ]{ หลุมศพ | สุสาน | ที่พำนักสุดท้าย }ของ *mob_name | จงไปสู่สุคติ *mob_name | อาลัยแด่ *mob_name } วีรชน[{ในตำนาน | ผู้มีชื่อเสียง | ผู้ล่วงลับ | ผู้วายชนม์ | ผู้ทรงเกียรติ}]แห่ง *the_named_realm.
+  </speech>
+
+<speech id="here_rests_resident">
+    { ณ ที่แห่งนี้คือที่พำนัก[{ อย่างสงบ | อันเงียบสงบ | ชั่วนิรันดร์ | ตลอดกาล | นิจนิรันดร์ }]ของ *mob_name | [นี่คือ]{ หลุมศพ | สุสาน | ที่พำนักสุดท้าย }ของ *mob_name | จงไปสู่สุคติ *mob_name | อาลัยแด่ *mob_name } [{ *the_resident | *mob }].
+  </speech>
+
+<macro id="trait">
+    {
+    ความเมตตา #kindness |
+    ความเป็นมิตร #friendliness |
+    ความดีงาม #goodness |
+    ความอ่อนโยน #gentleness |
+    ความซื่อสัตย์ #honesty |
+    ความบริสุทธิ์ #pureness |
+    ความภักดี #loyalty |
+    ความยุติธรรม #fairness |
+    ความเอื้อเฟื้อ #generosity |
+    ความร่าเริง #happyness |
+    ความโหดเหี้ยม #brutality |
+    ความทารุณ #cruelty |
+    ความเข้มงวด #harshness |
+    ความไม่ลดละ #relentlessness |
+    ความไร้ความปรานี #unmercifulness |
+    ความอำมหิต #ruthlessness |
+    ความเจ้าเล่ห์ #underhandedness |
+    ความใจร้าย #meanness |
+    อารมณ์ร้าย #badmood |
+    ความชั่วร้าย #badness |
+    ความดุร้าย #viciousness
+    }
+  </macro>
+
+<speech id="he_is_known_for_his_trait">
+    *mob_he เป็นที่รู้จักในเรื่อง *trait ของ *mob_his.
+  </speech>
+
+<speech id="he_was_known_for_his_trait">
+    *mob_he เป็นที่รู้จักในเรื่อง *trait ของ *mob_his.
+  </speech>
+
+<speech id="he_lived_a_full_life">
+    *mob_he ใช้ชีวิต{ อย่างเต็มที่ | อย่างสุขสบาย | อย่างมีความสุข | ยืนยาวและสมหวัง | ที่เปี่ยมไปด้วยความสุข }.
+  </speech>
+
+<speech id="he_lived_for_years">
+    *mob_he มีชีวิตอยู่นานถึง @number ปี[{ อย่างมีความสุข | อย่างสมหวัง }].
+  </speech>
+
+<speech id="he_died_in_the_war_against_the_faction">
+    *mob_he { ล้มลง | เสียชีวิต | สละชีวิตของ *mob_his | สูญเสียชีวิตของ *mob_his | ถูกสังหาร | พ่ายแพ้ | ถูกฆ่า }ในสงครามต่อต้าน *the_faction.
+  </speech>
+
+<speech id="he_was_killed_by_a_faction_member">
+    *mob_he { ถูกสังหาร | พ่ายแพ้ | ถูกฆ่า }โดยสมาชิกของ *the_faction.
+  </speech>
+
+<speech id="he_was_killed_by_npc">
+    *mob_he { ถูกสังหาร | พ่ายแพ้ | ถูกฆ่า }โดย *mob2_name [ *mob2 ].
+  </speech>
+
+<speech id="he_was_killed_by_a_monster">
+    *mob_he { ถูกสังหารโดย | พ่ายแพ้แก่ | ถูกฆ่าโดย | แพ้ในการต่อสู้กับ | ล้มลงในการต่อสู้กับ } *a_mob2.
+  </speech>
+
+<speech id="he_was_poisoned_by_a_creature">
+    *mob_he ถูกลอบวางยาพิษโดย *a_mob2.
+  </speech>
+
+<speech id="npc">
+    *mob_name [ *mob ]
+  </speech>
+
+<speech id="npc_lived_in_a_location">
+    *mob_name { ถือกำเนิด | [เกิดและ]เติบโต | อาศัยอยู่ | ใช้ชีวิตวัยเยาว์ของ *mob_his | เติบโตขึ้นมา }{ บนเกาะ[เล็กๆ] #island | ในหมู่บ้าน[เล็กๆ] #village | ใกล้มหาสมุทร #ocean | บนเทือกเขา #mountains | ในดินแดนหิมะ #snowlands | ในดินแดนมรณะ #deadlands | ในฟาร์ม #farm | ใน#city[ใหญ่] | ในพระราชวัง #palace }.
+  </speech>
+
+<speech id="during_the_faction_war_he_had_to_flee_to_the_land">
+    { ระหว่างสงคราม[ครั้งใหญ่][ต่อต้าน *the_faction] | เมื่อสงคราม[ครั้งใหญ่][ต่อต้าน *the_faction]{ เริ่มขึ้น | ปะทุขึ้น } } *mob_he จำต้องหลบหนีไปยัง *the_land.
+  </speech>
+
+<speech id="later_he_moved_to_the_land">
+    { ต่อมา | เมื่อ *mob_he เติบใหญ่ | เมื่อโตเป็นผู้ใหญ่ } *mob_he ได้{ ย้ายไปยัง | เดินทางไปยัง | ออกเดินทางไปยัง } *the_land.
+  </speech>
+
+<speech id="one_day_he_explored_the_land">
+    วันหนึ่ง *mob_he ได้{ ตัดสินใจออกสำรวจ | ออกสำรวจ | ตัดสินใจเดินทางไปยัง | เดินทางไปยัง | { ตัดสินใจออก | ออก }เดินทางไปยัง | ค้นพบ } *the_land.
+  </speech>
+
+<speech id="there_he_fought_against_the_faction">
+    ที่นั่น *mob_he ได้ต่อสู้กับ *the_faction.
+  </speech>
+
+<speech id="there_he_explored_ancient_ruins_and_dungeons">
+    ที่นั่น *mob_he ได้ออกสำรวจซากปรักหักพังและดันเจี้ยน{ โบราณ | ที่ถูกลืม | เก่าแก่ }.
+  </speech>
+
+<macro id="realm_magic">
+    {
+    {
+    เวทรูน #rune_magic |
+    เวทโลหิต #blood_magic |
+    ศาสตร์อัญเชิญปีศาจ #demonology |
+    เวทอัญมณี #gem_magic |
+    เวทมืด #dark_magic |
+    มนต์ดำ #black_magic |
+    เวทนอกรีต #unholy_magic |
+    เวทศักดิ์สิทธิ์ #holy_magic |
+    เวทเทวะ #divine_magic |
+    เวทชีวิต #life_magic |
+    เวทมรณะ #death_magic |
+    การแปรสภาพมานา #mana_transformation |
+    การแปรสภาพสสาร #matter_transformation |
+    การผสานมานา #mana_infusion |
+    การหลอมรวมอนุภาค #particle_fusion |
+    การเล่นแร่แปรธาตุขั้นสูง #advanced_alchemy
+    }
+    $stress }
+  </macro>
+
+<speech id="there_he_learned_about_realm_magic">
+    ที่นั่น *mob_he ได้เรียนรู้{ เกี่ยวกับ | ศาสตร์แห่ง | ความลับแห่ง } *realm_magic.
+  </speech>
+
+<speech id="after_some_years_he_founded_the_realm">
+    { หลังจากผ่านไป{ ไม่กี่ | หลาย | สองสาม }ปี | { ไม่กี่ | หลาย | สองสาม | }ปีต่อมา } { *mob_he ได้{ ก่อตั้ง | สถาปนา | สร้าง | รวบรวม } *the_named_realm | *the_named_realm { #realm_p ถูก | ถูก }{ ก่อตั้ง | สถาปนา | สร้าง | รวบรวม }โดย *mob_him }.
+  </speech>
+
+<speech id="there_are_many_legends_about_his_adventures">
+    { มี{ ตำนาน | เรื่องเล่า | บทเพลง }{ มากมาย | นับไม่ถ้วน } | { ตำนาน | เรื่องเล่า | บทเพลง }{ มากมาย | นับไม่ถ้วน }ถูกเล่าขาน }เกี่ยวกับการผจญภัยของ *mob_his.
+  </speech>
+
+<speech id="he_was_a_warrior">
+     *mob_he เคยเป็นนักรบ.
+  </speech>
+
+<speech id="he_was_a_ranger">
+     *mob_he เคยเป็นเรนเจอร์.
+  </speech>
+
+<speech id="he_was_a_rogue">
+     *mob_he เคยเป็นโร้ก.
+  </speech>
+
+<speech id="he_was_a_mage">
+     *mob_he เคยเป็นนักเวท.
+  </speech>
+
+<speech id="during_his_time_in_land_npc_discovered_wisdom">
+    { ในช่วงเวลาที่ *mob_his อยู่ *in_the_land | ระหว่างการเดินทางของ *mob_his *in_the_land | ระหว่างการผจญภัยของ *mob_his *in_the_land | ขณะที่ *mob_he อยู่ *in_the_land | ขณะที่ *mob_he สำรวจ *the_land | ระหว่างออกสำรวจ *the_land | ระหว่างเดินทางผ่าน *the_land | *in_the_land } *mob_name 
+    {
+    { ค้นพบ | พบ | ได้รับ }จารึกโบราณ #ancient_inscription |
+    { ค้นพบ | พบ | ได้รับ }จารึกเก่าแก่ #old_inscription |
+    { ค้นพบ | พบ | ได้รับ }จารึกเวทมนตร์ #magic_inscription |
+    { ค้นพบ | พบ | ได้รับ }แผ่นศิลา #stone_tablet |
+    { ค้นพบ | พบ | ได้รับ }ศิลาจารึก #inscribed_tablet |
+    { ค้นพบ | พบ | ได้รับ }ม้วนคัมภีร์โบราณ #ancient_scroll |
+    { ค้นพบ | พบ | ได้รับ }ม้วนคัมภีร์เก่าแก่ #old_scroll |
+    { ค้นพบ | พบ | ได้รับ }ม้วนคัมภีร์เวทมนตร์ #magic_scroll |
+    { ค้นพบ | พบ | ได้รับ }ตำราโบราณ #ancient_book |
+    { ค้นพบ | พบ | ได้รับ }ตำราเวทมนตร์ #magic_book |
+    { ค้นพบ | พบ | ได้รับ }หนังสือเก่าแก่ #old_book |
+    { ได้พบกับ | พบ }แม่มด #witch |
+    { ได้พบกับ | พบ }ปราชญ์ชาย #wise_man |
+    { ได้พบกับ | พบ }ปราชญ์หญิง #wise_woman |
+    { ได้พบกับ | พบ }จอมเวท #sorcerer |
+    { ได้พบกับ | พบ }จอมเวทหญิง #sorceress |
+    { ได้พบกับ | พบ }พ่อมด #wizard |
+    { ได้พบกับ | พบ }ภูตผี #ghost |
+    { ได้พบกับ | พบ }ดวงวิญญาณ #spirit |
+    { ได้พบกับ | พบ }แวมไพร์ #vampire |
+    { ได้พบกับ | พบ }จินน์ #djinn |
+    { ได้พบกับ | พบ }ปีศาจ #demon
+    }
+    ซึ่งทำให้ *mob_he ได้เรียนรู้{ เกี่ยวกับ | ศาสตร์แห่ง | ความลับแห่ง } *realm_magic.
+  </speech>
+
+<speech id="npc_used_his_realm_magic_skills_to_explore_dangerous_dungeons">
+    *mob_name ใช้ทักษะ *realm_magic ของ *mob_his เพื่อออกสำรวจดันเจี้ยนอันตราย.
+  </speech>
+
+<speech id="npc_used_his_realm_magic_skills_to_explore_the_land">
+    *mob_name ใช้ทักษะ *realm_magic ของ *mob_his เพื่อ{ ออกสำรวจ[{ความลึกลับ|ความลับ}] | เดินทางไปยัง } *the_land.
+  </speech>
+
+<speech id="npc_used_his_realm_magic_skills_to_fight_the_faction">
+    *mob_name ใช้ทักษะ *realm_magic ของ *mob_his เพื่อต่อสู้กับ *the_faction.
+  </speech>
+
+<speech id="using_realm_magic_npc_was_able_to_increase_his_power">
+    ด้วย *realm_magic *mob_name
+    {
+    สามารถ{ เพิ่มพูน | ทวีคูณ }{ พลัง | ทักษะ | ฤทธิ์อำนาจ | ปัญญา }ของ *mob_his ได้{ อย่างมหาศาล | เหนือกว่าเดิมมาก | อย่างยิ่ง | อย่างล้นเหลือ } |
+    ได้รับ{ พลัง | ฤทธิ์อำนาจ | ปัญญา }อัน{ มหาศาล | ไร้ขีดจำกัด | หาที่สุดมิได้ | ยิ่งใหญ่ }
+    }.
+  </speech>
+
+<speech id="npc_spent_a_lot_of_time_exploring_the_land">
+    *mob_name ใช้เวลามากมายในการ{ ออกสำรวจ[{ความลึกลับ|ความลับ}แห่ง] } *the_land.
+  </speech>
+
+<speech id="he_is_a_master_of_realm_magic">
+    *mob_he เป็นปรมาจารย์แห่ง *realm_magic.
+  </speech>
+
+<speech id="he_was_a_master_of_realm_magic">
+    *mob_he เคยเป็นปรมาจารย์แห่ง *realm_magic.
+  </speech>
+
+<speech id="some_residents_use_realm_magic">
+    { *residents [บางส่วน]{ ฝึกฝน | เป็นผู้ฝึกฝน | เป็นผู้ใช้ | สามารถใช้ | เชี่ยวชาญ } *realm_magic |
+    *realm_magic เป็นที่{ ฝึกฝน | ใช้งาน | เชี่ยวชาญ }อย่างแพร่หลายใน *the_named_realm }.
+  </speech>
+
+<speech id="some_residents_used_realm_magic">
+    { *residents [บางส่วน]{ เคยฝึกฝน | เคยเป็นผู้ฝึกฝน | เคยเป็นผู้ใช้ | สามารถใช้ | เชี่ยวชาญ } *realm_magic |
+    *realm_magic เคยเป็นที่{ ฝึกฝน | ใช้งาน | เชี่ยวชาญ }อย่างแพร่หลายใน *the_named_realm }.
+  </speech>
+
+<speech id="the_residents_feared_their_ruler">
+    *residents ต่าง{ หวาดกลัว | เกรงกลัว | หวั่นเกรง | สะพรึงกลัว | ถูกกดขี่โดย } *ruler ของตน.
+  </speech>
+
+<speech id="praise_the_ruler">
+    ขอสรรเสริญ{ [*mob_name] *ruler | *mob_name }!
+  </speech>
+
+<speech id="the_residents_loved_their_ruler">
+    *residents ต่าง{ รัก | บูชา | ชื่นชม | เทิดทูน } *ruler ของตน.
+  </speech>
+
+<speech id="the_capital_of_the_realm_was_called">
+    เมืองหลวงของ *the_named_realm มีนามว่า { @name $stress }.
+  </speech>
+
+<speech id="the_capital_of_the_realm_was_built_in_year">
+    { @name $stress } เมืองหลวงของ *the_named_realm ถูกสร้างขึ้นใน[ปี] { @number $number }.
+  </speech>
+
+<speech id="the_capital_of_the_realm_was_destroyed_during_a_war_against_the_faction">
+    { @name $stress } เมืองหลวงของ *the_named_realm ถูกทำลาย{ ระหว่าง{ สงคราม | การสู้รบ }กับ *the_faction | โดย *the_faction }.
+  </speech>
+
+<speech id="the_capital_of_the_realm_sunk_in_the_ocean">
+    { @name $stress } เมืองหลวงของ *the_named_realm จมลงสู่ก้น{ มหาสมุทร $stress }ไป{ นานมาแล้ว | เมื่อนานแสนนานมาแล้ว | หลายปีก่อน }.
+  </speech>
+
+<speech id="the_capital_of_the_realm_was_destroyed_by_a_meteor">
+    { @name $stress } เมืองหลวงของ *the_named_realm ถูกทำลายโดย{ อุกกาบาต $stress }.
+  </speech>
+
+<speech id="the_capital_of_the_realm_was_destroyed_by_an_earthquake">
+    { @name $stress } เมืองหลวงของ *the_named_realm ถูกทำลายโดย{ แผ่นดินไหว $stress }.
+  </speech>
+
+<speech id="the_capital_of_the_realm_was_destroyed_by_a_volcanic_eruption">
+    { @name $stress } เมืองหลวงของ *the_named_realm ถูกทำลายโดย{ ภูเขาไฟระเบิด $stress }.
+  </speech>
+
+<speech id="the_capital_of_the_realm_was_destroyed_by_a_titan">
+    { @name $stress } เมืองหลวงของ *the_named_realm ถูกทำลายโดย{ ไททัน $stress }.
+  </speech>
+
+<speech id="the_capital_of_the_realm_was_destroyed_by_a_megasaurian">
+    { @name $stress } เมืองหลวงของ *the_named_realm ถูกทำลายโดย{ เมกาซอเรียน $stress }.
+  </speech>
+
+<speech id="the_capital_of_the_realm_was_destroyed_by_a_demon">
+    { @name $stress } เมืองหลวงของ *the_named_realm ถูกทำลายโดย{ ปีศาจ $stress }.
+  </speech>
+
+<speech id="archeologists_are_looking_for_the_ruins_of_the_capital_of_the_realm">
+    นักโบราณคดี{ กำลัง[ยังคง] | ได้ }ตามหา{ ซากปรักหักพัง | ร่องรอย }ของ { @name $stress } เมืองหลวงของ *the_named_realm.
+  </speech>
+
+<speech id="until_now_their_efforts_were_useless">
+    { จนถึงตอนนี้ | มาจนถึงบัดนี้ } ความพยายาม[ทั้งหมด]ของพวกเขาล้วน{ ไร้ผล | สูญเปล่า | ไม่เป็นผล | ไร้ประโยชน์ }.
+  </speech>
+
+<speech id="the_land_was_inhabited_by_residents">
+    { เมื่อนานมาแล้ว | นานมาแล้ว | หลายปีก่อน | ในยุคโบราณ }
+    { *the_land { #land_p เคยเป็นที่ | เคยเป็นที่ }อยู่อาศัยของ *residents | *residents เคย{ อาศัยอยู่ใน | พำนักอยู่ใน } *the_land }.
+  </speech>
+
+<speech id="the_land_is_inhabited_by_residents_since_year">
+    { *the_land { #land_p เป็นที่ | เป็นที่ }อยู่อาศัยของ *residents มาตั้งแต่[ปี] { @number $number } | ตั้งแต่[ปี] { @number $number } *the_land { #land_p เป็นที่ | เป็นที่ }อยู่อาศัยของ *residents }.
+  </speech>
+
+<speech id="the_land_was_populated_by_residents_in_year">
+    { *the_land { #land_p ถูก | ถูก }{ เข้าตั้งถิ่นฐาน | บุกเบิก | ยึดครอง }โดย *residents ใน[ปี] { @number $number } | ใน[ปี] { @number $number } *the_land { #land_p ถูก | ถูก }{ เข้าตั้งถิ่นฐาน | บุกเบิก | ยึดครอง }โดย *residents }.
+  </speech>
+
+<speech id="long_ago_there_was_a_war_in_the_land_between_the_realm_and_the_faction">
+    { เมื่อนานมาแล้ว | นานมาแล้ว | หลายปีก่อน | ในยุคโบราณ } เคยเกิด{ สงคราม | การสู้รบ }อัน{ ดุเดือด | ยาวนาน | }ขึ้นใน *the_land ระหว่าง *the_named_realm กับ *the_faction.
+  </speech>
+
+<macro id="in_ruler_home">
+    { #temple ใน{ วิหาร $stress }
+    | #pyramid ใน{ พีระมิด $stress }
+    | #palace ใน{ พระราชวัง $stress }
+    | #grotto ใน{ ถ้ำใต้ดิน $stress }
+    | #cave ใน{ ถ้ำ $stress }
+    | #citadel ใน{ ป้อมปราการ $stress }
+    | #castle ใน{ ปราสาท $stress }
+    | #cathedral ใน{ มหาวิหาร $stress }
+    | #fortress ใน{ ป้อมปราการ $stress }
+    | #fortress ใน{ หอคอย $stress }
+    | #fortress บน{ ภูเขาไฟ $stress }
+    }
+
+    { #island บน{ เกาะ $stress }
+    | #mountains สูงบน{ เทือกเขา $stress }
+    | #ocean ใกล้{ มหาสมุทร $stress }
+    | #snowlands ลึกเข้าไปใน{ ดินแดนหิมะ $stress }
+    | #deadlands ใน{ ดินแดนมรณะ $stress }
+    | #forest ลึกเข้าไปใน{ ป่าทึบ $stress }
+    | #desert ใน{ ทะเลทราย $stress }
+    }
+  </macro>
+
+<speech id="the_ruler_lives_in">
+    { *mob_name *ruler แห่ง *the_named_realm | *ruler แห่ง *the_named_realm | *mob_name [*ruler] } { อาศัยอยู่ | พำนักอยู่ } *in_ruler_home.
+  </speech>
+
+<speech id="the_ruler_was_buried_in">
+    { { *mob_name *ruler แห่ง *the_named_realm | *ruler แห่ง *the_named_realm | *mob_name [*ruler] } ถูกฝังอยู่ | { { หลุมศพ | สุสาน }ของ *mob_names | { หลุมศพ | สุสาน }ของ { *mob_name *ruler แห่ง *the_named_realm | *ruler แห่ง *the_named_realm | *mob_name [*ruler] }} [ตั้ง]อยู่ } *in_ruler_home.
+  </speech>
+
+<speech id="there_is_a_legend_about_an_artifact">
+    { { มี{ ตำนาน | เรื่องเล่า } | มีการเล่าขาน{ ตำนาน | เรื่องเล่า } }เกี่ยวกับโบราณวัตถุ{ โบราณ | เก่าแก่ | เวทมนตร์ | ทรงพลัง | หายาก }{ แห่ง *realm_adjective | ของ *the_named_realm }: *item.
+    | { ตำนาน | เรื่องเล่า }{ เก่าแก่ | ทั่วไป | อันโด่งดัง | ดั้งเดิม }ของ *realm_adjective ได้กล่าวถึงโบราณวัตถุ{ โบราณ | เก่าแก่ | เวทมนตร์ | ทรงพลัง | หายาก }: *item.
+    | { ตำนาน | เรื่องเล่า }ของ *item ถูกเล่าขานอยู่บ่อยครั้ง{ ใน *the_named_realm | ในหมู่ *residents }. }
+  </speech>
+
+<speech id="there_is_a_mighty_artifact">
+    { ว่ากันว่า | ตามตำนานกล่าวว่า | เล่ากันว่า } มีโบราณวัตถุ{ ทรงพลัง | ยิ่งใหญ่ | เวทมนตร์ | ลึกลับ | มหัศจรรย์ | หายาก }{ แห่ง *realm_adjective | { ของ | ที่มาจาก | ที่มีต้นกำเนิดจาก } *the_named_realm }: *item.
+    
+  </speech>
+
+<speech id="the_item_was_a_mighty_artifact">
+    { *item คือโบราณวัตถุ{ ทรงพลัง | ยิ่งใหญ่ | เวทมนตร์ | ลึกลับ | มหัศจรรย์ | หายาก }{ แห่ง *realm_adjective | { ของ | ที่มาจาก | [ที่มีต้นกำเนิด]จาก } *the_named_realm }. 
+    | *item คือโบราณวัตถุที่มีพลัง{ เวทมนตร์ | เหนือธรรมชาติ | ลึกลับ | มหัศจรรย์ }ซึ่ง{ มาจาก | [มีต้นกำเนิด]จาก } *the_named_realm. }
+  </speech>
+
+<speech id="it_is_said_to_be_located_in_the_dungeon">
+    { ว่ากันว่ามัน | เล่ากันว่ามัน | คาดว่ามัน | สันนิษฐานว่ามัน | เชื่อกันว่ามัน } { ตั้งอยู่ | ซ่อนอยู่ } { ลึกเข้าไปใน | ในส่วนลึกของ | ข้างใต้ | ภายในส่วนลึกของ } *zone.
+  </speech>
+
+<speech id="it_is_said_to_be_located_in_the_location">
+    { ว่ากันว่ามัน | เล่ากันว่ามัน | คาดว่ามัน | สันนิษฐานว่ามัน | เชื่อกันว่ามัน } { ตั้งอยู่ | ซ่อนอยู่ }[สักแห่ง] *in_the_zone.
+  </speech>
+
+<!-- Quests -->
+
+<speech id="he_is_petrified">
+    *mob_he ถูก{ สาปให้เป็นหิน $stress }.
+  </speech>
+
+<speech id="so_you_defeated_the_witch">
+    [งั้น]คุณ{ ปราบ | สามารถปราบ | เอาชนะ }{ แม่มด $creature }ได้แล้วเหรอ?
+  </speech>
+
+<speech id="so_you_destroyed_the_demon_portal">
+    [งั้น]คุณ{ ทำลาย | สามารถทำลาย | โค่น | ปิด | สามารถปิด }{ ประตูมิติปีศาจ $creature }ได้แล้วเหรอ?
+  </speech>
+
+<speech id="a_witch_lives_in_location_direction_of_here">
+    { มี{ แม่มด $creature }อาศัยอยู่ | มี{ แม่มด $creature }อยู่ } *in_the_zone *direction_of_here!
+  </speech>
+
+<speech id="she_has_petrified_the_villagers_of_the_location">
+    นางสาป{ ชาวบ้าน | ผู้คน }[ทั้งหมด]ของ *the_zone ให้กลายเป็นหิน!
+  </speech>
+
+<speech id="you_must_defeat_her_to_break_the_curse">
+    { คุณ{ ต้อง | จำเป็นต้อง } | ต้องมีใครสักคน }ปราบนางเพื่อ{ ทำลาย | ถอน }{ { คำสาป | มนต์สะกด } $stress } {!|...}
+  </speech>
+
+<speech id="a_demon_portal_was_seen_in_location_direction_of_here">
+    { ประตูมิติปีศาจ $creature }ขนาด{ ใหญ่ | มหึมา | ยักษ์ }{ ถูกพบเห็น | ปรากฏขึ้น | ถูกค้นพบ } *in_the_zone *direction_of_here!
+  </speech>
+
+<speech id="the_demons_are_possessing_the_residents_of_the_land">
+   พวก{ ปีศาจ $creature }กำลัง{ เข้าสิง $stress }ชาวบ้านของ *the_land!
+  </speech>
+
+<speech id="the_location_is_full_of_creatures">
+      { { @zone() $zone } เต็มไปด้วยพวก *mobs! | มี *mobs เยอะมาก *in_the_unnamed_zone! | { @zone() $zone } ตกอยู่ในอันตราย! พวก *mobs กำลังบุกโจมตี! | พวก *mobs บุกยึด { @zone() $zone } แล้ว! }
+  </speech>
+
+<speech id="the_location_is_full_of_plant_creatures">
+      { { @zone() $zone } เต็มไปด้วย{ ปีศาจพืช $creature}! | มี{ ปีศาจพืช $creature}เยอะมาก *in_the_unnamed_zone! | { @zone() $zone } ตกอยู่ในอันตราย! { ปีศาจพืช $creature}กำลังบุกโจมตี! | { ปีศาจพืช $creature}บุกยึด { @zone() $zone } แล้ว! }
+  </speech>
+
+<speech id="the_location_is_full_of_insects">
+      { { @zone() $zone } เต็มไปด้วย{ แมลงยักษ์ $creature}! | มี{ แมลงยักษ์ $creature}เยอะมาก *in_the_unnamed_zone! | { @zone() $zone } ตกอยู่ในอันตราย! { แมลงยักษ์ $creature}กำลังบุกโจมตี! | { แมลงยักษ์ $creature}บุกยึด { @zone() $zone } แล้ว! }
+  </speech>
+
+<speech id="a_new_challenger_entered_the_arena">
+   ผู้{ ท้าชิง | แข่งขัน }หน้าใหม่ได้เข้าสู่สนามประลองแล้ว!
+  </speech>
+
+<speech id="congratulations">
+    ขอแสดงความยินดี!
+  </speech>
