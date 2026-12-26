@@ -421,7 +421,8 @@ static void buildRecipePath(wchar_t *out, size_t cap, const wchar_t *iniPath, co
 
 static int recipeIsFormulaItem(const BYTE *it){
     if(!it || it[0] == 0) return 0;
-    return (it[0] == 2) || (*(const int*)(it + 0x18) > 0);
+    // Category 2 = Formula (Crafting Recipe). Never match Category 23 (Artifacts) which also use +0x18.
+    return it[0] == 2;
 }
 
 static int recipeSame(const BYTE *a, const BYTE *b){

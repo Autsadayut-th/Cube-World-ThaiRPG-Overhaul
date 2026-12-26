@@ -21,6 +21,7 @@ typedef void *(*FormatItemNameFn)(void *self, void *outStr, BYTE *item);
 
 static RarityColorFn g_origRarityColor = NULL;
 static FormatItemNameFn g_origFormatItemName = NULL;
+static void *g_formatItemNameSelf = NULL;
 
 typedef struct {
     union { wchar_t buf[8]; wchar_t *ptr; } u;
@@ -112,6 +113,7 @@ static int peekItemRarity(BYTE *item){
 }
 
 static void *hookFormatItemName(void *self, void *outStr, BYTE *item){
+    if(self && !g_formatItemNameSelf) g_formatItemNameSelf = self;
     int rarity = peekItemRarity(item);
     void *ret = g_origFormatItemName ? g_origFormatItemName(self, outStr, item) : outStr;
     if(rarity >= RARITY_RED) prependRarityLabel(ret ? ret : outStr, rarity);

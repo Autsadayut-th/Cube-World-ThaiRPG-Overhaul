@@ -380,6 +380,99 @@ static void migrateFromRetouchIfNeeded(State *s){
 
 static void processWorldSelectTick(BYTE *game);
 
+static int p4ResolveTravelItems(void){
+    if(g_travelProbeDone){
+        int all = 1;
+        for(int i = 0; i < TRAVEL_COUNT; i++) if(!g_travelItemIds[i].resolved) all = 0;
+        return all;
+    }
+    if(!g_origFormatItemName || !g_formatItemNameSelf) return 0;
+    static const BYTE kCats[] = { 24, 25, 22, 14, 16, 17, 18, 19, 20, 26, 27, 12, 13 };
+    BYTE probe[0xA0];
+    int found = 0;
+    __try {
+        for(size_t ci = 0; ci < sizeof(kCats) && found < TRAVEL_COUNT; ci++){
+            BYTE cat = kCats[ci];
+            for(int id = 0; id <= 16 && found < TRAVEL_COUNT; id++){
+                memset(probe, 0, sizeof probe);
+                probe[0] = cat;
+                *(int*)(probe + 4) = id;
+                RarityWStr ws;
+                memset(&ws, 0, sizeof ws);
+                g_origFormatItemName(g_formatItemNameSelf, &ws, probe);
+                const wchar_t *txt = rarityWStrData(&ws);
+                if(!txt || ws.size == 0 || ws.size > 96) continue;
+                int match = -1;
+                if(!g_travelItemIds[TRAVEL_GLIDER].resolved &&
+                   (wcsstr(txt, L"เครื่องร่อน") || wcsstr(txt, L"Hang Glider") || wcsstr(txt, L"Glider"))){
+                    match = TRAVEL_GLIDER;
+                }else if(!g_travelItemIds[TRAVEL_BOAT].resolved &&
+                   ((wcsstr(txt, L"เรือ") && !wcsstr(txt, L"เครื่องร่อน") && ws.size <= 16) ||
+                    wcsstr(txt, L"Boat"))){
+                    match = TRAVEL_BOAT;
+                }else if(!g_travelItemIds[TRAVEL_REINS].resolved &&
+                   (wcsstr(txt, L"บังเหียน") || wcsstr(txt, L"Reins"))){
+                    match = TRAVEL_REINS;
+                }else if(!g_travelItemIds[TRAVEL_SPIKES].resolved &&
+                   (wcsstr(txt, L"เหล็กปีนเขา") || wcsstr(txt, L"Climbing Spikes") || wcsstr(txt, L"Climbing"))){
+                    match = TRAVEL_SPIKES;
+                }
+                if(match >= 0){
+                    g_travelItemIds[match].resolved = 1;
+                    g_travelItemIds[match].cat = cat;
+                    g_travelItemIds[match].id = id;
+                    found++;
+                    report("p4 travel resolved (idx*10000+cat*100+id)",
+                           (unsigned)(match * 10000 + (int)cat * 100 + id));
+                }
+            }
+        }
+        g_travelProbeDone = 1;
+        report("p4 travel probe finished found", (unsigned)found);
+    } __except(EXCEPTION_EXECUTE_HANDLER) {
+        report("p4 travel probe exception", 1);
+        return 0;
+    }
+    return found == TRAVEL_COUNT;
+}
+
+static int p4SpawnTravelItem(BYTE *game, BYTE *player, unsigned idx, BYTE *outCat, int *outId){
+    if(!game || !player || idx >= TRAVEL_COUNT || !g_isGameExe || !g_gameBase) return -1;
+    p4ResolveTravelItems();
+    if(!g_travelItemIds[idx].resolved) return -2;
+    BYTE cat = g_travelItemIds[idx].cat;
+    int id = g_travelItemIds[idx].id;
+    if(outCat) *outCat = cat;
+    if(outId) *outId = id;
+    int hostRunning = 0;
+    __try { hostRunning = (game[0xC38] != 0) ? 1 : 0; }
+    __except(EXCEPTION_EXECUTE_HANDLER) { return -1; }
+    if(!hostRunning) return -1;
+
+    BYTE item[0xA0];
+    memset(item, 0, sizeof item);
+    item[0] = cat;
+    *(int*)(item + 4) = id;
+    *(unsigned*)(item + 8) = (unsigned)(100u + idx);
+    item[0x14] = 4;
+
+    int64_t pos[3] = {0, 0, 0};
+    __try {
+        *(int*)(item + 0x0C) = *(int*)(player + 0x150);
+        *(int*)(item + 0x10) = *(int*)(player + 0x154);
+        pos[0] = *(int64_t*)(player + 0x10);
+        pos[1] = *(int64_t*)(player + 0x18);
+        pos[2] = *(int64_t*)(player + 0x20) + 65536LL;
+        typedef void (*DropItemFn)(void *world, void *itemPtr, void *posPtr);
+        DropItemFn dropFn = (DropItemFn)(g_gameBase + 0x2A5B70);
+        void *hostWorld = (void*)(game + 0x6F0);
+        dropFn(hostWorld, item, pos);
+    } __except(EXCEPTION_EXECUTE_HANDLER) {
+        return -3;
+    }
+    return 1;
+}
+
 static void tick(Mod *m,BYTE *game){
     BYTE *chat=active && game ? *(BYTE**)(game+0x118+0x280) : NULL;
     LONG isChat=(chat && chat[0x1D8])?1:0;
@@ -576,6 +669,7 @@ static void tick(Mod *m,BYTE *game){
                 state.stashCount=stashUsedCount(&g_stash);
                 state.recipeCount=g_recipes.count;
                 state.hasPetActive=playerHasActivePet(p);
+                if(!g_travelProbeDone && g_formatItemNameSelf) p4ResolveTravelItems();
             }
             LONG p3=InterlockedExchange(&pendingP3Cmd,0);
             if(p3){
@@ -585,6 +679,8 @@ static void tick(Mod *m,BYTE *game){
                 wchar_t rPath[MAX_PATH]; buildRecipePath(rPath,MAX_PATH,file,state.key);
                 if(p3>=1 && p3<=STASH_SLOTS){
                     int rc=stashWithdrawToBag(p,(int)(p3-1),&g_stash,sPath);
+                    report("p3 stash withdraw slot",(unsigned)(p3-1));
+                    reportI("p3 stash withdraw rc",rc);
                     if(rc==1){
                         state.stashCount=stashUsedCount(&g_stash);
                         queueSound(SFX_PICKUP);
@@ -594,6 +690,8 @@ static void tick(Mod *m,BYTE *game){
                     }
                 }else if(p3>=1000 && p3<1000+BAG_SCAN_LIMIT){
                     int rc=stashDepositFromBag(p,(int)(p3-1000),&g_stash,sPath);
+                    report("p3 stash deposit bagSlot",(unsigned)(p3-1000));
+                    reportI("p3 stash deposit rc",rc);
                     if(rc==1){
                         state.stashCount=stashUsedCount(&g_stash);
                         queueSound(SFX_UPGRADE);
@@ -604,11 +702,14 @@ static void tick(Mod *m,BYTE *game){
                 }else if(p3==2001){
                     unsigned got=recipeScanAndLearn(p,&g_recipes,rPath);
                     state.recipeCount=g_recipes.count;
+                    report("p3 recipe scan learned",got);
+                    report("p3 recipe vault total",g_recipes.count);
                     wchar_t m2[140];
                     swprintf(m2,140,got?L"[สูตรถาวร] สแกนและบันทึกเพิ่ม %u สูตร (รวม %u)":L"[สูตรถาวร] สูตรทั้งหมดในกระเป๋าถูกบันทึกครบแล้ว (%u สูตร)",got?got:(unsigned)g_recipes.count,(unsigned)g_recipes.count);
                     queueChat(m2,0.55f,0.92f,1.0f);
                 }else if(p3==2002){
                     unsigned rest=recipeRestoreMissing(p,&g_recipes);
+                    report("p3 recipe restore count",rest);
                     wchar_t m2[140];
                     swprintf(m2,140,rest?L"[สูตรถาวร] เรียกคืนสูตรคราฟต์ลงกระเป๋า %u สูตร":L"[สูตรถาวร] ไม่มีสูตรที่ขาดหาย หรือกระเป๋าเต็ม",rest);
                     queueChat(m2,rest?0.45f:1.0f,rest?0.95f:0.70f,rest?0.75f:0.35f);
@@ -634,46 +735,71 @@ static void tick(Mod *m,BYTE *game){
                         state.gold=curGold-(int)cost;
                         savePillar4Ini(&state.p4,state.key,file);
                         applyAdventureSkillsToCreature(p,state.level,&state.p4);
+                        report("p4 adv upgrade (idx*100+rank)",idx*100u+state.p4.advRank[idx]);
                         queueSound(SFX_SKILL_UP);
                         wchar_t m2[140]; swprintf(m2,140,L"[ผจญภัย] อัป %ls เป็นระดับ %u/10 สำเร็จ!",advSkillNames[idx],state.p4.advRank[idx]);
                         queueChat(m2,0.45f,0.95f,0.75f);
                     }
                 }else if(p4>=11 && p4<=10+TRAVEL_COUNT){
                     unsigned idx=(unsigned)(p4-11);
-                    if(!state.nearSmith){
+                    int alreadyOwned=(state.p4.travelOwnedMask & (1u<<idx))!=0;
+                    report("p4 travel cmd (idx*10+owned)",idx*10u+(unsigned)alreadyOwned);
+                    report("p4 travel specials_tab count",p4CountSpecialsTab(p));
+                    if(!alreadyOwned && !state.nearSmith){
+                        report("p4 travel blocked nearSmith",0);
                         queueChat(L"[ร้านเดินทาง] กรุณาเข้าใกล้ NPC ร้านค้าในเมือง (≤ 14 บล็อก) เพื่อซื้ออุปกรณ์เดินทาง",1.0f,0.72f,0.35f);
+                    }else if(!alreadyOwned && curGold<(int)travelShopPrice(idx,state.zoneRing)){
+                        report("p4 travel blocked gold",travelShopPrice(idx,state.zoneRing));
+                        wchar_t m2[140]; swprintf(m2,140,L"[ร้านเดินทาง] ทองไม่พอ (ราคา %u ทอง)",travelShopPrice(idx,state.zoneRing));
+                        queueChat(m2,1.0f,0.55f,0.35f);
                     }else{
-                        int gTmp=curGold;
-                        int rc=buyTravelPass(&state.p4,&gTmp,idx,state.zoneRing);
-                        if(rc==1){
-                            __try { *goldPtr=gTmp; } __except(EXCEPTION_EXECUTE_HANDLER){}
-                            state.gold=gTmp;
-                            savePillar4Ini(&state.p4,state.key,file);
-                            applyAdventureSkillsToCreature(p,state.level,&state.p4);
+                        BYTE dropCat=0; int dropId=0;
+                        int dropRc=p4SpawnTravelItem(game,p,idx,&dropCat,&dropId);
+                        report("p4 travel drop item (cat*100+id)",(unsigned)((int)dropCat*100+dropId));
+                        reportI("p4 travel drop rc (1=ok -1=nohost -2=noresolve -3=exc)",dropRc);
+                        if(dropRc==1){
+                            if(!alreadyOwned){
+                                int gTmp=curGold;
+                                int rc=buyTravelPass(&state.p4,&gTmp,idx,state.zoneRing);
+                                if(rc==1){
+                                    __try { *goldPtr=gTmp; } __except(EXCEPTION_EXECUTE_HANDLER){}
+                                    state.gold=gTmp;
+                                    savePillar4Ini(&state.p4,state.key,file);
+                                    applyAdventureSkillsToCreature(p,state.level,&state.p4);
+                                }
+                            }
                             queueSound(SFX_UPGRADE);
-                            wchar_t m2[160]; swprintf(m2,160,L"[ร้านเดินทาง] ซื้อ %ls สำเร็จ! ปลดล็อกโบนัสความเร็วถาวรทุกโลก",travelItemNames[idx]);
+                            wchar_t m2[180];
+                            swprintf(m2,180,alreadyOwned
+                                ?L"[ร้านเดินทาง] วาง %ls ไว้ที่เท้าคุณแล้ว (ฟรี)! กด [E] เก็บเข้าช่องของพิเศษ"
+                                :L"[ร้านเดินทาง] ซื้อ %ls สำเร็จ! วางไอเทมไว้ที่เท้าแล้ว กด [E] เก็บเข้าช่องของพิเศษ",
+                                travelItemNames[idx]);
                             queueChat(m2,0.45f,0.95f,0.85f);
-                        }else if(rc==-1){
-                            queueChat(L"[ร้านเดินทาง] คุณมีอุปกรณ์เดินทางชิ้นนี้แล้ว",1.0f,0.85f,0.40f);
-                        }else if(rc==-2){
-                            wchar_t m2[140]; swprintf(m2,140,L"[ร้านเดินทาง] ทองไม่พอ (ราคา %u ทอง)",travelShopPrice(idx,state.zoneRing));
-                            queueChat(m2,1.0f,0.55f,0.35f);
+                        }else if(dropRc==-2){
+                            queueChat(L"[ร้านเดินทาง] กรุณาเปิดกระเป๋า [I] สัก 1 ครั้งก่อน เพื่อให้เกมโหลดชื่อไอเทม แล้วค่อยกดซื้อ/รับของใหม่ (ยังไม่หักทอง)",1.0f,0.75f,0.35f);
+                        }else if(dropRc==-1){
+                            queueChat(L"[ร้านเดินทาง] สร้างไอเทมได้เฉพาะในโหมดเล่นคนเดียว/โฮสต์ (ยังไม่หักทอง)",1.0f,0.55f,0.35f);
+                        }else{
+                            queueChat(L"[ร้านเดินทาง] สร้างไอเทมไม่สำเร็จ กรุณาส่ง Mods\\LevelPoints.log (ยังไม่หักทอง)",1.0f,0.45f,0.35f);
                         }
                     }
                 }else if(p4>=21 && p4<21+PET_SPEC_COUNT){
                     state.p4.petSpec=(unsigned)(p4-21);
                     savePillar4Ini(&state.p4,state.key,file);
+                    report("p4 pet spec",state.p4.petSpec);
                     queueSound(SFX_SKILL_UP);
                     wchar_t m2[160]; swprintf(m2,160,L"[สัตว์เลี้ยง] เปลี่ยนสายสัตว์เลี้ยงเป็น [%ls] (%ls)",petSpecNames[state.p4.petSpec],petSpecDesc(state.p4.petSpec));
                     queueChat(m2,0.55f,0.95f,0.85f);
                 }else if(p4==31){
                     int gTmp=curGold;
                     int rc=upgradeLantern(&state.p4,&gTmp);
+                    reportI("p4 lantern upgrade rc",rc);
                     if(rc==1){
                         __try { *goldPtr=gTmp; } __except(EXCEPTION_EXECUTE_HANDLER){}
                         state.gold=gTmp;
                         savePillar4Ini(&state.p4,state.key,file);
                         applyLanternToCreature(p,&state.p4);
+                        report("p4 lantern tier",state.p4.lanternTier);
                         queueSound(SFX_UPGRADE);
                         wchar_t m2[160]; swprintf(m2,160,L"[ตะเกียง] อัปเกรดเป็น %ls (รัศมีแสง %d) สำเร็จ!",lanternTierNames[state.p4.lanternTier],lanternRadiusTable[state.p4.lanternTier]);
                         queueChat(m2,1.0f,0.88f,0.42f);
@@ -685,6 +811,7 @@ static void tick(Mod *m,BYTE *game){
                     state.p4.lanternOn=state.p4.lanternOn?0u:1u;
                     savePillar4Ini(&state.p4,state.key,file);
                     if(state.p4.lanternOn)applyLanternToCreature(p,&state.p4);
+                    report("p4 lantern toggle",state.p4.lanternOn);
                     queueChat(state.p4.lanternOn?L"[ตะเกียง] เปิดแสงสว่างตะเกียงแล้ว":L"[ตะเกียง] ปิดแสงสว่างตะเกียงแล้ว",1.0f,0.88f,0.45f);
                 }
             }
@@ -819,6 +946,7 @@ static void onDeath(Mod *m,BYTE *game,BYTE *target,BYTE *attacker){
             unsigned pUps=awardPetXp(&state.p4,pGain);
             savePillar4Ini(&state.p4,state.key,file);
             if(pUps){
+                report("p4 pet level up",state.p4.petLevel);
                 queueSound(SFX_LEVEL_UP);
                 wchar_t pm[160];
                 swprintf(pm,160,L"[สัตว์เลี้ยง] สัตว์เลี้ยงเลเวลอัปเป็น Lv.%u! (สาย%ls)",state.p4.petLevel,petSpecNames[state.p4.petSpec%PET_SPEC_COUNT]);

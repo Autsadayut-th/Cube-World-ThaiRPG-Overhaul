@@ -7,6 +7,8 @@
 #define __try if(1)
 #define __except(x) else
 #endif
+#define P4_UNIT_TEST
+typedef struct { BYTE *first, *last, *end; } MsvcVec;
 #include "../src/lp/Pillar4.h"
 
 int main(void){

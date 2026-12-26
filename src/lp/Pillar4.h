@@ -136,6 +136,70 @@ static int buyTravelPass(Pillar4State *p4, int *goldPtr, unsigned idx, unsigned 
     return 1;
 }
 
+typedef struct {
+    int resolved;
+    BYTE cat;
+    int id;
+} TravelItemId;
+
+static TravelItemId g_travelItemIds[TRAVEL_COUNT];
+static int g_travelProbeDone = 0;
+
+typedef struct { BYTE *first, *last, *end; } P4Vec;
+
+static unsigned p4CountSpecialsTab(const BYTE *player){
+    if(!player) return 0;
+    unsigned count = 0;
+    __try {
+        const P4Vec *tabs = (const P4Vec*)(player + 0x9F0);
+        if(!tabs->first || tabs->last <= tabs->first) return 0;
+        size_t tabBytes = (size_t)(tabs->last - tabs->first);
+        if(tabBytes % sizeof(P4Vec) != 0) return 0;
+        size_t tabCount = tabBytes / sizeof(P4Vec);
+        if(tabCount < 2 || tabCount > 16) return 0;
+        const P4Vec *tv = (const P4Vec*)(tabs->first + sizeof(P4Vec)); // tab 1 = SpecialsTab
+        if(!tv->first || tv->last <= tv->first) return 0;
+        size_t sb = (size_t)(tv->last - tv->first);
+        if(sb % 0xA4 != 0) return 0;
+        size_t sc = sb / 0xA4;
+        if(sc > 512) sc = 512;
+        for(size_t k = 0; k < sc; k++){
+            if(*(const int*)(tv->first + k * 0xA4) > 0) count++;
+        }
+    } __except(EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    return count;
+}
+
+static int p4HasSpecialItem(const BYTE *player, BYTE cat, int id){
+    if(!player || !cat) return 0;
+    int found = 0;
+    __try {
+        const P4Vec *tabs = (const P4Vec*)(player + 0x9F0);
+        if(!tabs->first || tabs->last <= tabs->first) return 0;
+        size_t tabBytes = (size_t)(tabs->last - tabs->first);
+        if(tabBytes % sizeof(P4Vec) != 0) return 0;
+        size_t tabCount = tabBytes / sizeof(P4Vec);
+        if(tabCount < 2 || tabCount > 16) return 0;
+        const P4Vec *tv = (const P4Vec*)(tabs->first + sizeof(P4Vec));
+        if(!tv->first || tv->last <= tv->first) return 0;
+        size_t sb = (size_t)(tv->last - tv->first);
+        if(sb % 0xA4 != 0) return 0;
+        size_t sc = sb / 0xA4;
+        if(sc > 512) sc = 512;
+        for(size_t k = 0; k < sc; k++){
+            const BYTE *st = tv->first + k * 0xA4;
+            if(*(const int*)st > 0 && st[4] == cat && *(const int*)(st + 8) == id){
+                found = 1; break;
+            }
+        }
+    } __except(EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    return found;
+}
+
+#ifndef P4_UNIT_TEST
+// Runtime item resolution & World::DropItem live in LpRuntime.h (after ItemRarity.h)
+#endif
+
 // ------------------------------------------------------------
 // 3. Pet Leveling & 3-Spec Bond RPG
 // ------------------------------------------------------------

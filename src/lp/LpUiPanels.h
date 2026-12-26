@@ -1317,10 +1317,10 @@ static void renderAdventure(HDC d,const Panel *p){
         SelectObject(d,getFont(FONT_SMALL));
         label(d,404,ry+5,228,18,travelItemNames[i],owned?MINT:WHITE,DT_LEFT);
         SelectObject(d,getFont(FONT_TINY));
-        label(d,404,ry+24,228,16,owned?L"ปลดล็อกแล้ว (+20 ความเร็วทุกโลก)":L"เพิ่มความเร็ว +20 ถาวรทุกโลก",owned?CYAN:MUTE,DT_LEFT);
-        if(owned) wcscpy(buf,L"มีแล้ว");
+        label(d,404,ry+24,228,16,owned?L"ปลดล็อกแล้ว (+20 เร็ว) • กดรับไอเทมฟรี":L"ได้ไอเทมจริงที่เท้า + เร็ว +20 ทุกโลก",owned?CYAN:MUTE,DT_LEFT);
+        if(owned) wcscpy(buf,L"รับของฟรี");
         else swprintf(buf,64,L"ซื้อ %u G",price);
-        alphaBtn(d,640,ry+8,110,30,buf,hot,owned,!owned && s->nearSmith && s->gold>=(int)price,owned || !s->nearSmith || s->gold<(int)price);
+        alphaBtn(d,640,ry+8,110,30,buf,hot,owned,owned || (s->nearSmith && s->gold>=(int)price),!owned && (!s->nearSmith || s->gold<(int)price));
     }
 
     // Right Bottom Card: Pet Leveling & 3-Spec Bond RPG
