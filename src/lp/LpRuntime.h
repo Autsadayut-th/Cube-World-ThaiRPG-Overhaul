@@ -128,7 +128,7 @@ static void playerTick(State *s,BYTE *p){
     }
     // Ground sprint pulse: Agility + Ranger Active Skill
     unsigned sprintEff=effective(s->skills[2])+(activeNow&&s->cls==CLS_RANGER?300:0);
-    if(sprintEff && now-s->lastDash>=1500 && (*(unsigned*)(p+0x5c)&3)==1){
+    if(!s->sprint.running && sprintEff && now-s->lastDash>=1500 && (*(unsigned*)(p+0x5c)&3)==1){
         float *v=(float*)(p+0x34), *a=(float*)(p+0x40);
         if(v[0]*a[0]+v[1]*a[1]>0 && v[0]*v[0]+v[1]*v[1]>0.01f){
             float boost=1.0f+0.0004f*sprintEff;
@@ -140,7 +140,7 @@ static void playerTick(State *s,BYTE *p){
 static void reportI(const char *label,int val){
     if(!*diagnostic)return;
     FILE *fp=_wfopen(diagnostic,L"ab");
-    if(fp){fprintf(fp,"ThaiRPG 4.0 | %s = %d\n",label,val);fclose(fp);}
+    if(fp){fprintf(fp,"ThaiRPG 4.1 | %s = %d\n",label,val);fclose(fp);}
 }
 
 static int g_xpHudInit;
@@ -339,6 +339,8 @@ __declspec(dllexport) int LevelPointsCharacterText(const void *widget,const wcha
 }
 
 static volatile LONG inventoryCoversMap;
+#include "SprintInput.h"
+#include "DashInput.h"
 static volatile LONG needCursorRelease,needCursorRestore,hudBlocked;
 static void migrateFromRetouchIfNeeded(State *s){
     if(retouch || !s->key[0])return;
@@ -411,11 +413,18 @@ static void tick(Mod *m,BYTE *game){
         g_xWasDown=0;
     }
     int charChanged=(next.player!=state.player || next.cls!=state.cls || wcscmp(next.key,state.key));
+    int shiftDown=(GetAsyncKeyState(VK_LSHIFT)&0x8000)!=0;
+    int canShift=shiftDown || gesture.down;
+    canShift=canShift && !retouch && next.player && !charChanged && owner && GetForegroundWindow()==owner &&
+        !opened && !chatActive && !inventoryCoversMap && !game[0x668] && !gameWindowOpenExceptMapOverlay(game,1) &&
+        !((GetAsyncKeyState(VK_CONTROL)|GetAsyncKeyState(VK_MENU)|GetAsyncKeyState(VK_TAB)|
+           GetAsyncKeyState(VK_LWIN)|GetAsyncKeyState(VK_RWIN))&0x8000);
+    if(shiftEvent(&gesture,GetTickCount64(),shiftDown,canShift))InterlockedExchange(&dashRequest,1);
     static int vHeld,zHeld;
     static ULONGLONG lastNovaInput,lastSkillZInput;
     int noMod=!((GetAsyncKeyState(VK_CONTROL)|GetAsyncKeyState(VK_MENU))&0x8000);
-    int vDown=g_isGameExe && (GetAsyncKeyState('V')&0x8000);
-    int zDown=g_isGameExe && (GetAsyncKeyState('Z')&0x8000);
+    int vDown=g_isGameExe && (GetAsyncKeyState(modernKey(1))&0x8000);
+    int zDown=g_isGameExe && (GetAsyncKeyState(modernKey(0))&0x8000);
     int novaRequested=InterlockedExchange(&pendingNova,0) || (vDown && !vHeld && noMod);
     int skillZRequested=InterlockedExchange(&pendingSkillZ,0) || (zDown && !zHeld && noMod);
     vHeld=vDown;
@@ -475,6 +484,8 @@ static void tick(Mod *m,BYTE *game){
             }
         }
         playerTick(&state,p);
+        tickSprint(&state,p,game);
+        tickDash(&state,p,game,charChanged);
         if(retouch)pollRetouchKills(&state,p);
         else syncRegionUnlock(&state,p);
 
@@ -521,9 +532,9 @@ static void tick(Mod *m,BYTE *game){
             if(inputTime-lastNovaInput>=150){
                 lastNovaInput=inputTime;
                 if(game[0x668] || gameWindowOpenExceptMapOverlay(game,1))
-                    report("skill V blocked by menu",1);
+                    report("signature blocked by menu",1);
                 else {
-                    report("skill V key",state.level);
+                    report("signature key",state.level);
                     castSignatureSkill(&state,world,p,inputTime,(NovaAlloc)(g_gameBase+0x392BAC));
                 }
             }
@@ -542,7 +553,7 @@ static void tick(Mod *m,BYTE *game){
             }
         }
         pollActiveSkillHotkey();
-        if(InterlockedExchange(&pendingActiveSkill,0))triggerActiveSkill(&state,p);
+        if(InterlockedExchange(&pendingActiveSkill,0) && !opened && !chatActive && !game[0x668] && !gameWindowOpenExceptMapOverlay(game,1))triggerActiveSkill(&state,p);
         monitorVanillaUltimate(&state,game,p);
     }
     InterlockedExchangePointer(&characterWidget,next.player?*(void**)(game+0x118+0x220):NULL);
@@ -736,4 +747,3 @@ static void bonus(void *who,float *value,int i){
 }
 #define STAT(name,index) static void name(Mod *m,void *p,float *v){bonus(p,v,index);}
 STAT(hp,0) STAT(attack,1) STAT(spell,2) STAT(armor,3) STAT(resist,4) STAT(crit,5) STAT(haste,6) STAT(regen,7) STAT(manaGen,8)
-

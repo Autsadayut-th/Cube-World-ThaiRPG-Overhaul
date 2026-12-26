@@ -356,16 +356,16 @@ static void castNova(State *s,BYTE *world,BYTE *p,ULONGLONG now,NovaAlloc alloc)
     const wchar_t *error=NULL;
     wchar_t wait[80];
     float dmg=novaDamage(s->level,s->magic);
-    if(s->cls!=CLS_MAGE || s->level<10)error=L"[V] Fire Nova สำหรับนักเวทเลเวล 10 ขึ้นไป";
+    if(s->cls!=CLS_MAGE || s->level<10)error=L"Fire Nova สำหรับนักเวทเลเวล 10 ขึ้นไป";
     else if(now<s->novaReadyAt){
-        swprintf(wait,80,L"[V] Fire Nova รออีก %u วินาที",(unsigned)((s->novaReadyAt-now+999)/1000));
+        swprintf(wait,80,L"Fire Nova รออีก %u วินาที",(unsigned)((s->novaReadyAt-now+999)/1000));
         error=wait;
-    }else if(!(*mp>=.25f))error=L"[V] Fire Nova ต้องใช้มานา 25%";
+    }else if(!(*mp>=.25f))error=L"Fire Nova ต้องใช้มานา 25%";
     else {
         int ok=0;
         __try {ok=novaBurst((NovaList*)(world+0x60),p,s->level,s->magic,alloc);}
         __except(EXCEPTION_EXECUTE_HANDLER){report("fire nova list error",1);}
-        if(!ok)error=L"[V] Fire Nova สร้างลูกไฟไม่ได้";
+        if(!ok)error=L"Fire Nova สร้างลูกไฟไม่ได้";
     }
     if(error){showSkillToast(s,error,2,1.f,.7f,.3f);return;}
     *mp-=.25f;
@@ -373,7 +373,7 @@ static void castNova(State *s,BYTE *world,BYTE *p,ULONGLONG now,NovaAlloc alloc)
     s->novaFxUntil=now+550;
     s->skillFxR=1.f; s->skillFxG=0.29f; s->skillFxB=0.035f;
     queueSound(SFX_MAGE_ACTIVE);
-    showSkillToast(s,L"[V] Fire Nova • ลูกไฟ 8 ทิศ • คูลดาวน์ 8 วินาที",1,1.f,.45f,.12f);
+    showSkillToast(s,L"Fire Nova • ลูกไฟ 8 ทิศ • คูลดาวน์ 8 วินาที",1,1.f,.45f,.12f);
     report("fire nova projectiles",8);
     report("fire nova damage",(unsigned)(dmg+.5f));
 }
@@ -388,7 +388,7 @@ static int executeSpecSkill(State *s,BYTE *world,BYTE *p,ULONGLONG now,NovaAlloc
     if(!(hpNow>0.f))return 0;
 
     const SpecSkillDef *def=isSlotZ?getZSkillDef(s->cls,s->spec):getVSkillDef(s->cls,s->spec);
-    const wchar_t *keyTag=isSlotZ?L"[Z]":L"[V]";
+    const wchar_t *keyTag=modernTag(isSlotZ?0:1);
     unsigned unlockLv=isSlotZ?(unsigned)SKILL_Z_UNLOCK_LEVEL:(unsigned)ACTIVE_UNLOCK_LEVEL;
     ULONGLONG *readyAt=isSlotZ?&s->zReadyAt:&s->novaReadyAt;
     ULONGLONG *fxUntil=isSlotZ?&s->zFxUntil:&s->novaFxUntil;

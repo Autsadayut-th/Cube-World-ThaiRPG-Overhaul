@@ -23,12 +23,12 @@ static float cachedMaxHP,cachedPower,cachedMagic;
 static void report(const char *event,unsigned value){
     if(!diagnostic[0])return;
     FILE *f=_wfopen(diagnostic,L"ab");
-    if(f){fprintf(f,"ThaiRPG 4.0 | %s = %u\n",event,value);fclose(f);}
+    if(f){fprintf(f,"ThaiRPG 4.1 | %s = %u\n",event,value);fclose(f);}
 }
 static void reportHex(const char *event,uint64_t value){
     if(!diagnostic[0])return;
     FILE *f=_wfopen(diagnostic,L"ab");
-    if(f){fprintf(f,"ThaiRPG 4.0 | %s = 0x%llX\n",event,(unsigned long long)value);fclose(f);}
+    if(f){fprintf(f,"ThaiRPG 4.1 | %s = 0x%llX\n",event,(unsigned long long)value);fclose(f);}
 }
 
 enum {
@@ -324,6 +324,7 @@ typedef struct {
     unsigned skillToastKind; // 1=ok, 2=info, 3=fail
     wchar_t skillToast[96];
     wchar_t key[80];
+    Sprint sprint;
 } State;
 static State state;
 
@@ -449,4 +450,3 @@ static void addNativeBuff(BYTE *p,int buffType,float durationMs){
         bl->size++;
     }__except(EXCEPTION_EXECUTE_HANDLER){}
 }
-

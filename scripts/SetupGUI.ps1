@@ -758,7 +758,7 @@ function New-DarkNum($parent, [int]$x, [int]$y, [int]$w, [int]$h, [int]$min, [in
 # Main Window
 # ==============================================================================
 $form = [System.Windows.Forms.Form]::new()
-$form.Text = 'Cube World  |  ตัวติดตั้งม็อดภาษาไทย & ThaiRPG Overhaul v3.9'
+$form.Text = 'Cube World  |  ตัวติดตั้งม็อดภาษาไทย & ThaiRPG Overhaul v4.1.0.0'
 $form.StartPosition = 'CenterScreen'
 $form.ShowIcon = $false
 $form.FormBorderStyle = 'FixedSingle'
@@ -801,7 +801,7 @@ if (Test-Path -LiteralPath $logoFile) {
 
 $null = Caption $hero 'C U B E   W O R L D     /     T H A I R P G   O V E R H A U L' 24 12 460 22 12.5 $C_MINT Bold
 $null = Caption $hero 'ม็อดภาษาไทย & ThaiRPG' 22 32 355 44 29 $C_TEXT Bold
-$badge = Caption $hero 'v3.9' 372 42 78 26 14 $C_GOLD Bold 'MiddleCenter'
+$badge = Caption $hero 'v4.1.0.0' 372 42 78 26 14 $C_GOLD Bold 'MiddleCenter'
 $badge.BackColor = ColorHex '3A2E14'
 $null = Caption $hero 'ชุดติดตั้งและจัดการม็อดครบวงจร  •  ภาษาไทย + โซนความโหด + มอนฉายา + บอสคลั่ง + โรงตีเหล็ก NPC' 24 77 560 22 13 $C_MUTED
 
@@ -867,7 +867,7 @@ $null = Caption $cardOpts 'แปลเมนู ไอเทม สกิล �
 
 $chkRpg = New-DarkCheck $cardOpts 'ThaiRPG Overhaul 3.8 (LevelPoints.dll)' 18 88 412 24 14 $C_GOLD Bold
 $chkRpg.Checked = $true
-$null = Caption $cardOpts 'ปลดล็อกข้ามโซน • 8 เผ่า • สกิล [X] • โรงตีเหล็ก NPC • โซน/ฉายา/บอสคลั่ง' 38 110 398 18 12 $C_MUTED
+$null = Caption $cardOpts 'ปลดล็อกข้ามโซน • 8 เผ่า • สกิล Z/X/C • โรงตีเหล็ก NPC • โซน/ฉายา/บอสคลั่ง' 38 110 398 18 12 $C_MUTED
 
 $hasItemDetailsSrc = Test-Path -LiteralPath (Join-Path $script:ModDir 'Mods\ItemDetails.dll')
 $chkItem = New-DarkCheck $cardOpts 'ItemDetails ภาษาไทย [F2] (ItemDetails.dll + items-th.tsv)' 18 136 412 24 14 $C_BLUE Bold
@@ -998,15 +998,17 @@ $null = Caption $cardMouse 'ตั้งค่าปุ่มเมาส์เ�
 
 $script:BindChoices = @(
     @{ Code = 'NONE';   Label = 'NONE — ไม่ตั้งค่า' }
-    @{ Code = 'ACTIVE'; Label = 'ACTIVE — สกิลประจำอาชีพ [X]' }
+    @{ Code = 'ACTIVE'; Label = 'ACTIVE — ปลุกพลัง' }
     @{ Code = 'STATUS'; Label = 'STATUS — หน้าสเตตัส [P]' }
     @{ Code = 'QUESTS'; Label = 'QUESTS — กระดานเควส [L]' }
-    @{ Code = 'SHIFT';  Label = 'SHIFT — กดค้าง Shift (กลิ้งหลบ)' }
-    @{ Code = 'CTRL';   Label = 'CTRL — กดค้าง Ctrl' }
+    @{ Code = 'DASH'; Label = 'DASH — พุ่งหลบ' }
+    @{ Code = '1'; Label = '1 — ไอเทมด่วน' }
+    @{ Code = 'G'; Label = 'G — เดินช้า' }
+    @{ Code = 'CTRL';   Label = 'CTRL — กลิ้งหลบ' }
     @{ Code = 'SPACE';  Label = 'SPACE — กดค้าง Space (กระโดด)' }
     @{ Code = 'TAB';    Label = 'TAB — ปุ่ม Tab' }
-    @{ Code = 'ALT';    Label = 'ALT — ปุ่ม Alt' }
-    @{ Code = 'Q';      Label = 'Q — ปุ่ม Q' }
+    @{ Code = 'V'; Label = 'V — คราฟต์' }
+    @{ Code = 'Q';      Label = 'Q — สกิลอาชีพ' }
     @{ Code = 'E';      Label = 'E — ปุ่ม E' }
     @{ Code = 'R';      Label = 'R — ปุ่ม R' }
     @{ Code = 'F';      Label = 'F — ปุ่ม F' }
@@ -1027,7 +1029,7 @@ foreach ($cb in @($cmbM3, $cmbM4, $cmbM5)) {
 
 # Tab 2 Action Buttons & Status
 $btnSaveIni    = ActionButton $pnlTab2 'บันทึกการตั้งค่าลง LevelPoints.ini' 20 398 310 38 '5EEAD4' '86F5E4' '072B27' 14.5
-$btnResetIni   = ActionButton $pnlTab2 'คืนค่าเริ่มต้น v3.9' 342 398 185 38 '243752' '334D70' 'FFFFFF' 13.5
+$btnResetIni   = ActionButton $pnlTab2 'คืนค่าเริ่มต้น v4.1.0.0' 342 398 185 38 '243752' '334D70' 'FFFFFF' 13.5
 $btnOpenIni    = ActionButton $pnlTab2 'เปิด LevelPoints.ini (Notepad)' 539 398 261 38 '1E2E47' '2C4161' 'C4D4E8' 13.5
 $lblIniStatus  = Caption $pnlTab2 '' 22 442 776 22 12.5 $C_MINT
 
@@ -1130,7 +1132,7 @@ $hotkeys = @(
     @('[L]',          'กระดานเควสประจำวัน & ล่าค่าหัวบอส'),
     @('[U]',          'โรงตีเหล็ก NPC (ยืนใกล้ช่างตีเหล็กในเมือง ≤ 14 บล็อก)'),
     @('[O]',          'ตั้งค่า ThaiRPG, ปุ่มเมาส์ & ดูค่าการสร้างโลกปัจจุบัน'),
-    @('[X] / Mouse4', 'สกิลพิเศษประจำอาชีพ (ปลดล็อก Lv.10, สเกลตามสกิล)'),
+    @('[Shift]', 'แตะพุ่ง • ค้างวิ่ง • Ctrl กลิ้ง • Q สกิลอาชีพ • Z/X/C สกิล • V คราฟต์'),
     @('[F2]',         'คู่มือไอเทมภาษาไทย • ชี้ไอเทมดูการ์ดคำอธิบาย'),
     @('[F7]',         'สลับตัวคูณ EXP จากมอน (x1 / x2 / x3 / x5)'),
     @('[Y] / [N]',    'รับหรือปฏิเสธเควสจาก NPC • [F9] ซ่อน/แสดงแถบเควส')
@@ -1182,7 +1184,7 @@ $footer = Place $form ([System.Windows.Forms.Panel]::new()) 0 628 820 40
 $footer.BackColor = $C_TABBAR
 $footTop = Place $footer ([System.Windows.Forms.Panel]::new()) 0 0 820 1
 $footTop.BackColor = $C_CARD_BD
-$null = Caption $footer 'Cube World ThaiRPG Overhaul v3.9  •  เซฟเกมและแต้มตัวละครปลอดภัย ไม่ถูกลบเมื่ออัปเดตหรือถอนม็อด' 20 8 630 24 12.5 $C_MUTED
+$null = Caption $footer 'Cube World ThaiRPG Overhaul v4.1.0.0  •  เซฟเกมและแต้มตัวละครปลอดภัย ไม่ถูกลบเมื่ออัปเดตหรือถอนม็อด' 20 8 630 24 12.5 $C_MUTED
 $lnkFooterGame = Place $footer ([System.Windows.Forms.LinkLabel]::new()) 660 10 140 22
 $lnkFooterGame.Text = 'เปิดโฟลเดอร์เกม'
 $lnkFooterGame.TextAlign = 'MiddleRight'
@@ -1246,8 +1248,8 @@ function Load-IniToForm {
     $numEnrage.Value = [Math]::Max($numEnrage.Minimum, [Math]::Min($numEnrage.Maximum, $vEnrage))
 
     Select-BindCombo $cmbM3 (Get-IniValue $ini 'Controls' 'Mouse3' 'NONE')
-    Select-BindCombo $cmbM4 (Get-IniValue $ini 'Controls' 'Mouse4' 'ACTIVE')
-    Select-BindCombo $cmbM5 (Get-IniValue $ini 'Controls' 'Mouse5' 'NONE')
+    Select-BindCombo $cmbM4 (Get-IniValue $ini 'Controls' 'Mouse4' '1')
+    Select-BindCombo $cmbM5 (Get-IniValue $ini 'Controls' 'Mouse5' 'DASH')
 
     $chkWgEnable.Checked   = ((Get-IniValue $ini 'WorldGen' 'EnableWorldGen' '0') -ne '0')
     $chkWgNoOcean.Checked  = ((Get-IniValue $ini 'WorldGen' 'NoOcean' '0') -ne '0')
@@ -1268,7 +1270,7 @@ function Load-IniToForm {
         $lblIniStatus.Text = "โหลดค่าปัจจุบันจาก $ini แล้ว"
     } else {
         $lblIniStatus.ForeColor = $C_GOLD
-        $lblIniStatus.Text = 'ยังไม่พบไฟล์ LevelPoints.ini — แสดงค่าเริ่มต้น v3.9 (กดบันทึกเพื่อสร้างไฟล์ได้เลย)'
+        $lblIniStatus.Text = 'ยังไม่พบไฟล์ LevelPoints.ini — แสดงค่าเริ่มต้น v4.1.0.0 (กดบันทึกเพื่อสร้างไฟล์ได้เลย)'
     }
 }
 
@@ -1348,7 +1350,7 @@ function Update-Status {
 
     $installed = New-Object System.Collections.Generic.List[string]
     if ($hasThai) { $installed.Add('ThaiMod') }
-    if ($hasRpg)  { $installed.Add('ThaiRPG 3.9') }
+    if ($hasRpg)  { $installed.Add('ThaiRPG 4.1.0.0') }
     if ($hasItem) { $installed.Add('ItemDetails') }
 
     if ($installed.Count -gt 0) {
@@ -1442,7 +1444,7 @@ $btnInstall.Add_Click({
         if ($chkRpg.Checked) {
             $exeHash = (Get-FileHash -LiteralPath (Join-Path $g 'cubeworld.exe') -Algorithm SHA256).Hash
             if ($exeHash -ne $script:ExpectedExeHash) {
-                throw 'ไฟล์ cubeworld.exe เป็นคนละเวอร์ชันกับ Steam Release ที่ ThaiRPG 3.9 รองรับ'
+                throw 'ไฟล์ cubeworld.exe เป็นคนละเวอร์ชันกับ Steam Release ที่ ThaiRPG 4.1.0.0 รองรับ'
             }
         }
 
@@ -1518,7 +1520,7 @@ $btnInstall.Add_Click({
             Write-Log "ติดตั้ง ThaiMod.dll, dict_en.xml และฟอนต์ $($fontItem.Label) แล้ว"
         }
 
-        # --- 2. ThaiRPG Overhaul v3.9 (LevelPoints.dll + ThaiRPG-Swap.exe) ---
+        # --- 2. ThaiRPG Overhaul v4.1.0.0 (LevelPoints.dll + ThaiRPG-Swap.exe) ---
         if ($chkRpg.Checked) {
             $lpSrc = Join-Path $script:LpDir 'LevelPoints.dll'
             if (-not (Test-Path -LiteralPath $lpSrc)) { throw "ไม่พบไฟล์ $lpSrc" }
@@ -1526,11 +1528,12 @@ $btnInstall.Add_Click({
             if (-not (Test-Path -LiteralPath $swapSrc)) { throw "ไม่พบไฟล์ $swapSrc" }
             $lpDst = Join-Path $modsDir 'LevelPoints.dll'
             if (Test-Path -LiteralPath $lpDst) { Copy-Item -LiteralPath $lpDst -Destination ($lpDst + '.bak') -Force }
+            & (Join-Path $script:LpDir 'ModernControls.ps1') -GameDir $g
             Copy-Item -LiteralPath $lpSrc -Destination $lpDst -Force
             Copy-Item -LiteralPath $swapSrc -Destination (Join-Path $modsDir 'ThaiRPG-Swap.exe') -Force
             $modStates['Mods\LevelPoints.dll'] = $true
-            $installedNames.Add('ThaiRPG Overhaul 3.9')
-            Write-Log 'ติดตั้ง ThaiRPG Overhaul v3.9 (Mods\LevelPoints.dll + ThaiRPG-Swap.exe) แล้ว'
+            $installedNames.Add('ThaiRPG Overhaul 4.1.0.0')
+            Write-Log 'ติดตั้ง ThaiRPG Overhaul v4.1.0.0 (Mods\LevelPoints.dll + ThaiRPG-Swap.exe) แล้ว'
         }
 
         # --- 3. ItemDetails [F2] ---
@@ -1553,7 +1556,7 @@ $btnInstall.Add_Click({
         Write-Log 'อัปเดต mods-settings.cwb เรียบร้อยแล้ว'
 
         $summary = "ติดตั้งสำเร็จ: $($installedNames -join ', ')`n`nเข้าเกมแล้วกด:`n• [P] สเตตัส & 8 เผ่า   • [L] กระดานเควส   • [U] โรงตีเหล็ก NPC   • [O] ตั้งค่า & สร้างโลก   • [F2] ดูไอเทม"
-        Write-Log '[สำเร็จ] พร้อมเข้าเล่น Cube World ThaiRPG Overhaul v3.9 แล้ว!'
+        Write-Log '[สำเร็จ] พร้อมเข้าเล่น Cube World ThaiRPG Overhaul v4.1.0.0 แล้ว!'
         Update-Status
         [System.Windows.Forms.MessageBox]::Show($summary, 'ติดตั้งสำเร็จ', 'OK', 'Information') | Out-Null
     } catch {
@@ -1568,7 +1571,7 @@ $btnInstall.Add_Click({
 $btnUninstall.Add_Click({
     $g = $txtDir.Text.Trim()
     $ans = [System.Windows.Forms.MessageBox]::Show(
-        "ต้องการถอนม็อดทั้งหมด (ThaiMod, ThaiRPG 3.9, ItemDetails) และคืนค่าไฟล์เกมต้นฉบับใช่ไหม?`n`n• เซฟเกม (Save\) จะไม่ถูกลบ`n• ข้อมูลเลเวลและแต้มตัวละคร (Mods\LevelPoints.ini) จะยังถูกเก็บไว้",
+        "ต้องการถอนม็อดทั้งหมด (ThaiMod, ThaiRPG 4.1.0.0, ItemDetails) และคืนค่าไฟล์เกมต้นฉบับใช่ไหม?`n`n• เซฟเกม (Save\) จะไม่ถูกลบ`n• ข้อมูลเลเวลและแต้มตัวละคร (Mods\LevelPoints.ini) จะยังถูกเก็บไว้",
         'ยืนยันการถอนการติดตั้ง',
         [System.Windows.Forms.MessageBoxButtons]::YesNo,
         [System.Windows.Forms.MessageBoxIcon]::Question
@@ -1600,6 +1603,7 @@ $btnUninstall.Add_Click({
             Remove-Item -LiteralPath $gameBak -Recurse -Force -ErrorAction SilentlyContinue
         }
 
+        & (Join-Path $script:LpDir 'ModernControls.ps1') -GameDir $g -Restore
         foreach ($rel in @('Mods\ThaiMod.dll', 'Mods\LevelPoints.dll', 'Mods\ThaiRPG-Swap.exe', 'Mods\ItemDetails.dll')) {
             $p = Join-Path $g $rel
             if (Test-Path -LiteralPath $p) {
@@ -1709,8 +1713,8 @@ $btnResetIni.Add_Click({
     $numMythic.Value = 1
     $numEnrage.Value = 40
     Select-BindCombo $cmbM3 'NONE'
-    Select-BindCombo $cmbM4 'ACTIVE'
-    Select-BindCombo $cmbM5 'NONE'
+    Select-BindCombo $cmbM4 '1'
+    Select-BindCombo $cmbM5 'DASH'
     $chkWgEnable.Checked = $false
     $chkWgNoOcean.Checked = $false
     $chkWgSpawn.Checked = $false

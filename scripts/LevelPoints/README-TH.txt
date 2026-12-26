@@ -1,4 +1,5 @@
-Cube World ThaiRPG Overhaul 3.9 (North-Up Minimap + Bottom-Center HUD + Package B RPG + Opt-In WorldGen + Hot-Swap + Silent CML 7.3)
+Modern Controls • Shift ซ้ายแตะพุ่ง ค้างวิ่ง • Mouse 5 พุ่ง • Ctrl กลิ้ง • G เดิน • Q สกิลอาชีพ • 1/Mouse 4 ไอเทมด่วน • V คราฟต์ • K เมนู • Z/X/C สกิล
+Cube World ThaiRPG Overhaul 4.1.0.0 (North-Up Minimap + Bottom-Center HUD + Package B RPG + Opt-In WorldGen + Hot-Swap + Silent CML 7.3)
 รองรับ Cube World 1.0.0-1 (Steam) บน CubeModLoader 7.3 แบบ 100% ภาษาไทย (ปรับตัวเลขทั้งหมดได้เองใน Mods\LevelPoints.ini)
 
 ปุ่มลัดและคำสั่งทั้งหมด:
@@ -6,7 +7,7 @@ Cube World ThaiRPG Overhaul 3.9 (North-Up Minimap + Bottom-Center HUD + Package 
 - [L]          กระดานเควสและล่าบอส (โหมด Retouch ใช้ปุ่ม [J])
 - [U]          โรงตีเหล็กตีบวกอุปกรณ์ (เฉพาะตอนอยู่ใกล้ช่างตีเหล็ก / ร้านอาวุธ / ร้านเกราะในเมือง)
 - [O]          ตั้งค่า ThaiRPG, ปุ่มเมาส์เสริม (Mouse 3/4/5) และดูค่าการสร้างโลกของโลกปัจจุบัน
-- [X / Mouse4] สกิลปลุกพลังประจำอาชีพ (ปลดล็อกเลเวล 10 • ระยะเวลาและคูลดาวน์สเกลตามสกิลความชำนาญอาชีพ)
+- [C] สกิลปลุกพลังประจำอาชีพ (ปลดล็อกเลเวล 10 • ระยะเวลาและคูลดาวน์สเกลตามสกิลความชำนาญอาชีพ)
 - [F2]         คู่มือไอเทมภาษาไทย 291 รายการ + การ์ดคำอธิบายเมื่อชี้ไอเทม (ItemDetails v1.7)
 - [F7]         สลับตัวคูณ EXP x1 / x2 / x3 / x5
 - [F8]         แถบเลเวล LV.X + EXP กลางล่างเปิดตลอดขณะอยู่ในโลก
@@ -14,7 +15,7 @@ Cube World ThaiRPG Overhaul 3.9 (North-Up Minimap + Bottom-Center HUD + Package 
 - [Y] / [N]    รับหรือปฏิเสธเควสจาก NPC
 - แชท:         /world • /stats • /quests • /zone • /help
 
-ระบบเด่นใน ThaiRPG Overhaul v3.9 (ปรับทุกค่าได้ใน [O] หรือ Mods\LevelPoints.ini):
+ระบบเด่นใน ThaiRPG Overhaul v4.1.0.0 (ปรับทุกค่าได้ใน [O] หรือ Mods\LevelPoints.ini):
 0. หน้าจอเลือกโลกและสร้างโลกใหม่ในเกม (In-Process Hot-Swap + Opt-In WorldGen):
    - ขึ้นอัตโนมัติหลังกด Continue / เลือกตัวละคร / สร้างตัวละครใหม่ และเปิดกลางเกมได้ตลอดเวลาผ่านแชท /world หรือปุ่มใน [O]
    - แต่ละโลกแยกไฟล์ Save\ThaiRPG_Worlds\<id>.db จริง และสลับในโปรเซสได้โดยไม่ต้องรีเกม (พร้อมระบบหยุดรอ worker สร้างโซนป้องกันแครช)

@@ -12,8 +12,9 @@ static void resetSettingsDraft(SettingsDraft *c){
     c->mythicChance     = 2;
     c->bossEnrageHpPct  = 40;
     c->bind3Idx         = bindIndexFromCode(L"NONE");
-    c->bind4Idx         = bindIndexFromCode(L"ACTIVE");
-    c->bind5Idx         = bindIndexFromCode(L"NONE");
+    c->bind4Idx         = bindIndexFromCode(L"1");
+    c->skillOrder=0;
+    c->bind5Idx         = bindIndexFromCode(L"DASH");
 }
 
 static void applySettingsCmd(SettingsDraft *c,int cmd){
@@ -21,7 +22,7 @@ static void applySettingsCmd(SettingsDraft *c,int cmd){
     if(cmd==CMD_CFG_ZONES)       { c->enableZones=!c->enableZones; return; }
     if(cmd==CMD_CFG_AFFIX)       { c->enableAffixes=!c->enableAffixes; return; }
     if(cmd==CMD_CFG_ENRAGE)      { c->enableBossEnrage=!c->enableBossEnrage; return; }
-    if(cmd==CMD_CFG_HUD)         { c->showHud=1; return; }
+    if(cmd==CMD_CFG_HUD)         { c->skillOrder=(c->skillOrder+1)%6; return; }
     if(cmd==CMD_CFG_TRACKER)     { c->showTracker=!c->showTracker; return; }
     if(cmd==CMD_CFG_EXP1)        { c->killMult=1; return; }
     if(cmd==CMD_CFG_EXP2)        { c->killMult=2; return; }
@@ -85,6 +86,8 @@ static int commitSettings(const SettingsDraft *c){
     swprintf(b,32,L"%u",max(10u,min(90u,c->bossEnrageHpPct)));
     ok &= WritePrivateProfileStringW(L"Monsters",L"BossEnrageHpPct",b,file)!=0;
 
+    swprintf(b,32,L"%u",c->skillOrder%6);
+    ok &= WritePrivateProfileStringW(L"Controls",L"SkillOrder",b,file)!=0;
     int i3=(c->bind3Idx>=0&&c->bind3Idx<BIND_CHOICE_COUNT)?c->bind3Idx:0;
     int i4=(c->bind4Idx>=0&&c->bind4Idx<BIND_CHOICE_COUNT)?c->bind4Idx:0;
     int i5=(c->bind5Idx>=0&&c->bind5Idx<BIND_CHOICE_COUNT)?c->bind5Idx:0;
@@ -107,6 +110,7 @@ static int commitSettings(const SettingsDraft *c){
         wcsncpy(mBindName3,kBindChoices[i3].code,15); mBindName3[15]=0;
         wcsncpy(mBindName4,kBindChoices[i4].code,15); mBindName4[15]=0;
         wcsncpy(mBindName5,kBindChoices[i5].code,15); mBindName5[15]=0;
+        skillOrder=c->skillOrder%6;
         mBind3 = parseBindName(mBindName3);
         mBind4 = parseBindName(mBindName4);
         mBind5 = parseBindName(mBindName5);
@@ -539,8 +543,10 @@ static void drawLevelBar(void *swap){
     static unsigned lastNpcHudKey;
     static wchar_t lastNpcHud[96];
     static wchar_t lastNpcFindHud[96];
-    int dirty=!hasDrawn || level!=lastLevel||freePoints!=lastFree||xp!=lastXP||award!=lastAward||speed!=lastSpeed||prize!=lastPrize||effect!=lastEffect||lost!=lastLost||gained!=lastGained||cls!=lastCls||spec!=lastSpec||q0Key!=lastQ0||q2Key!=lastQ2||trk!=lastTrk||actKey!=lastActKey||vKey!=lastVKey||zKey!=lastZKey||rune!=lastRune||smith!=lastSmith||ring!=lastRing||toastKind!=lastToastKind||wcscmp(toast,lastToast)||npcHudKey!=lastNpcHudKey||wcscmp(npcHud,lastNpcHud)||wcscmp(npcFindHud,lastNpcFindHud);
+    static unsigned lastOrder;
+    int dirty=lastOrder!=skillOrder || !hasDrawn || level!=lastLevel||freePoints!=lastFree||xp!=lastXP||award!=lastAward||speed!=lastSpeed||prize!=lastPrize||effect!=lastEffect||lost!=lastLost||gained!=lastGained||cls!=lastCls||spec!=lastSpec||q0Key!=lastQ0||q2Key!=lastQ2||trk!=lastTrk||actKey!=lastActKey||vKey!=lastVKey||zKey!=lastZKey||rune!=lastRune||smith!=lastSmith||ring!=lastRing||toastKind!=lastToastKind||wcscmp(toast,lastToast)||npcHudKey!=lastNpcHudKey||wcscmp(npcHud,lastNpcHud)||wcscmp(npcFindHud,lastNpcFindHud);
     if(dirty){
+        lastOrder=skillOrder;
         unsigned total=needed(level);
         wchar_t buf[96], corner[16];
         box(d,0,0,HUD_W,HUD_H,VOID_BG);
@@ -565,7 +571,7 @@ static void drawLevelBar(void *swap){
             else swprintf(buf,96,L"%ls%ls R%u • x%.1f",underLvl?L"! ":L"",zoneTitle(ring),ring,zoneExpPct(ring)/100.0);
             label(d,HUD_CX+53,26,130,20,buf,zCol,DT_LEFT|DT_END_ELLIPSIS);
         }else{
-            swprintf(buf,96,L"รูน%ls • [Z][V][X]",skillRuneName(rune));
+            swprintf(buf,96,L"รูน%ls • [%lc][%lc][%lc]",skillRuneName(rune),modernKey(0),modernKey(1),modernKey(2));
             label(d,HUD_CX+53,26,130,20,buf,CYAN,DT_LEFT|DT_END_ELLIPSIS);
         }
 
@@ -603,7 +609,7 @@ static void drawLevelBar(void *swap){
             const wchar_t *uName=activeSpecSkillName(cls,spec);
             if(actState==2)swprintf(buf,96,L"★ %ls ทำงาน (%u วิ)",uName,actSec);
             else if(actState==3)swprintf(buf,96,L"คูลดาวน์ %ls (%u วิ)",uName,actSec);
-            else if(actState==1)swprintf(buf,96,L"[X] %ls พร้อมใช้งาน!",uName);
+            else if(actState==1)swprintf(buf,96,L"[%lc] %ls พร้อมใช้งาน!",modernKey(2),uName);
             else swprintf(buf,96,L"%ls ปลดล็อกที่ Lv.%u",uName,ACTIVE_UNLOCK_LEVEL);
             label(d,HUD_CX+282,5,174,20,buf,actState==2?GOLD:actState==1?MINT:MUTE,DT_LEFT|DT_END_ELLIPSIS);
         }
@@ -640,21 +646,21 @@ static void drawLevelBar(void *swap){
         alphaFrame(d,sx,sy,136,52,EDGE,CW_GLASS);
         int zIcon=(cls==CLS_WARRIOR)?(spec?IC_SHIELD:IC_SWORD):(cls==CLS_RANGER)?IC_AGILITY:(cls==CLS_MAGE)?(spec?IC_WARD:IC_ORB):IC_CRIT;
         if(zState==0)wcscpy(corner,L"5");
-        else if(zState==1 || zState==2)wcscpy(corner,L"Z");
+        else if(zState==1 || zState==2)swprintf(corner,16,L"%lc",modernKey(0));
         else swprintf(corner,16,L"%u",zSec);
         COLORREF zTop=(zState==2)?RGB(238,176,42):(zState==1)?RGB(46,158,214):RGB(54,64,78);
         COLORREF zBot=(zState==2)?RGB(132,78,14):(zState==1)?RGB(20,76,126):RGB(28,34,44);
         alphaTile(d,sx+7,sy+7,38,zIcon,zTop,zBot,zState==2,zState==0||zState==3,zState==1,0,corner,NULL);
 
         if(vState==0)wcscpy(corner,L"10");
-        else if(vState==1 || vState==2)wcscpy(corner,L"V");
+        else if(vState==1 || vState==2)swprintf(corner,16,L"%lc",modernKey(1));
         else swprintf(corner,16,L"%u",vSec);
         COLORREF vTop=(vState==2)?RGB(246,188,52):(vState==1)?((cls==CLS_MAGE&&!spec)?RGB(228,88,44):(cls==CLS_RANGER)?RGB(52,182,102):(cls==CLS_ROGUE)?RGB(198,58,118):RGB(222,116,46)):RGB(54,64,78);
         COLORREF vBot=(vState==2)?RGB(138,84,16):(vState==1)?((cls==CLS_MAGE&&!spec)?RGB(120,34,14):(cls==CLS_RANGER)?RGB(20,92,48):(cls==CLS_ROGUE)?RGB(102,22,58):RGB(116,48,16)):RGB(28,34,44);
         alphaTile(d,sx+49,sy+7,38,specIconId(cls,spec),vTop,vBot,vState==2,vState==0||vState==3,vState==1,0,corner,vState==1?skillRuneBadge(rune):NULL);
 
         if(actState==0)wcscpy(corner,L"10");
-        else if(actState==1)wcscpy(corner,L"X");
+        else if(actState==1)swprintf(corner,16,L"%lc",modernKey(2));
         else swprintf(corner,16,L"%u",actSec);
         COLORREF uTop=(actState==2)?RGB(238,176,42):(actState==1)?RGB(162,72,234):RGB(54,64,78);
         COLORREF uBot=(actState==2)?RGB(132,78,14):(actState==1)?RGB(76,24,132):RGB(28,34,44);
@@ -788,7 +794,7 @@ static void drawBossBar(void *swap){
         SelectObject(d,surface);SetBkMode(d,TRANSPARENT);
     }
     unsigned pulse=(r.bossEnraged || r.hasMythic)?(unsigned)((GetTickCount64()/350)&1):0u;
-    int dirty=!hasDrawn || pulse!=lastPulse || memcmp(&lastR,&r,sizeof r)!=0;
+     int dirty=!hasDrawn || pulse!=lastPulse || memcmp(&lastR,&r,sizeof r)!=0;
     if(dirty){
         renderBossOverlay(d,&r,pulse);
         GdiFlush();
@@ -801,4 +807,3 @@ static void drawBossBar(void *swap){
 }
 
 static volatile LONG g_wsPendingAction;
-

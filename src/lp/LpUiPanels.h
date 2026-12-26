@@ -93,8 +93,8 @@ static void render(HDC d,Panel *p){
     alphaArrow(d,92,514,k[2]>0);
     box(d,182,420,2,140,RGB(46,66,94));
 
-    // Row 3 Col 3: Active Ultimate [X]
-    alphaTile(d,281,418,58,IC_ULT,RGB(168,74,238),RGB(78,24,132),hover==CMD_ULT_INFO,p->draft.level<ACTIVE_UNLOCK_LEVEL,0,0,L"X",L"ULT");
+    // Row 3 Col 3: Active Ultimate ปลุกพลัง
+    alphaTile(d,281,418,58,IC_ULT,RGB(168,74,238),RGB(78,24,132),hover==CMD_ULT_INFO,p->draft.level<ACTIVE_UNLOCK_LEVEL,0,0,modernTag(2),L"ULT");
     SelectObject(d,tiny);
     label(d,273,475,74,15,L"ปลุกพลัง",hover==CMD_ULT_INFO?GOLD:MINT,DT_CENTER);
 
@@ -185,21 +185,21 @@ static void render(HDC d,Panel *p){
             wcscpy(tHint,L"เงื่อนไข: ต้องมีสกิล คล่องตัว อย่างน้อย 1 ขั้น");
         }else{
             swprintf(tTitle,96,L"%ls (สกิลเฉพาะ%ls)",masteryTitle(cls),classLabel(cls));
-            swprintf(tDesc,200,L"ทุก 5 ขั้น: ลดคูลดาวน์ [X] -4 วิ (ต่ำสุด 25 วิ) • เพิ่มเวลานาน +1 วิ (สูงสุด 12 วิ)");
+            swprintf(tDesc,200,L"ทุก 5 ขั้น: ลดคูลดาวน์ปลุกพลัง -4 วิ (ต่ำสุด 25 วิ) • เพิ่มเวลานาน +1 วิ (สูงสุด 12 วิ)");
             if(cls==CLS_WARRIOR){
-                swprintf(tCur,140,L"เลือด +%.1f%% • เกราะ/ฟื้น +%.1f%% • [X] %us/%us",er*0.015,er*0.02,activeSkillDurationMs(r)/1000u,activeSkillCooldownMs(r)/1000u);
-                swprintf(tNxt,140,L"เลือด +%.1f%% • เกราะ/ฟื้น +%.1f%% • [X] %us/%us",enr*0.015,enr*0.02,activeSkillDurationMs(nr)/1000u,activeSkillCooldownMs(nr)/1000u);
+                swprintf(tCur,140,L"เลือด +%.1f%% • เกราะ/ฟื้น +%.1f%% • ปลุกพลัง %us/%us",er*0.015,er*0.02,activeSkillDurationMs(r)/1000u,activeSkillCooldownMs(r)/1000u);
+                swprintf(tNxt,140,L"เลือด +%.1f%% • เกราะ/ฟื้น +%.1f%% • ปลุกพลัง %us/%us",enr*0.015,enr*0.02,activeSkillDurationMs(nr)/1000u,activeSkillCooldownMs(nr)/1000u);
             }else if(cls==CLS_RANGER){
-                swprintf(tCur,140,L"เร็ว +%.1f%% • คริ +%.1f%% • [X] %us/%us",er*0.02,er*0.01,activeSkillDurationMs(r)/1000u,activeSkillCooldownMs(r)/1000u);
-                swprintf(tNxt,140,L"เร็ว +%.1f%% • คริ +%.1f%% • [X] %us/%us",enr*0.02,enr*0.01,activeSkillDurationMs(nr)/1000u,activeSkillCooldownMs(nr)/1000u);
+                swprintf(tCur,140,L"เร็ว +%.1f%% • คริ +%.1f%% • ปลุกพลัง %us/%us",er*0.02,er*0.01,activeSkillDurationMs(r)/1000u,activeSkillCooldownMs(r)/1000u);
+                swprintf(tNxt,140,L"เร็ว +%.1f%% • คริ +%.1f%% • ปลุกพลัง %us/%us",enr*0.02,enr*0.01,activeSkillDurationMs(nr)/1000u,activeSkillCooldownMs(nr)/1000u);
             }else if(cls==CLS_MAGE){
-                swprintf(tCur,140,L"เวท +%.1f%% • มานา +%.1f%% • [X] %us/%us",er*0.015,er*0.03,activeSkillDurationMs(r)/1000u,activeSkillCooldownMs(r)/1000u);
-                swprintf(tNxt,140,L"เวท +%.1f%% • มานา +%.1f%% • [X] %us/%us",enr*0.015,enr*0.03,activeSkillDurationMs(nr)/1000u,activeSkillCooldownMs(nr)/1000u);
+                swprintf(tCur,140,L"เวท +%.1f%% • มานา +%.1f%% • ปลุกพลัง %us/%us",er*0.015,er*0.03,activeSkillDurationMs(r)/1000u,activeSkillCooldownMs(r)/1000u);
+                swprintf(tNxt,140,L"เวท +%.1f%% • มานา +%.1f%% • ปลุกพลัง %us/%us",enr*0.015,enr*0.03,activeSkillDurationMs(nr)/1000u,activeSkillCooldownMs(nr)/1000u);
             }else{
-                swprintf(tCur,140,L"โจมตี +%.1f%% • คริ/ดูด +%.1f%% • [X] %us/%us",er*0.015,er*0.01,activeSkillDurationMs(r)/1000u,activeSkillCooldownMs(r)/1000u);
-                swprintf(tNxt,140,L"โจมตี +%.1f%% • คริ/ดูด +%.1f%% • [X] %us/%us",enr*0.015,enr*0.01,activeSkillDurationMs(nr)/1000u,activeSkillCooldownMs(nr)/1000u);
+                swprintf(tCur,140,L"โจมตี +%.1f%% • คริ/ดูด +%.1f%% • ปลุกพลัง %us/%us",er*0.015,er*0.01,activeSkillDurationMs(r)/1000u,activeSkillCooldownMs(r)/1000u);
+                swprintf(tNxt,140,L"โจมตี +%.1f%% • คริ/ดูด +%.1f%% • ปลุกพลัง %us/%us",enr*0.015,enr*0.01,activeSkillDurationMs(nr)/1000u,activeSkillCooldownMs(nr)/1000u);
             }
-            wcscpy(tHint,L"สกิลนี้ปรับผลและลดคูลดาวน์ [X] อัตโนมัติตามอาชีพ");
+            wcscpy(tHint,L"สกิลนี้ปรับผลและลดคูลดาวน์ปลุกพลัง อัตโนมัติตามอาชีพ");
         }
         drawAlphaTooltip(d,tx,ty+220,tw,ic,skillTop[si],skillBot[si],tTitle,tDesc,tCurH,tCur,tNxtH,tNxt,tHint);
     }else if(hover==CMD_SPEC_0 || hover==CMD_SPEC_1){
@@ -215,7 +215,7 @@ static void render(HDC d,Panel *p){
             L"คลิกซ้ายเพื่อสลับสาย แล้วกดปุ่มยืนยันเพื่อบันทึก");
     }else if(hover==CMD_ULT_INFO){
         wchar_t tTitle[96],tCur[160],tDur[120];
-        swprintf(tTitle,96,L"สกิลปลุกพลัง [X] • %ls",activeSpecSkillName(cls,spec));
+        swprintf(tTitle,96,L"สกิลปลุกพลัง • %ls",activeSpecSkillName(cls,spec));
         if(cls==CLS_WARRIOR)wcscpy(tCur,spec?L"เกราะ +45% • ฮีล 35% + ออร่า Bulwark & ฟื้นฟู":L"เกราะ +45% • โจมตี +25% + ออร่า War Frenzy & Flame Rush");
         else if(cls==CLS_RANGER)wcscpy(tCur,spec?L"เร็ว +35% • คริ +15% + ออร่า Swiftness & Dodge":L"เร็ว +35% • คริ +15% + ออร่า Instant Shoot & Swiftness");
         else if(cls==CLS_MAGE)wcscpy(tCur,spec?L"เวท +35% • ฮีล 30% + ออร่า Mana Shield & ฟื้นฟู":L"เวท +35% • ฟื้นมานา +60% + ออร่า Ancient Power & Instant Fire");
@@ -229,7 +229,7 @@ static void render(HDC d,Panel *p){
             tCur,
             L"ระยะเวลาและคูลดาวน์",
             tDur,
-            L"กด [X] หรือ Mouse 4 ในโลกเกม • ดูสกิล [Z]/[V] ได้ที่แผงด้านขวาล่าง");
+            L"ดูปุ่มสกิลที่แถบข้าง MP • เปลี่ยนลำดับได้ในเมนู O");
     }else if(hover==CMD_GEM_INFO){
         wchar_t tCur[140],tNxt[140];
         swprintf(tCur,140,L"สะสมแล้ว %u / 25 ชิ้น • โจมตี/เวท +%u%% • สัตว์เลี้ยง +%u%%",p->draft.gems,p->draft.gems,p->draft.gems);
@@ -495,7 +495,7 @@ static void renderSettings(HDC d,Panel *p){
     alphaFrame(d,0,0,368,SH,EDGE,CW_GLASS);
 
     drawPanelHeader(d,368,IC_WARD,RGB(62,168,246),RGB(24,78,152),
-        L"ตั้งค่า ThaiRPG • v4.0",L"ปรับค่าและใช้งานทันทีในเกม",NULL,0,NULL,0);
+        L"ตั้งค่า ThaiRPG • v4.1",L"ปรับค่าและใช้งานทันทีในเกม",NULL,0,NULL,0);
     drawTopTabs(d,p,PANEL_SETTINGS);
 
     // Tray 1: Core Systems + EXP Multiplier (y=96..252)
@@ -508,7 +508,8 @@ static void renderSettings(HDC d,Panel *p){
     drawToggleRow(d,188,124,162,26,L"โซนความโหด R0–5+",  c->enableZones,      hover==CMD_CFG_ZONES);
     drawToggleRow(d,18, 154,162,26,L"มอนสเตอร์ฉายา",     c->enableAffixes,    hover==CMD_CFG_AFFIX);
     drawToggleRow(d,188,154,162,26,L"บอสคลั่งเฟส 2",     c->enableBossEnrage, hover==CMD_CFG_ENRAGE);
-    drawToggleRow(d,18, 184,162,26,L"HUD กลางล่างเปิดตลอด", 1,                 hover==CMD_CFG_HUD);
+    wchar_t keysLabel[36]; swprintf(keysLabel,36,L"สลับสกิล  %ls",skillOrders[c->skillOrder%6]);
+    alphaBtn(d,18,184,162,26,keysLabel,hover==CMD_CFG_HUD,0,0,0);
     drawToggleRow(d,188,184,162,26,L"แถบเควสบน HUD",     c->showTracker,      hover==CMD_CFG_TRACKER);
 
     SelectObject(d,tiny);
@@ -654,7 +655,7 @@ static void renderSettings(HDC d,Panel *p){
     else if(c->wg.biomeMode==WG_BIOME_FROZEN)
         modeDesc=L"โหมดดินแดนหิมะและภูเขาสูง: ปกคลุมด้วยป่าหิมะ แดนหิมะ และยอดเขาสูงตระหง่านทั่วภูมิภาคใหม่";
     labelWrap(d,rx+24,444,rw-48,58,modeDesc,WHITE);
-    label(d,rx+24,504,rw-48,18,L"หมายเหตุ: แก้ไขการสร้างโลกได้ที่หน้าตัวจัดการโลกเท่านั้น",MUTE,DT_LEFT);
+    label(d,rx+24,504,rw-48,18,L"Shift แตะพุ่ง / ค้างวิ่ง • Ctrl กลิ้ง • G เดิน • V คราฟต์",MUTE,DT_LEFT);
 
     SelectObject(d,small);
     alphaBtn(d,rx+24,526,rw-48,34,L"เลือก / สลับ / สร้างโลกใหม่ (หรือพิมพ์ /world)",hover==CMD_CFG_OPEN_WORLDS,0,1,retouch);
@@ -1050,6 +1051,7 @@ static SettingsDraft snapshotSettings(void){
     c.champChance      = mCfg.championChance;
     c.mythicChance     = mCfg.mythicChance;
     c.bossEnrageHpPct  = mCfg.bossEnrageHpPct;
+    c.skillOrder=skillOrder;
     c.bind3Idx         = bindIndexFromCode(mBindName3);
     c.bind4Idx         = bindIndexFromCode(mBindName4);
     c.bind5Idx         = bindIndexFromCode(mBindName5);
@@ -1057,4 +1059,3 @@ static SettingsDraft snapshotSettings(void){
     ReleaseSRWLockShared(&lock);
     return c;
 }
-

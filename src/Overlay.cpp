@@ -123,7 +123,7 @@ struct SharedGpu {
 };
 
 static SharedGpu gpu;
-static Surface panelSurf, hudSurf, bossSurf, mapSurf;
+static Surface panelSurf, hudSurf, bossSurf, mapSurf, dustSurf;
 
 static void drawQuad(ID3D11DeviceContext *dc,ID3D11ShaderResourceView *view,float x,float y,float w,float h){
  D3D11_VIEWPORT vp={x,y,w,h,0,1};
@@ -136,22 +136,22 @@ extern "C" bool paintOverlay(IDXGISwapChain *swap,const void *pixels,int w,int h
  ID3D11Device *d=nullptr;
  if(!swap||FAILED(swap->GetDevice(__uuidof(ID3D11Device),(void**)&d)))return false;
  if(gpu.dev!=d||!gpu.ready){
-    panelSurf.clear();hudSurf.clear();bossSurf.clear();mapSurf.clear();
+    panelSurf.clear();hudSurf.clear();bossSurf.clear();mapSurf.clear();dustSurf.clear();
     gpu.init(d);
  }
  drop(d);
  if(!gpu.ready)return false;
 
- Surface &surf=(hud==6)?mapSurf:(hud>=3)?bossSurf:((hud>0)?hudSurf:panelSurf);
+ Surface &surf=(hud==7)?dustSurf:(hud==6)?mapSurf:(hud>=3)?bossSurf:((hud>0)?hudSurf:panelSurf);
  if(!surf.ensure(gpu.dev,w,h))return false;
 
  ID3D11Texture2D *back=nullptr;
- if(FAILED(swap->GetBuffer(0,__uuidof(ID3D11Texture2D),(void**)&back))){panelSurf.clear();hudSurf.clear();bossSurf.clear();mapSurf.clear();gpu.clear();return false;}
+ if(FAILED(swap->GetBuffer(0,__uuidof(ID3D11Texture2D),(void**)&back))){panelSurf.clear();hudSurf.clear();bossSurf.clear();mapSurf.clear();dustSurf.clear();gpu.clear();return false;}
  D3D11_TEXTURE2D_DESC desc;back->GetDesc(&desc);
  if(desc.Width<32||desc.Height<32){drop(back);return true;}
  ID3D11RenderTargetView *target=nullptr;
  HRESULT hr=gpu.dev->CreateRenderTargetView(back,nullptr,&target);drop(back);
- if(FAILED(hr)){panelSurf.clear();hudSurf.clear();bossSurf.clear();mapSurf.clear();gpu.clear();return false;}
+ if(FAILED(hr)){panelSurf.clear();hudSurf.clear();bossSurf.clear();mapSurf.clear();dustSurf.clear();gpu.clear();return false;}
 
  float scale=fminf(1.f,fminf((desc.Width-8.f)/w,(desc.Height-8.f)/h));
  if(scale<=0.f){drop(target);return false;}
@@ -160,7 +160,11 @@ extern "C" bool paintOverlay(IDXGISwapChain *swap,const void *pixels,int w,int h
  float x=(hud<0)?(float)(int)((desc.Width-w*scale)/2.f)
                 :((desc.Width>=w*scale+56.f)?28.f:(float)(int)((desc.Width-w*scale)/2.f));
  float y=(float)(int)((desc.Height-h*scale)/2.f);
- if(hud==6){
+ if(hud==7){
+    scale=fminf(desc.Height/780.f,desc.Width/1100.f);
+    x=floorf((desc.Width-w*scale)*.5f);
+    y=floorf(desc.Height*.785f-h*scale*.5f);
+ }else if(hud==6){
     float ui=fminf(desc.Height/1080.f,desc.Width/1280.f);
     scale=ui;
     x=floorf(desc.Width-(w+56.f)*scale);
@@ -257,7 +261,7 @@ extern "C" bool paintSkillFx(IDXGISwapChain *swap,float r,float g,float b,float 
  ID3D11Device *d=nullptr;
  if(FAILED(swap->GetDevice(__uuidof(ID3D11Device),(void**)&d)))return false;
  if(gpu.dev!=d||!gpu.ready){
-    panelSurf.clear();hudSurf.clear();bossSurf.clear();mapSurf.clear();
+    panelSurf.clear();hudSurf.clear();bossSurf.clear();mapSurf.clear();dustSurf.clear();
     gpu.init(d);
  }
  drop(d);

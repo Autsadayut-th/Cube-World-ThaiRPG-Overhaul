@@ -88,6 +88,7 @@ typedef struct {
     unsigned killMult;
     unsigned eliteChance, champChance, mythicChance, bossEnrageHpPct;
     int bind3Idx, bind4Idx, bind5Idx;
+    unsigned skillOrder;
     WorldGenConfig wg;
 } SettingsDraft;
 
@@ -801,11 +802,11 @@ static void drawSkillRuneCard(HDC d,const Panel *p,int x,int y,int w){
     if(rune==SKILL_RUNE_OVERCHARGE){xCd=(xCd*85u+50u)/100u;if(xCd<20000u)xCd=20000u;}
     xCd=(xCd+500)/1000;
 
-    swprintf(buf,160,L"[Z] %ls (Lv.5 • CD %uวิ) — %ls",zDef->name,zCd,zDef->shortDesc);
+    swprintf(buf,160,L"[%lc] %ls (Lv.5 • CD %uวิ) — %ls",modernKey(0),zDef->name,zCd,zDef->shortDesc);
     label(d,ix,y+36,iw,18,buf,CYAN,DT_LEFT|DT_END_ELLIPSIS);
-    swprintf(buf,160,L"[V] %ls (Lv.10 • %dนัด • ~%u • CD %uวิ)",vDef->name,vShots,vDmg,vCd);
+    swprintf(buf,160,L"[%lc] %ls (Lv.10 • %dนัด • ~%u • CD %uวิ)",modernKey(1),vDef->name,vShots,vDmg,vCd);
     label(d,ix,y+56,iw,18,buf,ALPHA_OR,DT_LEFT|DT_END_ELLIPSIS);
-    swprintf(buf,160,L"[X] %ls (Lv.10 • นาน %uวิ • CD %uวิ)",activeSpecSkillName(s->cls,s->spec),xDur,xCd);
+    swprintf(buf,160,L"[%lc] %ls (Lv.10 • นาน %uวิ • CD %uวิ)",modernKey(2),activeSpecSkillName(s->cls,s->spec),xDur,xCd);
     label(d,ix,y+76,iw,18,buf,MINT,DT_LEFT|DT_END_ELLIPSIS);
 
     swprintf(buf,160,L"รูน%ls: %ls",skillRuneName(rune),skillRuneShortDesc(rune));
@@ -815,4 +816,3 @@ static void drawSkillRuneCard(HDC d,const Panel *p,int x,int y,int w){
     alphaBtn(d,x+134,y+118,116,28,L"พายุ (+4นัด)", p->hover==CMD_RUNE_1,rune==SKILL_RUNE_TEMPEST,   0,0);
     alphaBtn(d,x+256,y+118,114,28,L"อัดแน่น +28%", p->hover==CMD_RUNE_2,rune==SKILL_RUNE_OVERCHARGE,0,0);
 }
-

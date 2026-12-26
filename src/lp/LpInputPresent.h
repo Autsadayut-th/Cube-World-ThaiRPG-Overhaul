@@ -1,11 +1,25 @@
 #pragma once
 #include "../MiniMapDraw.h"
+static void drawSprintDust(void *swap){
+    if(retouch || inventoryCoversMap || chatActive || !TryAcquireSRWLockShared(&lock))return;
+    FootDust copy=state.sprint.dust;
+    ReleaseSRWLockShared(&lock);
+    uint64_t now=GetTickCount64();
+    if(!copy.count || now-copy.time[(copy.count-1)%4]>=310)return;
+    static uint32_t pixels[DUST_W*DUST_H];
+    memset(pixels,0,sizeof pixels);
+    if(dustPixels(&copy,now,pixels)){
+        int drawn=paintOverlay(swap,pixels,DUST_W,DUST_H,7,1,0,0,0,NULL);
+        static int logged;
+        if(!logged){report("Sprint foot dust drawn",drawn);logged=1;}
+    }
+}
 static void present(Mod *m,void *swap,UINT sync,UINT flags){
     if(!InterlockedExchange(&seenFrame,1))report("Direct3D present",1);
     if(!inWorld && opened!=PANEL_WORLDS)return;
     if(owner && IsIconic(owner))return;
     int curMode=(int)opened;
-    if(curMode==PANEL_NONE){drawSkillFx(swap);drawLevelBar(swap);drawBossBar(swap);if(!inventoryCoversMap)drawMiniFrame(swap);return;}
+    if(curMode==PANEL_NONE){drawSprintDust(swap);drawSkillFx(swap);drawLevelBar(swap);drawBossBar(swap);if(!inventoryCoversMap)drawMiniFrame(swap);return;}
     if(broken)return;
 
     int pw=W,ph=H;panelDims(curMode,&pw,&ph);
@@ -199,6 +213,7 @@ static int handleMouseBindAction(HWND h,int bind,int down){
     if(bind==MBIND_NONE)return 0;
     if(bind>0)return 1; // Scancode injection handled in keys()
     if(!down)return 1;
+    if(bind==MBIND_DASH){InterlockedExchange(&dashRequest,1);return 1;}
     if(bind==MBIND_ACTIVE){InterlockedExchange(&pendingActiveSkill,1);return 1;}
     if(bind==MBIND_STATUS)return openPanelMode(h,PANEL_STATUS);
     if(bind==MBIND_QUESTS)return openPanelMode(h,PANEL_QUESTS);
@@ -336,6 +351,7 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
         InterlockedExchange(&mHeld3,0);InterlockedExchange(&mHeld4,0);InterlockedExchange(&mHeld5,0);
     }
 
+    // Shift is sampled on the gameplay tick, never as a menu shortcut.
     // Mouse 3 / 4 / 5 custom binds while in-game
     if(!opened && !chatActive){
         if(msg==WM_MBUTTONDOWN && mBind3){InterlockedExchange(&mHeld3,1);return handleMouseBindAction(h,mBind3,1);}
@@ -347,18 +363,18 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
     }
 
     if(!opened && !chatActive && msg==WM_KEYDOWN){
-        if(key=='V' && !retouch && !(GetKeyState(VK_CONTROL)&0x8000) && !(GetKeyState(VK_MENU)&0x8000)){
+        if(key==modernKey(1) && !retouch && !(GetKeyState(VK_CONTROL)&0x8000) && !(GetKeyState(VK_MENU)&0x8000)){
             if(!(lp&(1L<<30)))InterlockedExchange(&pendingNova,1);
             return 1;
         }
-        if(key=='Z' && !retouch && !(GetKeyState(VK_CONTROL)&0x8000) && !(GetKeyState(VK_MENU)&0x8000)){
+        if(key==modernKey(0) && !retouch && !(GetKeyState(VK_CONTROL)&0x8000) && !(GetKeyState(VK_MENU)&0x8000)){
             if(!(lp&(1L<<30)))InterlockedExchange(&pendingSkillZ,1);
             return 1;
         }
         if(key==VK_F7){if(!(lp&(1L<<30)))cycleSpeed();return 1;}
         if(key==VK_F8){if(!(lp&(1L<<30))){showHud=1;WritePrivateProfileStringW(L"Settings",L"ShowHud",L"1",file);}return 1;}
         if(key==VK_F9){if(!(lp&(1L<<30)))toggleSetting(&showTracker,L"ShowTracker");return 1;}
-        if(key=='X' && !(GetKeyState(VK_CONTROL)&0x8000)){
+        if(key==modernKey(2) && !(GetKeyState(VK_CONTROL)&0x8000)){
             if(!(lp&(1L<<30)))InterlockedExchange(&pendingActiveSkill,1);
             return 1;
         }
@@ -523,4 +539,3 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
     }
     return 0;
 }
-

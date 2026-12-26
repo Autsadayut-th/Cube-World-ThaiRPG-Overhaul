@@ -749,7 +749,7 @@ static unsigned awardKillFull(State *s,unsigned amount,int elite,int forceGem,un
         queueSound(SFX_LEVEL_UP);
         wchar_t msg[220];
         if(s->level<ACTIVE_UNLOCK_LEVEL && level>=ACTIVE_UNLOCK_LEVEL){
-            swprintf(msg,220,L"[ThaiRPG] เลเวล %u! ปลดล็อกสกิลปลุกพลัง [%ls] แล้ว (กด X หรือ Mouse 4) • ฟื้น HP/MP/Stamina เต็ม!",level,activeSkillName(s->cls));
+            swprintf(msg,220,L"[ThaiRPG] เลเวล %u! ปลดล็อกสกิลปลุกพลัง [%ls] แล้ว • ฟื้น HP/MP/Stamina เต็ม!",level,activeSkillName(s->cls));
         }else if(hitTenMilestone){
             swprintf(msg,220,L"[ThaiRPG] เลเวลอัป LV.%u (Milestone!) +%u แต้มสเตตัส/สกิล • ฟื้น HP/MP เต็ม!",level,gainedLv);
         }else{
@@ -831,4 +831,3 @@ static void advanceQuestKill(State *s,BYTE *p,int isElite,int isBoss){
     }
     saveQuests(s);
 }
-

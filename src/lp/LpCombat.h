@@ -342,21 +342,21 @@ static void triggerActiveSkill(State *s,BYTE *p){
     float hpNow=0.0f;
     __try { hpNow=*(float*)(p+0x180); } __except(EXCEPTION_EXECUTE_HANDLER){return;}
     if(!(hpNow>0.0f)){
-        showSkillToast(s,L"[X] ใช้สกิลปลุกพลังไม่ได้ตอนนี้",3,1.0f,0.45f,0.45f);
+        showSkillToast(s,L"ใช้สกิลปลุกพลังไม่ได้ตอนนี้",3,1.0f,0.45f,0.45f);
         return;
     }
     const wchar_t *ultName=activeSpecSkillName(s->cls,s->spec);
     ULONGLONG now=GetTickCount64();
     if(s->level<ACTIVE_UNLOCK_LEVEL){
         wchar_t msg[140];
-        swprintf(msg,140,L"[X] สกิลปลุกพลัง (%ls) จะปลดล็อกเมื่อถึงเลเวล %u!",ultName,ACTIVE_UNLOCK_LEVEL);
+        swprintf(msg,140,L"[%lc] สกิลปลุกพลัง (%ls) จะปลดล็อกเมื่อถึงเลเวล %u!",modernKey(2),ultName,ACTIVE_UNLOCK_LEVEL);
         showSkillToast(s,msg,2,1.0f,0.75f,0.45f);
         return;
     }
     if(now<s->activeReadyAt){
         unsigned rem=(unsigned)((s->activeReadyAt-now+999)/1000);
         wchar_t msg[120];
-        swprintf(msg,120,L"[X] %ls กำลังคูลดาวน์อีก %u วินาที",ultName,rem);
+        swprintf(msg,120,L"[%lc] %ls กำลังคูลดาวน์อีก %u วินาที",modernKey(2),ultName,rem);
         showSkillToast(s,msg,2,0.75f,0.85f,1.0f);
         return;
     }
@@ -424,7 +424,7 @@ static void triggerActiveSkill(State *s,BYTE *p){
     addNativeBuff(p,auraId,(float)durMs);
     queueSound(sfx);
     wchar_t msg[160];
-    swprintf(msg,160,L"[X] เปิดใช้สกิลปลุกพลัง: %ls! (%u วินาที • CD %u วิ)",ultName,durMs/1000u,cdMs/1000u);
+    swprintf(msg,160,L"[%lc] เปิดใช้สกิลปลุกพลัง: %ls! (%u วินาที • CD %u วิ)",modernKey(2),ultName,durMs/1000u,cdMs/1000u);
     showSkillToast(s,msg,1,1.0f,0.85f,0.32f);
     report("active skill triggered",s->cls);
 }
@@ -495,7 +495,7 @@ static void monitorVanillaUltimate(State *s,BYTE *game,BYTE *p){
 static void pollActiveSkillHotkey(void){
     if(!g_isGameExe || opened || chatActive){g_xWasDown=0;return;}
     if(owner && GetForegroundWindow()!=owner)return;
-    int xDown=((GetAsyncKeyState('X')&0x8000)!=0) && ((GetAsyncKeyState(VK_CONTROL)&0x8000)==0);
+    int xDown=((GetAsyncKeyState(modernKey(2))&0x8000)!=0) && ((GetAsyncKeyState(VK_CONTROL)&0x8000)==0);
     if(xDown && !g_xWasDown)InterlockedExchange(&pendingActiveSkill,1);
     g_xWasDown=xDown;
 }
@@ -596,7 +596,7 @@ static int onChat(Mod *m,MsvcWStr *msg){
         return 1;
     }
     if(!_wcsicmp(cmd,L"/help")){
-        queueChat(L"[ThaiRPG ปุ่มลัด] [P] สเตตัส • [L] เควส • [U] โรงตีเหล็ก • [O] ตั้งค่า & สร้างโลก • [X/Mouse4] ปลุกพลัง",0.65f,0.92f,1.0f);
+        queueChat(L"[ThaiRPG ปุ่มลัด] [P] สเตตัส • [L] เควส • [U] โรงตีเหล็ก • [O] ตั้งค่า & สร้างโลก • [Shift] แตะพุ่ง ค้างวิ่ง",0.65f,0.92f,1.0f);
         queueChat(L"[ThaiRPG คำสั่ง] [F7] คูณ EXP • HUD กลางล่างเปิดตลอด • [F9] แถบเควส • [Y]/[N] รับเควส NPC • แชท: /world /stats /quests /zone /help",0.75f,0.88f,0.95f);
         queueChat(L"[ThaiRPG หาคน] HUD จะบอกชาวบ้านหรือเมืองที่ใกล้ที่สุดในระยะที่โหลดอยู่ โดยไม่สปอน NPC เพิ่ม",0.55f,0.92f,1.0f);
         queueChat(L"[ThaiRPG ไอเทม] ระดับสีแดง / สีรุ้ง ดรอปจาก Mythic และบอส • ตีบวกต่อได้ที่โรงตีเหล็ก",1.0f,0.45f,0.55f);
@@ -610,26 +610,29 @@ static int onChat(Mod *m,MsvcWStr *msg){
 // ============================================================
 enum {
     MBIND_NONE   = 0,
+    MBIND_DASH = -4,
     MBIND_ACTIVE = -1, // Trigger Active Class Skill
     MBIND_STATUS = -2, // Open Status Panel (P)
     MBIND_QUESTS = -3  // Open Quest Board (L)
 };
-static int mBind3, mBind4=MBIND_ACTIVE, mBind5; // DirectInput scancode (>0) or special (<0)
-static wchar_t mBindName3[16]=L"NONE", mBindName4[16]=L"ACTIVE", mBindName5[16]=L"NONE";
+static int mBind3, mBind4=2, mBind5=MBIND_DASH; // DirectInput scancode (>0) or special (<0)
+static wchar_t mBindName3[16]=L"NONE", mBindName4[16]=L"1", mBindName5[16]=L"DASH";
 static volatile LONG mHeld3, mHeld4, mHeld5;
 
 typedef struct { const wchar_t *code; const wchar_t *label; } BindChoice;
 static const BindChoice kBindChoices[] = {
     {L"NONE",   L"NONE (ไม่ตั้งค่า)"},
-    {L"ACTIVE", L"ACTIVE (สกิล [X])"},
+    {L"ACTIVE", L"ปลุกพลัง"},
+    {L"DASH", L"Dash (พุ่งหลบ)"},
+    {L"1", L"1 (ไอเทมด่วน)"},
     {L"STATUS", L"STATUS (สเตตัส [P])"},
     {L"QUESTS", L"QUESTS (เควส [L])"},
-    {L"SHIFT",  L"SHIFT (กลิ้งหลบ)"},
-    {L"CTRL",   L"CTRL (กดค้าง)"},
+    {L"G", L"G (เดินช้า)"},
+    {L"CTRL",   L"CTRL (กลิ้งหลบ)"},
     {L"SPACE",  L"SPACE (กระโดด)"},
     {L"TAB",    L"TAB (ปุ่ม Tab)"},
-    {L"ALT",    L"ALT (ปุ่ม Alt)"},
-    {L"Q",      L"Q (ปุ่ม Q)"},
+    {L"V", L"V (คราฟต์)"},
+    {L"Q",      L"Q (สกิลอาชีพ)"},
     {L"E",      L"E (ปุ่ม E)"},
     {L"R",      L"R (ปุ่ม R)"},
     {L"F",      L"F (ปุ่ม F)"}
@@ -645,7 +648,8 @@ static int bindIndexFromCode(const wchar_t *code){
 
 static int parseBindName(const wchar_t *name){
     if(!name || !name[0] || !_wcsicmp(name,L"NONE"))return MBIND_NONE;
-    if(!_wcsicmp(name,L"ACTIVE")||!_wcsicmp(name,L"X"))return MBIND_ACTIVE;
+    if(!_wcsicmp(name,L"DASH"))return MBIND_DASH;
+    if(!_wcsicmp(name,L"ACTIVE"))return MBIND_ACTIVE;
     if(!_wcsicmp(name,L"STATUS")||!_wcsicmp(name,L"P"))return MBIND_STATUS;
     if(!_wcsicmp(name,L"QUESTS")||!_wcsicmp(name,L"L"))return MBIND_QUESTS;
     if(!_wcsicmp(name,L"SHIFT"))return 0x2A; // DIK_LSHIFT
@@ -730,4 +734,3 @@ static void pollRetouchKills(State *s,BYTE *p){
     }
     fclose(f);
 }
-

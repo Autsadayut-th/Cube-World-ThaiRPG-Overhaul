@@ -1,6 +1,6 @@
 #define _CRT_RAND_S
 #include <stdlib.h>
-// Cube World 1.0.0-1 — ThaiRPG Overhaul v3.9 (North-Up Minimap, Bottom-Center HUD, Package B RPG, Opt-In WorldGen, Hot-Swap)
+// Cube World 1.0.0-1 — ThaiRPG Overhaul v4.1 (North-Up Minimap, Bottom-Center HUD, Package B RPG, Opt-In WorldGen, Hot-Swap)
 // Features: RegionUnlock + 8 Real Races + 8 Real Synced Class Specializations (+0x14D) +
 //           Real HP Regen + Bulk/Auto Point Allocation + Class Active Skill (Native 3D Aura) +
 //           Town Blacksmith NPC Forge (U) + Quest & Boss Board (L) + Pet Scaling +
@@ -14,6 +14,8 @@
 #include <string.h>
 #include "PixelIcons.h"
 
+#include "lp/ModernControls.h"
+#include "lp/Sprint.h"
 #include "lp/LpCore.h"
 #include "lp/LpRpg.h"
 #include "lp/LpCombat.h"
@@ -43,6 +45,12 @@ static void init(Mod *m){
     wcscpy(slash,L"\\Mods\\ThaiMod\\font.ttf");loadThaiFont(file);
     report("Retouch",retouch);
     wcscpy(slash,L"\\Mods\\LevelPoints.ini");
+    skillOrder=GetPrivateProfileIntW(L"Controls",L"SkillOrder",0,file)%6;
+    unsigned hold=GetPrivateProfileIntW(L"Controls",L"ShiftHoldMs",180,file);
+    shiftHoldMs=hold>=100 && hold<=400?hold:180;
+    report("Modern Controls Shift ms",shiftHoldMs);
+    loadSprint();
+    loadDash();
     unsigned speed=GetPrivateProfileIntW(L"Settings",L"KillMultiplier",2,file);
     multiplier=(speed==1||speed==3||speed==5)?speed:2;
     firstTier=GetPrivateProfileIntW(L"Settings",L"FirstTier",1,file)?1:0;
@@ -54,8 +62,8 @@ static void init(Mod *m){
     showTracker=GetPrivateProfileIntW(L"Settings",L"ShowTracker",1,file)?1:0;
     // Load Mouse 3 / 4 / 5 binds ([Controls] section)
     GetPrivateProfileStringW(L"Controls",L"Mouse3",L"NONE",mBindName3,16,file);   mBind3=parseBindName(mBindName3);
-    GetPrivateProfileStringW(L"Controls",L"Mouse4",L"ACTIVE",mBindName4,16,file); mBind4=parseBindName(mBindName4);
-    GetPrivateProfileStringW(L"Controls",L"Mouse5",L"NONE",mBindName5,16,file);   mBind5=parseBindName(mBindName5);
+    GetPrivateProfileStringW(L"Controls",L"Mouse4",L"1",mBindName4,16,file); mBind4=parseBindName(mBindName4);
+    GetPrivateProfileStringW(L"Controls",L"Mouse5",L"DASH",mBindName5,16,file);   mBind5=parseBindName(mBindName5);
     loadMonsterConfig(file);
     loadWorldGenConfig(file);
     wsInitGameDir(file);
