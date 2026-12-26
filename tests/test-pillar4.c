@@ -87,6 +87,27 @@ int main(void){
     assert(loaded.lanternTier == 4 && loaded.lanternOn == 1);
     DeleteFileW(iniPath);
 
-    printf("PASS Pillar 4: Adventure Skills, Travel Shop, Pet Level/Bond, Lantern, INI\n");
+    // 6. Direct SpecialsTab insertion (empty NULL vector -> alloc -> append -> dedup/region sync)
+    P4Vec tabArr[6];
+    memset(tabArr, 0, sizeof tabArr);
+    P4Vec *invTabs = (P4Vec*)(player + 0x9F0);
+    invTabs->first = (BYTE*)tabArr;
+    invTabs->last  = (BYTE*)(tabArr + 6);
+    invTabs->end   = (BYTE*)(tabArr + 6);
+    *(int*)(player + 0x150) = 7;
+    *(int*)(player + 0x154) = -4;
+    assert(p4CountSpecialsTab(player) == 0);
+    assert(p4GiveSpecialItemToTab(player, 24, 1, malloc) == 1);
+    assert(p4GiveSpecialItemToTab(player, 24, 2, malloc) == 1);
+    assert(p4GiveSpecialItemToTab(player, 24, 3, malloc) == 1);
+    assert(p4CountSpecialsTab(player) == 3);
+    assert(p4HasSpecialItem(player, 24, 1) && p4HasSpecialItem(player, 24, 2) && p4HasSpecialItem(player, 24, 3));
+    *(int*)(player + 0x150) = 99; *(int*)(player + 0x154) = -12;
+    assert(p4GiveSpecialItemToTab(player, 24, 1, malloc) == 2); // dedup + sync region
+    assert(p4CountSpecialsTab(player) == 3);
+    assert(*(int*)(tabArr[1].first + 4 + 0x0C) == 99 && *(int*)(tabArr[1].first + 4 + 0x10) == -12);
+    free(tabArr[1].first);
+
+    printf("PASS Pillar 4: Adventure Skills, Travel Shop, SpecialsTab Insert, Pet Level/Bond, Lantern, INI\n");
     return 0;
 }

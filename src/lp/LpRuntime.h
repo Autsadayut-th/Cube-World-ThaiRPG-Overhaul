@@ -381,19 +381,16 @@ static void migrateFromRetouchIfNeeded(State *s){
 static void processWorldSelectTick(BYTE *game);
 
 static int p4ResolveTravelItems(void){
-    if(g_travelProbeDone){
-        int all = 1;
-        for(int i = 0; i < TRAVEL_COUNT; i++) if(!g_travelItemIds[i].resolved) all = 0;
-        return all;
-    }
+    if(g_travelProbeDone) return g_travelItemIds[TRAVEL_SPIKES].resolved;
     if(!g_origFormatItemName || !g_formatItemNameSelf) return 0;
-    static const BYTE kCats[] = { 24, 25, 22, 14, 16, 17, 18, 19, 20, 26, 27, 12, 13 };
+    // Glider (24,1), Boat (24,2), Reins (24,3) are already verified; scan broadly for ClimbingSpikes
     BYTE probe[0xA0];
     int found = 0;
+    for(int i = 0; i < TRAVEL_COUNT; i++) if(g_travelItemIds[i].resolved) found++;
     __try {
-        for(size_t ci = 0; ci < sizeof(kCats) && found < TRAVEL_COUNT; ci++){
-            BYTE cat = kCats[ci];
-            for(int id = 0; id <= 16 && found < TRAVEL_COUNT; id++){
+        for(BYTE cat = 10; cat <= 31 && !g_travelItemIds[TRAVEL_SPIKES].resolved; cat++){
+            if(cat == 11 || cat == 21 || cat == 23) continue; // skip ingredients/pets/artifacts
+            for(int id = 0; id <= 31 && !g_travelItemIds[TRAVEL_SPIKES].resolved; id++){
                 memset(probe, 0, sizeof probe);
                 probe[0] = cat;
                 *(int*)(probe + 4) = id;
@@ -402,28 +399,16 @@ static int p4ResolveTravelItems(void){
                 g_origFormatItemName(g_formatItemNameSelf, &ws, probe);
                 const wchar_t *txt = rarityWStrData(&ws);
                 if(!txt || ws.size == 0 || ws.size > 96) continue;
-                int match = -1;
-                if(!g_travelItemIds[TRAVEL_GLIDER].resolved &&
-                   (wcsstr(txt, L"เครื่องร่อน") || wcsstr(txt, L"Hang Glider") || wcsstr(txt, L"Glider"))){
-                    match = TRAVEL_GLIDER;
-                }else if(!g_travelItemIds[TRAVEL_BOAT].resolved &&
-                   ((wcsstr(txt, L"เรือ") && !wcsstr(txt, L"เครื่องร่อน") && ws.size <= 16) ||
-                    wcsstr(txt, L"Boat"))){
-                    match = TRAVEL_BOAT;
-                }else if(!g_travelItemIds[TRAVEL_REINS].resolved &&
-                   (wcsstr(txt, L"บังเหียน") || wcsstr(txt, L"Reins"))){
-                    match = TRAVEL_REINS;
-                }else if(!g_travelItemIds[TRAVEL_SPIKES].resolved &&
-                   (wcsstr(txt, L"เหล็กปีนเขา") || wcsstr(txt, L"Climbing Spikes") || wcsstr(txt, L"Climbing"))){
-                    match = TRAVEL_SPIKES;
+                if(cat == 24 && id >= 4 && id <= 20){
+                    report("p4 cat24 probe id", (unsigned)id);
                 }
-                if(match >= 0){
-                    g_travelItemIds[match].resolved = 1;
-                    g_travelItemIds[match].cat = cat;
-                    g_travelItemIds[match].id = id;
+                if(wcsstr(txt, L"เหล็กปีนเขา") || wcsstr(txt, L"ปีนเขา") ||
+                   wcsstr(txt, L"Climbing") || wcsstr(txt, L"Spikes")){
+                    g_travelItemIds[TRAVEL_SPIKES].resolved = 1;
+                    g_travelItemIds[TRAVEL_SPIKES].cat = cat;
+                    g_travelItemIds[TRAVEL_SPIKES].id = id;
                     found++;
-                    report("p4 travel resolved (idx*10000+cat*100+id)",
-                           (unsigned)(match * 10000 + (int)cat * 100 + id));
+                    report("p4 travel resolved spikes (cat*100+id)", (unsigned)((int)cat * 100 + id));
                 }
             }
         }
@@ -433,44 +418,22 @@ static int p4ResolveTravelItems(void){
         report("p4 travel probe exception", 1);
         return 0;
     }
-    return found == TRAVEL_COUNT;
+    return g_travelItemIds[TRAVEL_SPIKES].resolved;
 }
 
-static int p4SpawnTravelItem(BYTE *game, BYTE *player, unsigned idx, BYTE *outCat, int *outId){
-    if(!game || !player || idx >= TRAVEL_COUNT || !g_isGameExe || !g_gameBase) return -1;
-    p4ResolveTravelItems();
+// Insert real Special travel item directly into player->inventory_tabs[1] (SpecialsTab)
+// Returns: 1=added new, 2=already in SpecialsTab (synced), -1=no alloc/invalid, -2=not resolved, -3=exception
+static int p4GiveTravelItemDirect(BYTE *player, unsigned idx, BYTE *outCat, int *outId){
+    if(!player || idx >= TRAVEL_COUNT || !g_isGameExe || !g_gameBase) return -1;
+    if(!g_travelItemIds[idx].resolved) p4ResolveTravelItems();
     if(!g_travelItemIds[idx].resolved) return -2;
     BYTE cat = g_travelItemIds[idx].cat;
     int id = g_travelItemIds[idx].id;
     if(outCat) *outCat = cat;
     if(outId) *outId = id;
-    int hostRunning = 0;
-    __try { hostRunning = (game[0xC38] != 0) ? 1 : 0; }
-    __except(EXCEPTION_EXECUTE_HANDLER) { return -1; }
-    if(!hostRunning) return -1;
-
-    BYTE item[0xA0];
-    memset(item, 0, sizeof item);
-    item[0] = cat;
-    *(int*)(item + 4) = id;
-    *(unsigned*)(item + 8) = (unsigned)(100u + idx);
-    item[0x14] = 4;
-
-    int64_t pos[3] = {0, 0, 0};
-    __try {
-        *(int*)(item + 0x0C) = *(int*)(player + 0x150);
-        *(int*)(item + 0x10) = *(int*)(player + 0x154);
-        pos[0] = *(int64_t*)(player + 0x10);
-        pos[1] = *(int64_t*)(player + 0x18);
-        pos[2] = *(int64_t*)(player + 0x20) + 65536LL;
-        typedef void (*DropItemFn)(void *world, void *itemPtr, void *posPtr);
-        DropItemFn dropFn = (DropItemFn)(g_gameBase + 0x2A5B70);
-        void *hostWorld = (void*)(game + 0x6F0);
-        dropFn(hostWorld, item, pos);
-    } __except(EXCEPTION_EXECUTE_HANDLER) {
-        return -3;
-    }
-    return 1;
+    P4AllocFn gameNew = (P4AllocFn)(g_gameBase + 0x392BAC);
+    int rc = p4GiveSpecialItemToTab(player, cat, id, gameNew);
+    return rc == -2 ? -3 : rc;
 }
 
 static void tick(Mod *m,BYTE *game){
@@ -753,11 +716,12 @@ static void tick(Mod *m,BYTE *game){
                         wchar_t m2[140]; swprintf(m2,140,L"[ร้านเดินทาง] ทองไม่พอ (ราคา %u ทอง)",travelShopPrice(idx,state.zoneRing));
                         queueChat(m2,1.0f,0.55f,0.35f);
                     }else{
-                        BYTE dropCat=0; int dropId=0;
-                        int dropRc=p4SpawnTravelItem(game,p,idx,&dropCat,&dropId);
-                        report("p4 travel drop item (cat*100+id)",(unsigned)((int)dropCat*100+dropId));
-                        reportI("p4 travel drop rc (1=ok -1=nohost -2=noresolve -3=exc)",dropRc);
-                        if(dropRc==1){
+                        BYTE giveCat=0; int giveId=0;
+                        int giveRc=p4GiveTravelItemDirect(p,idx,&giveCat,&giveId);
+                        report("p4 travel give item (cat*100+id)",(unsigned)((int)giveCat*100+giveId));
+                        reportI("p4 travel give rc (1=new 2=exists -1=inv -2=noresolve -3=exc)",giveRc);
+                        report("p4 travel specials_tab after",p4CountSpecialsTab(p));
+                        if(giveRc==1 || giveRc==2){
                             if(!alreadyOwned){
                                 int gTmp=curGold;
                                 int rc=buyTravelPass(&state.p4,&gTmp,idx,state.zoneRing);
@@ -768,19 +732,21 @@ static void tick(Mod *m,BYTE *game){
                                     applyAdventureSkillsToCreature(p,state.level,&state.p4);
                                 }
                             }
-                            queueSound(SFX_UPGRADE);
+                            queueSound(SFX_PICKUP);
                             wchar_t m2[180];
-                            swprintf(m2,180,alreadyOwned
-                                ?L"[ร้านเดินทาง] วาง %ls ไว้ที่เท้าคุณแล้ว (ฟรี)! กด [E] เก็บเข้าช่องของพิเศษ"
-                                :L"[ร้านเดินทาง] ซื้อ %ls สำเร็จ! วางไอเทมไว้ที่เท้าแล้ว กด [E] เก็บเข้าช่องของพิเศษ",
-                                travelItemNames[idx]);
+                            if(giveRc==2){
+                                swprintf(m2,180,L"[ร้านเดินทาง] มี %ls อยู่ในช่องของพิเศษแล้ว (ซิงก์โซนปัจจุบันเรียบร้อย)",travelItemNames[idx]);
+                            }else{
+                                swprintf(m2,180,alreadyOwned
+                                    ?L"[ร้านเดินทาง] ส่ง %ls เข้าช่องของพิเศษแล้ว (ฟรี)! เปิดกระเป๋า [I] ตรวจดูได้เลย"
+                                    :L"[ร้านเดินทาง] ซื้อ %ls สำเร็จ! เพิ่มเข้าช่องของพิเศษแล้ว เปิดกระเป๋า [I] ใช้ได้ทันที",
+                                    travelItemNames[idx]);
+                            }
                             queueChat(m2,0.45f,0.95f,0.85f);
-                        }else if(dropRc==-2){
-                            queueChat(L"[ร้านเดินทาง] กรุณาเปิดกระเป๋า [I] สัก 1 ครั้งก่อน เพื่อให้เกมโหลดชื่อไอเทม แล้วค่อยกดซื้อ/รับของใหม่ (ยังไม่หักทอง)",1.0f,0.75f,0.35f);
-                        }else if(dropRc==-1){
-                            queueChat(L"[ร้านเดินทาง] สร้างไอเทมได้เฉพาะในโหมดเล่นคนเดียว/โฮสต์ (ยังไม่หักทอง)",1.0f,0.55f,0.35f);
+                        }else if(giveRc==-2){
+                            queueChat(L"[ร้านเดินทาง] กรุณาเปิดกระเป๋า [I] สัก 1 ครั้งก่อน เพื่อให้เกมโหลดรหัสไอเทม (ยังไม่หักทอง)",1.0f,0.75f,0.35f);
                         }else{
-                            queueChat(L"[ร้านเดินทาง] สร้างไอเทมไม่สำเร็จ กรุณาส่ง Mods\\LevelPoints.log (ยังไม่หักทอง)",1.0f,0.45f,0.35f);
+                            queueChat(L"[ร้านเดินทาง] เพิ่มไอเทมไม่สำเร็จ กรุณาส่ง Mods\\LevelPoints.log (ยังไม่หักทอง)",1.0f,0.45f,0.35f);
                         }
                     }
                 }else if(p4>=21 && p4<21+PET_SPEC_COUNT){

@@ -142,10 +142,18 @@ typedef struct {
     int id;
 } TravelItemId;
 
-static TravelItemId g_travelItemIds[TRAVEL_COUNT];
+// Verified on Cube World Steam 1.0.0-1 via live FormatItemName probe:
+//   Glider = (24, 1), Boat = (24, 2), Reins = (24, 3); ClimbingSpikes resolved dynamically.
+static TravelItemId g_travelItemIds[TRAVEL_COUNT] = {
+    { 1, 24, 1 }, // TRAVEL_GLIDER
+    { 1, 24, 2 }, // TRAVEL_BOAT
+    { 1, 24, 3 }, // TRAVEL_REINS
+    { 0, 24, 4 }  // TRAVEL_SPIKES (probed dynamically across cat 10..31, id 0..31)
+};
 static int g_travelProbeDone = 0;
 
 typedef struct { BYTE *first, *last, *end; } P4Vec;
+typedef void *(*P4AllocFn)(size_t);
 
 static unsigned p4CountSpecialsTab(const BYTE *player){
     if(!player) return 0;
@@ -194,6 +202,92 @@ static int p4HasSpecialItem(const BYTE *player, BYTE cat, int id){
         }
     } __except(EXCEPTION_EXECUTE_HANDLER) { return 0; }
     return found;
+}
+
+// Insert a Special item directly into Creature::inventory_tabs[1] (SpecialsTab).
+// Allocates via game's own MSVC operator new (0x392BAC) when the vector needs to grow.
+// Returns: 1=inserted new item, 2=already present (region synced), -1=invalid/no alloc, -2=exception.
+static int p4GiveSpecialItemToTab(BYTE *player, BYTE cat, int id, P4AllocFn gameNew){
+    if(!player || !cat) return -1;
+    __try {
+        P4Vec *tabs = (P4Vec*)(player + 0x9F0);
+        if(!tabs->first || tabs->last <= tabs->first) return -1;
+        size_t tabBytes = (size_t)(tabs->last - tabs->first);
+        if(tabBytes % sizeof(P4Vec) != 0) return -1;
+        size_t tabCount = tabBytes / sizeof(P4Vec);
+        if(tabCount < 2 || tabCount > 16) return -1;
+
+        int rx = *(int*)(player + 0x150);
+        int ry = *(int*)(player + 0x154);
+
+        BYTE item[0xA0];
+        memset(item, 0, sizeof item);
+        item[0] = cat;
+        *(int*)(item + 4) = id;
+        *(unsigned*)(item + 8) = (unsigned)(100u + (unsigned)id);
+        *(int*)(item + 0x0C) = rx;
+        *(int*)(item + 0x10) = ry;
+        item[0x14] = 0; // native Special item rarity
+
+        P4Vec *tv = (P4Vec*)(tabs->first + sizeof(P4Vec)); // tab 1 = SpecialsTab
+        size_t oldCount = 0;
+        if(tv->first && tv->last >= tv->first){
+            size_t sb = (size_t)(tv->last - tv->first);
+            if(sb % 0xA4 != 0) return -1;
+            oldCount = sb / 0xA4;
+            if(oldCount > 512) return -1;
+        }
+
+        // 1. Already present? Sync region and return 2 (no duplicates)
+        int emptySlot = -1;
+        for(size_t k = 0; k < oldCount; k++){
+            BYTE *st = tv->first + k * 0xA4;
+            int qty = *(int*)st;
+            if(qty <= 0){
+                if(emptySlot < 0) emptySlot = (int)k;
+                continue;
+            }
+            if(st[4] == cat && *(int*)(st + 8) == id){
+                *(int*)(st + 4 + 0x0C) = rx;
+                *(int*)(st + 4 + 0x10) = ry;
+                return 2;
+            }
+        }
+
+        // 2. Reuse empty slot if available
+        if(emptySlot >= 0){
+            BYTE *st = tv->first + (size_t)emptySlot * 0xA4;
+            *(int*)st = 1;
+            memcpy(st + 4, item, 0xA0);
+            return 1;
+        }
+
+        // 3. Append in-place if reserved capacity exists
+        if(tv->first && tv->end && tv->last && (size_t)(tv->end - tv->last) >= 0xA4){
+            BYTE *st = tv->last;
+            *(int*)st = 1;
+            memcpy(st + 4, item, 0xA0);
+            tv->last += 0xA4;
+            return 1;
+        }
+
+        // 4. Grow vector using cube.exe's own MSVC operator new (zero cross-CRT corruption!)
+        if(!gameNew) return -1;
+        size_t newCap = oldCount < 4 ? 8 : (oldCount * 2);
+        BYTE *newBuf = (BYTE*)gameNew(newCap * 0xA4);
+        if(!newBuf) return -1;
+        memset(newBuf, 0, newCap * 0xA4);
+        if(oldCount > 0 && tv->first) memcpy(newBuf, tv->first, oldCount * 0xA4);
+        BYTE *dst = newBuf + oldCount * 0xA4;
+        *(int*)dst = 1;
+        memcpy(dst + 4, item, 0xA0);
+        tv->first = newBuf;
+        tv->last  = newBuf + (oldCount + 1) * 0xA4;
+        tv->end   = newBuf + newCap * 0xA4;
+        return 1;
+    } __except(EXCEPTION_EXECUTE_HANDLER) {
+        return -2;
+    }
 }
 
 #ifndef P4_UNIT_TEST
