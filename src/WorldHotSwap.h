@@ -125,7 +125,8 @@ static int hsCommitActiveWorld(const WorldProfile *target, WorldRegistry *reg){
     strncpy(use->activeId, target->id, sizeof(use->activeId) - 1);
     use->activeId[sizeof(use->activeId) - 1] = 0;
     ti = wsFindById(use, target->id);
-    if(ti >= 0) wsFormatNow(use->worlds[ti].lastPlayed, sizeof use->worlds[ti].lastPlayed);
+    if(ti < 0)return 0;
+    wsFormatNow(use->worlds[ti].lastPlayed, sizeof use->worlds[ti].lastPlayed);
     if(!wsSaveRegistry(use)) return 0;
     strncpy(g_activeWorldId, target->id, sizeof(g_activeWorldId) - 1);
     g_activeWorldId[sizeof(g_activeWorldId) - 1] = 0;
@@ -218,36 +219,6 @@ static void hsSyncHomeForActiveWorld(BYTE *game, const WorldProfile *target){
     }
 }
 
-static void hsMovePlayerIntoTargetCell(BYTE *game, const WorldProfile *target){
-    BYTE *clientNow = hsClientWorld(game);
-    BYTE *playerNow = NULL;
-    int64_t curX = 0, curY = 0, curZ = 0, dx = 0, dy = 0, dz = 0;
-    wchar_t charKey[80] = {0};
-    if(!game || !target || !clientNow) return;
-    __try {
-        playerNow = *(BYTE**)(clientNow + HS_WORLD_LOCAL);
-        if(playerNow){
-            curX = *(int64_t*)(playerNow + 0x10);
-            curY = *(int64_t*)(playerNow + 0x18);
-            curZ = *(int64_t*)(playerNow + 0x20);
-        }
-    } __except(EXCEPTION_EXECUTE_HANDLER) { playerNow = NULL; }
-    if(!playerNow) return;
-    wsBuildCharKeyFromPlayer(game, playerNow, charKey, 80);
-    if(wsPosInWorldCell(target->cellId, curX, curY)){
-        if(charKey[0]) wsSaveCharWorldPos(file, charKey, target->id, curX, curY, curZ);
-        return;
-    }
-    if(charKey[0] && wsLoadCharWorldPos(file, charKey, target->id, &dx, &dy, &dz) &&
-       wsPosInWorldCell(target->cellId, dx, dy)){
-        wsApplyTeleport(game, playerNow, dx, dy, dz, 1);
-        return;
-    }
-    wsFindSafeSpawnInCell(clientNow, target->cellId, &dx, &dy, &dz);
-    wsApplyTeleport(game, playerNow, dx, dy, dz, 1);
-    if(charKey[0]) wsSaveCharWorldPos(file, charKey, target->id, dx, dy, dz);
-}
-
 static BYTE *hsHostWorld(BYTE *game){
     if(!game || !g_isGameExe) return NULL;
     return game + HS_HOST_WORLD;
@@ -321,31 +292,33 @@ static void hsUnloadAllZones(BYTE *world){
     }
 }
 
-static void hsPruneCreatures(BYTE *world){
-    BYTE *local = NULL, *sent = NULL, *node = NULL;
-    BYTE *doomed[1024];
-    int n = 0, guard = 0;
-    if(!world || !g_gameBase) return;
-    __try {
-        local = *(BYTE**)(world + HS_WORLD_LOCAL);
-        sent = *(BYTE**)(world + HS_WORLD_CREATURES);
-    } __except(EXCEPTION_EXECUTE_HANDLER){ return; }
-    if(!sent) return;
-    __try { node = *(BYTE**)sent; } __except(EXCEPTION_EXECUTE_HANDLER){ return; }
-    while(node && node != sent && guard++ < 8192 && n < 1024){
-        BYTE *next = NULL, *cr = NULL;
-        __try {
-            next = *(BYTE**)node;
-            cr = *(BYTE**)(node + 0x10);
-        } __except(EXCEPTION_EXECUTE_HANDLER){ break; }
-        if(cr && cr != local) doomed[n++] = cr;
-        node = next;
+// The host has a separate creature for the same player. Its local pointer
+// may be null. Removing the host's player also erases its GUID lookup.
+typedef void (*HsRemoveFn)(void*,void*);
+static int hsPruneCreatures(BYTE *world,const BYTE *clientPlayer,HsRemoveFn removeFn){
+    if(!world || !clientPlayer || !removeFn)return 0;
+    BYTE *local=*(BYTE**)(world+HS_WORLD_LOCAL);
+    uint64_t id=*(const uint64_t*)(clientPlayer+8);
+    CreatureList *list=(CreatureList*)(world+HS_WORLD_CREATURES);
+    if(!list->head || list->size>8192)return 0;
+    CreatureListNode *node=list->head->next;
+    size_t left=list->size;
+    unsigned protectedPlayers=0;
+    while(node && node!=list->head && left){
+        --left;
+        BYTE *cr=node->val;
+        node=node->next; // native removal destroys the current node and creature
+        if(!cr)continue;
+        if(cr==local || cr==clientPlayer || cr[0x60]==PLAYER ||
+           (id && id!=UINT64_MAX && *(const uint64_t*)(cr+8)==id)){
+            ++protectedPlayers;
+            continue;
+        }
+        if(cr[0x60]==PET)continue;
+        removeFn(world,cr);
     }
-    for(int i = 0; i < n; i++){
-        __try {
-            ((void(*)(void*, void*))(g_gameBase + HS_RVA_REMOVE_CREATURE))(world, doomed[i]);
-        } __except(EXCEPTION_EXECUTE_HANDLER) {}
-    }
+    report("world travel protected players",protectedPlayers);
+    return node==list->head && !left;
 }
 
 static void hsCloseSqlite(BYTE *world){
@@ -390,7 +363,7 @@ static int hsPrepareWorldsForSwap(BYTE *game, BYTE **outClient, BYTE **outHost, 
     BYTE *host = hsHostWorld(game);
     int clientDb = 0, hostDb = 0;
     if(!hsWorldLooksValid(client)) return 0;
-    if(host && host != client && !hsWorldLooksValid(host)) host = NULL;
+    if(host && host != client && !hsWorldLooksValid(host))return 0;
     if(outClient) *outClient = client;
     if(outHost) *outHost = host;
 
@@ -407,14 +380,18 @@ static int hsPrepareWorldsForSwap(BYTE *game, BYTE **outClient, BYTE **outHost, 
     if(outClientDb) *outClientDb = clientDb;
     if(outHostDb) *outHostDb = hostDb;
 
+    if(!clientDb && !hostDb)return 0;
     if(clientDb) hsSaveWorldIfNamed(client);
     if(hostDb) hsSaveWorldIfNamed(host);
 
+    BYTE *clientPlayer=*(BYTE**)(client+HS_WORLD_LOCAL);
+    if(!clientPlayer)return 0;
+    HsRemoveFn removeFn=(HsRemoveFn)(g_gameBase+HS_RVA_REMOVE_CREATURE);
     hsUnloadAllZones(client);
-    hsPruneCreatures(client);
+    if(!hsPruneCreatures(client,clientPlayer,removeFn))return 0;
     if(host && host != client){
         hsUnloadAllZones(host);
-        hsPruneCreatures(host);
+        if(!hsPruneCreatures(host,clientPlayer,removeFn))return 0;
     }
 
     if(clientDb) hsSaveWorldIfNamed(client);
@@ -466,14 +443,14 @@ static int hsRecoverOpenWorld(BYTE *client, BYTE *host, int clientDb, int hostDb
     return ok;
 }
 
-static int hsHotSwapWorldDb(BYTE *game, const WorldProfile *target, int slot, int fromSrc){
+static int hsHotSwapWorldDb(BYTE *game, const WorldProfile *target){
     BYTE *client = NULL, *host = NULL;
     int clientDb = 0, hostDb = 0;
     int prepared = 0, swapped = 0, ok = 0;
     int workersPaused = 0;
     BYTE prevWorkerPause = 0;
     char oldId[64];
-    (void)fromSrc;
+    if(!g_origZoneGen || !menuVisible(game))return 0;
     if(!game || !target || !g_isGameExe || !g_gameBase) return 0;
     strncpy(oldId, g_activeWorldId, 63);
     oldId[63] = 0;
@@ -482,7 +459,7 @@ static int hsHotSwapWorldDb(BYTE *game, const WorldProfile *target, int slot, in
     // Pause background mesh/zone workers (0x83CA6, 0x842D0, 0x84F70) and stop new zone gen work
     // so freeing zones cannot race with +0xDFBD5 or +0x84A4A.
     workersPaused = hsPauseWorkers(&prevWorkerPause);
-    if(!hsWaitZoneGenIdle()){
+    if(!workersPaused || prevWorkerPause || !hsWaitZoneGenIdle()){
         hsResumeWorkers(workersPaused, prevWorkerPause);
         InterlockedExchange(&g_wsHotSwapBusy, 0);
         report("hotswap zone worker busy", 1);
@@ -490,7 +467,7 @@ static int hsHotSwapWorldDb(BYTE *game, const WorldProfile *target, int slot, in
     }
     if(workersPaused) Sleep(250);
     InterlockedExchange(&g_wgInMenu, 1);
-    if(!menuVisible(game)) wsGoToStartMenu(game);
+
 
     __try {
         prepared = hsPrepareWorldsForSwap(game, &client, &host, &clientDb, &hostDb);
@@ -499,8 +476,8 @@ static int hsHotSwapWorldDb(BYTE *game, const WorldProfile *target, int slot, in
     }
     if(!prepared){
         if(client && InterlockedCompareExchange(&g_hsWorldsLocked, 0, 0)){
-            int reopenClient = hsSqlite(client) == NULL;
-            int reopenHost = host && host != client && hsSqlite(host) == NULL;
+            int reopenClient = clientDb && hsSqlite(client) == NULL;
+            int reopenHost = hostDb && host && host != client && hsSqlite(host) == NULL;
             if(reopenClient || reopenHost) hsRecoverOpenWorld(client, host, reopenClient, reopenHost);
             else {
                 hsUnlockPrepared(client, host);
@@ -523,14 +500,12 @@ static int hsHotSwapWorldDb(BYTE *game, const WorldProfile *target, int slot, in
     }
 
     __try {
-        ok = hsReopenWorldsAfterSwap(client, host, clientDb, hostDb, 1);
-    } __except(EXCEPTION_EXECUTE_HANDLER){
-        hsUnlockPrepared(client, host);
-        InterlockedExchange(&g_hsWorldsLocked, 0);
-        ok = 0;
-    }
+        ok = hsReopenWorldsAfterSwap(client, host, clientDb, hostDb, 0);
+    } __except(EXCEPTION_EXECUTE_HANDLER){ok=0;}
 
     if(!ok){
+        if(clientDb)hsCloseSqlite(client);
+        if(hostDb)hsCloseSqlite(host);
         hsSwapWorldDbFiles(target->id, oldId);
         hsRecoverOpenWorld(client, host, clientDb, hostDb);
         hsResumeWorkers(workersPaused, prevWorkerPause);
@@ -550,28 +525,12 @@ static int hsHotSwapWorldDb(BYTE *game, const WorldProfile *target, int slot, in
         return 0;
     }
 
-    hsSyncHomeForActiveWorld(game, target);
-    wgApplySeedTerrain(game, wgCfg.enableWorldGen ? wgCfg.worldSeed : 0u);
-    g_spawnUnlockReady = applyUnrestrictedSpawnPatch(wgCfg.enableWorldGen && wgCfg.unrestrictedSpawn);
-
-    if(slot >= 0){
-        InterlockedExchange(&g_wgInMenu, 0);
-        if(!wsEnterWorldWithSlot(game, slot)){
-            InterlockedExchange(&g_wgInMenu, menuVisible(game) ? 1 : 0);
-            hsResumeWorkers(workersPaused, prevWorkerPause);
-            InterlockedExchange(&g_wsHotSwapBusy, 0);
-            report("hotswap enter slot failed", (unsigned)slot);
-            return 0;
-        }
-        hsMovePlayerIntoTargetCell(game, target);
-        g_wsConfirmed = 1;
-        g_wsPrevInMenu = 0;
-        strncpy(g_wsPendingRestoreWorldId, target->id, sizeof(g_wsPendingRestoreWorldId) - 1);
-        g_wsPendingRestoreWorldId[sizeof(g_wsPendingRestoreWorldId) - 1] = 0;
-    }
-
-    hsResumeWorkers(workersPaused, prevWorkerPause);
-    InterlockedExchange(&g_wsHotSwapBusy, 0);
+    hsUnlockPrepared(client,host);
+    InterlockedExchange(&g_hsWorldsLocked,0);
+    // The native world-enter call may generate zones synchronously. The
+    // worker hook must already be forwarding those calls before entry.
+    InterlockedExchange(&g_wsHotSwapBusy,0);
+    hsResumeWorkers(workersPaused,prevWorkerPause);
     report("hotswap world db", wgCfg.worldSeed);
     return 1;
 }

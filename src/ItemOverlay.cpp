@@ -215,8 +215,8 @@ extern "C" bool paintOverlay(IDXGISwapChain *swap,const void *pixels,int w,int h
 
 #include "ItemTipFrame.h"
 extern "C" int locateItemCard(IDXGISwapChain *swap,int id,float *out){
-    static int last=-1,sw,sh,status;static POINT prev;static ULONGLONG next,scan,confirmed;static TipFrame frame;
-    if(id<0 || !swap || !out){last=-1;frame={};confirmed=0;return 0;}
+    static int last=-1,sw,sh,status;static POINT prev;static ULONGLONG next,scan;static TipFrame frame;
+    if(id<0 || !swap || !out){last=-1;frame={};return 0;}
     POINT pt={};GetCursorPos(&pt);
     ID3D11Texture2D *back=nullptr;
     if(FAILED(swap->GetBuffer(0,__uuidof(ID3D11Texture2D),(void**)&back))||!back)return 0;
@@ -229,13 +229,12 @@ extern "C" int locateItemCard(IDXGISwapChain *swap,int id,float *out){
     bool moved=abs(pt.x-prev.x)>3 || abs(pt.y-prev.y)>3;
     // Keep drawing the last confirmed card between scans for the same item.
     if(changed || now>=next || (moved && now>=scan)){
-        TipFrame prior=frame;
         last=id;sw=w;sh=h;prev=pt;frame={};next=now+55;scan=now+32;
         status=-100-(int)d.Format;
         if(((d.Format>=DXGI_FORMAT_R8G8B8A8_UNORM && d.Format<=DXGI_FORMAT_R8G8B8A8_UNORM_SRGB) ||
              d.Format==DXGI_FORMAT_B8G8R8X8_UNORM || d.Format==DXGI_FORMAT_B8G8R8A8_UNORM || d.Format==DXGI_FORMAT_B8G8R8A8_UNORM_SRGB)){
             // The game cursor can move independently of the OS pointer.
-            int l=max(0,w/2-max(800,h)),t=0,r=min(w,w/2+max(800,h)),b=h;
+            int l=0,t=0,r=w,b=h;
             if(r>l && b>t){
                 ID3D11Device *dev=nullptr;back->GetDevice(&dev);
                 status=-2;
@@ -256,7 +255,7 @@ extern "C" int locateItemCard(IDXGISwapChain *swap,int id,float *out){
                                 frame=detectTip((const unsigned char*)map.pData,(int)map.RowPitch,r-l,b-t,pt.x-l,pt.y-t);
                             }
                             ctx->Unmap(scanCache.stage,0);
-                            if(frame.w){frame.x+=l;frame.y+=t;confirmed=now;next=now+110;}
+                            if(frame.w){frame.x+=l;frame.y+=t;next=now+40;}
                         }
                     }else{
                         status=-3;
@@ -266,7 +265,6 @@ extern "C" int locateItemCard(IDXGISwapChain *swap,int id,float *out){
                 }
             }
         }
-        if(!frame.w && !changed && now-confirmed<180)frame=prior;
     }
     drop(back);
     if(!frame.w)return status;

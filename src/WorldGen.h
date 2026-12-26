@@ -1154,6 +1154,7 @@ static void onZoneGenerated(Mod *m, BYTE *zone){
     (void)m;
     if(!active || retouch || g_wgMpClientBypass || !g_isGameExe || !g_gameBase || !zone) return;
 
+    if(wsCheckZone && InterlockedExchange(&wsCheckZone,0))report("world travel zone generated",1);
     __try {
         BYTE *world = *(BYTE**)(zone + 0x08);
         if(!world) return;

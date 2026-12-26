@@ -26,6 +26,8 @@ static int showHud=1; // HUD stays on for the whole play session
 static int showTracker=1;
 static BYTE *g_gameBase;
 static int g_isGameExe;
+static volatile LONG wsCheckZone,wsCheckMob,wsCheckInteract,wsCheckNpc;
+static ULONGLONG wsTravelProbe;
 static wchar_t progress[MAX_PATH],diagnostic[MAX_PATH],retouchLog[MAX_PATH];
 
 static void report(const char *event,unsigned value){
@@ -299,6 +301,7 @@ typedef struct {
     float maxHP,power,magic;
     ULONGLONG until,lastDash,lastStamina,lastRegen,deathTime,levelUntil,questUntil,lastRegionSync,lastSmithScan,lastMobScan,lastNpcFindScan;
     ULONGLONG activeUntil,activeReadyAt,activeStartAt;
+    ULONGLONG novaReadyAt,novaFxUntil;
     ULONGLONG skillToastUntil;
     unsigned skillToastKind; // 1=ok, 2=info, 3=fail
     wchar_t skillToast[96];
@@ -1410,13 +1413,18 @@ static void scanNearbyMonsters(BYTE *world,BYTE *p,unsigned ring,RadarState *out
         int bestBossDist=999999, bestMythDist=999999;
         for(size_t i=0;i<cl->size && i<1024 && cur && cur!=cl->head;i++,cur=cur->next){
             BYTE *c=cur->val;
-            if(!c || c==p || c[0x60]!=HOSTILE)continue;
+            if(!c || c==p)continue;
+            if(wsCheckNpc && (c[0x60]==NPC || c[0x60]==NPC_INTERACT) && *(float*)(c+0x180)>0 &&
+               InterlockedExchange(&wsCheckNpc,0))report("world travel living NPC",1);
+            if(c[0x60]!=HOSTILE)continue;
             int64_t sdx=*(int64_t*)(c+0x10)-px, sdy=*(int64_t*)(c+0x18)-py;
             int64_t dx=sdx<0?-sdx:sdx, dy=sdy<0?-sdy:sdy;
             if(dx>maxScan || dy>maxScan)continue;
             float *hpPtr=(float*)(c+0x180);
             if(!(*hpPtr>0.0f))continue;
 
+            if(wsCheckMob && InterlockedExchange(&wsCheckMob,0))
+                report("world travel nearby living hostile",1);
             MobInfo mi=classifyMonster(c,ring);
             int distBlk=isqrt64((uint64_t)(dx>>16)*(uint64_t)(dx>>16)+(uint64_t)(dy>>16)*(uint64_t)(dy>>16));
             if(mi.isBoss){
@@ -1578,6 +1586,7 @@ static void formatNpcFindHud(wchar_t *out, size_t cap, const State *s){
 // ============================================================
 // Active Class Skill Trigger (Game Tick Thread)
 // ============================================================
+#include "FireNova.h"
 static void triggerActiveSkill(State *s,BYTE *p){
     if(!s->player || !p)return;
     float hpNow=0.0f;
@@ -1715,7 +1724,7 @@ static void pollActiveSkillHotkey(void){
 static volatile LONG g_wsPendingMidGameOpen,g_wsNeedNoiseApply;
 static ULONGLONG g_wsSafeLandUntil,g_wsLastPosSaveMs;
 static float g_wsSafeLandHp;
-static int g_wsWasDead,g_wsForceMpTest,g_wsHasLivePos,g_wsLastCheckValid,g_wsLastCheckRx,g_wsLastCheckRy;
+static int g_wsWasDead,g_wsForceMpTest,g_wsHasLivePos;
 static char g_wsDeathWorldId[64],g_wsLiveWorldId[64];
 static wchar_t g_wsLiveCharKey[80];
 static int64_t g_wsLiveX,g_wsLiveY,g_wsLiveZ;
@@ -1962,12 +1971,25 @@ static int menuVisible(BYTE *game){
     }__except(EXCEPTION_EXECUTE_HANDLER){return 1;}
     return 0;
 }
-static int gameWindowOpen(BYTE *game){
+static int inventoryOpen(BYTE *game){
+    // Inventory, character, crafting, recipe and vendor panels. The native
+    // map overlay at 0x268 can stay visible throughout ordinary play.
+    if(!game)return 0;
+    __try {
+        for(unsigned off=0x218;off<=0x238;off+=8){
+            BYTE *widget=*(BYTE**)(game+0x118+off);
+            if(widget && nodeVisible(*(BYTE**)(widget+0x178)))return 1;
+        }
+    }__except(EXCEPTION_EXECUTE_HANDLER){return 0;}
+    return 0;
+}
+static int gameWindowOpenExceptMapOverlay(BYTE *game,int skipOverlay){
     static const unsigned widgets[]={0x218,0x220,0x228,0x238,0x240,0x248,0x250,0x258,0x268,0x270,0x278};
     static unsigned lastLoggedWidget;
     if(!game)return 0;
     __try {
         for(unsigned i=0;i<sizeof(widgets)/sizeof(widgets[0]);++i){
+            if(skipOverlay && widgets[i]==0x268)continue;
             BYTE *w=*(BYTE**)(game+0x118+widgets[i]);
             if(w && nodeVisible(*(BYTE**)(w+0x178))){
                 if(lastLoggedWidget!=widgets[i]){
@@ -2269,6 +2291,7 @@ __declspec(dllexport) int LevelPointsCharacterText(const void *widget,const wcha
     return swprintf(out,capacity,L"%ls (+%u%%)",labels[row],hundredths/100);
 }
 
+static volatile LONG inventoryCoversMap;
 static volatile LONG needCursorRelease,needCursorRestore,hudBlocked;
 static void migrateFromRetouchIfNeeded(State *s){
     if(retouch || !s->key[0])return;
@@ -2316,6 +2339,7 @@ static void tick(Mod *m,BYTE *game){
     BYTE *world=!inMenu?*(BYTE**)(game+8):NULL;
     BYTE *p=world?*(BYTE**)(world+0x448):NULL;
     unsigned level=p&&p[0x958]?(retouch?retouchLevelOnly(p):*(unsigned*)(p+0x144)):0;
+    InterlockedExchange(&inventoryCoversMap,inventoryOpen(game));
     updateMiniMap(game,world,level && level<=MAX_LEVEL?p:NULL);
     unsigned night=0;
     if(world){
@@ -2340,6 +2364,12 @@ static void tick(Mod *m,BYTE *game){
         g_xWasDown=0;
     }
     int charChanged=(next.player!=state.player || next.cls!=state.cls || wcscmp(next.key,state.key));
+    static int vHeld;
+    static ULONGLONG lastNovaInput;
+    int vDown=g_isGameExe && (GetAsyncKeyState('V')&0x8000);
+    int novaRequested=InterlockedExchange(&pendingNova,0) ||
+        (vDown && !vHeld && !((GetAsyncKeyState(VK_CONTROL)|GetAsyncKeyState(VK_MENU))&0x8000));
+    vHeld=vDown;
     if(charChanged || next.base!=state.base){
         if(next.player){
             migrateFromRetouchIfNeeded(&next);
@@ -2408,6 +2438,12 @@ static void tick(Mod *m,BYTE *game){
         if(now>=state.lastMobScan){
             state.lastMobScan=now+250;
             scanNearbyMonsters(world,p,state.zoneRing,&state.radar);
+            if(g_isGameExe && wsTravelProbe && now>=wsTravelProbe){
+                wsTravelProbe=0;
+                report("world travel host running",game[0xC38]);
+                report("world travel host creatures",(unsigned)*(size_t*)(game+0x6F0+0x48));
+                report("world travel client creatures",(unsigned)*(size_t*)(world+0x48));
+            }
         }
         nqPollSpeech(&state,game,p);
         nqPollSounds(&state,p);
@@ -2424,13 +2460,26 @@ static void tick(Mod *m,BYTE *game){
     }
     if(next.player){
         repositionXpAndGoldHud(game);
+        if(novaRequested && !charChanged && !retouch && g_isGameExe && g_gameBase &&
+           !opened && !chatActive && (!owner || GetForegroundWindow()==owner)){
+            ULONGLONG inputTime=GetTickCount64();
+            if(inputTime-lastNovaInput>=150){
+                lastNovaInput=inputTime;
+                if(game[0x668] || gameWindowOpenExceptMapOverlay(game,1))
+                    report("fire nova blocked by menu",1);
+                else {
+                    report("fire nova key V",state.level);
+                    castNova(&state,world,p,inputTime,(NovaAlloc)(g_gameBase+0x392BAC));
+                }
+            }
+        }
         pollActiveSkillHotkey();
         if(InterlockedExchange(&pendingActiveSkill,0))triggerActiveSkill(&state,p);
         monitorVanillaUltimate(&state,game,p);
     }
     InterlockedExchangePointer(&characterWidget,next.player?*(void**)(game+0x118+0x220):NULL);
     // Keep sampling widget visibility for diagnostics, but never hide the level HUD in-world.
-    InterlockedExchange(&hudBlocked,next.player?gameWindowOpen(game):1);
+    InterlockedExchange(&hudBlocked,next.player?gameWindowOpenExceptMapOverlay(game,0):1);
     showHud=1;
     InterlockedExchange(&inWorld,next.player!=NULL);
     ReleaseSRWLockExclusive(&lock);
@@ -4311,7 +4360,7 @@ static void renderWorldSelect(HDC d,const Panel *p){
             }else if(selIsActive){
                 labelWrap(d,rx+24,510,rw-48,76,L"โลกนี้กำลังใช้งานอยู่ — กด \"เข้าเล่นโลกนี้\" หรือ Enter เพื่อลุยต่อทันที (พิมพ์ /world กลางเกมเพื่อกลับมาหน้านี้ได้ทุกเมื่อ)",MINT);
             }else{
-                labelWrap(d,rx+24,510,rw-48,76,L"แต่ละโลกแยกไฟล์ world.db อิสระ เมื่อสลับโลก ระบบจะสำรองไฟล์ก่อน แล้วย้ายโดยไม่ทับโลกอื่น จากนั้นโหลดโลกใหม่ทันทีโดยไม่ปิดเกม",CYAN);
+                labelWrap(d,rx+24,510,rw-48,76,L"แต่ละโลกแยกไฟล์ world.db อิสระ เมื่อสลับโลก ระบบจะสำรองไฟล์ก่อน แล้วย้ายโดยไม่ทับโลกอื่น แล้วโหลดตัวละครเดิมโดยไม่ปิดเกม",CYAN);
             }
         }
     }else{
@@ -4407,7 +4456,7 @@ static void renderWorldSelect(HDC d,const Panel *p){
         if(ws->statusMsg[0]){
             labelWrap(d,rx+24,460,rw-48,66,ws->statusMsg,ws->switching?MINT:GOLD);
         }else{
-            labelWrap(d,rx+24,460,rw-48,66,L"เมื่อกด \"สร้าง & เข้าเล่นเลย\" ระบบจะสร้างไฟล์ world.db ใหม่แยกอิสระสำหรับโลกนี้ ปรับภูมิประเทศตาม Seed แล้วเข้าโลกใหม่ทันทีโดยไม่ปิดเกม (กด Tab สลับช่องพิมพ์)",MUTE);
+            labelWrap(d,rx+24,460,rw-48,66,L"เมื่อกด \"สร้าง & เข้าเล่นเลย\" ระบบจะสร้างไฟล์ world.db ใหม่แยกอิสระสำหรับโลกนี้ ปรับภูมิประเทศตาม Seed แล้วโหลดตัวละครเดิมโดยไม่ปิดเกม (กด Tab สลับช่องพิมพ์)",MUTE);
         }
 
         // Footer buttons (y=544..582)
@@ -4762,12 +4811,16 @@ static void drawSkillFx(void *swap){
     unsigned cls=0;
     AcquireSRWLockShared(&lock);
     actStart=state.activeStartAt;
+    ULONGLONG novaUntil=state.novaFxUntil;
     actUntil=state.activeUntil;
     lvUntil=state.levelUntil;
     cls=state.cls;
     ReleaseSRWLockShared(&lock);
 
-    if(now<actUntil){
+    if(now<novaUntil){
+        float remaining=min(1.f,(float)(novaUntil-now)/550.f);
+        paintSkillFx(swap,1.f,.29f,.035f,remaining,.48f*remaining,1.f-remaining,1.f-remaining);
+    }else if(now<actUntil){
         float r=1.0f,g=0.80f,b=0.25f;
         if(cls==CLS_WARRIOR){r=1.0f;g=0.38f;b=0.14f;}
         else if(cls==CLS_RANGER){r=0.22f;g=0.96f;b=0.56f;}
@@ -5417,14 +5470,24 @@ static int handleWorldSelectKey(WorldSelectUI *ws,WPARAM vk){
     return WS_ACT_NONE;
 }
 
+enum {WS_IDLE,WS_MENU_WAIT,WS_LOAD_SLOT};
+static struct {
+    volatile LONG phase;
+    int slot;
+    wchar_t character[80];
+    WorldProfile target;
+    ULONGLONG readyAt,deadline;
+} travel;
+
 static int g_wsPrevInMenu, g_wsLastMenuSrc, g_wsConfirmed, g_wsDryRunSwapTest;
 static PendingWorldEnter g_bootPending;
 static char g_wsPendingRestoreWorldId[64];
 
 static void wsResetMenuFlowState(void){
+    travel.phase=WS_IDLE;
     g_wsPrevInMenu=0; g_wsLastMenuSrc=0; g_wsConfirmed=0;
     g_wsSafeLandUntil=0; g_wsSafeLandHp=0.0f; g_wsWasDead=0; g_wsDeathWorldId[0]=0;
-    g_wsLastPosSaveMs=0; g_wsHasLivePos=0; g_wsLastCheckValid=0;
+    g_wsLastPosSaveMs=0; g_wsHasLivePos=0;
     g_wsPendingRestoreWorldId[0]=0;
     InterlockedExchange(&g_wgMpClientBypass,0);
     memset(&g_bootPending,0,sizeof g_bootPending);
@@ -5483,7 +5546,6 @@ static void wsApplyTeleport(BYTE *game,BYTE *player,int64_t dx,int64_t dy,int64_
         *(int64_t*)(game+0x1DC0)=dx; *(int64_t*)(game+0x1DC8)=dy; *(int64_t*)(game+0x1DD0)=dz;
         *(int64_t*)(game+0x1DD8)=dx; *(int64_t*)(game+0x1DE0)=dy; *(int64_t*)(game+0x1DE8)=dz;
         *(int64_t*)(game+0x1E20)=dx; *(int64_t*)(game+0x1E28)=dy; *(int64_t*)(game+0x1E30)=dz;
-        g_wsLastCheckValid=0;
         if(armFeatherFall){
             float hpNow=*(float*)(player+0x180);
             g_wsSafeLandHp=(hpNow>1.0f)?hpNow:1.0f;
@@ -5514,6 +5576,7 @@ static int wsRequestWorldDbSwapRestart(BYTE *game,const WorldProfile *target,int
     if(wsIsMultiplayerClient(game))return 0;
     if(strcmp(target->id,g_activeWorldId)==0)return 0;
 
+    if(!g_wsDryRunSwapTest && (!owner || !IsWindow(owner)))return 0;
     // Persist live character position for the current world (only if valid non-cell Open World coords)
     if(!g_wsDryRunSwapTest){
         BYTE *world=NULL,*player=NULL;
@@ -5622,63 +5685,6 @@ static int wsRequestWorldDbSwapRestart(BYTE *game,const WorldProfile *target,int
     return 1;
 }
 
-static int wsRequestWorldDbSwap(BYTE *game,const WorldProfile *target,int slot){
-    if(retouch || !game || !target || !wsIsValidId(target->id) || !g_wsGameDir[0])return 0;
-    if(wsIsMultiplayerClient(game))return 0;
-    if(strcmp(target->id,g_activeWorldId)==0)return 0;
-
-    if(!g_wsDryRunSwapTest){
-        BYTE *world=NULL,*player=NULL;
-        int64_t curX=0,curY=0,curZ=0;
-        float curHp=0.0f;
-        wchar_t charKey[80]={0};
-        __try {
-            world=*(BYTE**)(game+8);
-            player=world?*(BYTE**)(world+0x448):NULL;
-            if(player){
-                curX=*(int64_t*)(player+0x10);
-                curY=*(int64_t*)(player+0x18);
-                curZ=*(int64_t*)(player+0x20);
-                curHp=*(float*)(player+0x180);
-                wsBuildCharKeyFromPlayer(game,player,charKey,80);
-            }
-        }__except(EXCEPTION_EXECUTE_HANDLER){}
-        if(player && curHp>0.0f && charKey[0] && wsPosInWorldCell(g_activeCellId,curX,curY)){
-            wsSaveCharWorldPos(file,charKey,g_activeWorldId,curX,curY,curZ);
-        }else if(g_wsHasLivePos && g_wsLiveCharKey[0] && strcmp(g_wsLiveWorldId,g_activeWorldId)==0 && wsPosInWorldCell(g_activeCellId,g_wsLiveX,g_wsLiveY)){
-            wsSaveCharWorldPos(file,g_wsLiveCharKey,g_activeWorldId,g_wsLiveX,g_wsLiveY,g_wsLiveZ);
-        }
-    }
-
-    if(g_wsDryRunSwapTest || !g_isGameExe){
-        char oldId[64];
-        strncpy(oldId,g_activeWorldId,63); oldId[63]=0;
-        if(!hsSwapWorldDbFiles(oldId,target->id))return 0;
-        if(!hsCommitActiveWorld(target,NULL))return 0;
-        return 1;
-    }
-
-    {
-        wchar_t msg[200];
-        swprintf(msg,200,L"[ThaiRPG] กำลังบันทึกและสลับไปยังโลก \"%ls\" โดยไม่ปิดเกม...",target->name);
-        queueChat(msg,0.45f,0.95f,0.75f);
-    }
-    if(hsHotSwapWorldDb(game,target,slot,0)){
-        wchar_t chatBuf[200];
-        if(wgCfg.worldSeed>0)
-            swprintf(chatBuf,200,L"[ThaiRPG] เข้าสู่โลก \"%ls\" (Seed %u • %ls) แล้ว!",target->name,wgCfg.worldSeed,wgBiomeModeLabel(wgCfg.biomeMode));
-        else
-            swprintf(chatBuf,200,L"[ThaiRPG] เข้าสู่โลก \"%ls\" (Open World) แล้ว!",target->name);
-        queueChat(chatBuf,0.45f,0.95f,0.75f);
-        queueSound(SFX_SKILL_UP);
-        wsClearPendingEnter(file);
-        return 1;
-    }
-
-    queueChat(L"[ThaiRPG] สลับโลกไม่สำเร็จ ยังอยู่ในโลกเดิม กรุณาลองใหม่อีกครั้ง",1.0f,0.42f,0.42f);
-    return 0;
-}
-
 static int wsSwitchToWorldInstant(BYTE *game,const WorldProfile *target,WorldRegistry *reg){
     if(retouch || !game || !target || !wsIsValidId(target->id))return 0;
     if(wsIsMultiplayerClient(game))return 0;
@@ -5704,7 +5710,7 @@ static int wsSwitchToWorldInstant(BYTE *game,const WorldProfile *target,WorldReg
         ReleaseSRWLockShared(&lock);
     }
 
-    g_wsWasDead=0; g_wsDeathWorldId[0]=0; g_wsLastCheckValid=0;
+    g_wsWasDead=0; g_wsDeathWorldId[0]=0;
 
     int sameWorld=(strcmp(target->id,g_activeWorldId)==0);
     // Save current position ONLY to the actual world cell that (curX, curY) belongs to (prevents cross-character clobbering!)
@@ -5852,10 +5858,29 @@ static int wsEnterWorldWithSlot(BYTE *game,int slot){
             BYTE *player=world?*(BYTE**)(world+0x448):NULL;
             if(!world || !player)return 0;
             typedef void (*LoadCharFn)(void*,int,void*);
-            typedef void (*WorldEnterFn)(void*);
             ((LoadCharFn)(g_gameBase+0x9BB20))(game,slot,player);
+        }
+        if(travel.phase==WS_LOAD_SLOT){
+            BYTE *world=hsClientWorld(game);
+            if(!world)return 0;
+            BYTE *player=*(BYTE**)(world+HS_WORLD_LOCAL);
+            if(!player || !player[0x958])return 0;
+            wchar_t key[80]={0};
+            int64_t x,y,z;
+            wsBuildCharKeyFromPlayer(game,player,key,80);
+            if(!key[0] || (travel.character[0] && wcscmp(key,travel.character)))return 0;
+            if(!wsLoadCharWorldPos(file,key,travel.target.id,&x,&y,&z) ||
+               !wsPosInWorldCell(travel.target.cellId,x,y))
+                wsFindSafeSpawnInCell(world,travel.target.cellId,&x,&y,&z);
+            wsApplyTeleport(game,player,x,y,z,1);
+        }
+        if(g_isGameExe && g_gameBase){
+            BYTE *world=hsClientWorld(game);
+            typedef void (*WorldEnterFn)(void*);
             *(float*)(game+0x1DB4)=8.0f; // camera_distance
             *(float*)(game+0x1DB8)=8.0f; // target_camera_distance
+            // Match native Continue: dismiss the menu before world initialization.
+            setNodeVisible(*(BYTE**)(game+0x118),0);
             ((WorldEnterFn)(g_gameBase+0x2E0B50))(world);
         }
         setNodeVisible(*(BYTE**)(game+0x118+0x00),0); // startmenu_node
@@ -5910,6 +5935,100 @@ static void wsBuildCharSummary(BYTE *game,int slot,wchar_t *out,size_t cap){
     }
 }
 
+// A menu boundary keeps the previous player and zone pointers out of the
+// new session. Never quit the process or fall back to a file-only switch.
+static int wsBeginTravel(BYTE *game,const WorldProfile *target,int slot,int midgame){
+    if(!game || !target || travel.phase || retouch || !wsIsValidId(target->id) ||
+       !strcmp(target->id,g_activeWorldId) || slot<0 || slot>256 ||
+       (midgame && wsIsMultiplayerClient(game)))return 0;
+    if(g_isGameExe && !g_origZoneGen)return 0;
+    WorldRegistry reg;
+    if(!wsLoadRegistry(&reg,&wgCfg) || strcmp(reg.activeId,g_activeWorldId) ||
+       wsFindById(&reg,target->id)<0)return 0;
+    travel.character[0]=0;
+    if(midgame){
+        BYTE *world=hsClientWorld(game);
+        BYTE *p=world?*(BYTE**)(world+HS_WORLD_LOCAL):NULL;
+        if(!p || *(int*)(game+0x2264)!=slot || !(*(float*)(p+0x180)>0))return 0;
+        wchar_t key[80]={0};
+        wsBuildCharKeyFromPlayer(game,p,key,80);
+        int64_t x=*(int64_t*)(p+0x10),y=*(int64_t*)(p+0x18),z=*(int64_t*)(p+0x20);
+        if(!key[0] || !wsPosInWorldCell(g_activeCellId,x,y))return 0;
+        wcscpy(travel.character,key);
+        wsSaveCharWorldPos(file,key,g_activeWorldId,x,y,z);
+        int64_t a,b,c;
+        if(!wsLoadCharWorldPos(file,key,g_activeWorldId,&a,&b,&c) || a!=x || b!=y || c!=z)return 0;
+    }
+    travel.target=*target;
+    travel.slot=slot;
+    travel.phase=WS_MENU_WAIT;
+    travel.readyAt=GetTickCount64()+350;
+    travel.deadline=travel.readyAt+10000;
+    g_wsHasLivePos=0;g_wsSafeLandUntil=0;g_wsWasDead=0;
+    g_wsPendingRestoreWorldId[0]=0;
+    InterlockedExchange(&pendingNova,0);
+    InterlockedExchange(&pendingActiveSkill,0);
+    InterlockedExchange(&g_wsPendingMidGameOpen,0);
+    InterlockedExchange(&inWorld,0);
+    InterlockedExchange(&needCursorRestore,1);
+    if(!menuVisible(game))wsGoToStartMenu(game);
+    else {
+        setNodeVisible(*(BYTE**)(game+0x118),1);
+        setNodeVisible(*(BYTE**)(game+0x118+0x18),0);
+        setNodeVisible(*(BYTE**)(game+0x118+0x58),0);
+    }
+    setNodeVisible(*(BYTE**)(game+0x118+8),0);
+    report("world travel leaving slot",slot);
+    return 1;
+}
+
+static void wsEndTravel(BYTE *game,int success){
+    travel.phase=WS_IDLE;
+    opened=PANEL_NONE;
+    g_wsConfirmed=success;
+    g_wsPrevInMenu=!success;
+    InterlockedExchange(&g_wsPendingAction,WS_ACT_NONE);
+    InterlockedExchange(&needCursorRestore,1);
+    InterlockedExchange(&mHeld3,0);InterlockedExchange(&mHeld4,0);InterlockedExchange(&mHeld5,0);
+    if(!success){
+        setNodeVisible(*(BYTE**)(game+0x118),1);
+        setNodeVisible(*(BYTE**)(game+0x118+8),1);
+        report("world travel stopped in menu",travel.slot);
+        return;
+    }
+    wchar_t msg[160];
+    swprintf(msg,160,L"[ThaiRPG] เข้าสู่โลก %ls แล้ว",travel.target.name);
+    queueChat(msg,.45f,.95f,.75f);
+    InterlockedExchange(&wsCheckMob,1);
+    InterlockedExchange(&wsCheckNpc,1);
+    wsTravelProbe=GetTickCount64()+5000;
+    InterlockedExchange(&wsCheckInteract,1);
+    report("world travel entered slot",travel.slot);
+    report("world travel active cell",g_activeCellId);
+}
+
+static void wsAdvanceTravel(BYTE *game,int startVis,int (*swapDb)(BYTE*,const WorldProfile*)){
+    ULONGLONG now=GetTickCount64();
+    if(now>travel.deadline){wsEndTravel(game,0);return;}
+    if(!startVis || now<travel.readyAt || g_wsHotSwapBusy || g_hsWorldsLocked)return;
+    if(travel.phase==WS_MENU_WAIT){
+        if(!swapDb(game,&travel.target)){wsEndTravel(game,0);return;}
+        hsSyncHomeForActiveWorld(game,&travel.target);
+        setSpawnBoostWorld(g_activeWorldId);
+        wgApplySeedTerrain(game,wgCfg.enableWorldGen?wgCfg.worldSeed:0u);
+        travel.phase=WS_LOAD_SLOT;
+        travel.readyAt=GetTickCount64()+150;
+        travel.deadline=travel.readyAt+10000;
+        return;
+    }
+    InterlockedExchange(&g_wgInMenu,0);
+    InterlockedExchange(&wsCheckZone,1);
+    int ok=wsEnterWorldWithSlot(game,travel.slot);
+    if(!ok)InterlockedExchange(&wsCheckZone,0);
+    if(!ok)InterlockedExchange(&g_wgInMenu,1);
+    wsEndTravel(game,ok);
+}
+
 static void processWorldSelectTick(BYTE *game){
     if(retouch || !game)return;
     BYTE *startNode=NULL,*startBtns=NULL,*charNode=NULL,*createNode=NULL;
@@ -5925,6 +6044,8 @@ static void processWorldSelectTick(BYTE *game){
     int createVis=nodeVisible(createNode);
     int inMenuNow=menuVisible(game);
     InterlockedExchange(&g_wgInMenu,inMenuNow?1:0);
+
+    if(travel.phase){wsAdvanceTravel(game,startVis,hsHotSwapWorldDb);return;}
 
     // Apply live terrain noise update requested from [O] Settings
     if(InterlockedExchange(&g_wsNeedNoiseApply,0) && !wsIsMultiplayerClient(game)){
@@ -6030,8 +6151,8 @@ static void processWorldSelectTick(BYTE *game){
             if(!valid)return;
             InterlockedExchange(&needCursorRestore,1);
             // Alpha-style separate world.db swap when switching to a different world
-            if(strcmp(target.id,g_activeWorldId)!=0 && !wsIsMultiplayerClient(game)){
-                if(wsRequestWorldDbSwap(game,&target,slot)){
+            if(strcmp(target.id,g_activeWorldId)!=0){
+                if(wsBeginTravel(game,&target,slot,fromSrc==3)){
                     return;
                 }
                 queueChat(L"[ThaiRPG] ไม่สามารถสลับไฟล์โลกได้ กรุณาลองใหม่อีกครั้ง",1.0f,0.42f,0.42f);
@@ -6080,7 +6201,7 @@ static void processWorldSelectTick(BYTE *game){
             wsSaveCharWorldPos(file,g_wsLiveCharKey,g_wsLiveWorldId,g_wsLiveX,g_wsLiveY,g_wsLiveZ);
         }
         g_wsHasLivePos=0;
-        g_wsWasDead=0; g_wsDeathWorldId[0]=0; g_wsLastCheckValid=0;
+        g_wsWasDead=0; g_wsDeathWorldId[0]=0;
         InterlockedExchange(&g_wsPendingMidGameOpen,0);
         g_wsConfirmed=0;
         g_wsPrevInMenu=1;
@@ -6116,7 +6237,7 @@ static void processWorldSelectTick(BYTE *game){
         return;
     }
 
-    // 5. In-World Runtime Guards: Feather-Fall Safe Landing, Position Auto-Save, Death Respawn Containment & Cross-Cell Sync
+    // 5. In-World Runtime Guards: Feather-Fall Safe Landing, Position Auto-Save, Database-bound Respawn
     BYTE *world=NULL,*player=NULL;
     __try {
         world=*(BYTE**)(game+8);
@@ -6147,32 +6268,28 @@ static void processWorldSelectTick(BYTE *game){
         hpNow=*(float*)(player+0x180);
     }__except(EXCEPTION_EXECUTE_HANDLER){ return; }
 
-    // 5b-restore. After a separate world.db swap relaunch, restore last saved spot in this world (skip legacy >=99760 cell coords)
-    if(g_wsPendingRestoreWorldId[0] && strcmp(g_wsPendingRestoreWorldId,g_activeWorldId)==0 && hpNow>0.0f){
-        g_wsPendingRestoreWorldId[0]=0;
-        if(g_activeCellId==0u){
-            wchar_t rck[80]={0};
-            wsBuildCharKeyFromPlayer(game,player,rck,80);
-            int64_t rxPos=0,ryPos=0,rzPos=0;
-            if(rck[0] && wsLoadCharWorldPos(file,rck,g_activeWorldId,&rxPos,&ryPos,&rzPos) && wsPosInWorldCell(0u,rxPos,ryPos)){
-                wsApplyTeleport(game,player,rxPos,ryPos,rzPos,1);
-                px=rxPos; py=ryPos; pz=rzPos;
-                queueChat(L"[ThaiRPG] กลับมาที่ตำแหน่งล่าสุดในโลกนี้เรียบร้อยแล้ว!",0.45f,0.95f,0.75f);
-            }
+    // The open database owns the profile. A newly loaded character can
+    // still carry coordinates from a different file, even after respawn.
+    if(wsIsMultiplayerClient(game))return;
+    int pendingRestore=g_wsPendingRestoreWorldId[0] &&
+        strcmp(g_wsPendingRestoreWorldId,g_activeWorldId)==0;
+    if(hpNow>0.0f && player[0x958] &&
+       (pendingRestore || !wsPosInWorldCell(g_activeCellId,px,py))){
+        wchar_t key[80]={0};
+        int64_t x=0,y=0,z=0;
+        wsBuildCharKeyFromPlayer(game,player,key,80);
+        int saved=key[0] && wsLoadCharWorldPos(file,key,g_activeWorldId,&x,&y,&z) &&
+                  wsPosInWorldCell(g_activeCellId,x,y);
+        if(saved || !wsPosInWorldCell(g_activeCellId,px,py)){
+            if(!saved)wsFindSafeSpawnInCell(world,g_activeCellId,&x,&y,&z);
+            wsApplyTeleport(game,player,x,y,z,1);
+            px=x;py=y;pz=z;
         }
-    }
-
-    // Leftover v3.6 cell coordinates (>=99760) are outside every separate (0,0) world.db.
-    if(g_activeCellId==0u && hpNow>0.0f && !wsPosInWorldCell(0u,px,py)){
-        wchar_t rck[80]={0};
-        int64_t rxPos=px, ryPos=py, rzPos=pz;
-        wsBuildCharKeyFromPlayer(game,player,rck,80);
-        if(!(rck[0] && wsLoadCharWorldPos(file,rck,g_activeWorldId,&rxPos,&ryPos,&rzPos) && wsPosInWorldCell(0u,rxPos,ryPos))){
-            wsFindSafeSpawnInCell(world,0u,&rxPos,&ryPos,&rzPos);
+        if(pendingRestore){
+            g_wsPendingRestoreWorldId[0]=0;
+            report("worldselect restored cell",g_activeCellId);
+            queueChat(saved?L"[ThaiRPG] กลับสู่ตำแหน่งเดิมของโลกที่เลือกแล้ว":L"[ThaiRPG] เข้าสู่จุดเกิดของโลกที่เลือกแล้ว",0.45f,0.95f,0.75f);
         }
-        wsApplyTeleport(game,player,rxPos,ryPos,rzPos,1);
-        px=rxPos; py=ryPos; pz=rzPos;
-        queueChat(L"[ThaiRPG] ย้ายออกจากพิกัดโลกเก่าเรียบร้อยแล้ว!",0.45f,0.95f,0.75f);
     }
 
     // Ensure initial noise patch matches active world on first in-world tick
@@ -6190,78 +6307,7 @@ static void processWorldSelectTick(BYTE *game){
         return;
     }
 
-    // 5c. Check cell containment (ZERO disk I/O on normal ticks; only reads worlds.json on death revival or region change outside cell!)
-    const int64_t DOTS_PER_REGION=4096LL*65536LL;
-    int curRx=wsFloorDivI64(px,DOTS_PER_REGION);
-    int curRy=wsFloorDivI64(py,DOTS_PER_REGION);
-    int outOfCell=!wsPosInWorldCell(g_activeCellId,px,py);
-    int regionChanged=(!g_wsLastCheckValid || curRx!=g_wsLastCheckRx || curRy!=g_wsLastCheckRy);
-    if(g_wsWasDead || (outOfCell && regionChanged)){
-        g_wsLastCheckValid=1; g_wsLastCheckRx=curRx; g_wsLastCheckRy=curRy;
-        WorldRegistry curReg;
-        if(g_wsGameDir[0] && wsLoadRegistry(&curReg,&wgCfg)){
-            if(g_wsWasDead){
-                g_wsWasDead=0;
-                int di=wsFindById(&curReg,g_wsDeathWorldId);
-                if(di>=0 && curReg.worlds[di].cellId>0 && !wsPosInWorldCell(curReg.worlds[di].cellId,px,py)){
-                    int64_t sx=0,sy=0,sz=0;
-                    wsFindSafeSpawnInCell(world,curReg.worlds[di].cellId,&sx,&sy,&sz);
-                    wsApplyTeleport(game,player,sx,sy,sz,1);
-                    queueChat(L"[ThaiRPG] เกิดใหม่ในโลกปัจจุบันเรียบร้อยแล้ว!",0.55f,0.92f,1.0f);
-                    return;
-                }
-            }
-
-            int ai=wsFindById(&curReg,g_activeWorldId);
-            g_activeCellId=(ai>=0)?curReg.worlds[ai].cellId:0u;
-            if(!wsPosInWorldCell(g_activeCellId,px,py)){
-                int destIdx=wsFindWorldByRegion(&curReg,curRx,curRy);
-                if(destIdx>=0 && strcmp(curReg.worlds[destIdx].id,g_activeWorldId)!=0){
-                    WorldProfile *dest=&curReg.worlds[destIdx];
-                    WorldGenConfig dwg;
-                    wsProfileToWorldGen(dest,&dwg);
-                    wgCfg=dwg;
-                    saveWorldGenConfig(file,&wgCfg);
-                    wgApplySeedTerrain(game,wgCfg.enableWorldGen?wgCfg.worldSeed:0u);
-                    g_spawnUnlockReady=applyUnrestrictedSpawnPatch(wgCfg.enableWorldGen && wgCfg.unrestrictedSpawn);
-                    strncpy(g_activeWorldId,dest->id,sizeof(g_activeWorldId)-1);
-                    g_activeWorldId[sizeof(g_activeWorldId)-1]=0;
-                    g_activeCellId=dest->cellId;
-                    strncpy(curReg.activeId,dest->id,sizeof(curReg.activeId)-1);
-                    curReg.activeId[sizeof(curReg.activeId)-1]=0;
-                    wsSaveRegistry(&curReg);
-                    AcquireSRWLockExclusive(&lock);
-                    if(dest->cellId>0u){
-                        int ox=0, oy=0;
-                        wsCellOriginRegion(dest->cellId,&ox,&oy);
-                        state.hasHome=1; state.homeX=ox; state.homeY=oy;
-                        wgSetActiveCellBounds(dest->cellId,ox,oy,WS_CELL_RADIUS_REGIONS);
-                        InterlockedExchange(&g_wgHomeX,(LONG)ox);
-                        InterlockedExchange(&g_wgHomeY,(LONG)oy);
-                        InterlockedExchange(&g_wgHomeValid,1);
-                    }else{
-                        wgSetActiveCellBounds(0u,0,0,0);
-                        state.hasHome=0; state.homeX=0; state.homeY=0;
-                        if(state.key[0])loadHomeRegion(&state);
-                        if(state.hasHome){
-                            InterlockedExchange(&g_wgHomeX,(LONG)state.homeX);
-                            InterlockedExchange(&g_wgHomeY,(LONG)state.homeY);
-                            InterlockedExchange(&g_wgHomeValid,1);
-                        }else{
-                            InterlockedExchange(&g_wgHomeValid,0);
-                        }
-                    }
-                    ReleaseSRWLockExclusive(&lock);
-                    wchar_t msg[160];
-                    swprintf(msg,160,L"[ThaiRPG] ซิงก์พื้นที่เข้าสู่โลก \"%ls\" อัตโนมัติแล้ว",dest->name);
-                    queueChat(msg,0.55f,0.92f,1.0f);
-                    return;
-                }
-            }
-        }else{
-            g_wsWasDead=0;
-        }
-    }
+    g_wsWasDead=0;
 
     // 5d. Track latest live position for flush on return-to-menu + periodic auto-save every 10s
     if(!g_wsSafeLandUntil){
@@ -6285,7 +6331,7 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
     if(!inWorld && opened!=PANEL_WORLDS)return;
     if(owner && IsIconic(owner))return;
     int curMode=(int)opened;
-    if(curMode==PANEL_NONE){drawSkillFx(swap);drawLevelBar(swap);drawBossBar(swap);drawMiniFrame(swap);return;}
+    if(curMode==PANEL_NONE){drawSkillFx(swap);drawLevelBar(swap);drawBossBar(swap);if(!inventoryCoversMap)drawMiniFrame(swap);return;}
     if(broken)return;
 
     int pw=W,ph=H;panelDims(curMode,&pw,&ph);
@@ -6386,7 +6432,9 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
 
 static void keys(Mod *m,BYTE *k){
     if(!k)return;
-    if(opened){memset(k,0,256);return;}
+    if(opened || travel.phase){memset(k,0,256);return;}
+    if(wsCheckInteract && inWorld && !chatActive && (k[0x12]&0x80) &&
+       InterlockedExchange(&wsCheckInteract,0))report("world travel E passed to game",1);
     if(!chatActive && inWorld){
         if(mHeld3 && mBind3>0 && mBind3<256)k[mBind3]=0x80;
         if(mHeld4 && mBind4>0 && mBind4<256)k[mBind4]=0x80;
@@ -6397,7 +6445,7 @@ typedef struct {LONG x,y,wheel;BYTE buttons[4];} Mouse;
 static void mouse(Mod *m,Mouse *input){
     if(!input)return;
     if(!InterlockedExchange(&seenMouse,1))report("DirectInput mouse",1);
-    if(opened)memset(input,0,sizeof *input);
+    if(opened || travel.phase)memset(input,0,sizeof *input);
 }
 
 static int openPanelMode(HWND h,int targetMode){
@@ -6443,6 +6491,7 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
     if(InterlockedExchange(&needCursorRelease,0) && h)releaseCursorOnUIThread();
     if(InterlockedExchange(&needCursorRestore,0) && h)restoreCursorOnUIThread();
 
+    if(travel.phase)return 0;
     // Dedicated modal input handling for In-Game World Selection (PANEL_WORLDS)
     if(opened==PANEL_WORLDS){
         if(msg==WM_KILLFOCUS || (msg==WM_ACTIVATEAPP && !key)){
@@ -6570,6 +6619,10 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
     }
 
     if(!opened && !chatActive && msg==WM_KEYDOWN){
+        if(key=='V' && !retouch && !(GetKeyState(VK_CONTROL)&0x8000) && !(GetKeyState(VK_MENU)&0x8000)){
+            if(!(lp&(1L<<30)))InterlockedExchange(&pendingNova,1);
+            return 1;
+        }
         if(key==VK_F7){if(!(lp&(1L<<30)))cycleSpeed();return 1;}
         if(key==VK_F8){if(!(lp&(1L<<30))){showHud=1;WritePrivateProfileStringW(L"Settings",L"ShowHud",L"1",file);}return 1;}
         if(key==VK_F9){if(!(lp&(1L<<30)))toggleSetting(&showTracker,L"ShowTracker");return 1;}
@@ -6814,7 +6867,7 @@ static void init(Mod *m){
     installWorldGenHooks();
     installRarityHooks();
     installNpcQuestHooks();
-    installZoneGenHook();
+    if(!retouch)installZoneGenHook();
     report("RegionUnlock",regionUnlock);
     if(retouch)syncRetouchLogEOF();
     installCursorHooks();

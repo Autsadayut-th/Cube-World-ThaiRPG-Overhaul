@@ -35,6 +35,16 @@ static TipFrame detectTip(const unsigned char *buf,int pitch,int w,int h,int mx,
                 Rail a=rails[j];int height=y-a.y;
                 if(height<len*.50f || height>len*.82f || abs(a.x-l)>6 || abs(a.len-len)>10)continue;
 
+                // The inventory itself also has white rails and a dark left
+                // column. Its scrollbar is an uninterrupted bright strip.
+                bool scrollbar=false;
+                for(int cx=x-len/12;cx<x && !scrollbar;cx++){
+                    int hits=0;
+                    for(int k=2;k<=8;k++)
+                        if(bright(buf+(a.y+k*height/10)*pitch+4*cx))hits++;
+                    scrollbar=hits>=6;
+                }
+                if(scrollbar)continue;
                 int sides=0;
                 for(int k=1;k<=5;k++){
                     int sy=a.y+k*height/6;

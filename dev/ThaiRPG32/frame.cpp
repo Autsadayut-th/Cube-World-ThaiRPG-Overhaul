@@ -19,6 +19,18 @@ extern "C" int checkFrame(){
     auto z=detectTip(full+160*4,1920*4,1600,1080,960,540);
     printf("croissant %d %d %d %d\n",z.x+160,z.y,z.w,z.h);
     if(z.y<220||z.y>235)return 3;
+    // Right-edge card beyond the former center crop, with inventory rails and scrollbar.
+    for(int y=0;y<1080;y++){
+        unsigned *row=(unsigned*)(full+7680*y);
+        for(int x=1919;x>=0;x--)row[x]=x>=1024?row[x-1024]:0;
+        if(y==116 || y==476)for(int x=717;x<1205;x++)row[x]=0xffffff;
+        if(y>116 && y<476)row[714]=row[1207]=row[1186]=0xffffff;
+    }
+    auto right=detectTip(full,7680,1920,1080,1078,207);
+    printf("right edge %d %d %d %d\n",right.x,right.y,right.w,right.h);
+    if(right.x!=1529 || right.w!=365)return 6;
+    for(int y=0;y<1080;y++)for(int x=1500;x<1920;x++)((unsigned*)(full+7680*y))[x]=0;
+    if(detectTip(full,7680,1920,1080,1078,207).w)return 7;
     // Regression: bright snow/sky/clouds above the tooltip (>150 bright scanlines) must NOT overflow rails[]
     f=fopen("dev/ThaiRPG32/fhd.raw","rb");if(!f)return 1;
     fread(full,1,sizeof full,f);fclose(f);

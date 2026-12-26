@@ -6,6 +6,7 @@
 !/dev/ThaiRPG32/*.c
 !/dev/ThaiRPG32/*.cpp
 !/dev/ThaiRPG32/build_alpha.bat
+!/dev/ThaiRPG32/build_nova.bat
 !/dev/ThaiRPG32/frame.raw
 !/dev/ThaiRPG32/fhd.raw
 !/dev/ThaiRPG32/croissant.raw

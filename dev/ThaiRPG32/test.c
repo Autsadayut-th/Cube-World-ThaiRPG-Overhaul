@@ -45,7 +45,140 @@ static int spyVanillaBiomeFn(void *w, int rx, int ry){
     return BIOME_PLAINS;
 }
 
+static int novaBudget;
+static void *testNovaAlloc(size_t bytes){
+    return novaBudget-->0?malloc(bytes):NULL;
+}
+static void testFireNova(void){
+    BYTE world[0x80]={0},p[0x200]={0};
+    NovaList *list=(NovaList*)(world+0x60);
+    NovaNode head={0},old={0};
+    head.next=head.prev=&old;
+    old.next=old.prev=&head;
+    list->head=&head; list->count=1;
+    State mage={0};
+    mage.player=p; mage.cls=CLS_MAGE; mage.level=10;
+    *(uint64_t*)(p+8)=77;
+    float *mp=(float*)(p+0x188);
+    *mp=.5f;
+    int prevRetouch=retouch;
+    retouch=0;
+    novaBudget=8;
+    castNova(&mage,world,p,100,testNovaAlloc); // dead
+    *(float*)(p+0x180)=100;
+    mage.cls=CLS_WARRIOR;
+    castNova(&mage,world,p,100,testNovaAlloc);
+    mage.cls=CLS_MAGE; mage.level=9;
+    castNova(&mage,world,p,100,testNovaAlloc);
+    assert(*mp==.5f && novaBudget==8);
+    mage.level=10; *mp=.24f;
+    castNova(&mage,world,p,100,testNovaAlloc);
+    assert(*mp==.24f && novaBudget==8);
+    *mp=.5f;
+    novaBudget=4;
+    castNova(&mage,world,p,100,testNovaAlloc);
+    assert(list->count==1 && old.next==&head && !mage.novaReadyAt && *mp==.5f);
+    novaBudget=4;
+    castNova(&mage,world,p,100,testNovaAlloc);
+    assert(*mp==.25f && mage.novaReadyAt==8100 && mage.novaFxUntil==650 && !mage.activeReadyAt);
+    castNova(&mage,world,p,8099,testNovaAlloc);
+    assert(*mp==.25f && list->count==9 && !novaBudget);
+    novaBudget=8;
+    castNova(&mage,world,p,8100,testNovaAlloc);
+    assert(*mp==0 && list->count==17 && head.next==&old);
+    NovaNode *n=old.next;
+    int dx[]={1,1,0,-1,-1,-1,0,1},dy[]={0,1,1,1,0,-1,-1,-1};
+    for(int i=0;i<16;i++){
+        assert(n!=&head && n->prev->next==n && n->next->prev==n);
+        NovaShot *b=&n->shot;
+        assert(b->type==4 && b->owner==77 && b->damage==60.f && b->ttl==900);
+        float x=b->velocity[0],y=b->velocity[1];
+        assert((x>0)-(x<0)==dx[i%8] && (y>0)-(y<0)==dy[i%8]);
+        assert(x*x+y*y>399.99f && x*x+y*y<400.01f && b->pos[2]==65536);
+        n=n->next;
+    }
+    assert(n==&head);
+    for(n=old.next;n!=&head;){NovaNode *next=n->next;free(n);n=next;}
+    retouch=prevRetouch;
+    puts("PASS 41: Fire Nova radial burst, guards, allocation retry, MP and cooldown");
+}
+// Exercise the protected file operations separately from the live restart path.
+static int testOfflineWorldSwap(BYTE *game,const WorldProfile *target,int slot){
+    (void)game;(void)slot;
+    assert(g_wsDryRunSwapTest || !g_isGameExe);
+    return hsSwapWorldDbFiles(g_activeWorldId,target->id) && hsCommitActiveWorld(target,NULL);
+}
+static int mockMenuDb(BYTE *game,const WorldProfile *target){
+    assert(!g_isGameExe && travel.phase==WS_MENU_WAIT && !g_wsHotSwapBusy);
+    return testOfflineWorldSwap(game,target,travel.slot);
+}
+static void testTravel(BYTE *game,const WorldProfile *target,int slot){
+    assert(wsBeginTravel(game,target,slot,1));
+    assert(!wsBeginTravel(game,target,slot,1));
+    travel.readyAt=0;
+    wsAdvanceTravel(game,0,mockMenuDb);
+    assert(travel.phase==WS_MENU_WAIT);
+    wsAdvanceTravel(game,1,mockMenuDb);
+    assert(travel.phase==WS_LOAD_SLOT);
+    travel.readyAt=0;
+    g_wsHotSwapBusy=1;
+    wsAdvanceTravel(game,1,mockMenuDb);
+    assert(travel.phase==WS_LOAD_SLOT);
+    g_wsHotSwapBusy=0;
+    wsAdvanceTravel(game,1,mockMenuDb);
+    assert(travel.phase==WS_IDLE && g_wsConfirmed && !opened);
+    assert(*(int*)(game+0x2264)==slot && !strcmp(g_activeWorldId,target->id));
+    BYTE input[256]={0};input[0x12]=0x80;keys(NULL,input);assert(input[0x12]==0x80);
+}
+static void testInventoryMap(void){
+    BYTE game[0x400]={0},widget[0x180]={0},node[0x70]={0},display[0xf0]={0};
+    int shown=1;
+    *(int**)(display+0xe0)=&shown; *(int**)(display+0xe8)=&shown+1;
+    *(BYTE**)(node+0x68)=display; *(BYTE**)(widget+0x178)=node;
+    *(BYTE**)(game+0x118+0x268)=widget;
+    assert(!inventoryOpen(game));
+    assert(gameWindowOpenExceptMapOverlay(game,0));
+    assert(!gameWindowOpenExceptMapOverlay(game,1));
+    *(BYTE**)(game+0x118+0x218)=widget;
+    assert(inventoryOpen(game));
+    assert(gameWindowOpenExceptMapOverlay(game,1));
+    shown=0;assert(!inventoryOpen(game));
+}
+static void testRemoveEntity(void *world,void *entity){
+    CreatureList *list=(CreatureList*)((BYTE*)world+HS_WORLD_CREATURES);
+    for(CreatureListNode *n=list->head->next;n!=list->head;n=n->next){
+        if(n->val!=entity)continue;
+        n->prev->next=n->next;n->next->prev=n->prev;
+        --list->size;
+        n->next=n->prev=NULL;
+        return;
+    }
+    assert(0);
+}
+static void testHostPlayerSurvival(void){
+    BYTE host[0x500]={0},player[0x100]={0},cr[6][0x100]={0};
+    CreatureListNode nodes[7]={0};
+    CreatureList *list=(CreatureList*)(host+HS_WORLD_CREATURES);
+    list->head=nodes;list->size=6;
+    *(uint64_t*)(player+8)=42;
+    BYTE types[]={HOSTILE,PLAYER,NPC,PLAYER,PET,PASSIVE};
+    for(int i=0;i<7;i++){
+        nodes[i].prev=&nodes[(i+6)%7];nodes[i].next=&nodes[(i+1)%7];
+        if(!i)continue;
+        nodes[i].val=cr[i-1];
+        cr[i-1][0x60]=types[i-1];
+        *(uint64_t*)(cr[i-1]+8)=i==2?42:i;
+    }
+    assert(!*(BYTE**)(host+HS_WORLD_LOCAL));
+    assert(hsPruneCreatures(host,player,testRemoveEntity));
+    assert(list->size==3 && nodes->next==nodes+2 && nodes[2].next==nodes+4);
+    assert(nodes[4].next==nodes+5 && nodes[5].next==nodes);
+    cr[1][0x60]=PASSIVE;
+    assert(hsPruneCreatures(host,player,testRemoveEntity) && list->size==3);
+    puts("PASS 42: host player, separate GUID copy and pet survive zone cleanup");
+}
 int main(void){
+    testInventoryMap();
     wchar_t temp[MAX_PATH];
     assert(GetTempPathW(MAX_PATH,temp)&&GetTempFileNameW(temp,L"r32",0,file));
     loadMonsterConfig(file);
@@ -982,10 +1115,7 @@ int main(void){
             g_wsDryRunSwapTest = 0;
 
             wchar_t swapExe19[MAX_PATH], reqSec[MAX_PATH], modsSec[MAX_PATH], iniSec[MAX_PATH];
-            GetFullPathNameW(L"dev\\ThaiRPG32\\ThaiRPG-Swap.exe", MAX_PATH, swapExe19, NULL);
-            if(GetFileAttributesW(swapExe19) == INVALID_FILE_ATTRIBUTES){
-                GetFullPathNameW(L"scripts\\LevelPoints\\ThaiRPG-Swap.exe", MAX_PATH, swapExe19, NULL);
-            }
+            GetFullPathNameW(L"scripts\\LevelPoints\\ThaiRPG-Swap.exe", MAX_PATH, swapExe19, NULL);
             swprintf(modsSec, MAX_PATH, L"%ls\\Mods", wsDir4);
             CreateDirectoryW(modsSec, NULL);
             swprintf(iniSec, MAX_PATH, L"%ls\\Mods\\LevelPoints.ini", wsDir4);
@@ -1190,7 +1320,7 @@ int main(void){
 
     // =========================================================================
     // TEST 22: v3.6 Instant World Switch, Feather-Fall, Death Respawn Containment,
-    //          Cross-Cell Auto-Sync, /world Chat & Multiplayer Guard
+    //          DB-bound position restore, /world Chat & Multiplayer Guard
     // =========================================================================
     {
         wchar_t wsDir6[MAX_PATH];
@@ -1262,20 +1392,30 @@ int main(void){
         assert(strcmp(g_activeWorldId, rInst.worlds[1].id) == 0);
         g_wsSafeLandUntil = 0;
 
-        // 22d. Intentional cross-cell fast travel (alive in cell 1 -> moved to Open World cell 0) auto-syncs to world_default!
-        *(int64_t*)(player + 0x10) = 500LL * 65536LL;
-        *(int64_t*)(player + 0x18) = 600LL * 65536LL;
-        *(int*)(player + 0x150) = 0; *(int*)(player + 0x154) = 0;
-        tick(m, game);
-        assert(strcmp(g_activeWorldId, "world_default") == 0);
-        assert(memcmp(world + 0x224, vanBuf, sizeof vanBuf) == 0); // Vanilla terrain restored!
+        // Reproduce restart into a seeded DB with the previous world's coordinates.
+        int64_t savedX=*(int64_t*)(player+0x10),savedY=*(int64_t*)(player+0x18);
+        wchar_t restoreKey[80]={0};
+        wsBuildCharKeyFromPlayer(game,player,restoreKey,80);
+        wsSaveCharWorldPos(file,restoreKey,g_activeWorldId,savedX,savedY,9000000);
+        strcpy(g_wsPendingRestoreWorldId,g_activeWorldId);
+        for(int round=0;round<2;round++){
+            *(int64_t*)(player+0x10)=500LL*65536LL;
+            *(int64_t*)(player+0x18)=600LL*65536LL;
+            tick(m,game);
+            assert(!g_wsPendingRestoreWorldId[0]);
+            assert(!strcmp(g_activeWorldId,rInst.worlds[1].id) && g_activeCellId==1);
+            assert(*(int64_t*)(player+0x10)==savedX && *(int64_t*)(player+0x18)==savedY);
+            WorldRegistry check;
+            assert(wsLoadRegistry(&check,&wgCfg) && !strcmp(check.activeId,g_activeWorldId));
+        }
 
         // 22e. Switch to cell 1 then back to Open World restores exact saved Open World position (1000, 2000, 70)!
         assert(wsSwitchToWorldInstant(game, &rInst.worlds[1], &rInst) == 1);
         assert(wsSwitchToWorldInstant(game, &rInst.worlds[0], &rInst) == 1);
         assert(strcmp(g_activeWorldId, "world_default") == 0);
-        assert(*(int64_t*)(player + 0x10) == 500LL * 65536LL); // Saved right before switching away from Open World
-        assert(*(int64_t*)(player + 0x18) == 600LL * 65536LL);
+        assert(*(int64_t*)(player + 0x10) == 1000LL * 65536LL);
+        assert(*(int64_t*)(player + 0x18) == 2000LL * 65536LL);
+        assert(memcmp(world + 0x224, vanBuf, sizeof vanBuf) == 0);
 
         // 22f. /world chat command opens PANEL_WORLDS (fromSource == 3) in singleplayer; blocks in multiplayer!
         MsvcWStr wcmd = {0}; wcmd.u.ptr = L"/world"; wcmd.size = 6; wcmd.res = 16;
@@ -1298,7 +1438,7 @@ int main(void){
         wsGetRegistryPath(jp6, MAX_PATH);
         DeleteFileW(jp6);
     }
-    puts("PASS 22: v3.6 Instant World Switch, Feather-Fall, Death Respawn, Cross-Cell Sync, /world & MP Guard");
+    puts("PASS 22: v3.6 Instant World Switch, Feather-Fall, Death Respawn, DB-bound position restore, /world & MP Guard");
 
     // =========================================================================
     // TEST 23: v3.6 Final Review Fixes (No Rubber-Banding, Cross-Char Pos Safety,
@@ -1775,7 +1915,7 @@ int main(void){
     // TEST 29: v3.8 Separate World .db Files & In-Process Hot-Swap
     //   29a. wsCreateWorld creates separate-DB world (cellId=0, autoRandomSeed=0)
     //   29b. wsDeleteWorld deletes inactive world (cellId=0) & its .db file, keeps world_default protected
-    //   29c. wsRequestWorldDbSwap hot-swaps Save\world.db in-process both ways
+    //   29c. testOfflineWorldSwap swaps Save\world.db in-process both ways
     //   29d. Pending position restore ignores legacy >=99760 cell coords and restores valid (0,0) coords
     //   29e. ThaiRPG-Swap.exe remains a restart fallback
     // =========================================================================
@@ -1834,7 +1974,7 @@ int main(void){
             fputs("WORLD_B_DB_BYTES", fd); fclose(fd);
         }
 
-        // 29c. wsRequestWorldDbSwap hot-swaps Save\world.db in-process both ways (no restart helper)
+        // 29c. testOfflineWorldSwap swaps Save\world.db in-process both ways (no restart helper)
         wchar_t modsDir29[MAX_PATH], ini29[MAX_PATH];
         swprintf(modsDir29, MAX_PATH, L"%ls\\Mods", wsDir10);
         CreateDirectoryW(modsDir29, NULL);
@@ -1842,13 +1982,19 @@ int main(void){
         strcpy(g_activeWorldId, "world_default");
         g_activeCellId = 0u;
         g_wsDryRunSwapTest = 1;
-        assert(wsRequestWorldDbSwap(game, &rDb.worlds[1], 2) == 1);
+        *(int*)(game+0x2264)=2;
+        *(float*)(player+0x180)=200;
+        *(int64_t*)(player+0x10)=12345;
+        *(int64_t*)(player+0x18)=67890;
+        *(int64_t*)(player+0x20)=1200000;
+        testTravel(game,&rDb.worlds[1],2);
+        assert(wsPosInWorldCell(rDb.worlds[1].cellId,*(int64_t*)(player+0x10),*(int64_t*)(player+0x18)));
         g_wsDryRunSwapTest = 0;
         assert(strcmp(g_activeWorldId, rDb.worlds[1].id) == 0);
 
         wchar_t reqPath[MAX_PATH], swapExe[MAX_PATH];
         swprintf(reqPath, MAX_PATH, L"%ls\\Save\\ThaiRPG_Worlds\\swap_req.ini", wsDir10);
-        GetFullPathNameW(L"dev\\ThaiRPG32\\ThaiRPG-Swap.exe", MAX_PATH, swapExe, NULL);
+        GetFullPathNameW(L"scripts\\LevelPoints\\ThaiRPG-Swap.exe", MAX_PATH, swapExe, NULL);
         assert(GetFileAttributesW(reqPath) == INVALID_FILE_ATTRIBUTES);
 
         {
@@ -1867,7 +2013,9 @@ int main(void){
             assert(GetPrivateProfileIntW(L"WorldGen", L"BiomeMode", 0, ini29) == WG_BIOME_LUSH);
         }
         g_wsDryRunSwapTest = 1;
-        assert(wsRequestWorldDbSwap(game, &rDb.worlds[0], 2) == 1);
+        testTravel(game,&rDb.worlds[0],2);
+        assert(*(int64_t*)(player+0x10)==12345 && *(int64_t*)(player+0x18)==67890 && *(int64_t*)(player+0x20)==1200000);
+        g_wsSafeLandUntil=0;
         g_wsDryRunSwapTest = 0;
         {
             char bufB[64] = {0}, bufLive[64] = {0};
@@ -1879,20 +2027,12 @@ int main(void){
         }
         wsClearPendingEnter(file);
 
-        // 29e. Restart fallback helper still swaps files if in-process hot-swap cannot run
+        // Exercise the live request writer and shipped helper without launching the game.
         {
-            wchar_t oldIdW[80] = {0}, tgtIdW[80] = {0};
-            MultiByteToWideChar(CP_UTF8, 0, "world_default", -1, oldIdW, 79);
-            MultiByteToWideChar(CP_UTF8, 0, rDb.worlds[1].id, -1, tgtIdW, 79);
-            WritePrivateProfileStringW(L"Swap", L"Pid", L"0", reqPath);
-            WritePrivateProfileStringW(L"Swap", L"GameDir", wsDir10, reqPath);
-            WritePrivateProfileStringW(L"Swap", L"OldId", oldIdW, reqPath);
-            WritePrivateProfileStringW(L"Swap", L"TargetId", tgtIdW, reqPath);
-            WritePrivateProfileStringW(L"Swap", L"LastPlayed", L"2026-12-25 10:00", reqPath);
-            WritePrivateProfileStringW(L"Swap", L"UseSteam", L"2", reqPath);
-            WritePrivateProfileStringW(L"Swap", L"EnableWorldGen", L"1", reqPath);
-            WritePrivateProfileStringW(L"Swap", L"WorldSeed", L"556677", reqPath);
-            WritePrivateProfileStringW(L"Swap", L"BiomeMode", L"1", reqPath);
+            g_wsDryRunSwapTest=1;
+            assert(wsRequestWorldDbSwapRestart(game,&rDb.worlds[1],2));
+            assert(GetPrivateProfileIntW(L"Swap",L"UseSteam",0,reqPath)==2);
+            assert(WritePrivateProfileStringW(L"Swap",L"Pid",L"0",reqPath));
             {
                 wchar_t cl[MAX_PATH * 2];
                 swprintf(cl, MAX_PATH * 2, L"\"%ls\" \"%ls\"", swapExe, reqPath);
@@ -1912,12 +2052,11 @@ int main(void){
                 assert(strcmp(bufA, "WORLD_DEFAULT_DB_BYTES") == 0);
                 assert(strcmp(bufLive, "WORLD_B_DB_BYTES") == 0);
             }
-            WritePrivateProfileStringW(L"Swap", L"Pid", L"0", reqPath);
-            WritePrivateProfileStringW(L"Swap", L"GameDir", wsDir10, reqPath);
-            WritePrivateProfileStringW(L"Swap", L"OldId", tgtIdW, reqPath);
-            WritePrivateProfileStringW(L"Swap", L"TargetId", oldIdW, reqPath);
-            WritePrivateProfileStringW(L"Swap", L"LastPlayed", L"2026-12-25 10:01", reqPath);
-            WritePrivateProfileStringW(L"Swap", L"UseSteam", L"2", reqPath);
+            strcpy(g_activeWorldId,rDb.worlds[1].id);
+            assert(wsRequestWorldDbSwapRestart(game,&rDb.worlds[0],2));
+            assert(GetPrivateProfileIntW(L"Swap",L"UseSteam",0,reqPath)==2);
+            assert(WritePrivateProfileStringW(L"Swap",L"Pid",L"0",reqPath));
+            g_wsDryRunSwapTest=0;
             {
                 wchar_t cl[MAX_PATH * 2];
                 swprintf(cl, MAX_PATH * 2, L"\"%ls\" \"%ls\"", swapExe, reqPath);
@@ -1929,6 +2068,16 @@ int main(void){
                 CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
                 assert(ec == 0);
             }
+        }
+        {
+            char restored[64]={0};
+            FILE *fp=_wfopen(liveDb,L"rb");assert(fp);
+            fread(restored,1,63,fp);fclose(fp);
+            assert(!strcmp(restored,"WORLD_DEFAULT_DB_BYTES"));
+            WorldRegistry restoredReg;
+            assert(wsLoadRegistry(&restoredReg,&wgCfg) && !strcmp(restoredReg.activeId,"world_default"));
+            BYTE keyboard[256]={0};keyboard[0x12]=0x80;
+            opened=PANEL_NONE;keys(NULL,keyboard);assert(keyboard[0x12]==0x80);
         }
         strcpy(g_activeWorldId, "world_default");
         wsClearPendingEnter(file);
@@ -2147,7 +2296,7 @@ int main(void){
 
         strcpy(g_activeWorldId, "world_default");
         g_wsDryRunSwapTest = 1;
-        assert(wsRequestWorldDbSwap(game, &rProt.worlds[idxP], 1) == 1);
+        assert(testOfflineWorldSwap(game, &rProt.worlds[idxP], 1) == 1);
         g_wsDryRunSwapTest = 0;
 
         {
@@ -2666,6 +2815,8 @@ int main(void){
         puts("PASS 40: Phase 1.2 4KB Page-Grouped VirtualProtect & Legacy PS1 Swapper Removal");
     }
     DeleteFileW(file);
-    puts("ALL 40 THAIRPG OVERHAUL v3.9 TESTS PASSED!");
+    testFireNova();
+    testHostPlayerSurvival();
+    puts("ALL 42 THAIRPG TESTS PASSED!");
     return 0;
 }
