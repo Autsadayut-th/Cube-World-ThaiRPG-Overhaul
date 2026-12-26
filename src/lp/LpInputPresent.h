@@ -19,6 +19,8 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
     if(!inWorld && opened!=PANEL_WORLDS)return;
     if(owner && IsIconic(owner))return;
     int curMode=(int)opened;
+    if(!inWorld)InterlockedExchange64(&wildMovie,0);
+    if((curMode==PANEL_NONE || curMode==PANEL_QUESTS || curMode==PANEL_FORGE) && showWildMovie(swap))return;
     if(curMode==PANEL_NONE){drawSprintDust(swap);drawSkillFx(swap);drawLevelBar(swap);drawBossBar(swap);if(!inventoryCoversMap)drawMiniFrame(swap);return;}
     if(broken)return;
 
@@ -45,6 +47,16 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
         ui.draft.stats=state.stats;
         ui.draft.zoneRing=state.zoneRing;
         ui.draft.questsDone=state.questsDone;
+        ui.draft.castle=state.castle;
+        ui.draft.jobProgress=state.jobProgress;
+        ui.draft.wildQuest=state.wildQuest;
+        ui.draft.npcOfferPending=state.npcOfferPending;ui.draft.npcOfferType=state.npcOfferType;
+        ui.draft.npcQuestCount=state.npcQuestCount;ui.draft.npcQuestsDone=state.npcQuestsDone;
+        memcpy(ui.draft.npcQuestType,state.npcQuestType,sizeof state.npcQuestType);
+        memcpy(ui.draft.npcQuestStatus,state.npcQuestStatus,sizeof state.npcQuestStatus);
+        memcpy(ui.draft.npcOfferTitle,state.npcOfferTitle,sizeof state.npcOfferTitle);
+        memcpy(ui.draft.npcQuestTitle,state.npcQuestTitle,sizeof state.npcQuestTitle);
+        ui.draft.stones=state.stones;
         ui.draft.gold=state.gold;
         ui.draft.gems=state.gems;
         ui.draft.nearSmith=state.nearSmith;
@@ -199,6 +211,11 @@ static int openPanelMode(HWND h,int targetMode){
     int prevStep=(ui.step==5||ui.step==10||ui.step==50||ui.step==9999)?ui.step:1;
     SettingsDraft cfgSnap=snapshotSettings();
     ui=(Panel){.initial=snap,.draft=snap,.cfg=cfgSnap,.mx=pw/2,.my=70,.showMouse=1,.mode=targetMode,.step=prevStep};
+    if(targetMode==PANEL_FORGE){
+        ui.forgeIndex=snap.forge[6].present?6:5;
+        if(!snap.forge[ui.forgeIndex].present)
+            for(int j=0;j<FORGE_SLOTS;j++)if(snap.forge[j].present){ui.forgeIndex=j;break;}
+    }
     owner=h;panelRect[2]=0.0f;
     opened=ui.initial.player!=NULL ? targetMode : PANEL_NONE;
     ReleaseSRWLockExclusive(&panelLock);
@@ -338,6 +355,10 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
     }
 
     if(!inWorld)return 0;
+    if(InterlockedCompareExchange64(&wildMovie,0,0)){
+        if(msg==WM_KEYDOWN && key==VK_F6){InterlockedExchange64(&wildMovie,0);return 1;}
+        if((opened==PANEL_QUESTS || opened==PANEL_FORGE) && (msg==WM_LBUTTONDOWN || msg==WM_RBUTTONDOWN))return 1;
+    }
     int questKey=retouch?'J':'L';
 
     // Always release held custom mouse keys on button-up or focus loss (prevents stuck Shift/Space!)
@@ -449,6 +470,7 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
                         int isBulk=(opened==PANEL_STATUS && ((ui.hover>=1&&ui.hover<=STAT_COUNT)||(ui.hover>=20&&ui.hover<20+SKILL_COUNT)));
                         if(isBulk)chooseStep(&ui,ui.hover,effStep);
                         else command(ui.hover);
+
                     }else if(msg==WM_RBUTTONDOWN && opened==PANEL_STATUS){
                         if((ui.hover>=1&&ui.hover<=STAT_COUNT)||(ui.hover>=20&&ui.hover<20+SKILL_COUNT)){
                             chooseStep(&ui,ui.hover+10,effStep);

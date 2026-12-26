@@ -36,13 +36,13 @@ int main(){
    assert(s.sprint.running && !s.sprint.air);
  }
  assert(s.sprint.graceExtended==2);
- jump=1;p[0x5c]=0;fakeTime+=17;tickSprint(&s,p,g);assert(!s.sprint.running);
+ jump=1;p[0x5c]=0;fakeTime+=17;pos[0]+=4194;tickSprint(&s,p,g);assert(s.sprint.running && s.sprint.jumping);
  jump=0;p[0x5c]=1;
  for(int k=0;k<27;k++){fakeTime+=17;pos[0]+=4194;tickSprint(&s,p,g);}
  assert(s.sprint.running);
  p[0x5c]=0;for(int k=0;k<22;k++){fakeTime+=17;pos[0]+=4194;pos[2]-=2500;tickSprint(&s,p,g);}
  assert(!s.sprint.running && s.sprint.graceBlocked==1);
- puts("PASS 255ms ascent/descent, no aerial boost, jump and timeout");
+ puts("PASS 255ms ascent/descent, unboosted ledges, jump and timeout");
  menu=1; tickSprint(&s,p,g);assert(!s.sprint.running);
  menu=0;alt=0;shiftEvent(&gesture,fakeTime,0,1);tickSprint(&s,p,g);assert(!s.sprint.running);
  puts("PASS Shift+W with map overlay, blocking menu, release");

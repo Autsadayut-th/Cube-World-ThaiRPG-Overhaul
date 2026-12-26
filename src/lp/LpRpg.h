@@ -369,21 +369,51 @@ static const wchar_t *forgeSlotNames[FORGE_SLOTS]={
 static const int forgeSlotIcons[FORGE_SLOTS]={
     IC_NECK,IC_CHEST,IC_BOOTS,IC_GLOVES,IC_SHOULD,IC_SWORD,IC_SWORD,IC_RING,IC_RING
 };
+#include "ForgeBalance.h"
+#include "Temper.h"
+static void weaponKey(wchar_t *out,const BYTE *it){
+    // Exclude region coordinates, which change during travel.
+    swprintf(out,48,L"blade_%02X%02X_%08X_%08X_%02X%02X",
+        it[0],it[1],*(const unsigned*)(it+4),*(const unsigned*)(it+8),it[20],it[21]);
+}
+static void readHand(State *s,BYTE *p,int slot){
+    ForgeItemInfo *f=&s->forge[slot];
+    BYTE *it=p+0x278+(slot+1)*0xA0;
+    if(!it[0] || it[20]>6){*f=(ForgeItemInfo){0};return;}
+    wchar_t k[48];weaponKey(k,it);
+    if(!wcscmp(k,f->weaponKey))return;
+    *f=(ForgeItemInfo){0};
+    wcscpy(f->weaponKey,k);
+    unsigned code=GetPrivateProfileIntW(s->key,k,0,file);
+    f->present=1;f->rarity=it[20];f->isPlus=itemIsPlus(it[20],*(unsigned*)(it+8));
+    f->rank=code%16<=10?code%16:0;
+    f->cracked=code>=16 && f->rank>=6 && f->rank<10;
+    f->cost=temperPrice(f->rank,f->rarity,f->cracked);
+}
+static int storeCount(State *s,const wchar_t *key,unsigned n){
+    wchar_t val[24];swprintf(val,24,L"%u",n);
+    return s->key[0] && WritePrivateProfileStringW(s->key,key,val,file);
+}
+static void bossStone(State *s,int boss){
+    unsigned roll;
+    if(!boss || rand_s(&roll) || roll%100>=30)return;
+    if(storeCount(s,L"GuardStones",s->stones+1)){
+        report("boss stone total",++s->stones);
+        queueChat(L"[บอส] ได้หินป้องกัน 1 ก้อน • ใช้ที่โรงตีเหล็ก [U]",.4f,1.f,.9f);
+    }
+}
 static const unsigned forgeStepCosts[13]={150,350,600,1000,1600,2500,3800,5500,8000,12000,18000,26000,36000};
 static const wchar_t *rarityNames[7]={L"ทั่วไป",L"หายาก",L"ยอดเยี่ยม",L"ตำนาน",L"ศักดิ์สิทธิ์",L"สีแดง",L"สีรุ้ง"};
 static const COLORREF rarityColors[7]={
     RGB(232,238,244),RGB(112,240,128),RGB(96,196,255),RGB(204,132,255),RGB(255,214,74),RGB(232,64,64),RGB(255,120,220)
 };
 
-static int itemIsPlus(int rarity,unsigned modifier){
-    if(rarity<0)return 0;
-    return (modifier % ((unsigned)(rarity+1)*10u))==0;
-}
 static void refreshForgeSnapshot(State *s,BYTE *p){
-    memset(s->forge,0,sizeof s->forge);
+    for(int j=0;j<FORGE_SLOTS;j++)if(!forgeHand(j))s->forge[j]=(ForgeItemInfo){0};
     if(!p)return;
     __try {
         for(int i=0;i<FORGE_SLOTS;i++){
+            if(forgeHand(i)){readHand(s,p,i);continue;}
             BYTE *it=p+0x278+(i+1)*0xA0;
             if(it[0]==0)continue;
             int rar=(int)(signed char)it[0x14];
@@ -397,7 +427,7 @@ static void refreshForgeSnapshot(State *s,BYTE *p){
             s->forge[i].rarity=rar;
             s->forge[i].isPlus=plus;
             s->forge[i].step=step;
-            s->forge[i].cost=(step<13)?forgeStepCosts[step]:0;
+            s->forge[i].cost=forgeChance(i,step)?forgeStepCosts[step]:0;
         }
     }__except(EXCEPTION_EXECUTE_HANDLER){}
 }
@@ -409,6 +439,7 @@ static void saveStats(const State *s){
     WritePrivateProfileStringW(s->key,L"stats",buf,file);
 }
 static void loadStats(State *s){
+    s->stones=GetPrivateProfileIntW(s->key,L"GuardStones",0,file);
     memset(&s->stats,0,sizeof s->stats);
     wchar_t buf[128]={0};
     GetPrivateProfileStringW(s->key,L"stats",L"",buf,128,file);
@@ -416,7 +447,35 @@ static void loadStats(State *s){
         &s->stats.kills,&s->stats.elites,&s->stats.bosses,&s->stats.maxCombo,&s->stats.upgrades);
 }
 
-static int executeForgeUpgrade(State *s,BYTE *p,int slotIdx){
+static int temperWeapon(State *s,BYTE *p,int slot,int guard){
+    ForgeItemInfo f=s->forge[slot];
+    if(!f.present || f.rank>=10 || !s->key[0])return 0;
+    if(guard && (!s->stones || f.rank<3 || f.cracked)){
+        queueChat(L"คลิกขวาใช้ได้เมื่อมีหินและเสี่ยงลดขั้นเท่านั้น",1,.7f,.3f);return 0;
+    }
+    int *gold=(int*)(p+0xAAC);
+    if(*gold<(int)f.cost){queueChat(L"ทองไม่พอ",1,.6f,.3f);return 0;}
+    unsigned roll=0;
+    if(!f.cracked && rand_s(&roll))return 0;
+    int result=temperRoll(&f.rank,&f.cracked,roll%100,guard);
+    unsigned fee=forgeFee(f.cost,result==UP || result==REPAIRED);
+    int ok=result==GUARDED?storeCount(s,L"GuardStones",s->stones-1):
+        storeCount(s,f.weaponKey,f.rank+16*f.cracked);
+    if(!ok){queueChat(L"บันทึกไม่ได้ ยกเลิกการตี ไม่เสียทอง",1,.5f,.3f);return 0;}
+    if(result==GUARDED)s->stones--;
+    s->gold=(*gold-=(int)fee);
+    for(int j=5;j<=6;j++)if(!wcscmp(s->forge[j].weaponKey,f.weaponKey)){
+        s->forge[j].weaponKey[0]=0;readHand(s,p,j);
+    }
+    if(result==UP){s->stats.upgrades++;saveStats(s);}
+    if(result==UP || result==REPAIRED)queueSound(SFX_UPGRADE);
+    const wchar_t *labels[]={L"พลาด",L"สำเร็จ",L"ลดขั้น",L"แตกร้าว",L"หินป้องกันทำงาน -1",L"ซ่อมแล้ว"};
+    wchar_t msg[150];
+    swprintf(msg,150,L"[ช่าง] %ls %ls +%u (-%u ทอง)",forgeSlotNames[slot],labels[result],f.rank,fee);
+    queueChat(msg,1,.8f,.4f);report("temper result",result);report("temper rank",f.rank);
+    return 1;
+}
+static int executeForgeUpgrade(State *s,BYTE *p,int slotIdx,int guard){
     if(!p || slotIdx<0 || slotIdx>=FORGE_SLOTS)return 0;
     if(!s->nearSmith){
         queueChat(L"[โรงตีเหล็ก] กรุณายืนใกล้ช่างตีเหล็ก / ร้านอาวุธ / ร้านเกราะในเมืองเพื่อตีบวก!",1.0f,0.55f,0.55f);
@@ -428,6 +487,7 @@ static int executeForgeUpgrade(State *s,BYTE *p,int slotIdx){
         queueChat(L"[โรงตีเหล็ก] ไม่มีอุปกรณ์สวมใส่อยู่ในช่องนี้",1.0f,0.75f,0.45f);
         return 0;
     }
+    if(forgeHand(slotIdx))return temperWeapon(s,p,slotIdx,guard);
     if(fi.step>=13){
         queueChat(L"[โรงตีเหล็ก] อุปกรณ์ชิ้นนี้อยู่ระดับสูงสุด (สีรุ้ง+) แล้ว!",1.0f,0.88f,0.35f);
         return 0;
@@ -446,24 +506,8 @@ static int executeForgeUpgrade(State *s,BYTE *p,int slotIdx){
         signed char *rarPtr=(signed char*)(it+0x14);
         int rar=*rarPtr;
         if(rar<0)rar=0;
-        if(itemIsPlus(rar,*modPtr)){
-            if(rar<6){
-                rar++;
-                *rarPtr=(signed char)rar;
-                if(itemIsPlus(rar,*modPtr)){
-                    if(*modPtr==UINT32_MAX)*modPtr=1u;
-                    else (*modPtr)++;
-                }
-            }
-        }else{
-            unsigned div=(unsigned)(rar+1)*10u;
-            unsigned rem=(*modPtr)%div;
-            if(rem){
-                unsigned add=div-rem;
-                if(*modPtr>UINT32_MAX-add)*modPtr-=rem;
-                else *modPtr+=add;
-            }
-        }
+        if(!it[0] || *rarPtr<0 || rar!=fi.rarity || itemIsPlus(rar,*modPtr)!=fi.isPlus)return 0;
+        forgeAdvance(rarPtr,modPtr);
         *(int*)(p+0xAAC)=curGold-(int)fi.cost;
         s->gold=curGold-(int)fi.cost;
     }__except(EXCEPTION_EXECUTE_HANDLER){return 0;}

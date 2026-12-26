@@ -1088,7 +1088,8 @@ static void forgetBoostSpawnPtr(BYTE *spawn){
     }
 }
 
-static unsigned countMarkedZoneSpawns(BYTE *zone){
+#include "lp/WildBreeds.h"
+static unsigned countMarkedZoneSpawns(BYTE *zone,int *hasPair){
     unsigned marked = 0;
     if(!zone) return 0;
     __try {
@@ -1101,7 +1102,8 @@ static unsigned countMarkedZoneSpawns(BYTE *zone){
         while(node && node != head && guard++ < 4096){
             if(*(BYTE*)(node + 0x19)) break;
             BYTE *spawn = *(BYTE**)(node + 0x28);
-            if(spawnIsBoosted(spawn)) marked++;
+            if(spawn && *(int*)(spawn+0x30)==WILD_PAIR_MARK)*hasPair=1;
+            else if(spawnIsBoosted(spawn)) marked++;
             BYTE *right = *(BYTE**)(node + 0x10);
             if(right && right != head && !*(BYTE*)(right + 0x19) && spn < 64) stack[spn++] = right;
             node = *(BYTE**)node;
@@ -1150,6 +1152,7 @@ static int calcSpawnMobLevel(unsigned ring, unsigned h){
 typedef struct { int64_t x, y, z; } LongVec3;
 typedef struct { int x, y; } IntVec2;
 
+#include "lp/WildPair.h"
 static void onZoneGenerated(Mod *m, BYTE *zone){
     (void)m;
     if(!active || retouch || g_wgMpClientBypass || !g_isGameExe || !g_gameBase || !zone) return;
@@ -1165,15 +1168,16 @@ static void onZoneGenerated(Mod *m, BYTE *zone){
         if(g_wgCellActive && !wgInActiveCell(rx, ry)) return;
         unsigned ring = g_wgHomeValid ? calcZoneRing(rx, ry, (int)g_wgHomeX, (int)g_wgHomeY) : 0u;
         unsigned extra = extraMobTarget(ring);
-        if(!extra) return;
+        unsigned wildHash=wgHash2D(zx,zy,0x75ab94ceu ^ (unsigned)*(int*)(world+0x220));
+        int breed=wildEnabled?wildPick(wildHash):-1;
+        if(!extra && breed<0)return;
+        int hasPair=0;
         AcquireSRWLockExclusive(&g_spawnBoostLock);
         if(!g_spawnBoostLoaded) loadSpawnBoost();
-        if(countMarkedZoneSpawns(zone) >= extra){
-            rememberSpawnBoostZone(zx, zy);
-            ReleaseSRWLockExclusive(&g_spawnBoostLock);
-            return;
-        }
+        unsigned present=countMarkedZoneSpawns(zone,&hasPair);
         ReleaseSRWLockExclusive(&g_spawnBoostLock);
+        if(hasPair)breed=-1;
+        if(present>=extra && breed<0)return;
         int biome = queryCurrentBiome(world, rx, ry);
         if(biome == BIOME_OCEAN) return;
 
@@ -1192,7 +1196,14 @@ static void onZoneGenerated(Mod *m, BYTE *zone){
         AddSpFn        addSp    = (AddSpFn)(g_gameBase + 0x119530);
 
         unsigned added = 0;
-        for(unsigned i = 0; i < extra; i++){
+        if(breed>=0 && biome>=0){
+            WildFactory factory={gameNew,spCtor,getPos,genApp,genData,addSp};
+            if(wildPair(&factory,zone,wildHash,breed,ring)==2){
+                static LONG made[WILD_COUNT];
+                if(InterlockedIncrement(&made[breed])<=3)report("wild pair created id",breed);
+            }
+        }
+        for(unsigned i = present; i < extra; i++){
             unsigned h = wgHash2D(zx, zy, (0xA11CE000u ^ (wgCfg.worldSeed * 1664525u)) + i * 977u);
             int lx = 8 + (int)(h % 48u);
             int ly = 8 + (int)((h >> 8) % 48u);

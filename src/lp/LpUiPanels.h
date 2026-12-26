@@ -270,6 +270,7 @@ static void render(HDC d,Panel *p){
     SelectObject(d,old);
 }
 
+#include "WildStory.h"
 static void renderQuests(HDC d,Panel *p){
     HFONT normal=getFont(FONT_NORMAL),small=getFont(FONT_SMALL),tiny=getFont(FONT_TINY);
     HGDIOBJ old=SelectObject(d,normal);SetBkMode(d,TRANSPARENT);
@@ -291,6 +292,14 @@ static void renderQuests(HDC d,Panel *p){
     }else{
         label(d,16,104,336,20,p->draft.npcQuestCount?L"เควสที่รับจากชาวบ้าน":L"คุยกับชาวบ้านเพื่อรับเควส แล้วกด [Y]",CYAN,DT_LEFT);
     }
+    if(!p->draft.npcQuestCount){
+        insetTray(d,12,136,344,98,RGB(48,68,96));
+        alphaTile(d,26,160,48,IC_CROWN,GOLD,RGB(130,76,27),0,0,0,0,NULL,NULL);
+        SelectObject(d,small);
+        label(d,88,155,254,24,p->draft.npcOfferPending?L"มีงานใหม่ให้รับ":L"ยังไม่มีเควสจากชาวบ้าน",WHITE,DT_LEFT);
+        SelectObject(d,tiny);
+        label(d,88,182,254,24,p->draft.npcOfferPending?L"กด Y เพื่อรับ หรือ N เพื่อไว้ทีหลัง":L"ระหว่างเดินทาง ลองล่าค่าหัวด้านล่าง",MUTE,DT_LEFT);
+    }
     for(unsigned i=0;i<p->draft.npcQuestCount && i<3;i++){
         int cy=136+(int)i*40;
         insetTray(d,12,cy,344,36,RGB(48,68,96));
@@ -309,10 +318,10 @@ static void renderQuests(HDC d,Panel *p){
     for(int i=0;i<QUEST_COUNT;i++){
         int cy=268+i*58;
         const QuestSlot *q=&p->draft.quests[i];
-        int hot=(hover==CMD_QROW_BASE+i);
+        int hot=(selQ==i);
         insetTray(d,12,cy,344,54,hot?GOLD:RGB(48,68,96));
         if(hot)vGrad(d,14,cy+2,340,50,RGB(28,44,68),RGB(14,24,38));
-        swprintf(num,24,L"%u/%u",q->progress,q->target);
+        swprintf(num,24,L"%u%%",q->target?(unsigned)(100ULL*min(q->progress,q->target)/q->target):0);
         alphaTile(d,18,cy+4,44,qIcons[i],qTop[i],qBot[i],hot,0,0,0,num,NULL);
 
         SelectObject(d,small);
@@ -347,6 +356,13 @@ static void renderQuests(HDC d,Panel *p){
     label(d,20,552,328,18,buf,CYAN,DT_LEFT);
 
     SelectObject(d,small);
+    if(p->draft.castle && p->draft.castle<7){
+        unsigned st=p->draft.castle;
+        if(st<4)swprintf(buf,200,L"ปราสาทร้าง • ศัตรูยามค่ำคืน %u/3",st-1);
+        else swprintf(buf,200,L"%ls",castleGoal(st));
+        label(d,16,590,330,22,buf,GOLD,DT_LEFT);
+    }else label(d,16,590,330,22,L"ชี้ที่ค่าหัวเพื่อดูเป้าหมายและรางวัล",MUTE,DT_LEFT);
+    label(d,16,615,330,22,L"รีเซ็ตจะล้างความคืบหน้าค่าหัว",CORAL,DT_LEFT);
     alphaBtn(d,12,654,168,32,L"รีเซ็ตความคืบหน้า",hover==CMD_QREROLL,0,0,0);
     alphaBtn(d,188,654,168,32,L"ปิด [L]",hover==CMD_QCLOSE,0,1,0);
 
@@ -370,10 +386,35 @@ static void renderQuests(HDC d,Panel *p){
         wcscpy(nDesc,L"รับงานจากชาวบ้าน แล้วไปทำตามหมุดบนแผนที่ [M] เพื่อรับ EXP ก้อนหลัก");
         wcscpy(nCur,p->draft.npcOfferPending?L"รอรับเควส • กด [Y] หรือปุ่มรับเควส":L"รับแล้ว • ไปทำให้สำเร็จตามจุดบนแผนที่");
         swprintf(nRew,160,L"สำเร็จแล้วได้ประมาณ +%u EXP",nqRewardExp(&p->draft,nType));
+        if(!p->draft.npcOfferPending && activeJob(&p->draft))nType=activeJob(&p->draft);
+        if(!p->draft.npcOfferPending && !activeJob(&p->draft) && p->draft.castle && p->draft.castle<7)nType=NQ_CASTLE;
+        if(nType==NQ_CASTLE){
+            unsigned st=p->draft.castle;
+            wcscpy(nTitle,nqTitleFor(NQ_CASTLE));
+            wcscpy(nDesc,st==0?L"หอระฆังพังไปสิบปีแล้ว แต่เมื่อคืนมันเรียกชื่อนิล เด็กหนุ่มหายตัวไปก่อนรุ่งสาง":
+                st<=3?L"ชาวบ้านเห็นเศษระฆังห้อยคอศัตรูยามค่ำ เก็บให้ครบสามชิ้นแล้วนำไปให้ช่าง":
+                st==4?L"รอยขีดบนเศษระฆังดูคล้ายตัวอักษร ช่างในเมืองอาจอ่านออก":
+                st==5?L"ผู้คุมสิงร่างบอสหรือมินิบอสได้ทุกเขต ปราบหนึ่งตัวเพื่อปลดผนึกหอระฆัง":
+                L"ระฆังเงียบลงแล้ว รีบกลับไปบอกข่าวกับชาวบ้าน");
+            if(st && st<=3)swprintf(nCur,120,L"เศษระฆัง %u / 3  •  กำจัดศัตรูยามค่ำ",st-1);
+            else wcscpy(nCur,castleGoal(st));
+            swprintf(nRew,160,L"%u EXP และ %u ทอง",nqRewardExp(&p->draft,nType),500u+p->draft.level*4u+p->draft.zoneRing*15u);
+        }
+        if(villageJob(nType)){
+            wcscpy(nTitle,nqTitleFor(nType));
+            wcscpy(nDesc,jobLine(nType));
+            if(!p->draft.npcOfferPending)swprintf(nCur,120,L"%u / %u  •  %ls",p->draft.jobProgress,jobGoal(nType),p->draft.jobProgress>=jobGoal(nType)?L"พร้อมส่งงาน":L"กำลังทำภารกิจ");
+            swprintf(nRew,160,L"%u EXP และ %u ทอง",nqRewardExp(&p->draft,nType),40u+p->draft.level*4u+p->draft.zoneRing*15u);
+        }
+        if(nType==NQ_WILD){
+            wcscpy(nDesc,L"ชาวบ้านอยากรู้ว่าใครเดินทิ้งรอยเท้าไว้เป็นคู่ ช่วยตามหาสัตว์พิเศษทั้งหก");
+            wcscpy(nCur,p->draft.npcOfferPending?L"กด Y รับงาน หรือ N ไว้ทีหลัง":L"ดูบันทึกด้านล่าง • ไม่ต้องฆ่าหรือจับ");
+            swprintf(nRew,160,L"%u EXP และ %u ทอง",nqRewardExp(&p->draft,NQ_WILD),40u+p->draft.level*4u+p->draft.zoneRing*15u);
+        }
         drawAlphaTooltip(d,382,92,382,IC_CROWN,RGB(232,174,42),RGB(128,82,16),nTitle,nDesc,
             L"สถานะเควส NPC",nCur,
             L"รางวัลเมื่อสำเร็จ",nRew,
-            L"ฆ่ามอนระหว่างทางได้ EXP น้อยลง • ค่าหัวเป็นงานเสริม");
+            nType>=NQ_WILD?L"ทำครบแล้วคุยกับชาวบ้านเพื่อรับรางวัล":L"ฆ่ามอนระหว่างทางได้ EXP น้อยลง • ค่าหัวเป็นงานเสริม");
     }else{
         drawAlphaTooltip(d,382,92,382,qIcons[selQ],qTop[selQ],qBot[selQ],tTitle,tDesc,
             L"ความคืบหน้าปัจจุบัน",tCur,
@@ -381,89 +422,116 @@ static void renderQuests(HDC d,Panel *p){
             L"ค่าหัวเป็นงานเสริม • ทางหลักคือรับเควสจากชาวบ้าน");
     }
 
+    wildJournal(d,&p->draft);
     SelectObject(d,old);
 }
 
 // Render Town Blacksmith Forge Panel (Polished Voxel Style 764x524)
+static int forgeReady(const Panel *p,int protect){
+    int i=p->forgeIndex;
+    if(i<0 || i>=FORGE_SLOTS || !p->draft.nearSmith)return 0;
+    const ForgeItemInfo *f=&p->draft.forge[i];
+    if(!f->present || !f->cost || p->draft.gold<(int)f->cost)return 0;
+    return !protect || (forgeHand(i) && !f->cracked && f->rank>=3 && p->draft.stones);
+}
 static void renderForge(HDC d,Panel *p){
-    HFONT normal=getFont(FONT_NORMAL),small=getFont(FONT_SMALL),tiny=getFont(FONT_TINY);
-    HGDIOBJ old=SelectObject(d,normal);SetBkMode(d,TRANSPARENT);
-    wchar_t buf[200], num[16];
-    int hover=p->hover;
-
+    HGDIOBJ old=SelectObject(d,getFont(FONT_NORMAL));SetBkMode(d,TRANSPARENT);
+    wchar_t buf[180],num[16];
+    int hover=p->hover,sel=p->forgeIndex;
+    const State *s=&p->draft;
+    const ForgeItemInfo *f=&s->forge[sel];
+    const COLORREF coral=RGB(255,138,130),slate=RGB(43,63,83);
     box(d,0,0,FW,FH,VOID_BG);
     alphaFrame(d,0,0,368,FH,EDGE,CW_GLASS);
-
-    wchar_t hdr[80];
-    swprintf(hdr,80,L"โรงตีเหล็ก (%ls)",smithNpcTitle(p->draft.nearSmith));
-    swprintf(buf,200,L"ทองของคุณ: %d ทอง • ตีบวกไม่แตก 100%%",p->draft.gold);
-    drawPanelHeader(d,368,IC_SWORD,RGB(234,176,44),RGB(128,80,16),hdr,buf,NULL,0,NULL,0);
+    alphaFrame(d,378,0,386,FH,EDGE,CW_GLASS);
+    swprintf(buf,180,L"%d ทอง",s->gold);
+    wchar_t stones[60];
+    swprintf(stones,60,L"หินป้องกัน %u",s->stones);
+    drawPanelHeader(d,368,IC_SWORD,GOLD,RGB(139,73,29),L"โรงตีเหล็ก",L"เลือกของ แล้วกดปุ่มด้านขวา",buf,GOLD,stones,CYAN);
     drawTopTabs(d,p,PANEL_FORGE);
-
-    static const COLORREF rarTop[7]={
-        RGB(136,150,170),RGB(62,196,94),RGB(58,162,246),RGB(172,88,242),RGB(242,192,48),RGB(220,52,52),RGB(255,96,210)
-    };
-    static const COLORREF rarBot[7]={
-        RGB(66,76,92),RGB(24,102,44),RGB(24,78,152),RGB(86,34,142),RGB(134,88,16),RGB(112,18,22),RGB(72,28,128)
-    };
-    int selF=-1;
-    if(hover>=CMD_FORGE_BASE && hover<CMD_FORGE_BASE+FORGE_SLOTS)selF=hover-CMD_FORGE_BASE;
-    else{
-        for(int i=0;i<FORGE_SLOTS;i++)if(p->draft.forge[i].present){selF=i;break;}
-        if(selF<0)selF=0;
+    for(int cell=0;cell<FORGE_SLOTS;cell++){
+        int i=forgeGrid[cell];
+        const ForgeItemInfo *a=&s->forge[i];
+        int x=20+cell%3*112,y=104+cell/3*118,hot=hover==CMD_FORGE_BASE+i;
+        COLORREF col=a->present?rarityColors[a->rarity]:EDGE_DK;
+        stepBox(d,x,y,104,98,4,i==sel?GOLD:hot?CYAN:slate);
+        stepBox(d,x+2,y+2,100,94,3,i==sel?RGB(57,46,34):hot?RGB(31,56,78):RGB(18,31,46));
+        if(!a->present)wcscpy(num,L"");
+        else if(a->cracked)wcscpy(num,L"ร้าว");
+        else if(forgeHand(i))swprintf(num,16,L"+%u",a->rank);
+        else swprintf(num,16,L"T%d%ls",a->rarity+1,a->isPlus?L"+":L"");
+        SelectObject(d,getFont(FONT_TINY));
+        if(a->rank==10)stepBox(d,x+19,y+4,66,66,4,GOLD);
+        alphaTile(d,x+22,y+7,60,forgeSlotIcons[i],col,lerpRGB(col,INK,7,10),hot,!a->present,0,!a->present,num,NULL);
+        SelectObject(d,getFont(FONT_SMALL));
+        label(d,x,y+70,104,22,forgeSlotNames[i],i==sel?GOLD:a->present?WHITE:MUTE,DT_CENTER);
     }
-
-    insetTray(d,12,96,344,370,RGB(48,68,96));
-    for(int i=0;i<FORGE_SLOTS;i++){
-        int col=i%3, row=i/3;
-        int cx=20+col*112, cy=104+row*118;
-        const ForgeItemInfo *fi=&p->draft.forge[i];
-        int hot=(hover==CMD_FORGE_BASE+i);
-        if(!fi->present)wcscpy(num,L"—");
-        else if(fi->step>=13)wcscpy(num,L"MAX");
-        else if(fi->isPlus)wcscpy(num,L"+");
-        else swprintf(num,16,L"T%d",fi->rarity+1);
-        alphaTile(d,cx+18,cy+6,68,forgeSlotIcons[i],
-                  fi->present?rarTop[fi->rarity]:RGB(38,46,58),
-                  fi->present?rarBot[fi->rarity]:RGB(20,24,32),
-                  hot,!fi->present,0,!fi->present,num,NULL);
-        SelectObject(d,tiny);
-        label(d,cx,cy+78,104,18,forgeSlotNames[i],hot?GOLD:fi->present?WHITE:MUTE,DT_CENTER);
+    alphaBtn(d,12,476,344,32,L"ปิดหน้าช่าง  [U]",hover==CMD_FCLOSE,0,0,0);
+    int hand=forgeHand(sel),repair=f->cracked,full=f->present && !f->cost;
+    COLORREF col=f->present?rarityColors[f->rarity]:MUTE;
+    vGrad(d,384,6,374,76,lerpRGB(col,RGB(18,31,46),8,10),RGB(18,31,46));
+    box(d,384,6,374,2,col);
+    alphaTile(d,396,17,54,forgeSlotIcons[sel],col,lerpRGB(col,INK,7,10),0,!f->present,0,0,NULL,NULL);
+    SelectObject(d,getFont(FONT_TITLE));
+    label(d,464,18,182,27,forgeSlotNames[sel],WHITE,DT_LEFT);
+    SelectObject(d,getFont(FONT_NORMAL));
+    label(d,464,45,202,22,f->present?rarityNames[f->rarity]:L"ไม่มีอุปกรณ์",col,DT_LEFT);
+    if(!f->present){
+        label(d,393,199,354,30,L"ยังไม่ได้สวมใส่อุปกรณ์ในช่องนี้",WHITE,DT_CENTER);
+        label(d,393,230,354,30,L"เลือกช่องอื่น หรือสวมอุปกรณ์ก่อนเปิดช่าง",MUTE,DT_CENTER);
+        SelectObject(d,old);return;
     }
-
-    SelectObject(d,small);
-    alphaBtn(d,12,476,344,32,L"ปิด [U]",hover==CMD_FCLOSE,0,1,0);
-
-    // Dynamic Right Tooltip for Selected/Hovered Forge Slot
-    const ForgeItemInfo *sf=&p->draft.forge[selF];
-    wchar_t tTitle[96],tCur[120],tNxt[160],tHint[120];
-    if(!sf->present){
-        swprintf(tTitle,96,L"%ls (ไม่ได้สวมใส่)",forgeSlotNames[selF]);
-        drawAlphaTooltip(d,382,92,382,forgeSlotIcons[selF],RGB(96,110,128),RGB(46,54,66),tTitle,
-            L"ยังไม่ได้สวมใส่อุปกรณ์ในช่องนี้ กรุณาสวมใส่ก่อนตีบวก",
-            L"สถานะปัจจุบัน",L"ไม่มีอุปกรณ์ให้ตีบวก",
-            L"วิธีใช้งาน",L"สวมใส่อุปกรณ์ในช่องนี้ แล้วเดินมาใกล้ช่างตีเหล็ก / ร้านอาวุธ / ร้านเกราะในเมือง",
-            L"กด [U] เมื่ออยู่ใกล้ช่างในระยะ 14 บล็อก");
+    unsigned level=hand?f->rank:f->step,limit=hand?10:13;
+    swprintf(buf,180,L"%u / %u",level,limit);
+    label(d,634,18,110,26,buf,GOLD,DT_RIGHT);
+    if(full||repair)label(d,644,44,100,24,repair?L"แตกร้าว":L"ขั้นสูงสุด",repair?coral:MINT,DT_RIGHT);
+    int n=348/limit;
+    for(unsigned j=0;j<limit;j++)
+        box(d,396+j*n,92,n-3,7,j<level?(repair?coral:GOLD):slate);
+    if(hand){
+        double before=repair?0.:level*1.5,after=(level+(!repair && !full))*1.5;
+        swprintf(buf,180,L"โจมตีและเวท   +%.1f%%   →   +%.1f%%",before,after);
     }else{
-        int isMax=(sf->step>=13);
-        int canAfford=(!isMax && p->draft.gold>=(int)sf->cost);
-        swprintf(tTitle,96,L"%ls • %ls%ls",forgeSlotNames[selF],rarityNames[sf->rarity],sf->isPlus?L"+":L"");
-        swprintf(tCur,120,L"ความหายาก %ls%ls (ขั้น %d / 13)",rarityNames[sf->rarity],sf->isPlus?L"+":L"",sf->step);
-        if(isMax){
-            wcscpy(tNxt,L"อุปกรณ์ชิ้นนี้ถึงขั้นสูงสุด (สีรุ้ง+) แล้ว!");
-            wcscpy(tHint,L"ไม่สามารถตีบวกเพิ่มได้อีก • กด [Esc/U] ปิด");
-        }else{
-            int ns=sf->step+1, nr=ns/2, np=ns%2;
-            swprintf(tNxt,160,L"เลื่อนเป็น %ls%ls • ใช้ %u ทอง (มี %d ทอง)%ls",
-                     rarityNames[nr],np?L"+":L"",sf->cost,p->draft.gold,canAfford?L" [พร้อมตีบวก]":L" [ทองไม่พอ]");
-            wcscpy(tHint,canAfford?L"คลิกซ้ายที่ไอคอนอุปกรณ์เพื่อตีบวกทันที! (ของไม่แตก 100%)":L"หาทองเพิ่มจากการล่ามอน / เควส / ขายของ");
-        }
-        drawAlphaTooltip(d,382,92,382,forgeSlotIcons[selF],rarTop[sf->rarity],rarBot[sf->rarity],tTitle,
-            L"ตีบวกเลื่อนขั้นความหายากและปลดล็อกสถานะ + ให้กับอุปกรณ์ที่สวมใส่อยู่ โดยของไม่แตก 100%",
-            L"ระดับปัจจุบัน",tCur,
-            isMax?L"ระดับสูงสุดแล้ว":L"ระดับถัดไป",tNxt,tHint);
+        unsigned t=level+!full;
+        swprintf(buf,180,L"%ls%ls   →   %ls%ls",rarityNames[level/2],level%2?L"+":L"",rarityNames[t/2],t%2?L"+":L"");
     }
-
+    label(d,396,110,348,24,buf,WHITE,DT_LEFT);
+    SelectObject(d,getFont(FONT_SMALL));
+    label(d,396,135,348,21,hand?L"โบนัสของชิ้นนี้ • ถือสองมือใช้ค่าเฉลี่ย":L"เกราะและเครื่องประดับเลื่อนสีได้",MUTE,DT_LEFT);
+    insetTray(d,394,166,352,158,slate);
+    if(full){
+        label(d,402,217,336,24,L"อุปกรณ์ชิ้นนี้ถึงขั้นสูงสุดแล้ว",GOLD,DT_CENTER);
+        label(d,402,247,336,24,L"เลือกชิ้นอื่นจากด้านซ้าย",MUTE,DT_CENTER);
+        SelectObject(d,old);return;
+    }
+    TemperRate r=hand&&!repair?temperRates[level]:(TemperRate){100,0,0,0};
+    unsigned rates[]={r.win,100-r.win-r.down-r.crack,r.down,r.crack};
+    COLORREF colors[]={MINT,CYAN,GOLD,coral};
+    const wchar_t *titles[]={L"สำเร็จ",L"คงขั้นเดิม",L"ลด 1 ขั้น",L"แตกร้าว"};
+    label(d,408,174,314,22,repair?L"ผลการซ่อม":L"โอกาสต่อครั้ง • ไม่ใช้หิน",WHITE,DT_LEFT);
+    for(int i=0;i<4;i++){
+        int y=201+i*29;
+        label(d,408,y,82,22,titles[i],rates[i]?WHITE:MUTE,DT_LEFT);
+        box(d,498,y+8,171,7,slate);
+        box(d,498,y+8,(171*rates[i]+50)/100,7,colors[i]);
+        swprintf(buf,180,L"%u%%",rates[i]);
+        label(d,675,y,56,22,buf,rates[i]?colors[i]:MUTE,DT_RIGHT);
+    }
+    SelectObject(d,getFont(FONT_NORMAL));
+    swprintf(buf,180,L"%u ทอง",f->cost);
+    label(d,396,335,148,24,repair?L"ค่าซ่อม":L"ค่าตีบวก",WHITE,DT_LEFT);
+    label(d,539,335,205,24,buf,forgeReady(p,0)?GOLD:coral,DT_RIGHT);
+    SelectObject(d,getFont(FONT_SMALL));
+    if(!forgeReady(p,0))swprintf(buf,180,L"ขาดอีก %lld ทอง",(long long)f->cost-s->gold);
+    else if(r.win<100)swprintf(buf,180,L"ไม่สำเร็จเสียเพียง %u ทอง",forgeFee(f->cost,0));
+    else wcscpy(buf,repair?L"คืนโบนัสเดิมโดยไม่ลดขั้น":L"เลื่อนระดับแน่นอน");
+    label(d,396,361,348,22,buf,forgeReady(p,0)?MUTE:coral,DT_LEFT);
+    box(d,396,392,348,1,slate);
+    const wchar_t *hint=repair?L"ซ่อมก่อนตีบวกครั้งถัดไป":!hand?L"อุปกรณ์ชิ้นนี้ไม่ต้องใช้หิน":level<3?L"เริ่มใช้หินได้เมื่อตีจาก +3 ไป +4":!s->stones?L"หินหมด • ล่าบอสเพื่อหาเพิ่ม":L"ใช้ 1 หินเฉพาะเมื่อกันลดขั้นหรือร้าว";
+    label(d,396,406,348,30,hint,CYAN,DT_LEFT);
+    SelectObject(d,getFont(FONT_NORMAL));
+    alphaBtn(d,394,462,172,44,repair?L"ซ่อมอาวุธ":L"ตีบวก",hover==CMD_TEMPER,0,1,!forgeReady(p,0));
+    alphaBtn(d,574,462,172,44,L"ตีด้วยหินป้องกัน",hover==CMD_GUARD,0,0,!forgeReady(p,1));
     SelectObject(d,old);
 }
 
@@ -471,7 +539,7 @@ static void drawToggleRow(HDC d,int x,int y,int w,int h,const wchar_t *txt,int o
     COLORREF bd=hot?GOLD:on?MINT:EDGE_DK;
     insetTray(d,x,y,w,h,bd);
     if(on)vGrad(d,x+2,y+2,w-4,h-4,RGB(22,52,44),RGB(12,30,26));
-    int bx=x+6, by=y+(h-14)/2;
+    int bx=x+w-22, by=y+(h-14)/2;
     box(d,bx,by,14,14,INK);
     box(d,bx+1,by+1,12,12,on?MINT:EDGE_DK);
     box(d,bx+2,by+2,10,10,on?RGB(24,132,72):RGB(14,20,30));
@@ -481,7 +549,7 @@ static void drawToggleRow(HDC d,int x,int y,int w,int h,const wchar_t *txt,int o
         box(d,bx+8,by+4,2,4,WHITE);
     }
     SelectObject(d,getFont(FONT_TINY));
-    label(d,x+24,y,w-28,h,txt,hot?GOLD:on?WHITE:MUTE,DT_LEFT);
+    label(d,x+7,y,w-31,h,txt,hot?GOLD:on?WHITE:MUTE,DT_LEFT);
 }
 
 static void renderSettings(HDC d,Panel *p){
@@ -495,7 +563,7 @@ static void renderSettings(HDC d,Panel *p){
     alphaFrame(d,0,0,368,SH,EDGE,CW_GLASS);
 
     drawPanelHeader(d,368,IC_WARD,RGB(62,168,246),RGB(24,78,152),
-        L"ตั้งค่า ThaiRPG • v4.1",L"ปรับค่าและใช้งานทันทีในเกม",NULL,0,NULL,0);
+        L"ตั้งค่า ThaiRPG • v4.1",L"กด Enter เพื่อบันทึก • Esc เพื่อยกเลิก",NULL,0,NULL,0);
     drawTopTabs(d,p,PANEL_SETTINGS);
 
     // Tray 1: Core Systems + EXP Multiplier (y=96..252)

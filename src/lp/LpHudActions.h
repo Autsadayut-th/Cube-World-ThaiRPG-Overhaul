@@ -409,7 +409,13 @@ static void command(int cmd){
         return;
     }
     if(cmd>=CMD_FORGE_BASE && cmd<CMD_FORGE_BASE+FORGE_SLOTS){
-        InterlockedExchange(&pendingForgeSlot,cmd-CMD_FORGE_BASE);
+        ui.forgeIndex=cmd-CMD_FORGE_BASE;
+        return;
+    }
+    if((cmd==CMD_TEMPER || cmd==CMD_GUARD) && opened==PANEL_FORGE){
+        int slot=ui.forgeIndex;
+        if(forgeReady(&ui,cmd==CMD_GUARD))
+            InterlockedCompareExchange(&pendingForgeSlot,slot+(cmd==CMD_GUARD?FORGE_SLOTS:0),-1);
         return;
     }
     if(cmd==CMD_NQ_ACCEPT){
@@ -705,7 +711,8 @@ static void renderBossOverlay(HDC d,const RadarState *r,unsigned pulse){
                   enraged&&(pulse&1),0,0,0,enraged?L"P2":NULL,NULL);
 
         const wchar_t *kind=(r->bossFlags&NAMED_BOSS)?L"บอสตำนาน":(r->bossFlags&MINI_BOSS)?L"มินิบอส":L"บอสประจำเขต";
-        if(r->bossName[0]){
+        if(r->castleBoss)wcscpy(buf,L"ผู้คุมระฆัง • คำสาปปราสาทร้าง");
+        else if(r->bossName[0]){
             int n=MultiByteToWideChar(CP_UTF8,0,r->bossName,-1,nameW,47);
             if(n>0)swprintf(buf,160,L"%ls • %ls",kind,nameW);
             else wcscpy(buf,kind);
@@ -782,6 +789,7 @@ static void drawBossBar(void *swap){
     if(owner && IsIconic(owner))return;
     AcquireSRWLockShared(&lock);
     RadarState r=state.radar;
+    r.castleBoss=state.castle==5;
     ReleaseSRWLockShared(&lock);
     if(!r.hasBoss && !r.hasMythic)return;
 

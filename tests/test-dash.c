@@ -39,6 +39,22 @@ static void skillForwardDir(const BYTE *p,int preferAccel,float *outX,float *out
 #include "../src/lp/DashInput.h"
 int main(){
  loadDash();
+ for(int cause=1;cause<=6;cause++){
+    DashRun run={0};
+    int64_t pos[3]={5000000,5000000,0};
+    if(cause==5)pos[0]=(1LL<<28)-1;
+    float stamina=1;
+    assert(dashLaunch(&run,dashConfig,0,1,0,&stamina,pos));
+    if(cause==2)pos[0]+=131073;
+    if(cause==3)pos[2]+=81921;
+    if(cause==4)pos[0]-=2049;
+    int result=0;
+    for(int i=1;i<=5 && run.active;i++)
+        result=dashAdvance(&run,dashConfig,i*(cause==1?91:80),pos);
+    assert(!run.active);
+    if(cause==6)assert(result==1 && fabs(run.sent-1.6)<.001);
+    else assert(result==-cause);
+ }
  for(int cls=1;cls<=4;cls++)for(int spec=0;spec<=1;spec++)
  for(int fps=30;fps<=120;fps*=2)for(int moving=0;moving<2;moving++){
     State s={0}; s.cls=cls;s.spec=spec;

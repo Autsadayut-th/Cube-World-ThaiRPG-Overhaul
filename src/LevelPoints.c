@@ -104,6 +104,8 @@ static void init(Mod *m){
             report("auto randomized world seed",wgCfg.worldSeed);
         }
     }
+    wildEnabled=!retouch && GetPrivateProfileIntW(L"WildBreeds",L"Enabled",1,file)!=0;
+    report("wild breeds build",wildEnabled);
     installWorldGenHooks();
     installRarityHooks();
     installNpcQuestHooks();

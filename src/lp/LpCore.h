@@ -96,6 +96,7 @@ enum {
     CMD_RUNE_2       = 68, // Pillar 1 Skill Rune: Overcharge
     CMD_FORGE_BASE   = 70, // 70..78 -> forge slots 0..8
     CMD_TAB_SETTINGS = 80,
+    CMD_TEMPER=81, CMD_GUARD=82,
     // In-game Settings [O] commands
     CMD_CFG_REGION      = 90,
     CMD_CFG_ZONES       = 91,
@@ -273,6 +274,8 @@ typedef struct {
 } HuntStats;
 
 typedef struct {
+    wchar_t weaponKey[48];
+    unsigned rank,cracked;
     int present;
     int rarity;   // 0..6 (5=red, 6=rainbow)
     int isPlus;   // 0 or 1
@@ -281,6 +284,7 @@ typedef struct {
 } ForgeItemInfo;
 
 typedef struct {
+    int castleBoss;
     int hasBoss;
     uint64_t bossId;
     float bossHP, bossMaxHP;
@@ -309,6 +313,8 @@ typedef struct {
     int npcFindDist,npcFindDir;
     HuntStats stats;
     ForgeItemInfo forge[FORGE_SLOTS];
+    unsigned castle,castleLater;
+    unsigned stones,wildQuest,jobProgress,jobDone,jobNext;
     RadarState radar;
     int inventoryX,inventoryY,inventorySynced; int hasRegion,regX,regY,hasHome,homeX,homeY,gold,comboQuestWaitReset,hasSavedSpec;
     int worldSeed,curBiome;

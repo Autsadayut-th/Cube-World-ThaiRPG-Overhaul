@@ -42,13 +42,23 @@ static int sprintPoseStep(SprintPose *q,unsigned char *p,uint64_t now,int run,in
     float swing=sinf(q->phase),lift=1.f-cosf(2.f*q->phase);
     float targets[]={-8.f,52.f*swing,-52.f*swing,2.65f*swing,-2.65f*swing,
                      .45f*lift+.65f*swing,.45f*lift-.65f*swing,-24.f*swing};
+    if(run==2){
+        // Dash uses normalized time instead of the running cadence.
+        float t=fminf(1.f,fmaxf(0.f,speedRatio));
+        q->blend=fmaxf(0.f,sinf(3.14159265f*(.08f+.92f*t)));
+        float reach=cosf(3.14159265f*t);
+        targets[0]=-27.f;
+        targets[1]=42.f+18.f*reach;targets[2]=-32.f+18.f*reach;
+        targets[3]=1.8f;targets[4]=-1.8f;
+        targets[5]=1.1f;targets[6]=.4f;targets[7]=-28.f*reach;
+    }
     for(int i=0;i<8;i++){
         // Blend rotations toward bounded targets so partial game interpolation
         // cannot accumulate a progressively deeper lean. Keep hand socket origins.
         float start=q->original[i];
         float end=targets[i];
         if(i>=3 && i<=6){
-            if(q->blend<=dt*7.f)q->anchor[i-3]=start;
+            if(run==2 || q->blend<=dt*7.f)q->anchor[i-3]=start;
             end+=q->anchor[i-3];
         }
         q->written[i]=start+(end-start)*q->blend;

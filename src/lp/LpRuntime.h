@@ -284,6 +284,9 @@ static void *volatile characterWidget;
 __declspec(dllexport) int LevelPointsCharacterText(const void *widget,const wchar_t *text,
     size_t len,wchar_t *out,size_t capacity){
 
+    if(active && inWorld && !retouch && !g_wgMpClientBypass){
+        int n=wildLabel(text,len,out,capacity);if(n)return n;
+    }
     if(!active || !inWorld || !widget || widget!=characterWidget ||
        !text || !len || len>=80 || !out || capacity<96)return 0;
     while(len && text[len-1]==L' ')--len;
@@ -429,6 +432,7 @@ static void tick(Mod *m,BYTE *game){
     int skillZRequested=InterlockedExchange(&pendingSkillZ,0) || (zDown && !zHeld && noMod);
     vHeld=vDown;
     zHeld=zDown;
+    if(charChanged)InterlockedExchange64(&wildMovie,0);
     if(charChanged || next.base!=state.base){
         if(next.player){
             migrateFromRetouchIfNeeded(&next);
@@ -484,8 +488,19 @@ static void tick(Mod *m,BYTE *game){
             }
         }
         playerTick(&state,p);
+        static SprintPose dashPose;
+        uint64_t dashTime=GetTickCount64();
+        if(dashPose.applied)sprintPoseStep(&dashPose,p,dashTime,0,0,0);
         tickSprint(&state,p,game);
         tickDash(&state,p,game,charChanged);
+        if(dashRun.active && !retouch){
+            int attack=(GetAsyncKeyState(VK_LBUTTON)|GetAsyncKeyState(VK_RBUTTON)|
+                        GetAsyncKeyState('Q')|GetAsyncKeyState('R')|GetAsyncKeyState(VK_XBUTTON2))&0x8000;
+            uint64_t elapsed=GetTickCount64()-dashRun.motion.start;
+            int applied=sprintPoseStep(&dashPose,p,dashTime,2,attack?3:0,
+                                       (float)elapsed/dashConfig.durationMs);
+            if(!dashRun.sent)report("Dash pose (1 applied)",applied);
+        }
         if(retouch)pollRetouchKills(&state,p);
         else syncRegionUnlock(&state,p);
 
@@ -504,6 +519,7 @@ static void tick(Mod *m,BYTE *game){
         if(now>=state.lastMobScan){
             state.lastMobScan=now+250;
             scanNearbyMonsters(world,p,state.zoneRing,&state.radar);
+            trackWildNpc(&state);
             if(g_isGameExe && wsTravelProbe && now>=wsTravelProbe){
                 wsTravelProbe=0;
                 report("world travel host running",game[0xC38]);
@@ -513,7 +529,9 @@ static void tick(Mod *m,BYTE *game){
         }
         nqPollSpeech(&state,game,p);
         nqPollSounds(&state,p);
+        if(!retouch){readHand(&state,p,5);readHand(&state,p,6);}
         if(opened==PANEL_FORGE){
+            castleAdvance(&state,1,0);
             refreshForgeSnapshot(&state,p);
             if(!state.nearSmith){
                 if(InterlockedCompareExchange(&opened,PANEL_NONE,PANEL_FORGE)==PANEL_FORGE){
@@ -522,7 +540,12 @@ static void tick(Mod *m,BYTE *game){
             }
         }
         LONG fSlot=InterlockedExchange(&pendingForgeSlot,-1);
-        if(fSlot>=0 && fSlot<FORGE_SLOTS)executeForgeUpgrade(&state,p,(int)fSlot);
+        if(!retouch && opened==PANEL_FORGE && fSlot>=0 && fSlot<2*FORGE_SLOTS)
+        {
+            unsigned before=state.stats.upgrades;
+            executeForgeUpgrade(&state,p,fSlot%FORGE_SLOTS,fSlot>=FORGE_SLOTS);
+            if(state.stats.upgrades!=before)jobEvent(&state,NQ_SMITH);
+        }
     }
     if(next.player){
         repositionXpAndGoldHud(game);
@@ -609,6 +632,8 @@ static void onDeath(Mod *m,BYTE *game,BYTE *target,BYTE *attacker){
         skipped("level cap",state.level);
         unsigned r=state.zoneRing;
         MobInfo mi=classifyMonster(target,r);
+        villageKill(&state,target[0x60],mi.isBoss);
+        bossStone(&state,mi.isBoss);
         tryAwardRarityDrop(local, mi.tier==MOB_MYTHIC, mi.isBoss, r);
     }
     else {
@@ -643,6 +668,8 @@ static void onDeath(Mod *m,BYTE *game,BYTE *target,BYTE *attacker){
             queueChat(msg,1.0f,0.72f,0.28f);
         }
         advanceQuestKill(&state,local,isEliteOrHigher,mi.isBoss);
+        villageKill(&state,target[0x60],mi.isBoss);
+        bossStone(&state,mi.isBoss);
         tryAwardRarityDrop(local, mi.tier==MOB_MYTHIC, mi.isBoss, r);
     }
     ReleaseSRWLockExclusive(&lock);
@@ -702,6 +729,13 @@ static void bonus(void *who,float *value,int i){
         }
         else if(i==7 && state.points[5])*value*=1.0f+(statPerPoint[5]*0.01f)*state.points[5];
         else if(i==8 && state.points[6])*value*=1.0f+(statPerPoint[6]*0.01f)*state.points[6];
+        if(!retouch && (i==1||i==2)){
+            unsigned ranks=0,hands=0;
+            for(int j=5;j<=6;j++)if(state.forge[j].present){
+                hands++;if(!state.forge[j].cracked)ranks+=state.forge[j].rank;
+            }
+            if(hands)*value*=1.f+.015f*ranks/hands;
+        }
         if(i==1||i==2)*value*=1.0f+0.01f*state.gems;
         int activeNow=(GetTickCount64()<state.activeUntil);
         unsigned clsH=classStatHundredths(state.cls,state.skills[4],i);
@@ -730,6 +764,7 @@ static void bonus(void *who,float *value,int i){
     }else if(inWorld && ((const BYTE*)who)[0x60]==HOSTILE){
         applyMonsterStatBonus((const BYTE*)who,value,i,state.zoneRing);
     }
+    if(inWorld && !retouch && !g_wgMpClientBypass && state.player!=who)wildStat((const BYTE*)who,value,i);
     ReleaseSRWLockShared(&lock);
     if(needStore){
         AcquireSRWLockExclusive(&lock);

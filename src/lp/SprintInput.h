@@ -2,7 +2,7 @@
 static int sprintEnabled;
 static float sprintBonus,sprintDrain;
 static void loadSprint(void){
-    report("Sprint build",13); sprintEnabled=GetPrivateProfileIntW(L"Sprint",L"Enabled",1,file)!=0;
+    report("Sprint build",14); sprintEnabled=GetPrivateProfileIntW(L"Sprint",L"Enabled",1,file)!=0;
     unsigned b=GetPrivateProfileIntW(L"Sprint",L"BonusPercent",80,file);
     unsigned d=GetPrivateProfileIntW(L"Sprint",L"DrainPercentPerSecond",12,file);
     sprintBonus=(b<=100?b:80)*0.01f;
@@ -45,7 +45,13 @@ static void tickSprint(State *s,BYTE *p,BYTE *game){
     }
     int mode=!reason?1:0;
     int jumpHeld=(GetAsyncKeyState(32)&0x8000)!=0;
-    if(reason==7 && !jumpHeld){
+    int wasJumping=s->sprint.jumping;
+    if(jumpHeld && s->sprint.running && (!reason || reason==7) &&
+       !wasJumping && !s->sprint.air && !s->sprint.jumpUntil)
+        s->sprint.jumpUntil=now+1400;
+    if(reason==7 && (flags&3)==0 && s->sprint.jumpUntil>=now && s->sprint.running)
+        mode=3;
+    else if(reason==7 && !jumpHeld){
         // A ledge can briefly set a second contact flag. Preserve pose only,
         // with no additional XY displacement or dust until grounded again.
         double change=fabs((double)*(int64_t*)(p+0x20)-s->sprint.z);
@@ -61,6 +67,8 @@ static void tickSprint(State *s,BYTE *p,BYTE *game){
     uint64_t sampleMs=now-s->sprint.last;
     unsigned priorAirMs=s->sprint.air?(unsigned)(now-s->sprint.airStart):0;
     int activeSprint=sprintTravel(&s->sprint,now,held,mode,sprintBonus,sprintDrain,v,st,(int64_t*)(p+0x10));
+    if(wasJumping && mode==1)s->sprint.jumpUntil=0;
+    if(wasJumping!=s->sprint.jumping)report("Sprint jump active",s->sprint.jumping);
     if(held && priorRun && !activeSprint){
         s->sprint.resets++;
         report("Sprint stop XY hundredths",(unsigned)fmin(99999.,hypot(stepX,stepY)*100./65536.));
@@ -89,7 +97,7 @@ static void tickSprint(State *s,BYTE *p,BYTE *game){
     }
     float ratio=activeSprint ? 1.f+sprintBonus : 0;
     if(activeSprint && now>s->sprint.upUntil && !s->sprint.air && s->sprint.measured>1.f && s->sprint.measured<2.1f)ratio=s->sprint.measured;
-    int poseStatus=sprintPoseStep(&pose,p,now,activeSprint,action,ratio);
+    int poseStatus=sprintPoseStep(&pose,p,now,activeSprint && mode!=3,action,ratio);
     dustContact(&s->sprint.dust,GetTickCount64(),pose.phase,
         activeSprint && poseStatus==1 && mode==1 && s->sprint.moved==now && !s->sprint.air);
     if(activeSprint && (poseStatus!=priorPose || now-lastLog>=1500)){

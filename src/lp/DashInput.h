@@ -11,7 +11,7 @@ static void loadDash(void){
     unsigned cd=GetPrivateProfileIntW(L"Dash",L"CooldownMs",900,file);
     dashConfig=(DashConfig){d>=1 && d<=5?(float)d:3.f,st<=100?st*.01f:.25f,
                             200,cd>=400 && cd<=10000?cd:900};
-    if(dashEnabled)report("Dash build",1);
+    if(dashEnabled)report("Dash build",3);
 }
 static void tickDash(State *s,BYTE *p,BYTE *game,int changed){
     int requested=InterlockedExchange(&dashRequest,0);
@@ -48,5 +48,9 @@ static void tickDash(State *s,BYTE *p,BYTE *game,int changed){
         s->sprint.x+=pos[0]-x;s->sprint.y+=pos[1]-y;
         s->sprint.rawX+=pos[0]-x;s->sprint.rawY+=pos[1]-y;
     }
-    if(!dashRun.active)report("Dash requested displacement x100",(unsigned)(dashRun.sent*100+.5));
+    if(!dashRun.active){
+        unsigned reason=result<0 ? -result : dashRun.sent>=dashConfig.distance-.00001 ? 0 : 6;
+        report("Dash end (0 complete 1 stall 2 XY jump 3 height 4 reverse 5 region 6 timeout)",reason);
+        report("Dash requested displacement x100",(unsigned)(dashRun.sent*100+.5));
+    }
 }

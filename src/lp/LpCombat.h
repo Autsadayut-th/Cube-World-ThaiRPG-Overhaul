@@ -150,7 +150,57 @@ static int isqrt64(uint64_t v){
     return (int)r;
 }
 
+typedef struct {int seen,dist,dir,tamed;} WildSight;
+static WildSight wildNearby[WILD_COUNT];
+static void wildScan(BYTE *c,int64_t dx,int64_t dy,unsigned *ordinary,unsigned *special){
+    if(!wildEnabled || g_wgMpClientBypass || retouch)return;
+    int kind=c[0x60];
+    if(kind!=PET && kind!=PASSIVE && kind!=HOSTILE)return;
+    if(!( *(float*)(c+0x180)>0.f))return;
+    int id=wildId(c);
+    if(id<0){
+        for(int j=0;j<WILD_COUNT;j++)
+            if(kind!=PET && *(int*)(c+0x64)==wildBreeds[j].race)*ordinary|=1u<<j;
+        return;
+    }
+    // Apply to tagged creatures from earlier saves too. Never rename a named pet.
+    wildModels(c+0x78,id);
+    char *name=(char*)c+0x958;
+    if(!name[0])memcpy(name,wildToken[id],strlen(wildToken[id])+1);
+    if(kind!=PET)*special|=1u<<id;
+    int dist=isqrt64((dx*dx+dy*dy)>>32);
+    WildSight *s=wildNearby+id;
+    if(!s->seen || dist<s->dist)*s=(WildSight){1,dist,calcCompassDir(dx,dy),kind==PET};
+    static LONG logged[2][WILD_COUNT];
+    if(!InterlockedExchange(&logged[kind==PET][id],1))
+        report(kind==PET?"wild tagged pet id":"wild living breed id",id);
+}
+static void wildShow(int id,WildSight sight){
+    const WildBreed *b=wildBreeds+id;
+    wchar_t msg[190];
+    swprintf(msg,190,L"[%ls] %ls • %ls %d บล็อก • %ls",
+        sight.tamed?L"สัตว์เลี้ยง":id<3?L"จับได้":L"ศัตรู",b->name,
+        compassShort(sight.dir),sight.dist,b->trait);
+    queueChat(msg,id<3?.48f:1.f,id<3?1.f:.69f,.82f);
+}
+static void wildFinish(unsigned ordinary,unsigned special){
+    static unsigned confirmed;
+    static uint64_t last[WILD_COUNT];
+    uint64_t now=GetTickCount64();
+    for(int i=0;i<WILD_COUNT;i++){
+        if((ordinary & special & ~confirmed) & (1u<<i)){
+            report("wild coexist living id",i);
+            confirmed|=1u<<i;
+        }
+        WildSight s=wildNearby[i];
+        if(s.seen && !s.tamed && s.dist<=45 && (!last[i] || now-last[i]>120000)){
+            wildShow(i,s);last[i]=now;
+        }
+    }
+}
 static void scanNearbyMonsters(BYTE *world,BYTE *p,unsigned ring,RadarState *outRadar){
+    unsigned ordinary=0,special=0;
+    memset(wildNearby,0,sizeof wildNearby);
     if(outRadar)memset(outRadar,0,sizeof *outRadar);
     if(!world || !p)return;
     __try {
@@ -166,10 +216,11 @@ static void scanNearbyMonsters(BYTE *world,BYTE *p,unsigned ring,RadarState *out
             if(!c || c==p)continue;
             if(wsCheckNpc && (c[0x60]==NPC || c[0x60]==NPC_INTERACT) && *(float*)(c+0x180)>0 &&
                InterlockedExchange(&wsCheckNpc,0))report("world travel living NPC",1);
-            if(c[0x60]!=HOSTILE)continue;
             int64_t sdx=*(int64_t*)(c+0x10)-px, sdy=*(int64_t*)(c+0x18)-py;
             int64_t dx=sdx<0?-sdx:sdx, dy=sdy<0?-sdy:sdy;
             if(dx>maxScan || dy>maxScan)continue;
+            if(dx*dx+dy*dy<=maxScan*maxScan)wildScan(c,sdx,sdy,&ordinary,&special);
+            if(c[0x60]!=HOSTILE)continue;
             float *hpPtr=(float*)(c+0x180);
             if(!(*hpPtr>0.0f))continue;
 
@@ -244,6 +295,7 @@ static void scanNearbyMonsters(BYTE *world,BYTE *p,unsigned ring,RadarState *out
                 }
             }
         }
+        wildFinish(ordinary,special);
     }__except(EXCEPTION_EXECUTE_HANDLER){}
 }
 
@@ -522,6 +574,16 @@ static int onChat(Mod *m,MsvcWStr *msg){
     if(!len)return 0;
     wmemcpy(cmd,s,len);cmd[len]=0;
 
+    if(!_wcsicmp(cmd,L"/wild")){
+        WildSight sights[WILD_COUNT];
+        AcquireSRWLockShared(&lock);
+        memcpy(sights,wildNearby,sizeof sights);
+        ReleaseSRWLockShared(&lock);
+        int count=0;
+        for(int i=0;i<WILD_COUNT;i++)if(sights[i].seen){wildShow(i,sights[i]);count++;}
+        if(!count)queueChat(L"[สัตว์ป่า] ยังไม่พบสายพันธุ์พิเศษในระยะ 85 บล็อก ลองสำรวจพื้นที่ใหม่",.6f,.9f,1.f);
+        return 1;
+    }
     if(!_wcsicmp(cmd,L"/stats")){
         AcquireSRWLockShared(&lock);
         State snap=state;
@@ -597,7 +659,7 @@ static int onChat(Mod *m,MsvcWStr *msg){
     }
     if(!_wcsicmp(cmd,L"/help")){
         queueChat(L"[ThaiRPG ปุ่มลัด] [P] สเตตัส • [L] เควส • [U] โรงตีเหล็ก • [O] ตั้งค่า & สร้างโลก • [Shift] แตะพุ่ง ค้างวิ่ง",0.65f,0.92f,1.0f);
-        queueChat(L"[ThaiRPG คำสั่ง] [F7] คูณ EXP • HUD กลางล่างเปิดตลอด • [F9] แถบเควส • [Y]/[N] รับเควส NPC • แชท: /world /stats /quests /zone /help",0.75f,0.88f,0.95f);
+        queueChat(L"[ThaiRPG คำสั่ง] [F7] คูณ EXP • HUD กลางล่างเปิดตลอด • [F9] แถบเควส • [Y]/[N] รับเควส NPC • แชท: /wild /world /stats /quests /zone /help",0.75f,0.88f,0.95f);
         queueChat(L"[ThaiRPG หาคน] HUD จะบอกชาวบ้านหรือเมืองที่ใกล้ที่สุดในระยะที่โหลดอยู่ โดยไม่สปอน NPC เพิ่ม",0.55f,0.92f,1.0f);
         queueChat(L"[ThaiRPG ไอเทม] ระดับสีแดง / สีรุ้ง ดรอปจาก Mythic และบอส • ตีบวกต่อได้ที่โรงตีเหล็ก",1.0f,0.45f,0.55f);
         return 1;

@@ -113,6 +113,7 @@ typedef struct {
     State initial, draft;
     SettingsDraft cfg;
     WorldSelectUI ws;
+    int forgeIndex;
     int hover, mx, my, showMouse, failed, mode, step;
 } Panel;
 
@@ -131,6 +132,8 @@ typedef struct {
     int wsCount, wsSel, wsPage, wsCreate, wsFocus, wsDelIdx, wsSwitch, wsCaret;
     unsigned wsHash;
     WorldGenConfig wsNewWg;
+    unsigned castle,stones,wildQuest,jobProgress;
+    int forgeIndex;
     int hover,failed;
 } VisualKey;
 
@@ -182,6 +185,9 @@ static VisualKey makeVisualKey(const Panel *p){
         }
         k.wsHash=h;
     }
+    k.castle=p->draft.castle;
+    k.jobProgress=p->draft.jobProgress;
+    k.wildQuest=p->draft.wildQuest;k.stones=p->draft.stones;k.forgeIndex=p->forgeIndex;
     k.hover=p->hover;k.failed=p->failed;
     return k;
 }
@@ -197,16 +203,16 @@ static VisualKey makeVisualKey(const Panel *p){
 #define WW 764
 #define WH 614
 #define INK      RGB(0,0,0)
-#define EDGE     RGB(238,246,255)
+#define EDGE     RGB(84,112,140)
 #define EDGE_SH  RGB(128,154,186)
 #define EDGE_DK  RGB(84,100,120)
-#define GOLD     RGB(255,222,88)
+#define GOLD     RGB(255,205,115)
 #define ALPHA_OR RGB(255,186,92)
 #define OLIVE    RGB(224,202,110)
 #define WHITE    RGB(248,252,255)
 #define MUTE     RGB(168,192,214)
-#define MINT     RGB(116,248,142)
-#define CYAN     RGB(98,228,255)
+#define MINT     RGB(105,235,193)
+#define CYAN     RGB(134,210,253)
 #define CORAL    RGB(255,126,132)
 
 #define VOID_BG  RGB(2,1,3)
@@ -221,7 +227,7 @@ static unsigned resolveAlphaPixel(unsigned c){
         unsigned lo=c&0xFFu;
         if(lo>=16u && lo<=31u){
             unsigned t=lo-16u;
-            unsigned a=0xDCu - (t*12u)/15u;
+            unsigned a=0xF6u - (t*6u)/15u;
             unsigned r=15u - (t*9u)/15u;
             unsigned g=23u - (t*13u)/15u;
             unsigned b=36u - (t*20u)/15u;
@@ -229,7 +235,7 @@ static unsigned resolveAlphaPixel(unsigned c){
         }
         if(lo==3u)return 0xD60A101Au;
     }
-    if(c==0x010302)return 0xDE0E1622u;
+    if(c==0x010302)return 0xF0142234u;
     if(c==0x030201)return 0xEE162232u;
     if(c==0x030102)return 0xEC18263Au;
     return c|0xFF000000u;
@@ -268,13 +274,16 @@ static void stepBox(HDC d,int x,int y,int w,int h,int cut,COLORREF color){
 }
 // Polished Cube World Voxel Window: stepped black -> beveled silver-white -> black -> translucent navy glass gradient
 static void alphaFrame(HDC d,int x,int y,int w,int h,COLORREF edge,COLORREF fill){
-    stepBox(d,x,y,w,h,3,INK);
-    stepBox(d,x+2,y+2,w-4,h-4,2,edge);
-    box(d,x+5,y+h-4,w-10,2,lerpRGB(edge,INK,3,8)); // subtle bottom bevel shade
-    stepBox(d,x+4,y+4,w-8,h-8,1,INK);
-    if(fill==CW_GLASS)glassGrad(d,x+6,y+6,w-12,h-12);
-    else box(d,x+6,y+6,w-12,h-12,fill);
-    box(d,x+6,y+6,w-12,1,RGB(78,108,148)); // crisp inner specular highlight
+    stepBox(d,x,y,w,h,5,INK);
+    stepBox(d,x+1,y+1,w-2,h-2,4,edge);
+    stepBox(d,x+2,y+2,w-4,h-4,3,RGB(18,30,47));
+    if(fill==CW_GLASS)glassGrad(d,x+5,y+5,w-10,h-10);
+    else box(d,x+5,y+5,w-10,h-10,fill);
+    for(int side=0;side<2;side++){
+        int a=side?x+w-20:x+5;
+        box(d,a,y+1,15,2,lerpRGB(edge,WHITE,3,10));
+        box(d,a,y+h-3,15,2,edge);
+    }
 }
 static void cwFrame(HDC d,int x,int y,int w,int h,COLORREF edge,COLORREF fill){
     alphaFrame(d,x,y,w,h,edge,fill);
@@ -542,15 +551,25 @@ static int hitQuest(int x,int y){
     }
     return 0;
 }
+// Paper doll layout. Inventory indices never change with the screen order.
+static const int forgeGrid[FORGE_SLOTS]={
+    4,0,3, // shoulder, neck, gloves
+    6,1,5, // right hand, chest, left hand
+    7,2,8  // left ring, boots, right ring
+};
 static int hitForge(int x,int y){
     if(x<0||x>=FW||y<0||y>=FH)return 0;
     int t=hitTabs(x,y); if(t)return t;
     for(int i=0;i<FORGE_SLOTS;i++){
         int col=i%3, row=i/3;
         int cx=20+col*112, cy=104+row*118;
-        if(x>=cx && x<cx+104 && y>=cy && y<cy+98)return CMD_FORGE_BASE+i;
+        if(x>=cx && x<cx+104 && y>=cy && y<cy+98)return CMD_FORGE_BASE+forgeGrid[i];
     }
     if(y>=476 && y<508 && x>=12 && x<356)return CMD_FCLOSE;
+    if(y>=462 && y<506){
+        if(x>=394 && x<566)return CMD_TEMPER;
+        if(x>=574 && x<746)return CMD_GUARD;
+    }
     return 0;
 }
 
@@ -609,27 +628,24 @@ static int hitSettings(int x,int y){
 }
 
 static void alphaBtn(HDC d,int x,int y,int w,int h,const wchar_t *s,int hot,int activeOn,int primary,int disabled){
-    COLORREF edge=disabled?EDGE_DK:hot?GOLD:activeOn?GOLD:primary?MINT:EDGE;
-    COLORREF top =disabled?RGB(24,30,38):activeOn?RGB(46,126,208):hot?RGB(118,92,28):primary?RGB(34,116,66):RGB(38,52,74);
-    COLORREF bot =disabled?RGB(14,18,24):activeOn?RGB(22,68,128):hot?RGB(64,48,14):primary?RGB(18,64,36):RGB(20,30,44);
-    COLORREF txt =disabled?EDGE_DK:hot?GOLD:activeOn?WHITE:primary?RGB(218,255,224):WHITE;
-    stepBox(d,x,y,w,h,2,INK);
-    stepBox(d,x+2,y+2,w-4,h-4,1,edge);
-    box(d,x+4,y+4,w-8,h-8,INK);
-    vGrad(d,x+5,y+5,w-10,h-10,top,bot);
-    if(!disabled)box(d,x+5,y+5,w-10,1,lerpRGB(top,WHITE,3,10));
-    label(d,x,y-1,w,h,s,txt,DT_CENTER);
+    COLORREF edge=disabled?RGB(49,65,82):hot?GOLD:activeOn?CYAN:primary?MINT:RGB(68,93,119);
+    COLORREF top=disabled?RGB(29,40,54):hot?RGB(93,67,37):activeOn?RGB(34,82,118):primary?RGB(22,100,87):RGB(40,59,82);
+    stepBox(d,x,y,w,h,3,edge);
+    stepBox(d,x+1,y+1,w-2,h-2,2,top);
+    vGrad(d,x+2,y+2,w-4,h-4,top,lerpRGB(top,INK,3,10));
+    if(activeOn || hot)box(d,x+5,y+h-3,w-10,2,edge);
+    label(d,x,y-1,w,h,s,disabled?MUTE:hot?GOLD:WHITE,DT_CENTER);
 }
 
 static void drawPanelHeader(HDC d,int w,int iconId,COLORREF accTop,COLORREF accBot,const wchar_t *titleTxt,const wchar_t *subTxt,const wchar_t *rLine1,COLORREF rCol1,const wchar_t *rLine2,COLORREF rCol2){
-    vGrad(d,6,6,w-12,52,RGB(26,42,68),RGB(12,20,34));
-    box(d,6,6,w-12,2,RGB(78,112,158));
+    vGrad(d,6,6,w-12,52,RGB(30,51,74),RGB(17,30,47));
+    box(d,6,6,w-12,2,accTop);
     box(d,6,57,w-12,2,RGB(44,68,100));
     alphaTile(d,12,11,42,iconId,accTop,accBot,0,0,0,0,NULL,NULL);
     SelectObject(d,getFont(FONT_TITLE));
-    label(d,60,11,rLine1?178:(w-74),22,titleTxt,GOLD,DT_LEFT);
+    label(d,60,11,rLine1?178:(w-74),22,titleTxt,WHITE,DT_LEFT);
     SelectObject(d,getFont(FONT_TINY));
-    label(d,60,35,rLine1?178:(w-74),18,subTxt,CYAN,DT_LEFT);
+    label(d,60,35,rLine1?178:(w-74),18,subTxt,MUTE,DT_LEFT);
     if(rLine1){
         SelectObject(d,getFont(FONT_TINY));
         label(d,w-132,12,118,18,rLine1,rCol1,DT_RIGHT);
@@ -644,7 +660,7 @@ static void drawTopTabs(HDC d,const Panel *p,int curMode){
     SelectObject(d,getFont(FONT_TINY));
     alphaBtn(d,12, 64,83,26,L"[P] สกิล",   p->hover==CMD_TAB_STATUS,  curMode==PANEL_STATUS,  0,0);
     alphaBtn(d,99, 64,83,26,L"[L] เควส",   p->hover==CMD_TAB_QUESTS,  curMode==PANEL_QUESTS,  0,0);
-    alphaBtn(d,186,64,83,26,L"[U] ตีบวก",  p->hover==CMD_TAB_FORGE,   curMode==PANEL_FORGE,   0,!p->draft.nearSmith && curMode!=PANEL_FORGE);
+    alphaBtn(d,186,64,83,26,L"[U] ช่าง",  p->hover==CMD_TAB_FORGE,   curMode==PANEL_FORGE,   0,!p->draft.nearSmith && curMode!=PANEL_FORGE);
     alphaBtn(d,273,64,83,26,L"[O] ตั้งค่า",p->hover==CMD_TAB_SETTINGS,curMode==PANEL_SETTINGS,0,0);
 }
 
@@ -790,7 +806,7 @@ static void drawSkillRuneCard(HDC d,const Panel *p,int x,int y,int w){
     wchar_t buf[160];
     int ix=x+14, iw=w-28;
     SelectObject(d,getFont(FONT_TINY));
-    swprintf(buf,160,L"Action Bar 8 สายอาชีพ • รูน: %ls",skillRuneName(rune));
+    swprintf(buf,160,L"สกิลลัด   /   รูน%ls",skillRuneName(rune));
     label(d,ix,y+9,iw,18,buf,GOLD,DT_LEFT);
 
     unsigned zCd=(skillEffectiveCooldownMs(zDef->cdMs,s->skills[4],rune)+500)/1000;
@@ -802,7 +818,7 @@ static void drawSkillRuneCard(HDC d,const Panel *p,int x,int y,int w){
     if(rune==SKILL_RUNE_OVERCHARGE){xCd=(xCd*85u+50u)/100u;if(xCd<20000u)xCd=20000u;}
     xCd=(xCd+500)/1000;
 
-    swprintf(buf,160,L"[%lc] %ls (Lv.5 • CD %uวิ) — %ls",modernKey(0),zDef->name,zCd,zDef->shortDesc);
+    swprintf(buf,160,L"[%lc] %ls  Lv.5  •  %uวิ  •  %ls",modernKey(0),zDef->name,zCd,zDef->shortDesc);
     label(d,ix,y+36,iw,18,buf,CYAN,DT_LEFT|DT_END_ELLIPSIS);
     swprintf(buf,160,L"[%lc] %ls (Lv.10 • %dนัด • ~%u • CD %uวิ)",modernKey(1),vDef->name,vShots,vDmg,vCd);
     label(d,ix,y+56,iw,18,buf,ALPHA_OR,DT_LEFT|DT_END_ELLIPSIS);

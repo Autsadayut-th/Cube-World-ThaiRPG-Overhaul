@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include "FootDust.h"
 typedef struct {
+    uint64_t jumpUntil; int jumping;
     uint64_t last,start,moved,charged,airStart; int64_t airZ; unsigned graceExtended,graceBlocked; int airStep; unsigned steps,bridges,resets;
     int64_t x,y,z,rawX,rawY;
     double distance,normal;
@@ -106,6 +107,22 @@ static int sprintNativeStep(Sprint *s,uint64_t now,int held,int eligible,float b
 // A collision sample never contributes a bonus step or a later catch-up jump.
 static int sprintTravel(Sprint *s,uint64_t now,int held,int eligible,float bonus,
                         float drain,const float *v,float *st,int64_t *pos){
+    // Only carry an established sprint through a deliberate jump.
+    // Reuse the grounded XY limits. Never write Z or boost a ledge snap.
+    if(eligible==3){
+        if(!held || !s->running || !s->tracking || now>s->jumpUntil ||
+           now-s->last>85 || fabs((double)pos[2]-s->z)>81920 ||
+           hypot((double)pos[0]-s->x,(double)pos[1]-s->y)>32768){
+            eligible=0;
+        }else{
+            s->jumping=1;
+            int active=sprintNativeStep(s,now,held,1,bonus,drain,v,st,pos);
+            if(!active){s->jumping=0;s->jumpUntil=0;s->stopCause=s->exhausted?1:3;}
+            return active;
+        }
+    }
+    s->jumping=0;
+    if(!held || !eligible || now>s->jumpUntil)s->jumpUntil=0;
     double dz=(double)pos[2]-s->z;
     double dx=(double)pos[0]-s->x,dy=(double)pos[1]-s->y;
     double len=hypot(dx,dy);

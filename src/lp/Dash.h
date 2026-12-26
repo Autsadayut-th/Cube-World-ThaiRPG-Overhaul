@@ -40,18 +40,18 @@ static int dashLaunch(DashRun *r,DashConfig c,uint64_t now,float dx,float dy,
 static int dashAdvance(DashRun *r,DashConfig c,uint64_t now,int64_t *pos){
     if(!r->active || now<=r->last)return 0;
     double dx=(double)pos[0]-r->x,dy=(double)pos[1]-r->y;
-    if(now-r->last>90 || hypot(dx,dy)>131072. ||
-       fabs((double)pos[2]-r->z)>81920. ||
-       (dx*r->motion.dx+dy*r->motion.dy)<-2048.){
-        r->active=0;return -1;
-    }
+    int stop=now-r->last>90 ? -1 :
+             hypot(dx,dy)>131072. ? -2 :
+             fabs((double)pos[2]-r->z)>81920. ? -3 :
+             dx*r->motion.dx+dy*r->motion.dy < -2048. ? -4 : 0;
+    if(stop){r->active=0;return stop;}
     r->last=now;
     double desired=dashProgress(&r->motion,c,now);
     double step=fmin(.32,fmax(0.,desired-r->sent));
     int64_t tx=pos[0]+llround(step*65536.*r->motion.dx);
     int64_t ty=pos[1]+llround(step*65536.*r->motion.dy);
     if((tx>>28)!=(pos[0]>>28) || (ty>>28)!=(pos[1]>>28)){
-        r->active=0;return -1;
+        r->active=0;return -5;
     }
     r->sent+=step;
     r->x=pos[0]=tx;r->y=pos[1]=ty;r->z=pos[2];
