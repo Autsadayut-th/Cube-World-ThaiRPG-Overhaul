@@ -1,10 +1,10 @@
 # แผนขั้นต่อไป — ThaiRPG Overhaul (อัปเดต v3.9)
 
-> อัปเดตล่าสุด: 25 ธ.ค. 2026
-> สถานะปัจจุบัน: **ThaiRPG Overhaul v3.9** — ดูรายละเอียดไฟล์และแฮชที่ [`docs/VERSION-th.md`](VERSION-th.md)
+> อัปเดตล่าสุด: 26 ธ.ค. 2026
+> สถานะปัจจุบัน: **ThaiRPG Overhaul v3.9 (ปิดเฟส `v3.9.0.2`)** — ดูรายละเอียดไฟล์และแฮชที่ [`docs/VERSION-th.md`](VERSION-th.md)
 > - Opt-In WorldGen รายฟีเจอร์ (โลกวานิลลาไม่แตะ Hook ไบโอม/ความสูง/จุดเกิด/`seeded_rand_buf`), รวม `VirtualProtect` รายหน้า 4KB, ลบโค้ด `_swap_world.ps1` เก่า
-> - แผนที่ย่อทิศเหนือคงที่ (North-Up Minimap), แถบ `LV.X` + EXP กลางล่างแบบ Responsive, ระบบเติบโตตัวละคร Package B, ItemDetails v1.7 (กันจับคำสเตตัสผิด + กันฉากหิมะล้น + D3D11 Immediate Context), ฝัง `VS_VERSION_INFO` ใน DLL
-> - เทสอัตโนมัติชุดปัจจุบัน **40/40 ผ่าน** + `testItem.exe` + `itemWarp.exe` (D3D11 WARP) + `SetupGUI.ps1 -SelfTest` ผ่าน
+> - แผนที่ย่อทิศเหนือคงที่ (North-Up Minimap), แถบ `LV.X` + EXP กลางล่างแบบ Responsive, ระบบเติบโตตัวละคร Package B, Fire Nova (`[V]`) สเกลพลังเวท + แคชสเตตัสข้ามการสลับโลก, วินิจฉัยปุ่ม `E` (WM/DI) + Crash RVA logger, ItemDetails v1.7 (รองรับขอบขวา + แยกแถบเลื่อนกระเป๋า), ฝัง `VS_VERSION_INFO` ใน DLL
+> - เทสอัตโนมัติชุดปัจจุบัน **44/44 ผ่าน** + `testItem.exe` (`frame.cpp`) + ทดสอบในเกมจริงครบ 3 โลก (`world_default` / `mage` / `GG`) ผ่านโดยไม่แครช
 > - เอกสาร `docs\superpowers\` ของ v3.5/v3.6 เป็นประวัติศาสตร์ ให้ใช้ `README-TH.md`, ไฟล์นี้ และ `docs\VERSION-th.md` เป็นสเปกปัจจุบัน
 > - `CubeModLoader.fip` (Silent): SHA-256 `99C87AF8...A2AD`
 > - ห้ามลบ/ทับ `Save\characters.db`
@@ -52,8 +52,9 @@ flowchart LR
 ### Checklist ทดสอบยืนยันในเกมสำหรับรอบเล่นจริง (v3.9)
 - [x] เปิดเกมด้วย Silent `CubeModLoader.fip` → ไม่มี Popup ของ ModLoader
 - [x] เข้าโลกหลัก → แถบ `LV.X` + EXP และแผนที่ย่อ North-Up ทำงานในล็อกเกม (`HUD overlay drawn`, `topdown map samples`)
-- [x] ทดสอบสลับโลกไป-กลับผ่าน `/world` ในเกมหลังเพิ่มฮุคพักเธรดสร้างโซน (`0xE9530` + `0x5514C7`) → ยืนยันในล็อกจริง (`hotswap world db = 52860850`, ไม่มีแครช `+0xDFBD5` และ Opt-In WorldGen ทำงานเฉพาะตอนเข้าโลกใหม่)
-- [ ] ทดสอบชี้ไอเทม (กลุ่ม ไอเทม/วัตถุดิบ/สัตว์เลี้ยง/ของพิเศษ) ในเกมหลังอัปเดต `ItemDetails v1.7` เพื่อยืนยันการ์ดคำอธิบายและล็อกไม่มีการจับคำสเตตัสผิด
+- [x] ทดสอบสลับโลกไป-กลับผ่าน `/world` ในเกมหลังเพิ่มฮุคพักเธรดสร้างโซน (`0xE9530` + `0x5514C7`) → ยืนยันในล็อกจริงสลับครบ 3 โลก (`world_default` / `mage` / `GG`), ปุ่ม `E` ผ่าน 100%, NPC/ศัตรูครบ, ไม่มีแครช
+- [x] ทดสอบ Fire Nova (`[V]`) สเกลพลังเวทในเกมจริง (`235–350` ดาเมจ) พร้อมแก้แคช `state.magic` ข้ามการสลับโลก
+- [x] ทดสอบชี้ไอเทมและกรอบ ItemDetails v1.7 ในเกมจริง (ซ้าย/ขวา) → ผ่านเรียบร้อย ไม่มี error
 
 ---
 

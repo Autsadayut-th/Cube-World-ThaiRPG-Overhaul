@@ -21,7 +21,14 @@ typedef char NovaLayoutCheck[(sizeof(NovaShot)==128 && offsetof(NovaShot,type)==
 
 static volatile LONG pendingNova;
 typedef void *(*NovaAlloc)(size_t);
-static int novaBurst(NovaList *list,BYTE *p,unsigned level,NovaAlloc alloc){
+static float novaDamage(unsigned level,float spellPower){
+    float lv=level>1000u?1000.f:(float)level;
+    float sp=(spellPower>0.f && spellPower<1000000.f)?spellPower:0.f;
+    float dmg=45.f+lv*4.5f+sp*3.5f;
+    if(!(dmg>0.f) || dmg>500000.f)dmg=500000.f;
+    return dmg;
+}
+static int novaBurst(NovaList *list,BYTE *p,unsigned level,float spellPower,NovaAlloc alloc){
     static const float dir[8][2]={
         {1,0},{.70710678f,.70710678f},{0,1},{-.70710678f,.70710678f},
         {-1,0},{-.70710678f,-.70710678f},{0,-1},{.70710678f,-.70710678f}
@@ -40,7 +47,7 @@ static int novaBurst(NovaList *list,BYTE *p,unsigned level,NovaAlloc alloc){
     base.size=base.visual=base.scalar=1.f;
     base.type=4; // Fireball
     base.ttl=900;
-    base.damage=36.f+level*2.4f;
+    base.damage=novaDamage(level,spellPower);
     // Stage all nodes before linking. Keep any partial allocation for the next attempt.
     static NovaNode *spare[8];
     for(int i=0;i<8;i++){
@@ -71,6 +78,7 @@ static void castNova(State *s,BYTE *world,BYTE *p,ULONGLONG now,NovaAlloc alloc)
     float *mp=(float*)(p+0x188);
     const wchar_t *error=NULL;
     wchar_t wait[80];
+    float dmg=novaDamage(s->level,s->magic);
     if(s->cls!=CLS_MAGE || s->level<10)error=L"[V] Fire Nova สำหรับนักเวทเลเวล 10 ขึ้นไป";
     else if(now<s->novaReadyAt){
         swprintf(wait,80,L"[V] Fire Nova รออีก %u วินาที",(unsigned)((s->novaReadyAt-now+999)/1000));
@@ -78,7 +86,7 @@ static void castNova(State *s,BYTE *world,BYTE *p,ULONGLONG now,NovaAlloc alloc)
     }else if(!(*mp>=.25f))error=L"[V] Fire Nova ต้องใช้มานา 25%";
     else {
         int ok=0;
-        __try {ok=novaBurst((NovaList*)(world+0x60),p,s->level,alloc);}
+        __try {ok=novaBurst((NovaList*)(world+0x60),p,s->level,s->magic,alloc);}
         __except(EXCEPTION_EXECUTE_HANDLER){report("fire nova list error",1);}
         if(!ok)error=L"[V] Fire Nova สร้างลูกไฟไม่ได้";
     }
@@ -89,4 +97,5 @@ static void castNova(State *s,BYTE *world,BYTE *p,ULONGLONG now,NovaAlloc alloc)
     queueSound(SFX_MAGE_ACTIVE);
     showSkillToast(s,L"[V] Fire Nova • ลูกไฟ 8 ทิศ • คูลดาวน์ 8 วินาที",1,1.f,.45f,.12f);
     report("fire nova projectiles",8);
+    report("fire nova damage",(unsigned)(dmg+.5f));
 }

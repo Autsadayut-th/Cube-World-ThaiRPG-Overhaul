@@ -25,15 +25,25 @@ static int regionUnlock=1;
 static int showHud=1; // HUD stays on for the whole play session
 static int showTracker=1;
 static BYTE *g_gameBase;
+static BYTE *g_selfBase;
 static int g_isGameExe;
 static volatile LONG wsCheckZone,wsCheckMob,wsCheckInteract,wsCheckNpc;
+static volatile LONG wsInteractDiagBudget=8,wsPrevDiE,wsPrevWmE;
+static LPTOP_LEVEL_EXCEPTION_FILTER g_prevCrashFilter;
 static ULONGLONG wsTravelProbe;
 static wchar_t progress[MAX_PATH],diagnostic[MAX_PATH],retouchLog[MAX_PATH];
+static wchar_t cachedStatKey[80];
+static float cachedMaxHP,cachedPower,cachedMagic;
 
 static void report(const char *event,unsigned value){
     if(!diagnostic[0])return;
     FILE *f=_wfopen(diagnostic,L"ab");
     if(f){fprintf(f,"ThaiRPG 3.9 | %s = %u\n",event,value);fclose(f);}
+}
+static void reportHex(const char *event,uint64_t value){
+    if(!diagnostic[0])return;
+    FILE *f=_wfopen(diagnostic,L"ab");
+    if(f){fprintf(f,"ThaiRPG 3.9 | %s = 0x%llX\n",event,(unsigned long long)value);fclose(f);}
 }
 
 enum {
@@ -2379,6 +2389,11 @@ static void tick(Mod *m,BYTE *game){
                 __try { p[0x14d]=(BYTE)(next.spec?1:0); } __except(EXCEPTION_EXECUTE_HANDLER){}
                 next.lastGameSpec=next.spec;
             }
+            if(next.key[0] && wcscmp(next.key,cachedStatKey)==0){
+                next.maxHP=cachedMaxHP;
+                next.power=cachedPower;
+                next.magic=cachedMagic;
+            }
             next.combo=*(unsigned*)(p+0x70);
             if(charChanged && retouch)syncRetouchLogEOF();
             report("character level",next.level);
@@ -2655,9 +2670,13 @@ static void bonus(void *who,float *value,int i){
     if(needStore){
         AcquireSRWLockExclusive(&lock);
         if(state.player==who){
-            if(i==0)state.maxHP=stored;
-            else if(i==1)state.power=stored;
-            else if(i==2)state.magic=stored;
+            if(state.key[0] && wcscmp(cachedStatKey,state.key)!=0){
+                wcsncpy(cachedStatKey,state.key,79); cachedStatKey[79]=0;
+                cachedMaxHP=cachedPower=cachedMagic=0.0f;
+            }
+            if(i==0){ state.maxHP=stored; if(state.key[0])cachedMaxHP=stored; }
+            else if(i==1){ state.power=stored; if(state.key[0])cachedPower=stored; }
+            else if(i==2){ state.magic=stored; if(state.key[0])cachedMagic=stored; }
         }
         ReleaseSRWLockExclusive(&lock);
     }
@@ -6003,6 +6022,9 @@ static void wsEndTravel(BYTE *game,int success){
     InterlockedExchange(&wsCheckNpc,1);
     wsTravelProbe=GetTickCount64()+5000;
     InterlockedExchange(&wsCheckInteract,1);
+    InterlockedExchange(&wsInteractDiagBudget,16);
+    InterlockedExchange(&wsPrevDiE,0);
+    InterlockedExchange(&wsPrevWmE,0);
     report("world travel entered slot",travel.slot);
     report("world travel active cell",g_activeCellId);
 }
@@ -6430,10 +6452,55 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
     }
 }
 
+// Bitmask for E-key and crash diagnostics (never modifies or simulates input):
+// bit0=inWorld, bit1=chatActive, bit2=opened!=0, bit3=travel.phase!=0, bit4=hudBlocked, bit5=wasDead
+static unsigned wsInteractStateMask(void){
+    unsigned mask=0;
+    if(inWorld)mask|=1u;
+    if(chatActive)mask|=2u;
+    if(opened)mask|=4u;
+    if(travel.phase)mask|=8u;
+    if(hudBlocked)mask|=16u;
+    if(g_wsWasDead)mask|=32u;
+    return mask;
+}
+static int wsTakeInteractDiagSlot(void){
+    LONG cur=InterlockedCompareExchange(&wsInteractDiagBudget,0,0);
+    while(cur>0){
+        if(InterlockedCompareExchange(&wsInteractDiagBudget,cur-1,cur)==cur)return 1;
+        cur=InterlockedCompareExchange(&wsInteractDiagBudget,0,0);
+    }
+    return 0;
+}
+static LONG WINAPI thaiCrashFilter(EXCEPTION_POINTERS *ep){
+    if(ep && ep->ExceptionRecord){
+        DWORD code=ep->ExceptionRecord->ExceptionCode;
+        uintptr_t addr=(uintptr_t)ep->ExceptionRecord->ExceptionAddress;
+        reportHex("crash exception code",(uint64_t)code);
+        reportHex("crash fault addr",(uint64_t)addr);
+        if(g_gameBase && addr>=(uintptr_t)g_gameBase && addr-(uintptr_t)g_gameBase<0x4000000u)
+            reportHex("crash rva cubeworld",(uint64_t)(addr-(uintptr_t)g_gameBase));
+        if(g_selfBase && addr>=(uintptr_t)g_selfBase && addr-(uintptr_t)g_selfBase<0x1000000u)
+            reportHex("crash rva LevelPoints",(uint64_t)(addr-(uintptr_t)g_selfBase));
+        report("crash state mask",wsInteractStateMask() | (g_wsHotSwapBusy?64u:0u));
+    }
+    return g_prevCrashFilter?g_prevCrashFilter(ep):EXCEPTION_CONTINUE_SEARCH;
+}
+
 static void keys(Mod *m,BYTE *k){
     if(!k)return;
-    if(opened || travel.phase){memset(k,0,256);return;}
-    if(wsCheckInteract && inWorld && !chatActive && (k[0x12]&0x80) &&
+    int rawE=(k[0x12]&0x80)?1:0;
+    if(opened || travel.phase){
+        LONG prev=InterlockedExchange(&wsPrevDiE,rawE);
+        if(rawE && !prev && wsTakeInteractDiagSlot())
+            report("world travel E blocked by mod",wsInteractStateMask());
+        memset(k,0,256);
+        return;
+    }
+    int passE=(k[0x12]&0x80)?1:0;
+    if(InterlockedExchange(&wsPrevDiE,passE)!=passE && wsTakeInteractDiagSlot())
+        report(passE?"world travel E di down":"world travel E di up",wsInteractStateMask());
+    if(wsCheckInteract && inWorld && !chatActive && passE &&
        InterlockedExchange(&wsCheckInteract,0))report("world travel E passed to game",1);
     if(!chatActive && inWorld){
         if(mHeld3 && mBind3>0 && mBind3<256)k[mBind3]=0x80;
@@ -6490,6 +6557,15 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
     if(h && !owner)owner=h;
     if(InterlockedExchange(&needCursorRelease,0) && h)releaseCursorOnUIThread();
     if(InterlockedExchange(&needCursorRestore,0) && h)restoreCursorOnUIThread();
+    if(key=='E'){
+        if((msg==WM_KEYDOWN || msg==WM_SYSKEYDOWN) && !(lp&(1L<<30))){
+            InterlockedExchange(&wsPrevWmE,1);
+            if(wsTakeInteractDiagSlot())report("world travel E wm down",wsInteractStateMask());
+        }else if(msg==WM_KEYUP || msg==WM_SYSKEYUP){
+            InterlockedExchange(&wsPrevWmE,0);
+            if(wsTakeInteractDiagSlot())report("world travel E wm up",wsInteractStateMask());
+        }
+    }
 
     if(travel.phase)return 0;
     // Dedicated modal input handling for In-Game World Selection (PANEL_WORLDS)
@@ -6871,6 +6947,12 @@ static void init(Mod *m){
     report("RegionUnlock",regionUnlock);
     if(retouch)syncRetouchLogEOF();
     installCursorHooks();
+    {
+        HMODULE hSelf=NULL;
+        if(GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,(LPCWSTR)&init,&hSelf))
+            g_selfBase=(BYTE*)hSelf;
+        g_prevCrashFilter=SetUnhandledExceptionFilter(thaiCrashFilter);
+    }
     active=1;
 }
 __declspec(dllexport) int ModMajorVersion(void){return 7;}

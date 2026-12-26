@@ -56,8 +56,15 @@ static void testFireNova(void){
     head.next=head.prev=&old;
     old.next=old.prev=&head;
     list->head=&head; list->count=1;
+    // Verify Spell Power scaling & NaN/negative/overflow guards
+    assert(novaDamage(10,0.f)==90.f);
+    assert(novaDamage(17,35.f)==244.f);
+    assert(novaDamage(17,-50.f)==121.5f);
+    volatile float zero=0.f;
+    assert(novaDamage(17,zero/zero)==121.5f);
+    assert(novaDamage(1000,900000.f)==500000.f);
     State mage={0};
-    mage.player=p; mage.cls=CLS_MAGE; mage.level=10;
+    mage.player=p; mage.cls=CLS_MAGE; mage.level=10; mage.magic=20.f;
     *(uint64_t*)(p+8)=77;
     float *mp=(float*)(p+0x188);
     *mp=.5f;
@@ -91,7 +98,7 @@ static void testFireNova(void){
     for(int i=0;i<16;i++){
         assert(n!=&head && n->prev->next==n && n->next->prev==n);
         NovaShot *b=&n->shot;
-        assert(b->type==4 && b->owner==77 && b->damage==60.f && b->ttl==900);
+        assert(b->type==4 && b->owner==77 && b->damage==160.f && b->ttl==900);
         float x=b->velocity[0],y=b->velocity[1];
         assert((x>0)-(x<0)==dx[i%8] && (y>0)-(y<0)==dy[i%8]);
         assert(x*x+y*y>399.99f && x*x+y*y<400.01f && b->pos[2]==65536);
@@ -100,7 +107,7 @@ static void testFireNova(void){
     assert(n==&head);
     for(n=old.next;n!=&head;){NovaNode *next=n->next;free(n);n=next;}
     retouch=prevRetouch;
-    puts("PASS 41: Fire Nova radial burst, guards, allocation retry, MP and cooldown");
+    puts("PASS 41: Fire Nova radial burst, Spell Power scaling, guards, MP and cooldown");
 }
 // Exercise the protected file operations separately from the live restart path.
 static int testOfflineWorldSwap(BYTE *game,const WorldProfile *target,int slot){
@@ -176,6 +183,130 @@ static void testHostPlayerSurvival(void){
     cr[1][0x60]=PASSIVE;
     assert(hsPruneCreatures(host,player,testRemoveEntity) && list->size==3);
     puts("PASS 42: host player, separate GUID copy and pet survive zone cleanup");
+}
+static void testInteractKeyDiagnostics(void){
+    wchar_t tmpDir[MAX_PATH], logPath[MAX_PATH], savedDiag[MAX_PATH];
+    wcscpy(savedDiag,diagnostic);
+    assert(GetTempPathW(MAX_PATH,tmpDir) && GetTempFileNameW(tmpDir,L"edg",0,logPath));
+    DeleteFileW(logPath);
+    wcscpy(diagnostic,logPath);
+
+    LONG savedInWorld=inWorld, savedChat=chatActive, savedOpened=opened, savedHudBlk=hudBlocked;
+    int savedDead=g_wsWasDead;
+    int savedPhase=travel.phase;
+    LONG savedBudget=wsInteractDiagBudget, savedCheck=wsCheckInteract;
+
+    // 1. Clean in-world state: E passes untouched and never fabricated when released
+    inWorld=1; chatActive=0; opened=PANEL_NONE; travel.phase=WS_IDLE; hudBlocked=0; g_wsWasDead=0;
+    wsInteractDiagBudget=16; wsCheckInteract=1; wsPrevDiE=0; wsPrevWmE=0;
+
+    BYTE kb[256]={0};
+    keys(NULL,kb);
+    assert(kb[0x12]==0); // Never simulates E automatically!
+
+    assert(window(NULL,NULL,WM_KEYDOWN,'E',0)==0); // Read-only observation, never consumes E
+    kb[0x12]=0x80;
+    keys(NULL,kb);
+    assert(kb[0x12]==0x80 && wsCheckInteract==0);
+    kb[0x12]=0;
+    keys(NULL,kb);
+    assert(kb[0x12]==0);
+    assert(window(NULL,NULL,WM_KEYUP,'E',0)==0);
+
+    // 2. Blocked by mod panel: raw E is detected and logged as blocked, then cleared
+    opened=PANEL_SETTINGS;
+    kb[0x12]=0x80;
+    keys(NULL,kb);
+    assert(kb[0x12]==0);
+    opened=PANEL_NONE;
+    kb[0x12]=0;
+    keys(NULL,kb);
+
+    // 3. Post-travel wsEndTravel resets diagnostic budget and clears modal/travel flags
+    travel.phase=WS_LOAD_SLOT; opened=PANEL_WORLDS; wsInteractDiagBudget=0;
+    BYTE fakeGame[0x200]={0};
+    wsEndTravel(fakeGame,1);
+    assert(travel.phase==WS_IDLE && opened==PANEL_NONE && wsInteractDiagBudget==16 && wsCheckInteract==1);
+
+    // Verify diagnostic log recorded WM, DI, passed, and blocked events
+    FILE *f=_wfopen(logPath,L"rb");
+    assert(f!=NULL);
+    char buf[4096]={0};
+    size_t n=fread(buf,1,sizeof(buf)-1,f);
+    fclose(f);
+    assert(n>0);
+    assert(strstr(buf,"world travel E wm down = 1")!=NULL);
+    assert(strstr(buf,"world travel E di down = 1")!=NULL);
+    assert(strstr(buf,"world travel E passed to game = 1")!=NULL);
+    assert(strstr(buf,"world travel E di up = 1")!=NULL);
+    assert(strstr(buf,"world travel E wm up = 1")!=NULL);
+    assert(strstr(buf,"world travel E blocked by mod = 5")!=NULL);
+
+    DeleteFileW(logPath);
+    wcscpy(diagnostic,savedDiag);
+    inWorld=savedInWorld; chatActive=savedChat; opened=savedOpened; hudBlocked=savedHudBlk;
+    g_wsWasDead=savedDead; travel.phase=savedPhase; wsInteractDiagBudget=savedBudget; wsCheckInteract=savedCheck;
+    wsPrevDiE=0; wsPrevWmE=0;
+    puts("PASS 43: E-key WM/DI diagnostics, zero simulation, mod-block trace & post-travel reset");
+}
+static void testStatCacheAcrossWorldReload(void){
+    BYTE gameA[0x2300]={0},worldA[0x500]={0},playerA[0x1600]={0};
+    BYTE worldB[0x500]={0},playerB[0x1600]={0},playerOther[0x1600]={0};
+    State savedState=state;
+    int savedActive=active, savedRetouch=retouch;
+    wchar_t savedKey[80]; wcscpy(savedKey,cachedStatKey);
+    float savedHp=cachedMaxHP, savedPow=cachedPower, savedMag=cachedMagic;
+
+    cachedStatKey[0]=0; cachedMaxHP=cachedPower=cachedMagic=0.f;
+    active=1; retouch=0;
+    *(BYTE**)(gameA+8)=worldA; *(BYTE**)(worldA+0x448)=playerA;
+    *(int*)(gameA+0x2264)=2;
+    playerA[0x14c]=CLS_MAGE; playerA[0x144]=28;
+    strcpy((char*)playerA+0x958,"Wew");
+
+    Mod *m=MakeMod();
+    tick(m,gameA);
+    assert(state.player==playerA && state.magic==0.f);
+
+    // Game populates Spell Power via stat callback
+    float sp=48.f;
+    spell(m,playerA,&sp);
+    assert(state.magic>=48.f && cachedMagic==state.magic && wcscmp(cachedStatKey,state.key)==0);
+    float expectedMagic=state.magic;
+
+    // Simulate going to start menu during world switch (world/player cleared)
+    *(BYTE**)(gameA+8)=NULL;
+    tick(m,gameA);
+    assert(state.player==NULL && state.magic==0.f);
+
+    // Re-enter new world with the SAME character (different player pointer)
+    memcpy(playerB,playerA,sizeof playerB);
+    *(BYTE**)(gameA+8)=worldB; *(BYTE**)(worldB+0x448)=playerB;
+    tick(m,gameA);
+    assert(state.player==playerB && state.magic==expectedMagic);
+
+    // First Fire Nova immediately after world travel uses full cached Spell Power!
+    NovaList *list=(NovaList*)(worldB+0x60);
+    NovaNode head={0}; head.next=head.prev=&head; list->head=&head; list->count=0;
+    *(uint64_t*)(playerB+8)=99;
+    *(float*)(playerB+0x180)=200.f; *(float*)(playerB+0x188)=1.f;
+    novaBudget=8;
+    castNova(&state,worldB,playerB,1000,testNovaAlloc);
+    assert(list->count==8 && head.next!=&head);
+    assert(head.next->shot.damage==novaDamage(state.level,expectedMagic));
+    for(NovaNode *n=head.next;n!=&head;){NovaNode *nx=n->next;free(n);n=nx;}
+
+    // Switching to a DIFFERENT character must NOT inherit the previous character's cached magic
+    *(BYTE**)(gameA+8)=worldA; *(BYTE**)(worldA+0x448)=playerOther;
+    *(int*)(gameA+0x2264)=0;
+    playerOther[0x14c]=CLS_WARRIOR; playerOther[0x144]=10;
+    strcpy((char*)playerOther+0x958,"Other");
+    tick(m,gameA);
+    assert(state.player==playerOther && state.magic==0.f);
+
+    state=savedState; active=savedActive; retouch=savedRetouch;
+    wcscpy(cachedStatKey,savedKey); cachedMaxHP=savedHp; cachedPower=savedPow; cachedMagic=savedMag;
+    puts("PASS 44: Spell Power/Attack/HP cached across same-char world travel (zero cross-char bleed)");
 }
 int main(void){
     testInventoryMap();
@@ -2817,6 +2948,8 @@ int main(void){
     DeleteFileW(file);
     testFireNova();
     testHostPlayerSurvival();
-    puts("ALL 42 THAIRPG TESTS PASSED!");
+    testInteractKeyDiagnostics();
+    testStatCacheAcrossWorldReload();
+    puts("ALL 44 THAIRPG TESTS PASSED!");
     return 0;
 }
