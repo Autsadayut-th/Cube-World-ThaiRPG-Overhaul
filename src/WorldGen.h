@@ -969,6 +969,51 @@ static unsigned extraMobTarget(unsigned ring){
     return extra;
 }
 
+// Organic Poisson-style zone filter: prevents checkerboard/grid spawns across 64x64 zones.
+// Returns 1 only when (zx,zy) is a strict local peak in its 3x3 neighborhood AND passes ring chance.
+static int wgZoneAllowsOrganicPack(int zx, int zy, unsigned seed, unsigned ring, unsigned extra){
+    if(extra == 0u) return 0;
+    unsigned salt = 0x5041434Bu ^ (seed * 2654435761u);
+    unsigned center = wgHash2D(zx, zy, salt);
+    // Strict 3x3 local maximum guarantees no two extra packs ever sit in adjacent 64x64 cells
+    for(int dy = -1; dy <= 1; dy++){
+        for(int dx = -1; dx <= 1; dx++){
+            if(!dx && !dy) continue;
+            unsigned nb = wgHash2D(zx + dx, zy + dy, salt);
+            if(nb > center || (nb == center && (dx < 0 || (dx == 0 && dy < 0)))) return 0;
+        }
+    }
+    // Natural peak density is ~11.1%; throttle slightly in low rings so world feels organic & calm
+    unsigned keepPct = (ring <= 1u) ? 65u : (ring == 2u) ? 80u : 100u;
+    unsigned roll = wgHash2D(zx, zy, salt ^ 0x9E3779B9u) % 100u;
+    return roll < keepPct ? 1 : 0;
+}
+
+// Check if zone already contains friendly town/village NPCs (hostility_type 3=NPC, 4=NPCInteract)
+static int zoneHasFriendlyNpc(BYTE *zone){
+    if(!zone) return 0;
+    __try {
+        BYTE *head = *(BYTE**)(zone + 0x460);
+        if(!head) return 0;
+        BYTE *stack[64];
+        int spn = 0, guard = 0;
+        BYTE *node = *(BYTE**)(head + 0x08);
+        while(node && node != head && guard++ < 4096){
+            if(*(BYTE*)(node + 0x19)) break;
+            BYTE *spawn = *(BYTE**)(node + 0x28);
+            if(spawn){
+                int kind = *(int*)(spawn + 0x1C);
+                if(kind == 3 || kind == 4) return 1;
+            }
+            BYTE *right = *(BYTE**)(node + 0x10);
+            if(right && right != head && !*(BYTE*)(right + 0x19) && spn < 64) stack[spn++] = right;
+            node = *(BYTE**)node;
+            if((!node || node == head || *(BYTE*)(node + 0x19)) && spn) node = stack[--spn];
+        }
+    } __except(EXCEPTION_EXECUTE_HANDLER) { return 0; }
+    return 0;
+}
+
 static void spawnBoostIniKey(wchar_t *out, size_t cap){
     wchar_t wid[64];
     MultiByteToWideChar(CP_UTF8, 0, g_spawnBoostWorld[0] ? g_spawnBoostWorld : "world_default", -1, wid, 64);
@@ -1167,8 +1212,10 @@ static void onZoneGenerated(Mod *m, BYTE *zone){
         int ry = (zy >= 0) ? (zy / 64) : ((zy - 63) / 64);
         if(g_wgCellActive && !wgInActiveCell(rx, ry)) return;
         unsigned ring = g_wgHomeValid ? calcZoneRing(rx, ry, (int)g_wgHomeX, (int)g_wgHomeY) : 0u;
-        unsigned extra = extraMobTarget(ring);
-        unsigned wildHash=wgHash2D(zx,zy,0x75ab94ceu ^ (unsigned)*(int*)(world+0x220));
+        unsigned worldSeed = (unsigned)*(int*)(world + 0x220);
+        unsigned rawExtra = extraMobTarget(ring);
+        unsigned extra = wgZoneAllowsOrganicPack(zx, zy, worldSeed ^ wgCfg.worldSeed, ring, rawExtra) ? rawExtra : 0u;
+        unsigned wildHash=wgHash2D(zx,zy,0x75ab94ceu ^ worldSeed);
         int breed=wildEnabled?wildPick(wildHash):-1;
         if(!extra && breed<0)return;
         int hasPair=0;
@@ -1177,6 +1224,7 @@ static void onZoneGenerated(Mod *m, BYTE *zone){
         unsigned present=countMarkedZoneSpawns(zone,&hasPair);
         ReleaseSRWLockExclusive(&g_spawnBoostLock);
         if(hasPair)breed=-1;
+        if((extra || breed>=0) && zoneHasFriendlyNpc(zone)){ extra = 0u; if(breed>=3) breed = -1; }
         if(present>=extra && breed<0)return;
         int biome = queryCurrentBiome(world, rx, ry);
         if(biome == BIOME_OCEAN) return;
@@ -1203,49 +1251,74 @@ static void onZoneGenerated(Mod *m, BYTE *zone){
                 if(InterlockedIncrement(&made[breed])<=3)report("wild pair created id",breed);
             }
         }
-        for(unsigned i = present; i < extra; i++){
-            unsigned h = wgHash2D(zx, zy, (0xA11CE000u ^ (wgCfg.worldSeed * 1664525u)) + i * 977u);
-            int lx = 8 + (int)(h % 48u);
-            int ly = 8 + (int)((h >> 8) % 48u);
-            LongVec3 pos = {0, 0, 0};
-            getPos(zone, &pos, lx, ly);
-            if(pos.z <= 2LL * 65536LL) continue;
+        // Spawn as a cohesive organic pack around one flat dry clearing (never scattered grid pawns)
+        if(present < extra){
+            unsigned campH = wgHash2D(zx, zy, 0xC4A7B100u ^ (worldSeed * 1664525u));
+            int anchorX = 14 + (int)(campH % 36u);
+            int anchorY = 14 + (int)((campH >> 8) % 36u);
+            LongVec3 anchorPos = {0, 0, 0}, chkX = {0, 0, 0}, chkY = {0, 0, 0};
+            getPos(zone, &anchorPos, anchorX, anchorY);
+            getPos(zone, &chkX, anchorX + 4, anchorY);
+            getPos(zone, &chkY, anchorX, anchorY + 4);
+            int flatEnough = (anchorPos.z > 2LL * 65536LL) &&
+                             (llabs(chkX.z - anchorPos.z) <= 3LL * 65536LL) &&
+                             (llabs(chkY.z - anchorPos.z) <= 3LL * 65536LL);
+            if(flatEnough){
+                // Mix biome-matched races (all pack members share a coherent camp race or paired scout)
+                int campRace = pickBiomeHostileRace(biome, campH);
+                static const int kOffX[4] = { 0, 4, -4, 2 };
+                static const int kOffY[4] = { 0, 3, -2, -5 };
+                for(unsigned i = present; i < extra; i++){
+                    unsigned h = wgHash2D(zx, zy, (0xA11CE000u ^ (worldSeed * 1664525u)) + i * 977u);
+                    int jx = (int)(h % 5u) - 2;
+                    int jy = (int)((h >> 4) % 5u) - 2;
+                    int lx = anchorX + kOffX[i & 3u] + jx;
+                    int ly = anchorY + kOffY[i & 3u] + jy;
+                    if(lx < 6) lx = 6; if(lx > 57) lx = 57;
+                    if(ly < 6) ly = 6; if(ly > 57) ly = 57;
+                    LongVec3 pos = {0, 0, 0};
+                    getPos(zone, &pos, lx, ly);
+                    if(pos.z <= 2LL * 65536LL || llabs(pos.z - anchorPos.z) > 4LL * 65536LL) continue;
 
-            BYTE *sp = (BYTE*)gameNew(0x950);
-            if(!sp) break;
-            spCtor(sp);
-            *(LongVec3*)(sp + 0x00) = pos;
-            *(float*)(sp + 0x18) = (float)(h % 360u) * 0.01745329f;
-            *(int*)(sp + 0x1C) = HOSTILE;
-            *(int*)(sp + 0x20) = pickBiomeHostileRace(biome, h);
-            *(int*)(sp + 0x24) = calcSpawnMobLevel(ring, h);
-            *(int*)(sp + 0x28) = 0;
-            *(int*)(sp + 0x2C) = -1;
-            *(int*)(sp + 0x30) = SPAWN_BOOST_MARK;
-            *(IntVec2*)(sp + 0x8F8) = (IntVec2){zx, zy};
+                    BYTE *sp = (BYTE*)gameNew(0x950);
+                    if(!sp) break;
+                    spCtor(sp);
+                    *(LongVec3*)(sp + 0x00) = pos;
+                    *(float*)(sp + 0x18) = (float)(h % 360u) * 0.01745329f;
+                    *(int*)(sp + 0x1C) = HOSTILE;
+                    *(int*)(sp + 0x20) = (i == 0u || (h & 3u)) ? campRace : pickBiomeHostileRace(biome, h);
+                    *(int*)(sp + 0x24) = calcSpawnMobLevel(ring, h);
+                    *(int*)(sp + 0x28) = 0;
+                    *(int*)(sp + 0x2C) = -1;
+                    *(int*)(sp + 0x30) = SPAWN_BOOST_MARK;
+                    *(IntVec2*)(sp + 0x8F8) = (IntVec2){zx, zy};
 
-            genApp((int*)(sp + 0x20), sp + 0x50, NULL, 0);
-            genData(
-                *(int*)(sp + 0x1C),
-                *(int*)(sp + 0x20),
-                *(int*)(sp + 0x24),
-                *(int*)(sp + 0x58),
-                *(int*)(sp + 0x28),
-                (char*)(sp + 0x34),
-                (char*)(sp + 0x35),
-                sp + 0x110,
-                sp + 0x8C0,
-                (int*)(sp + 0x8D8),
-                sp + 0x8E0,
-                sp + 0x7F0
-            );
-            addSp(zone, sp);
-            AcquireSRWLockExclusive(&g_spawnBoostLock);
-            rememberBoostSpawnPtr(sp);
-            ReleaseSRWLockExclusive(&g_spawnBoostLock);
-            added++;
+                    genApp((int*)(sp + 0x20), sp + 0x50, NULL, 0);
+                    genData(
+                        *(int*)(sp + 0x1C),
+                        *(int*)(sp + 0x20),
+                        *(int*)(sp + 0x24),
+                        *(int*)(sp + 0x58),
+                        *(int*)(sp + 0x28),
+                        (char*)(sp + 0x34),
+                        (char*)(sp + 0x35),
+                        sp + 0x110,
+                        sp + 0x8C0,
+                        (int*)(sp + 0x8D8),
+                        sp + 0x8E0,
+                        sp + 0x7F0
+                    );
+                    addSp(zone, sp);
+                    AcquireSRWLockExclusive(&g_spawnBoostLock);
+                    rememberBoostSpawnPtr(sp);
+                    ReleaseSRWLockExclusive(&g_spawnBoostLock);
+                    added++;
+                }
+            }
         }
         if(added){
+            static LONG packLogCount;
+            if(InterlockedIncrement(&packLogCount) <= 8) report("worldgen organic pack mobs", added);
             AcquireSRWLockExclusive(&g_spawnBoostLock);
             rememberSpawnBoostZone(zx, zy);
             ReleaseSRWLockExclusive(&g_spawnBoostLock);
