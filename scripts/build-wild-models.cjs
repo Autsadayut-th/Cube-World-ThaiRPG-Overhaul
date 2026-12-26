@@ -100,13 +100,7 @@ for(let i=0;i<6;i++)for(let body=0;body<=1;body++){
   })
   if(i===0){pair(4,6,4,9,4,5,ivory);pair(5,6,2,5,5,6,eye)}
   if(i===2){pair(3,4,6,8,3,5,gold);pair(4,5,7,7,4,4,eye)}
-  if(i===3){
-   // Broaden Skull.Wolf shoulder & hip guards so wolf-hand/wolf-foot legs seat flush without sticking out
-   const slate=0x44556a;
-   pair(3,5,2,5,2,5,slate); pair(3,5,10,13,2,5,slate);
-   pair(3,4,9,13,5,6,gold); pair(3,4,2,5,5,6,ink);
-   box(-1,1,2,11,6,7,ivory);
-  }
+  if(i===3){pair(3,4,10,12,3,5,gold);box(-1,1,2,11,6,7,ivory)}
  }else{
   const o=i===5?4:0
   core(0,5,o+7,6.2,5.1,7.6,(x,y,z)=>z<o+4?ink:z===o+4?gold:base)

@@ -436,6 +436,90 @@ static int p4GiveTravelItemDirect(BYTE *player, unsigned idx, BYTE *outCat, int 
     return rc == -2 ? -3 : rc;
 }
 
+static int g_wildLimbAttempted = 0;
+
+// Load custom 14-char SSO Wild Breed limb/tail .cub sprites (sprites/0h.cub .. sprites/5f.cub)
+// directly into client World::spritemanager->sprites using cubeworld.exe's own MSVC allocator & parser.
+static void ensureWildLimbSpritesLoaded(BYTE *world){
+    if(g_wildLimbAttempted || !world || !wildEnabled || retouch || !g_isGameExe || !g_gameBase) return;
+    g_wildLimbAttempted = 1;
+    typedef struct { char buf[16]; size_t size; size_t res; } MsvcStdStr;
+    typedef void *(*GameNewFn)(size_t);
+    typedef void *(*SpriteCtorFn)(void*, void*, BYTE);
+    typedef void  (*ParseCubFn)(void*, MsvcStdStr*, BYTE, BYTE, BYTE);
+
+    static const struct { int id; char part; const char *path; } kJobs[14] = {
+        {0,'h',"sprites/0h.cub"}, {0,'f',"sprites/0f.cub"}, {0,'t',"sprites/0t.cub"},
+        {1,'f',"sprites/1f.cub"},
+        {2,'h',"sprites/2h.cub"}, {2,'f',"sprites/2f.cub"}, {2,'t',"sprites/2t.cub"},
+        {3,'h',"sprites/3h.cub"}, {3,'f',"sprites/3f.cub"}, {3,'t',"sprites/3t.cub"},
+        {4,'h',"sprites/4h.cub"}, {4,'f',"sprites/4f.cub"},
+        {5,'h',"sprites/5h.cub"}, {5,'f',"sprites/5f.cub"}
+    };
+
+    __try {
+        BYTE *sm = *(BYTE**)(world + 0x70);
+        if(!sm) return;
+        void *gfx = *(void**)(sm + 0x78);
+        if(!gfx) return;
+        P4Vec *vec = (P4Vec*)(sm + 0x08); // std::vector<Sprite*> sprites
+        if(!vec->first || vec->last <= vec->first) return;
+        size_t bytes = (size_t)(vec->last - vec->first);
+        if(bytes % sizeof(void*) != 0) return;
+        size_t count = bytes / sizeof(void*);
+        if(count < 2500 || count > 28000) return;
+
+        GameNewFn    gameNew = (GameNewFn)(g_gameBase + 0x392BAC);
+        SpriteCtorFn spCtor  = (SpriteCtorFn)(g_gameBase + 0x16E6B0);
+        ParseCubFn   parse   = (ParseCubFn)(g_gameBase + 0x16F320);
+
+        size_t cap = (vec->end && vec->end >= vec->first) ? ((size_t)(vec->end - vec->first) / sizeof(void*)) : count;
+        if(count + 16 > cap){
+            size_t newCap = cap < 4096 ? 4096 : (cap * 2);
+            if(newCap < count + 32) newCap = count + 32;
+            BYTE *newBuf = (BYTE*)gameNew(newCap * sizeof(void*));
+            if(!newBuf) return;
+            memcpy(newBuf, vec->first, count * sizeof(void*));
+            vec->first = newBuf;
+            vec->last  = newBuf + count * sizeof(void*);
+            vec->end   = newBuf + newCap * sizeof(void*);
+        }
+
+        unsigned baseIdx = (unsigned)count;
+        unsigned loaded = 0;
+        for(int i = 0; i < 14; i++){
+            if(GetFileAttributesA(kJobs[i].path) == INVALID_FILE_ATTRIBUTES) continue;
+            BYTE *sp = (BYTE*)gameNew(0xA8);
+            if(!sp) break;
+            memset(sp, 0, 0xA8);
+            spCtor(sp, gfx, 0);
+            MsvcStdStr s;
+            memset(&s, 0, sizeof s);
+            size_t len = strlen(kJobs[i].path);
+            memcpy(s.buf, kJobs[i].path, len + 1);
+            s.size = len;
+            s.res  = 15; // SSO: ~basic_string() is a no-op
+            parse(sp, &s, 0, 1, 0);
+            if(!*(void**)(sp + 0x70)) continue; // D3D11VertexBuffer must be valid
+            void **slot = (void**)vec->last;
+            *slot = sp;
+            vec->last += sizeof(void*);
+            short idx = (short)count++;
+            if(kJobs[i].part == 'h') g_wildHandIdx[kJobs[i].id] = idx;
+            else if(kJobs[i].part == 'f') g_wildFootIdx[kJobs[i].id] = idx;
+            else if(kJobs[i].part == 't') g_wildTailIdx[kJobs[i].id] = idx;
+            loaded++;
+        }
+        if(loaded){
+            InterlockedExchange(&g_wildLimbReady, 1);
+            report("wild custom limb sprites loaded", loaded);
+            report("wild sprite base index", baseIdx);
+        }
+    } __except(EXCEPTION_EXECUTE_HANDLER) {
+        report("wild custom limb sprites exception", 1);
+    }
+}
+
 static void tick(Mod *m,BYTE *game){
     BYTE *chat=active && game ? *(BYTE**)(game+0x118+0x280) : NULL;
     LONG isChat=(chat && chat[0x1D8])?1:0;
@@ -446,6 +530,7 @@ static void tick(Mod *m,BYTE *game){
     int inMenu=menuVisible(game);
     BYTE *world=!inMenu?*(BYTE**)(game+8):NULL;
     BYTE *p=world?*(BYTE**)(world+0x448):NULL;
+    if(world && p) ensureWildLimbSpritesLoaded(world);
     unsigned level=p&&p[0x958]?(retouch?retouchLevelOnly(p):*(unsigned*)(p+0x144)):0;
     InterlockedExchange(&inventoryCoversMap,inventoryOpen(game));
     updateMiniMap(game,world,level && level<=MAX_LEVEL?p:NULL);

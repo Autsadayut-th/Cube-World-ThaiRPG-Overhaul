@@ -30,9 +30,19 @@ static int wildLabel(const wchar_t *text,size_t len,wchar_t *out,size_t cap){
     }
     return 0;
 }
+static volatile LONG g_wildLimbReady;
+static short g_wildHandIdx[WILD_COUNT];
+static short g_wildFootIdx[WILD_COUNT];
+static short g_wildTailIdx[WILD_COUNT];
+
 static void wildModels(BYTE *app,int id){
     *(short*)(app+0x18)=(short)(2469+2*id);
     *(short*)(app+0x20)=(short)(2470+2*id);
+    if(g_wildLimbReady){
+        if(g_wildHandIdx[id]>0)*(short*)(app+0x1C)=g_wildHandIdx[id];
+        if(g_wildFootIdx[id]>0)*(short*)(app+0x1E)=g_wildFootIdx[id];
+        if(g_wildTailIdx[id]>0)*(short*)(app+0x22)=g_wildTailIdx[id];
+    }
 }
 static int wildPick(unsigned hash){
     return (hash%100u<14u)?(int)((hash/100u)%WILD_COUNT):-1;
