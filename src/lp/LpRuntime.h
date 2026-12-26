@@ -1,0 +1,723 @@
+#pragma once
+static int nodeVisible(BYTE *node){
+    if(!node)return 0;
+    BYTE *display=*(BYTE**)(node+0x68);
+    if(!display)return 0;
+    unsigned frame=*(unsigned*)(display+0xac);
+    int *data=*(int**)(display+0xe0), *end=*(int**)(display+0xe8);
+    return (data && frame<65536 && (uintptr_t)end>(uintptr_t)(data+frame) && data[frame])?1:0;
+}
+#include "../NpcQuest.h"
+static int menuVisible(BYTE *game){
+    static const unsigned nodes[]={0,0x18,0x58,0x80,0xe8};
+    if(!game)return 1;
+    __try {
+        for(unsigned i=0;i<sizeof(nodes)/sizeof(nodes[0]);++i){
+            if(nodeVisible(*(BYTE**)(game+0x118+nodes[i])))return 1;
+        }
+    }__except(EXCEPTION_EXECUTE_HANDLER){return 1;}
+    return 0;
+}
+static int inventoryOpen(BYTE *game){
+    // Inventory, character, crafting, recipe and vendor panels. The native
+    // map overlay at 0x268 can stay visible throughout ordinary play.
+    if(!game)return 0;
+    __try {
+        for(unsigned off=0x218;off<=0x238;off+=8){
+            BYTE *widget=*(BYTE**)(game+0x118+off);
+            if(widget && nodeVisible(*(BYTE**)(widget+0x178)))return 1;
+        }
+    }__except(EXCEPTION_EXECUTE_HANDLER){return 0;}
+    return 0;
+}
+static int gameWindowOpenExceptMapOverlay(BYTE *game,int skipOverlay){
+    static const unsigned widgets[]={0x218,0x220,0x228,0x238,0x240,0x248,0x250,0x258,0x268,0x270,0x278};
+    static unsigned lastLoggedWidget;
+    if(!game)return 0;
+    __try {
+        for(unsigned i=0;i<sizeof(widgets)/sizeof(widgets[0]);++i){
+            if(skipOverlay && widgets[i]==0x268)continue;
+            BYTE *w=*(BYTE**)(game+0x118+widgets[i]);
+            if(w && nodeVisible(*(BYTE**)(w+0x178))){
+                if(lastLoggedWidget!=widgets[i]){
+                    lastLoggedWidget=widgets[i];
+                    report("hud blocked by widget",widgets[i]);
+                }
+                return 1;
+            }
+        }
+    }__except(EXCEPTION_EXECUTE_HANDLER){return 0;}
+    return 0;
+}
+
+static void cycleSpeed(void){
+    AcquireSRWLockExclusive(&lock);
+    unsigned next=multiplier==1?2:multiplier==2?3:multiplier==3?5:1;
+    wchar_t value[]={L'0'+next,0};
+    if(WritePrivateProfileStringW(L"Settings",L"KillMultiplier",value,file)){
+        multiplier=next;report("EXP multiplier",next);
+    }else report("speed save failed",GetLastError());
+    ReleaseSRWLockExclusive(&lock);
+}
+static void toggleSetting(int *flag,const wchar_t *key){
+    AcquireSRWLockExclusive(&lock);
+    *flag=!*flag;
+    WritePrivateProfileStringW(L"Settings",key,*flag?L"1":L"0",file);
+    ReleaseSRWLockExclusive(&lock);
+}
+
+static void playerTick(State *s,BYTE *p){
+    unsigned combo=*(unsigned*)(p+0x70),hits=combo>s->combo?combo-s->combo:0;
+    s->combo=combo;
+    __try { s->gold=*(int*)(p+0xAAC); } __except(EXCEPTION_EXECUTE_HANDLER){}
+    if(combo>s->stats.maxCombo){
+        s->stats.maxCombo=combo;
+        if(hits)saveStats(s);
+    }
+    if(combo==0)s->comboQuestWaitReset=0;
+    if(!s->comboQuestWaitReset && hits>0 && combo>s->quests[3].progress){
+        s->quests[3].progress=min(combo,s->quests[3].target);
+        if(s->quests[3].progress>=s->quests[3].target){
+            s->comboQuestWaitReset=1;
+            completeQuest(s,3,p);
+        }else saveQuests(s);
+    }
+    float *hp=(float*)(p+0x180);
+    if(!(*hp>0))return;
+    ULONGLONG now=GetTickCount64();
+    int activeNow=(now<s->activeUntil);
+    // Leech skill + Rogue Mastery + Assassin Spec (+4%) + Undead race + Rogue Active Skill 2x leech
+    unsigned leechEff=effective(s->skills[1])
+        +(s->cls==CLS_ROGUE?effective(s->skills[4])/2:0)
+        +(s->cls==CLS_ROGUE && s->spec==0?200u:0u)
+        +(s->race==RACE_UNDEAD?250u:0u);
+    if(activeNow && s->cls==CLS_ROGUE)leechEff=leechEff*2+300;
+    if(leechEff && hits && hits<=20 && s->maxHP>*hp){
+        float heal=0.0002f*leechEff*max(s->power,s->magic)*hits;
+        float capFrac=skillLeechCapFrac(s->skills[1]);
+        if(heal>0)*hp+=min(heal,min(s->maxHP-*hp,capFrac*s->maxHP));
+    }
+    // Critical Milestone: combo hits restore stamina starting at rank 5/10/20
+    if(hits && hits<=20){
+        float stamGain=critMilestoneStamina(s->skills[0]);
+        if(stamGain>0.0f){
+            float *stam=(float*)(p+0x9A0);
+            if(*stam>=0.0f && *stam<1.0f)*stam=min(1.0f,*stam+stamGain);
+        }
+    }
+    // Real continuous HP Regeneration (points[5] + Water Mage + Orc + Warrior Mastery) — ticks every 250ms!
+    unsigned hpRegenBp=min(1200u,s->points[5]*35u)
+        +(s->cls==CLS_MAGE && s->spec==1?120u:0u)
+        +(s->race==RACE_ORC?50u:0u)
+        +(s->cls==CLS_WARRIOR?(effective(s->skills[4])*15u)/100u:0u);
+    if(hpRegenBp && s->maxHP>*hp && now-s->lastRegen>=250){
+        float heal=s->maxHP*(hpRegenBp*0.0001f)*0.25f;
+        if(heal>0.0f)*hp=min(s->maxHP,*hp+heal);
+        s->lastRegen=now;
+    }
+    // Stamina recovery boost: Agility + Ranger Mastery + Ranger Active Skill
+    unsigned stamEff=effective(s->skills[2])
+        +(s->cls==CLS_RANGER?effective(s->skills[4]):0)
+        +(activeNow&&s->cls==CLS_RANGER?400:0);
+    if(stamEff && now-s->lastStamina>=200){
+        float *stam=(float*)(p+0x9A0);
+        if(*stam>0.01f && *stam<1.0f){
+            *stam=min(1.0f,*stam+0.000035f*stamEff);
+        }
+        s->lastStamina=now;
+    }
+    // Ground sprint pulse: Agility + Ranger Active Skill
+    unsigned sprintEff=effective(s->skills[2])+(activeNow&&s->cls==CLS_RANGER?300:0);
+    if(sprintEff && now-s->lastDash>=1500 && (*(unsigned*)(p+0x5c)&3)==1){
+        float *v=(float*)(p+0x34), *a=(float*)(p+0x40);
+        if(v[0]*a[0]+v[1]*a[1]>0 && v[0]*v[0]+v[1]*v[1]>0.01f){
+            float boost=1.0f+0.0004f*sprintEff;
+            v[0]*=boost;v[1]*=boost;s->lastDash=now;
+        }
+    }
+}
+
+static void reportI(const char *label,int val){
+    if(!*diagnostic)return;
+    FILE *fp=_wfopen(diagnostic,L"ab");
+    if(fp){fprintf(fp,"ThaiRPG 3.9 | %s = %d\n",label,val);fclose(fp);}
+}
+
+static int g_xpHudInit;
+static float g_xpTargetX,g_xpTargetY,g_goldTargetX,g_goldTargetY;
+static ULONGLONG g_xpHudNextCheck;
+
+static float xpAbsF(float x){return x<0.0f?-x:x;}
+
+static int guiNodeWorldXY(BYTE *node,float *outX,float *outY){
+    float mat[16]={0};
+    if(!node || !g_isGameExe || !g_gameBase)return 0;
+    __try {
+        if(!*(void**)(node+0x60))return 0;
+        typedef void (*LoadMatFn)(void*,float*);
+        ((LoadMatFn)(g_gameBase+0x100EE0))(node,mat);
+        if(!(mat[12]==mat[12]) || !(mat[13]==mat[13]))return 0;
+        *outX=mat[12];
+        *outY=mat[13];
+        return 1;
+    }__except(EXCEPTION_EXECUTE_HANDLER){return 0;}
+}
+
+static int guiNodeGetLocalXY(BYTE *node,float *outX,float *outY){
+    if(!node || !g_isGameExe || !g_gameBase)return 0;
+    __try {
+        BYTE *tr=*(BYTE**)(node+0x60);
+        if(!tr)return 0;
+        int frame=*(int*)(tr+0xAC);
+        float *vec=*(float**)(tr+0xE0);
+        if(!vec || frame<0 || frame>4096)return 0;
+        float x=vec[frame*2], y=vec[frame*2+1];
+        if(!(x==x) || !(y==y))return 0;
+        *outX=x; *outY=y;
+        return 1;
+    }__except(EXCEPTION_EXECUTE_HANDLER){return 0;}
+}
+
+static int guiNodeSetLocalXY(BYTE *node,float x,float y){
+    if(!node || !g_isGameExe || !g_gameBase)return 0;
+    __try {
+        BYTE *tr=*(BYTE**)(node+0x60);
+        if(!tr)return 0;
+        int frame=*(int*)(tr+0xAC);
+        float *vec=*(float**)(tr+0xE0);
+        if(!vec || frame<0 || frame>4096)return 0;
+        vec[frame*2]=x;
+        vec[frame*2+1]=y;
+        return 1;
+    }__except(EXCEPTION_EXECUTE_HANDLER){return 0;}
+}
+
+static void guiNodeSetParent(BYTE *node,BYTE *newParent){
+    if(!node || !newParent || !g_isGameExe || !g_gameBase)return;
+    __try {
+        if(*(BYTE**)(node+0x40)==newParent)return;
+        typedef void (*SetParentFn)(void*,void*);
+        ((SetParentFn)(g_gameBase+0x3347F0))(node,newParent);
+    }__except(EXCEPTION_EXECUTE_HANDLER){}
+}
+
+static void repositionXpAndGoldHud(BYTE *game){
+    if(retouch || !g_isGameExe || !g_gameBase || !game)return;
+    ULONGLONG now=GetTickCount64();
+    if(now<g_xpHudNextCheck)return;
+    g_xpHudNextCheck=now+500ULL;
+
+    BYTE *hpNode=NULL,*mpNode=NULL,*xpNode=NULL,*goldNode=NULL,*hpParent=NULL;
+    __try {
+        BYTE *gui=game+0x118;
+        hpNode  =*(BYTE**)(gui+0x150);
+        mpNode  =*(BYTE**)(gui+0x160);
+        xpNode  =*(BYTE**)(gui+0x170);
+        goldNode=*(BYTE**)(gui+0x200);
+        hpParent=hpNode?*(BYTE**)(hpNode+0x40):NULL;
+    }__except(EXCEPTION_EXECUTE_HANDLER){return;}
+    if(!hpNode || !mpNode || !xpNode || !hpParent)return;
+
+    float hpLX=0,hpLY=0,mpLX=0,mpLY=0,xpLX=0,xpLY=0,goldLX=0,goldLY=0;
+    float hpWX=0,hpWY=0,mpWX=0,mpWY=0,xpWX=0,xpWY=0,goldWX=0,goldWY=0;
+    if(!guiNodeGetLocalXY(hpNode,&hpLX,&hpLY) || !guiNodeGetLocalXY(mpNode,&mpLX,&mpLY) || !guiNodeGetLocalXY(xpNode,&xpLX,&xpLY))return;
+    guiNodeWorldXY(hpNode,&hpWX,&hpWY);
+    guiNodeWorldXY(mpNode,&mpWX,&mpWY);
+    guiNodeWorldXY(xpNode,&xpWX,&xpWY);
+    int hasGold=(goldNode && guiNodeGetLocalXY(goldNode,&goldLX,&goldLY));
+    if(hasGold)guiNodeWorldXY(goldNode,&goldWX,&goldWY);
+
+    if(!g_xpHudInit){
+        BYTE *xpP=NULL,*gP=NULL;
+        __try { xpP=*(BYTE**)(xpNode+0x40); gP=goldNode?*(BYTE**)(goldNode+0x40):NULL; }
+        __except(EXCEPTION_EXECUTE_HANDLER){}
+        reportI("hud hp localX",(int)hpLX); reportI("hud hp localY",(int)hpLY);
+        reportI("hud mp localX",(int)mpLX); reportI("hud mp localY",(int)mpLY);
+        reportI("hud xp localX",(int)xpLX); reportI("hud xp localY",(int)xpLY);
+        reportI("hud xp worldX",(int)xpWX); reportI("hud xp worldY",(int)xpWY);
+        reportI("hud xp sameParent",xpP==hpParent?1:0);
+        if(hasGold){
+            reportI("hud gold localX",(int)goldLX); reportI("hud gold localY",(int)goldLY);
+            reportI("hud gold worldX",(int)goldWX); reportI("hud gold worldY",(int)goldWY);
+            reportI("hud gold sameParent",gP==hpParent?1:0);
+        }
+        g_xpHudInit=1;
+    }else if(xpAbsF(xpLX-g_xpTargetX)<=2.0f && xpAbsF(xpLY-g_xpTargetY)<=2.0f){
+        if(!hasGold || (xpAbsF(goldLX-g_goldTargetX)<=2.0f && xpAbsF(goldLY-g_goldTargetY)<=2.0f))return;
+    }
+
+    int offX=file[0]?(int)GetPrivateProfileIntW(L"Settings",L"XpBarOffsetX",0,file):0;
+    int offY=file[0]?(int)GetPrivateProfileIntW(L"Settings",L"XpBarOffsetY",0,file):0;
+
+    // Reparent XP bar & gold display into the exact same container as HP/MP (gui+0x1A8)
+    // so both share identical origin, resolution scaling, and gameplay visibility.
+    guiNodeSetParent(xpNode,hpParent);
+    if(hasGold)guiNodeSetParent(goldNode,hpParent);
+
+    // Move XP bar right above the HP/MP pair in hpParent's local coordinate space.
+    // Cube World world Y is negative downward (-72 top, -851 bottom -> UP is +Y!).
+    float midX=(hpLX+mpLX)*0.5f;
+    float barY=(hpLY+mpLY)*0.5f;
+    // Local Y increases downward, independently of the world matrix.
+    float targetXpX=midX+24.0f+(float)offX;
+    float targetXpY=barY-52.0f+(float)offY;
+
+    guiNodeSetLocalXY(xpNode,targetXpX,targetXpY);
+    g_xpTargetX=targetXpX; g_xpTargetY=targetXpY;
+    if(hasGold){
+        // Place gold coin cleanly to the left of the XP bar
+        float targetGoldX=targetXpX-215.0f;
+        float targetGoldY=targetXpY;
+        guiNodeSetLocalXY(goldNode,targetGoldX,targetGoldY);
+        g_goldTargetX=targetGoldX; g_goldTargetY=targetGoldY;
+    }
+    static int movedOnce;
+    if(!movedOnce){
+        movedOnce=1;
+        reportI("hud xp setLocalX",(int)targetXpX);
+        reportI("hud xp setLocalY",(int)targetXpY);
+    }
+}
+
+static void *volatile characterWidget;
+#include "../MiniMap.h"
+__declspec(dllexport) int LevelPointsCharacterText(const void *widget,const wchar_t *text,
+    size_t len,wchar_t *out,size_t capacity){
+
+    if(!active || !inWorld || !widget || widget!=characterWidget ||
+       !text || !len || len>=80 || !out || capacity<96)return 0;
+    while(len && text[len-1]==L' ')--len;
+    if(!len)return 0;
+    wchar_t line[80];wmemcpy(line,text,len);line[len]=0;
+    static const wchar_t *labels[]={
+        L"พลังชีวิต",L"พลังโจมตี",L"พลังเวท",L"เกราะ",L"ต้านทาน",
+        L"คริติคอล",L"ความเร็ว",L"ฟื้นฟู",L"ฟื้นฟูมานา"
+    };
+    static const wchar_t *english[]={
+        L"HIT POINTS",L"ATTACK POWER",L"SPELL POWER",L"ARMOR",L"RESISTANCE",
+        L"CRITICAL",L"HASTE",L"REGENERATION",L"MANA GENERATION"
+    };
+    static const wchar_t *prefix[]={L"เลเวล ",L"LEVEL ",L"LVL ",L"LV "};
+    int row=-1;
+    for(int i=0;i<4;i++){
+        size_t n=wcslen(prefix[i]);
+        if(len>n && !_wcsnicmp(line,prefix[i],n) && wcsspn(line+n,L"0123456789")==len-n){row=9;break;}
+    }
+    for(int i=0;i<9 && row<0;i++)
+        if(!wcscmp(line,labels[i])||!_wcsicmp(line,english[i]))row=i;
+    if(row<0 || !TryAcquireSRWLockShared(&lock))return 0;
+    State snap=state;
+    ReleaseSRWLockShared(&lock);
+    if(!snap.player||!snap.level)return 0;
+    static volatile LONG seen[10];
+    if(!InterlockedExchange(&seen[row],1))report("character screen row",row);
+    if(row==9){
+        if(snap.level>=MAX_LEVEL)return swprintf(out,capacity,L"เลเวล %u   MAX",snap.level);
+        return swprintf(out,capacity,L"เลเวล %u   EXP %u/%u",snap.level,snap.xp,needed(snap.level));
+    }
+    int activeNow=(GetTickCount64()<snap.activeUntil);
+    unsigned clsH=classStatHundredths(snap.cls,snap.skills[4],row);
+    unsigned spcH=specStatHundredths(snap.cls,snap.spec,row);
+    unsigned racH=raceStatHundredths(snap.race,snap.isNight,row);
+    unsigned actH=activeSkillStatHundredths(snap.cls,activeNow,row);
+    unsigned hundredths=0;
+    if(row==5){
+        hundredths=2*effective(snap.skills[0])+clsH+spcH+racH+actH;
+    }else if(row==6){
+        double mult=(1.0+0.0004*effective(snap.skills[2]))*(1.0+clsH/10000.0)*(1.0+spcH/10000.0)*(1.0+racH/10000.0)*(1.0+actH/10000.0);
+        hundredths=(unsigned)((mult-1.0)*10000.0+0.5);
+    }else{
+        int statIdx=(row<5)?row:(row==7?5:6);
+        double mult=1.0+(statPerPoint[statIdx]*snap.points[statIdx])/100.0;
+        if(row==1||row==2)mult*=(1.0+0.01*snap.gems);
+        mult*=(1.0+clsH/10000.0)*(1.0+spcH/10000.0)*(1.0+racH/10000.0)*(1.0+actH/10000.0);
+        hundredths=(unsigned)((mult-1.0)*10000.0+0.5);
+    }
+    if(!hundredths)return 0;
+    if(hundredths%100)return swprintf(out,capacity,L"%ls (+%u.%02u%%)",labels[row],hundredths/100,hundredths%100);
+    return swprintf(out,capacity,L"%ls (+%u%%)",labels[row],hundredths/100);
+}
+
+static volatile LONG inventoryCoversMap;
+static volatile LONG needCursorRelease,needCursorRestore,hudBlocked;
+static void migrateFromRetouchIfNeeded(State *s){
+    if(retouch || !s->key[0])return;
+    wchar_t test[32]={0};
+    GetPrivateProfileStringW(s->key,L"combatV1",L"",test,32,file);
+    if(test[0])return;
+    GetPrivateProfileStringW(s->key,L"points",L"",test,32,file);
+    if(test[0])return;
+    const wchar_t *clsPart=wcsstr(s->key,L"-class");
+    if(!clsPart)return;
+    wchar_t oldKey[80];
+    swprintf(oldKey,80,L"Retouch%ls",clsPart);
+    unsigned extra=0,xp=0,gems=0;
+    unsigned a[7]={0},k[5]={0};
+    wchar_t buf[192]={0},pbuf[192]={0},vbuf[64]={0};
+    GetPrivateProfileStringW(oldKey,L"combatV1",L"",buf,192,file);
+    GetPrivateProfileStringW(oldKey,L"points",L"",pbuf,192,file);
+    GetPrivateProfileStringW(oldKey,L"v24",L"",vbuf,64,file);
+    if(!buf[0] && !pbuf[0])return;
+    swscanf(buf,L"%u,%u,%u",&extra,&xp,&gems);
+    swscanf(pbuf,L"%u,%u,%u,%u,%u,%u,%u,%u,%u",a,a+1,a+2,a+3,a+4,k,k+1,k+2,k+3);
+    swscanf(vbuf,L"%u,%u,%u",a+5,a+6,k+4);
+    unsigned sumP=0,sumK=0;
+    for(int i=0;i<7;i++)sumP+=a[i];
+    for(int i=0;i<5;i++)sumK+=k[i];
+    unsigned minExtra=max(sumP,sumK);
+    if(s->base+extra <= minExtra)extra=(minExtra>=s->base)?(minExtra-s->base+1):0;
+    wchar_t cbuf[64];
+    swprintf(cbuf,64,L"%u,%u,%u",extra,xp,gems);
+    WritePrivateProfileStringW(s->key,L"combatV1",cbuf,file);
+    if(pbuf[0])WritePrivateProfileStringW(s->key,L"points",pbuf,file);
+    if(vbuf[0])WritePrivateProfileStringW(s->key,L"v24",vbuf,file);
+}
+
+static void processWorldSelectTick(BYTE *game);
+
+static void tick(Mod *m,BYTE *game){
+    BYTE *chat=active && game ? *(BYTE**)(game+0x118+0x280) : NULL;
+    LONG isChat=(chat && chat[0x1D8])?1:0;
+    InterlockedExchange(&chatActive,isChat);
+    if(isChat){InterlockedExchange(&mHeld3,0);InterlockedExchange(&mHeld4,0);InterlockedExchange(&mHeld5,0);}
+    if(!active)return;
+    processWorldSelectTick(game);
+    int inMenu=menuVisible(game);
+    BYTE *world=!inMenu?*(BYTE**)(game+8):NULL;
+    BYTE *p=world?*(BYTE**)(world+0x448):NULL;
+    unsigned level=p&&p[0x958]?(retouch?retouchLevelOnly(p):*(unsigned*)(p+0x144)):0;
+    InterlockedExchange(&inventoryCoversMap,inventoryOpen(game));
+    updateMiniMap(game,world,level && level<=MAX_LEVEL?p:NULL);
+    unsigned night=0;
+    if(world){
+        __try {
+            float wt=*(float*)(world+0x0C);
+            if(wt>=0.0f && wt<86400000.0f)night=(wt<21600000.0f || wt>=64800000.0f);
+        }__except(EXCEPTION_EXECUTE_HANDLER){}
+    }
+    State next={0};
+    if(p && level && level<=MAX_LEVEL && p[0x958]){
+        next.player=p;next.cls=p[0x14c];
+        next.spec=p[0x14d]?1u:0u;next.lastGameSpec=next.spec;
+        next.race=decodePlayableRace(*(unsigned*)(p+0x64));
+        next.isNight=night;next.base=next.level=level;
+        int n=retouch?swprintf(next.key,80,L"Retouch-class%u-",p[0x14c]):swprintf(next.key,80,L"slot%d-class%u-",*(int*)(game+0x2264),p[0x14c]);
+        for(int i=0;i<16&&p[0x958+i];i++)n+=swprintf(next.key+n,80-n,L"%02X",p[0x958+i]);
+    }
+    AcquireSRWLockExclusive(&lock);
+    if(!next.player){
+        if(opened!=PANEL_WORLDS && InterlockedExchange(&opened,PANEL_NONE))InterlockedExchange(&needCursorRestore,1);
+        resetVanillaUltWatch();
+        g_xWasDown=0;
+    }
+    int charChanged=(next.player!=state.player || next.cls!=state.cls || wcscmp(next.key,state.key));
+    static int vHeld;
+    static ULONGLONG lastNovaInput;
+    int vDown=g_isGameExe && (GetAsyncKeyState('V')&0x8000);
+    int novaRequested=InterlockedExchange(&pendingNova,0) ||
+        (vDown && !vHeld && !((GetAsyncKeyState(VK_CONTROL)|GetAsyncKeyState(VK_MENU))&0x8000));
+    vHeld=vDown;
+    if(charChanged || next.base!=state.base){
+        if(next.player){
+            migrateFromRetouchIfNeeded(&next);
+            readXP(&next);load(&next);loadHomeRegion(&next);loadNpcQuests(&next);
+            if(next.hasSavedSpec){
+                // Sync saved specialization directly to real Creature::entity_data.specialization (+0x14D)!
+                __try { p[0x14d]=(BYTE)(next.spec?1:0); } __except(EXCEPTION_EXECUTE_HANDLER){}
+                next.lastGameSpec=next.spec;
+            }
+            if(next.key[0] && wcscmp(next.key,cachedStatKey)==0){
+                next.maxHP=cachedMaxHP;
+                next.power=cachedPower;
+                next.magic=cachedMagic;
+            }
+            next.combo=*(unsigned*)(p+0x70);
+            if(charChanged && retouch)syncRetouchLogEOF();
+            report("character level",next.level);
+        }
+        state=next;report("level",next.level);
+        if(state.player && !retouch)syncRegionUnlock(&state,p);
+        if(state.player && world){
+            __try { state.worldSeed=*(int*)(world+0x220); } __except(EXCEPTION_EXECUTE_HANDLER){}
+            state.curBiome=queryCurrentBiome(world,state.regX,state.regY);
+        }
+    }else if(next.player){
+        state.isNight=night;
+        state.race=next.race;
+        if(world){
+            __try { state.worldSeed=*(int*)(world+0x220); } __except(EXCEPTION_EXECUTE_HANDLER){}
+        }
+        // Apply pending specialization switch from [P] directly into real Creature (+0x14D), or detect Guild Master switch!
+        LONG spReq=InterlockedExchange(&pendingSpecSync,0);
+        if(spReq>0){
+            unsigned targetSp=(spReq==2)?1u:0u;
+            __try {
+                if((p[0x14d]?1u:0u)!=targetSp){
+                    p[0x14d]=(BYTE)targetSp;
+                    wchar_t msg[180];
+                    swprintf(msg,180,L"[ThaiRPG] เปลี่ยนสายอาชีพจริงเป็น: %ls (%ls) แล้ว!",
+                             specTitle(state.cls,targetSp),specSubDesc(state.cls,targetSp));
+                    queueChat(msg,0.48f,0.95f,1.0f);
+                    report("specialization switched",targetSp);
+                }
+            }__except(EXCEPTION_EXECUTE_HANDLER){}
+            state.spec=targetSp;
+            state.lastGameSpec=targetSp;
+        }else{
+            unsigned curGameSp=p[0x14d]?1u:0u;
+            if(curGameSp!=state.lastGameSpec){
+                state.lastGameSpec=curGameSp;
+                state.spec=curGameSp;
+                WritePrivateProfileStringW(state.key,L"spec",curGameSp?L"1":L"0",file);
+            }
+        }
+        playerTick(&state,p);
+        if(retouch)pollRetouchKills(&state,p);
+        else syncRegionUnlock(&state,p);
+
+        // Scan for nearby Town Blacksmith NPC (250ms) and Boss Bar / Mythic Radar / Enrage (250ms)
+        ULONGLONG now=GetTickCount64();
+        if(now>=state.lastSmithScan){
+            state.lastSmithScan=now+250;
+            state.nearSmith=findNearbyBlacksmith(world,p,game);
+            state.curBiome=queryCurrentBiome(world,state.regX,state.regY);
+        }
+        if(now>=state.lastNpcFindScan){
+            state.lastNpcFindScan=now+250;
+            setSpawnBoostWorld(g_activeWorldId);
+            scanNearbyQuestNpcs(&state,world,p);
+        }
+        if(now>=state.lastMobScan){
+            state.lastMobScan=now+250;
+            scanNearbyMonsters(world,p,state.zoneRing,&state.radar);
+            if(g_isGameExe && wsTravelProbe && now>=wsTravelProbe){
+                wsTravelProbe=0;
+                report("world travel host running",game[0xC38]);
+                report("world travel host creatures",(unsigned)*(size_t*)(game+0x6F0+0x48));
+                report("world travel client creatures",(unsigned)*(size_t*)(world+0x48));
+            }
+        }
+        nqPollSpeech(&state,game,p);
+        nqPollSounds(&state,p);
+        if(opened==PANEL_FORGE){
+            refreshForgeSnapshot(&state,p);
+            if(!state.nearSmith){
+                if(InterlockedCompareExchange(&opened,PANEL_NONE,PANEL_FORGE)==PANEL_FORGE){
+                    InterlockedExchange(&needCursorRestore,1);
+                }
+            }
+        }
+        LONG fSlot=InterlockedExchange(&pendingForgeSlot,-1);
+        if(fSlot>=0 && fSlot<FORGE_SLOTS)executeForgeUpgrade(&state,p,(int)fSlot);
+    }
+    if(next.player){
+        repositionXpAndGoldHud(game);
+        if(novaRequested && !charChanged && !retouch && g_isGameExe && g_gameBase &&
+           !opened && !chatActive && (!owner || GetForegroundWindow()==owner)){
+            ULONGLONG inputTime=GetTickCount64();
+            if(inputTime-lastNovaInput>=150){
+                lastNovaInput=inputTime;
+                if(game[0x668] || gameWindowOpenExceptMapOverlay(game,1))
+                    report("fire nova blocked by menu",1);
+                else {
+                    report("fire nova key V",state.level);
+                    castNova(&state,world,p,inputTime,(NovaAlloc)(g_gameBase+0x392BAC));
+                }
+            }
+        }
+        pollActiveSkillHotkey();
+        if(InterlockedExchange(&pendingActiveSkill,0))triggerActiveSkill(&state,p);
+        monitorVanillaUltimate(&state,game,p);
+    }
+    InterlockedExchangePointer(&characterWidget,next.player?*(void**)(game+0x118+0x220):NULL);
+    // Keep sampling widget visibility for diagnostics, but never hide the level HUD in-world.
+    InterlockedExchange(&hudBlocked,next.player?gameWindowOpenExceptMapOverlay(game,0):1);
+    showHud=1;
+    InterlockedExchange(&inWorld,next.player!=NULL);
+    ReleaseSRWLockExclusive(&lock);
+
+    if(next.player)flushGameEvents(game);
+}
+
+static int isLocalPlayer(const BYTE *entity,const BYTE *local){
+    if(entity==local)return 1;
+    if(entity[0x60]!=PLAYER)return 0;
+    uint64_t id=*(const uint64_t*)(entity+8);
+    if(id!=*(const uint64_t*)(local+8))return 0;
+    if(id && id!=UINT64_MAX)return 1;
+    return local[0x958] && entity[0x14c]==local[0x14c] &&
+        !strncmp((const char*)entity+0x958,(const char*)local+0x958,16);
+}
+static void skipped(const char *why,unsigned kind){
+    static volatile LONG count;
+    if(InterlockedIncrement(&count)<=100)report(why,kind);
+}
+static void onDeath(Mod *m,BYTE *game,BYTE *target,BYTE *attacker){
+    if(!active||retouch||!inWorld)return;
+    if(!game||!target||!attacker){skipped("death missing game, target or attacker",0);return;}
+    BYTE *world=*(BYTE**)(game+8);
+    BYTE *local=world?*(BYTE**)(world+0x448):NULL;
+    if(!local){skipped("death before local player",0);return;}
+    if(target==attacker||isLocalPlayer(target,local)){skipped("self death",0);return;}
+    // Always clear boss enrage cache when any hostile boss dies (even from NPC / environmental damage)
+    if(target[0x60]==HOSTILE && (*(const unsigned*)(target+0x80)&(NAMED_BOSS|BOSS|MINI_BOSS))){
+        clearBossEnraged(*(const uint64_t*)(target+8));
+    }
+    if(target[0x60]==PET){skipped("pet target",target[0x60]);return;}
+    int byPlayer=isLocalPlayer(attacker,local);
+    int byPet=0;
+    if(!byPlayer && attacker[0x60]==PET){
+        __try {
+            int64_t dx=*(const int64_t*)(attacker+0x10)-*(const int64_t*)(local+0x10); if(dx<0)dx=-dx;
+            int64_t dy=*(const int64_t*)(attacker+0x18)-*(const int64_t*)(local+0x18); if(dy<0)dy=-dy;
+            if(dx<=90LL*65536LL && dy<=90LL*65536LL)byPet=1;
+        }__except(EXCEPTION_EXECUTE_HANDLER){}
+    }
+    if(!byPlayer && !byPet){skipped("other attacker type",attacker[0x60]);return;}
+    unsigned amount=killReward(target);
+    if(!amount){skipped("excluded target type",target[0x60]);return;}
+    AcquireSRWLockExclusive(&lock);
+    if(state.player!=local)skipped("player not initialized",0);
+    else if(state.level>=MAX_LEVEL){
+        skipped("level cap",state.level);
+        unsigned r=state.zoneRing;
+        MobInfo mi=classifyMonster(target,r);
+        tryAwardRarityDrop(local, mi.tier==MOB_MYTHIC, mi.isBoss, r);
+    }
+    else {
+        unsigned r=state.zoneRing;
+        MobInfo mi=classifyMonster(target,r);
+        uint64_t exp64=(uint64_t)amount*multiplier*zoneExpPct(r)/100u;
+        unsigned gemExtra=zoneGemBonus(r);
+        int isEliteOrHigher=mCfg.enableAffixes?(mi.tier>=MOB_ELITE):eliteMob(target);
+        if(mi.tier==MOB_ELITE){
+            exp64=exp64*mCfg.eliteExpPct/100u;
+        }else if(mi.tier==MOB_CHAMPION){
+            exp64=exp64*mCfg.champExpPct/100u;
+            gemExtra+=12;
+        }else if(mi.tier==MOB_MYTHIC){
+            exp64=exp64*mCfg.mythicExpPct/100u;
+            gemExtra+=30;
+        }
+        exp64=exp64*(isEliteOrHigher||mi.isBoss?NQ_KILL_ELITE_EXP_PCT:NQ_KILL_EXP_PCT)/100u;
+        unsigned expAmt=(unsigned)min(10000000ULL,exp64);
+        unsigned finalExp=awardKillFull(&state,expAmt,isEliteOrHigher,0,gemExtra);
+        if(mi.tier==MOB_CHAMPION){
+            unsigned gBonus=(unsigned)min(1000000ULL,(uint64_t)mCfg.champGoldBonus*zoneGoldPct(r)/100u);
+            addPlayerGold(local,gBonus);
+            wchar_t msg[180];
+            swprintf(msg,180,L"[ล่าแชมเปี้ยน!] กำจัดมอนฉายา [%ls] สำเร็จ! (+%u EXP, +%u ทอง)",affixName(mi.affix),finalExp?finalExp:expAmt,gBonus);
+            queueChat(msg,0.55f,0.92f,1.0f);
+        }else if(mi.tier==MOB_MYTHIC){
+            unsigned gBonus=(unsigned)min(1000000ULL,(uint64_t)mCfg.mythicGoldBonus*zoneGoldPct(r)/100u);
+            addPlayerGold(local,gBonus);
+            wchar_t msg[180];
+            swprintf(msg,180,L"[ระดับตำนาน!] กำจัดมอน Mythic สำเร็จ! (+%u EXP, +%u ทอง)",finalExp?finalExp:expAmt,gBonus);
+            queueChat(msg,1.0f,0.72f,0.28f);
+        }
+        advanceQuestKill(&state,local,isEliteOrHigher,mi.isBoss);
+        tryAwardRarityDrop(local, mi.tier==MOB_MYTHIC, mi.isBoss, r);
+    }
+    ReleaseSRWLockExclusive(&lock);
+}
+static void playerDeath(Mod *m,BYTE *game,BYTE *player,int cause){
+    if(retouch||!inWorld||!player)return;
+    AcquireSRWLockExclusive(&lock);
+    ULONGLONG now=GetTickCount64();
+    if(state.player && isLocalPlayer(player,state.player) && now-state.deathTime>2000){
+        state.deathTime=now;
+        unsigned loss=state.xp/20;
+        if(loss && saveProgress(&state,state.level,state.xp-loss,state.gems)){
+            state.xp-=loss;state.lost=loss;state.award=0;state.until=now+3000;
+            state.levelUntil=0;state.rare=state.elite=0;report("death EXP lost",loss);
+        }
+    }
+    ReleaseSRWLockExclusive(&lock);
+}
+
+// Economy Balance (CWSDK 7.3 vt[26] OnGetItemSellingPrice, vt[28] OnItemGetGoldBagValue) + Goblin +15% bonus
+static void onSellPrice(Mod *m,void *item,int *price){
+    if(!active||retouch||!price||*price<=0)return;
+    AcquireSRWLockShared(&lock);
+    unsigned luck=effective(state.skills[3]);
+    int isGoblin=(state.race==RACE_GOBLIN);
+    ReleaseSRWLockShared(&lock);
+    double mult=1.5 + 0.00015*luck + (isGoblin?0.15:0.0);
+    long long v=(long long)(*price * mult);
+    if(v>1000000000LL)v=1000000000LL;
+    *price=(int)v;
+}
+static void onGoldBag(Mod *m,void *item,int *gold){
+    if(!active||retouch||!gold||*gold<=0)return;
+    AcquireSRWLockShared(&lock);
+    unsigned luck=effective(state.skills[3]);
+    int isGoblin=(state.race==RACE_GOBLIN);
+    unsigned zGold=zoneGoldPct(state.zoneRing);
+    ReleaseSRWLockShared(&lock);
+    double mult=(1.5 + 0.0002*luck + (isGoblin?0.15:0.0)) * (zGold/100.0);
+    long long v=(long long)(*gold * mult);
+    if(v>1000000000LL)v=1000000000LL;
+    *gold=(int)v;
+}
+
+// i: 0=HP, 1=Attack, 2=Spell, 3=Armor, 4=Resist, 5=Crit, 6=Haste, 7=Regen, 8=ManaGen
+static void bonus(void *who,float *value,int i){
+    if(!active||!value||!who)return;
+    int needStore=0;
+    float stored=0.0f;
+    AcquireSRWLockShared(&lock);
+    if(state.player==who){
+        static LONG seen[9];
+        if(!InterlockedExchange(&seen[i],1))report("stat callback (0-4 base, 5 crit, 6 haste, 7 regen, 8 mana)",i);
+        if(i<5 && state.points[i]){
+            *value+=statFlatBonus(i,state.points[i]);
+            *value*=1.0f+(statPerPoint[i]*0.01f)*state.points[i];
+        }
+        else if(i==7 && state.points[5])*value*=1.0f+(statPerPoint[5]*0.01f)*state.points[5];
+        else if(i==8 && state.points[6])*value*=1.0f+(statPerPoint[6]*0.01f)*state.points[6];
+        if(i==1||i==2)*value*=1.0f+0.01f*state.gems;
+        int activeNow=(GetTickCount64()<state.activeUntil);
+        unsigned clsH=classStatHundredths(state.cls,state.skills[4],i);
+        unsigned spcH=specStatHundredths(state.cls,state.spec,i);
+        unsigned racH=raceStatHundredths(state.race,state.isNight,i);
+        unsigned actH=activeSkillStatHundredths(state.cls,activeNow,i);
+        if(i==5){
+            float add=0.0002f*effective(state.skills[0])+0.0001f*(clsH+spcH+racH+actH);
+            if(add>0 && *value<1.0f)*value=min(1.0f,*value+add);
+        }else if(i==6){
+            *value*=(1.0f+0.0004f*effective(state.skills[2]))*(1.0f+0.0001f*clsH)*(1.0f+0.0001f*spcH)*(1.0f+0.0001f*racH)*(1.0f+0.0001f*actH);
+        }else{
+            if(clsH)*value*=1.0f+0.0001f*clsH;
+            if(spcH)*value*=1.0f+0.0001f*spcH;
+            if(racH)*value*=1.0f+0.0001f*racH;
+            if(actH)*value*=1.0f+0.0001f*actH;
+        }
+        if((i==0 && state.maxHP!=*value)||(i==1 && state.power!=*value)||(i==2 && state.magic!=*value)){
+            needStore=1;stored=*value;
+        }
+    }else if(inWorld && state.player && ((const BYTE*)who)[0x60]==PET){
+        if(i<=4 || i==7){
+            float petBonus=min(2.0f,0.015f*(state.level>1?state.level-1:0))+0.01f*state.gems;
+            *value*=1.0f+petBonus;
+        }
+    }else if(inWorld && ((const BYTE*)who)[0x60]==HOSTILE){
+        applyMonsterStatBonus((const BYTE*)who,value,i,state.zoneRing);
+    }
+    ReleaseSRWLockShared(&lock);
+    if(needStore){
+        AcquireSRWLockExclusive(&lock);
+        if(state.player==who){
+            if(state.key[0] && wcscmp(cachedStatKey,state.key)!=0){
+                wcsncpy(cachedStatKey,state.key,79); cachedStatKey[79]=0;
+                cachedMaxHP=cachedPower=cachedMagic=0.0f;
+            }
+            if(i==0){ state.maxHP=stored; if(state.key[0])cachedMaxHP=stored; }
+            else if(i==1){ state.power=stored; if(state.key[0])cachedPower=stored; }
+            else if(i==2){ state.magic=stored; if(state.key[0])cachedMagic=stored; }
+        }
+        ReleaseSRWLockExclusive(&lock);
+    }
+}
+#define STAT(name,index) static void name(Mod *m,void *p,float *v){bonus(p,v,index);}
+STAT(hp,0) STAT(attack,1) STAT(spell,2) STAT(armor,3) STAT(resist,4) STAT(crit,5) STAT(haste,6) STAT(regen,7) STAT(manaGen,8)
+

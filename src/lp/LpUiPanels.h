@@ -1,0 +1,1057 @@
+#pragma once
+static void render(HDC d,Panel *p){
+    HFONT normal=getFont(FONT_NORMAL),small=getFont(FONT_SMALL),tiny=getFont(FONT_TINY);
+    HGDIOBJ old=SelectObject(d,normal);SetBkMode(d,TRANSPARENT);
+    wchar_t buf[200], buf2[96], r1[48], r2[48], num[24];
+    int hover=p->hover;
+    int step=(p->step>0)?p->step:1;
+    unsigned sFree=available(&p->draft);
+    unsigned kFree=skillBudget(&p->draft)>skillUsed(&p->draft)?skillBudget(&p->draft)-skillUsed(&p->draft):0;
+    unsigned cls=p->draft.cls, spec=p->draft.spec, race=p->draft.race;
+
+    box(d,0,0,W,H,VOID_BG);
+    alphaFrame(d,0,0,368,H,EDGE,CW_GLASS);
+
+    // Gradient Header Band
+    swprintf(buf,200,L"สเตตัส & สกิล • Lv.%u",p->draft.level);
+    swprintf(buf2,96,L"%ls (%ls) • %ls",classLabel(cls),specTitle(cls,spec),raceLabel(race));
+    swprintf(r1,48,L"สเตตัสเหลือ: %u",sFree);
+    swprintf(r2,48,L"สกิลเหลือ: %u",kFree);
+    drawPanelHeader(d,368,specIconId(cls,spec),RGB(58,150,236),RGB(22,72,138),buf,buf2,r1,sFree?MINT:MUTE,r2,kFree?CYAN:MUTE);
+    drawTopTabs(d,p,PANEL_STATUS);
+
+    // 2 Side-by-Side Specialization Showcase Cards (y=98..170)
+    COLORREF spT0=(cls==CLS_WARRIOR)?RGB(222,88,52):(cls==CLS_RANGER)?RGB(64,178,92):(cls==CLS_MAGE)?RGB(226,84,48):RGB(198,52,76);
+    COLORREF spB0=(cls==CLS_WARRIOR)?RGB(118,34,18):(cls==CLS_RANGER)?RGB(24,88,44):(cls==CLS_MAGE)?RGB(118,32,16):RGB(98,20,36);
+    COLORREF spT1=(cls==CLS_WARRIOR)?RGB(62,148,232):(cls==CLS_RANGER)?RGB(52,188,208):(cls==CLS_MAGE)?RGB(56,162,242):RGB(52,158,234);
+    COLORREF spB1=(cls==CLS_WARRIOR)?RGB(24,68,136):(cls==CLS_RANGER)?RGB(20,92,114):(cls==CLS_MAGE)?RGB(22,78,146):RGB(22,76,138);
+    for(unsigned si=0;si<2;si++){
+        int cx=si?188:12, cy=98, cw=168, ch=72;
+        int isOn=(spec==si), isHot=(hover==(si?CMD_SPEC_1:CMD_SPEC_0));
+        COLORREF cEdge=isHot?GOLD:isOn?CYAN:EDGE_DK;
+        insetTray(d,cx,cy,cw,ch,cEdge);
+        if(isOn)vGrad(d,cx+2,cy+2,cw-4,ch-4,RGB(22,44,72),RGB(12,24,40));
+        alphaTile(d,cx+7,cy+8,56,specIconId(cls,si),si?spT1:spT0,si?spB1:spB0,isHot,0,isOn,!isOn,NULL,NULL);
+        SelectObject(d,small);
+        label(d,cx+68,cy+10,cw-74,20,specTitle(cls,si),isOn?CYAN:WHITE,DT_LEFT);
+        SelectObject(d,tiny);
+        label(d,cx+68,cy+30,cw-74,16,isOn?L"★ กำลังใช้งาน":L"คลิกเพื่อสลับ",isOn?MINT:MUTE,DT_LEFT);
+        // Short bonus indicator
+        const wchar_t *shortTag=L"2 โบนัสสาย";
+        if(cls==CLS_WARRIOR)shortTag=si?L"HP+10 เกราะ+10":L"โจมตี+8 เร็ว+8";
+        else if(cls==CLS_RANGER)shortTag=si?L"เร็ว+10 มานา+12":L"โจมตี+8 คริ+5";
+        else if(cls==CLS_MAGE)shortTag=si?L"ฟื้น+12 มานา+12":L"เวท+8 คริ+5";
+        else if(cls==CLS_ROGUE)shortTag=si?L"เร็ว+10 เกราะ+8":L"คริ+5 ดูดเลือด+4";
+        label(d,cx+68,cy+48,cw-74,16,shortTag,isOn?GOLD:MUTE,DT_LEFT);
+    }
+
+    // Bulk Step Multiplier Bar + AUTO (y=178..204)
+    SelectObject(d,tiny);
+    alphaBtn(d,12,178,46,26,L"x1",  hover==CMD_STEP_1,  step==1,   0,0);
+    alphaBtn(d,62,178,46,26,L"x5",  hover==CMD_STEP_5,  step==5,   0,0);
+    alphaBtn(d,112,178,50,26,L"x10",hover==CMD_STEP_10, step==10,  0,0);
+    alphaBtn(d,166,178,50,26,L"x50",hover==CMD_STEP_50, step==50,  0,0);
+    alphaBtn(d,220,178,56,26,L"MAX",hover==CMD_STEP_MAX,step>=9999,0,0);
+    alphaBtn(d,280,178,76,26,L"AUTO",hover==CMD_AUTO,   0,         1,!(sFree||kFree));
+
+    // Symmetrical 4x2 Stat Tray (y=212..386)
+    insetTray(d,12,212,344,174,RGB(48,68,96));
+    vGrad(d,14,214,340,20,RGB(24,38,60),RGB(16,26,42));
+    SelectObject(d,tiny);
+    label(d,22,215,324,18,L"ค่าสถานะหลัก (คลิกซ้าย + / คลิกขวา - / ลูกกลิ้งเมาส์)",GOLD,DT_LEFT);
+
+    for(int i=0;i<STAT_COUNT;i++){
+        swprintf(num,24,L"%u",p->draft.points[i]);
+        alphaTile(d,statTileX[i],statTileY[i],58,i,statTop[i],statBot[i],hover==i+1,0,0,0,num,NULL);
+        SelectObject(d,tiny);
+        label(d,statTileX[i]-8,statTileY[i]+57,74,15,statShort[i],hover==i+1?GOLD:WHITE,DT_CENTER);
+    }
+    // Row 2 Col 3: Gem Showcase Tile (completes 4x2 symmetry!)
+    swprintf(num,24,L"%u/25",p->draft.gems);
+    alphaTile(d,281,313,58,IC_GEM,RGB(72,202,246),RGB(24,96,156),hover==CMD_GEM_INFO,0,0,0,num,NULL);
+    SelectObject(d,tiny);
+    label(d,273,370,74,15,L"อัญมณี",hover==CMD_GEM_INFO?GOLD:CYAN,DT_CENTER);
+
+    // Symmetrical 4x2 Skill Tree & Special Abilities Tray (y=392..566)
+    insetTray(d,12,392,344,174,RGB(48,68,96));
+    vGrad(d,14,394,340,20,RGB(24,38,60),RGB(16,26,42));
+    SelectObject(d,tiny);
+    label(d,22,395,324,18,L"สายสกิลติดตัว (ตัน 100) & ความสามารถพิเศษ",ALPHA_OR,DT_LEFT);
+
+    static const int skIcons[SKILL_COUNT]={IC_CRIT,IC_LEECH,IC_AGILITY,IC_LUCK,IC_CROWN};
+    unsigned *k=p->draft.skills;
+    for(int i=0;i<SKILL_COUNT;i++){
+        int locked=((i==1 && !k[0])||(i==3 && !k[2]));
+        int ic=(i==4)?(cls==CLS_WARRIOR?IC_SHIELD:cls==CLS_RANGER?IC_AGILITY:cls==CLS_MAGE?IC_ORB:cls==CLS_ROGUE?IC_SWORD:IC_CROWN):skIcons[i];
+        swprintf(num,24,L"%u",k[i]);
+        alphaTile(d,skillTileX[i],skillTileY[i],58,ic,skillTop[i],skillBot[i],hover==20+i,locked,0,0,num,NULL);
+        SelectObject(d,tiny);
+        label(d,skillTileX[i]-10,skillTileY[i]+57,78,15,(i==4)?masteryTitle(cls):skillShort[i],hover==20+i?GOLD:locked?MUTE:WHITE,DT_CENTER);
+    }
+    // Arrows + center divider
+    alphaArrow(d,92,439,k[0]>0);
+    alphaArrow(d,92,514,k[2]>0);
+    box(d,182,420,2,140,RGB(46,66,94));
+
+    // Row 3 Col 3: Active Ultimate [X]
+    alphaTile(d,281,418,58,IC_ULT,RGB(168,74,238),RGB(78,24,132),hover==CMD_ULT_INFO,p->draft.level<ACTIVE_UNLOCK_LEVEL,0,0,L"X",L"ULT");
+    SelectObject(d,tiny);
+    label(d,273,475,74,15,L"ปลุกพลัง",hover==CMD_ULT_INFO?GOLD:MINT,DT_CENTER);
+
+    // Row 4 Col 2: Pet Scaling Tile
+    unsigned petPct=(unsigned)min(200.0,1.5*(p->draft.level>1?p->draft.level-1:0))+p->draft.gems;
+    swprintf(num,24,L"+%u%%",petPct);
+    alphaTile(d,197,493,58,IC_PAW,RGB(196,136,64),RGB(108,62,24),hover==CMD_PET_INFO,0,0,0,num,NULL);
+    SelectObject(d,tiny);
+    label(d,189,550,74,15,L"สัตว์เลี้ยง",hover==CMD_PET_INFO?GOLD:WHITE,DT_CENTER);
+
+    // Row 4 Col 3: Playable Race Trait Tile
+    alphaTile(d,281,493,58,IC_RACE,RGB(56,174,108),RGB(24,88,52),hover==CMD_RACE_INFO,0,0,0,L"เผ่า",NULL);
+    SelectObject(d,tiny);
+    label(d,273,550,74,15,raceLabel(race),hover==CMD_RACE_INFO?GOLD:raceColor(race),DT_CENTER);
+
+    // Bottom Actions (y=574..604)
+    SelectObject(d,small);
+    alphaBtn(d,12,574,108,30,L"รีเซ็ต", hover==CMD_RESET,  0,0,0);
+    alphaBtn(d,128,574,110,30,L"ยกเลิก",hover==CMD_CANCEL, 0,0,0);
+    alphaBtn(d,246,574,110,30,p->failed?L"บันทึกล้ม!":L"ยืนยัน",hover==CMD_CONFIRM,0,1,0);
+
+    // Floating Right Window: Compact Summary (default) OR Dynamic-Height Tooltip (on tile hover)
+    int tx=382, ty=44, tw=382;
+    if(hover>=1 && hover<=STAT_COUNT){
+        int idx=hover-1;
+        unsigned cur=p->draft.points[idx];
+        unsigned inc=(step>=9999)?max(1u,sFree):(unsigned)step;
+        wchar_t tTitle[80],tDesc[180],tCurH[80],tCur[120],tNxtH[80],tNxt[140],tHint[120];
+        static const wchar_t *sDescs[STAT_COUNT]={
+            L"เพิ่มพลังชีวิตสูงสุดของตัวละคร ทำให้ยืนชนมอนสเตอร์และบอสคลั่งได้นานขึ้น",
+            L"เพิ่มพลังโจมตีกายภาพของอาวุธและสกิลโจมตีทุกชนิด",
+            L"เพิ่มพลังเวทมนตร์และประสิทธิภาพการฟื้นฟูของสายเวท",
+            L"เพิ่มค่าเกราะกายภาพ ลดความเสียหายจากการโจมตีปกติของศัตรูทุกโซน",
+            L"เพิ่มค่าต้านทานเวทมนตร์ ลดความเสียหายจากบอสและมอนสาย Arcane",
+            L"เร่งอัตราการฟื้นฟูพลังชีวิตอัตโนมัติต่อเนื่องผ่านระบบตัวเกมโดยตรง",
+            L"เพิ่มความเร็วสะสมมานา (MP) ให้ใช้ท่าพิเศษคลิกขวาได้บ่อยขึ้น"
+        };
+        if(idx<5){
+            double curFlat=statFlatBonus(idx,cur);
+            double nxtFlat=statFlatBonus(idx,cur+inc);
+            swprintf(tTitle,80,L"%ls (+%.1f และ +%u%% ต่อแต้ม)",statNames[idx],statFlatBonus(idx,1),statPerPoint[idx]);
+            swprintf(tCur,120,L"โบนัสปัจจุบัน: +%.1f คงที่ • +%u%%",curFlat,cur*statPerPoint[idx]);
+            swprintf(tNxt,140,L"เมื่ออัป: +%.1f คงที่ • +%u%%",(double)nxtFlat,(cur+inc)*statPerPoint[idx]);
+        }else{
+            swprintf(tTitle,80,L"%ls (+%u%% ต่อแต้ม)",statNames[idx],statPerPoint[idx]);
+            swprintf(tCur,120,L"โบนัสค่าสถานะเพิ่มขึ้น +%u%%",cur*statPerPoint[idx]);
+            swprintf(tNxt,140,L"โบนัสจะเพิ่มเป็น +%u%% (เพิ่มอีก +%u%%)",(cur+inc)*statPerPoint[idx],inc*statPerPoint[idx]);
+        }
+        wcscpy(tDesc,sDescs[idx]);
+        swprintf(tCurH,80,L"ระดับปัจจุบัน • %u แต้ม",cur);
+        swprintf(tNxtH,80,L"เมื่อกดอัป (+%u แต้ม)",inc);
+        if(step>=9999)wcscpy(tHint,L"คลิกซ้าย ลงหมด (MAX) • คลิกขวา คืนช่องนี้ทั้งหมด");
+        else swprintf(tHint,120,L"คลิกซ้าย +%d • คลิกขวา -%d • หมุนลูกกลิ้งเมาส์ได้",step,step);
+        drawAlphaTooltip(d,tx,ty+110,tw,idx,statTop[idx],statBot[idx],tTitle,tDesc,tCurH,tCur,tNxtH,tNxt,tHint);
+    }else if(hover>=20 && hover<20+SKILL_COUNT){
+        int si=hover-20;
+        unsigned r=k[si];
+        unsigned addAmt=(step>=9999)?max(1u,min(kFree,(unsigned)(SKILL_CAP-r))):min((unsigned)step,(unsigned)(SKILL_CAP-r));
+        unsigned nr=min((unsigned)SKILL_CAP,r+max(1u,addAmt));
+        unsigned er=effective(r), enr=effective(nr);
+        int ic=(si==4)?(cls==CLS_WARRIOR?IC_SHIELD:cls==CLS_RANGER?IC_AGILITY:cls==CLS_MAGE?IC_ORB:cls==CLS_ROGUE?IC_SWORD:IC_CROWN):skIcons[si];
+        wchar_t tTitle[96],tDesc[200],tCurH[80],tCur[140],tNxtH[80],tNxt[140],tHint[120];
+        swprintf(tCurH,80,L"ระดับปัจจุบัน • ขั้น %u / %u",r,SKILL_CAP);
+        swprintf(tNxtH,80,L"ระดับถัดไป • ขั้น %u",nr);
+        if(si==0){
+            wcscpy(tTitle,L"คริติคอล (CRITICAL)");
+            wcscpy(tDesc,L"เพิ่มโอกาสคริ • ขั้น 5/10/20 ฟื้น Stamina เมื่อตีคอมโบ (+2/+4/+6%)");
+            swprintf(tCur,140,L"คริ +%.2f%% • คืน Stamina +%.0f%%",er*0.02,critMilestoneStamina(r)*100.0f);
+            swprintf(tNxt,140,L"คริ +%.2f%% • คืน Stamina +%.0f%%",enr*0.02,critMilestoneStamina(nr)*100.0f);
+            wcscpy(tHint,L"คลิกซ้ายเรียน • เต็ม 100 eff/ขั้น ถึงขั้น 20");
+        }else if(si==1){
+            wcscpy(tTitle,L"ดูดเลือด (LIFE LEECH)");
+            wcscpy(tDesc,L"คอมโบฟื้นเลือด • ขั้น 5/10/20 ขยายเพดานเป็น 8% / 10% / 12% MaxHP");
+            swprintf(tCur,140,L"ดูดเลือด +%.2f%% (เพดาน %.0f%% MaxHP)",er*0.02,skillLeechCapFrac(r)*100.0f);
+            swprintf(tNxt,140,L"ดูดเลือด +%.2f%% (เพดาน %.0f%% MaxHP)",enr*0.02,skillLeechCapFrac(nr)*100.0f);
+            wcscpy(tHint,L"เงื่อนไข: ต้องมีสกิล คริติคอล อย่างน้อย 1 ขั้น");
+        }else if(si==2){
+            wcscpy(tTitle,L"คล่องตัว (AGILITY)");
+            wcscpy(tDesc,L"เพิ่มความเร็วโจมตี เร่งความเร็ววิ่งบนพื้นเป็นจังหวะ และฟื้นความอึด (Stamina) ไวขึ้น");
+            swprintf(tCur,140,L"ความเร็วโจมตีและวิ่งพุ่ง +%.2f%%",er*0.04);
+            swprintf(tNxt,140,L"ความเร็วโจมตีและวิ่งพุ่ง +%.2f%%",enr*0.04);
+            wcscpy(tHint,L"ปลดล็อก โชคลาภ • เต็ม 100 eff/ขั้น ถึงขั้น 20");
+        }else if(si==3){
+            wcscpy(tTitle,L"โชคลาภ (FORTUNE)");
+            wcscpy(tDesc,L"เพิ่มโอกาสได้รับ EXP สองเท่า อัญมณีหายาก และโบนัสทองจากถุงทอง/ขายอุปกรณ์");
+            swprintf(tCur,140,L"EXP x2 +%.1f%% • อัญมณี/ทอง +%.1f%%",er*0.03,er*0.01);
+            swprintf(tNxt,140,L"EXP x2 +%.1f%% • อัญมณี/ทอง +%.1f%%",enr*0.03,enr*0.01);
+            wcscpy(tHint,L"เงื่อนไข: ต้องมีสกิล คล่องตัว อย่างน้อย 1 ขั้น");
+        }else{
+            swprintf(tTitle,96,L"%ls (สกิลเฉพาะ%ls)",masteryTitle(cls),classLabel(cls));
+            swprintf(tDesc,200,L"ทุก 5 ขั้น: ลดคูลดาวน์ [X] -4 วิ (ต่ำสุด 25 วิ) • เพิ่มเวลานาน +1 วิ (สูงสุด 12 วิ)");
+            if(cls==CLS_WARRIOR){
+                swprintf(tCur,140,L"เลือด +%.1f%% • เกราะ/ฟื้น +%.1f%% • [X] %us/%us",er*0.015,er*0.02,activeSkillDurationMs(r)/1000u,activeSkillCooldownMs(r)/1000u);
+                swprintf(tNxt,140,L"เลือด +%.1f%% • เกราะ/ฟื้น +%.1f%% • [X] %us/%us",enr*0.015,enr*0.02,activeSkillDurationMs(nr)/1000u,activeSkillCooldownMs(nr)/1000u);
+            }else if(cls==CLS_RANGER){
+                swprintf(tCur,140,L"เร็ว +%.1f%% • คริ +%.1f%% • [X] %us/%us",er*0.02,er*0.01,activeSkillDurationMs(r)/1000u,activeSkillCooldownMs(r)/1000u);
+                swprintf(tNxt,140,L"เร็ว +%.1f%% • คริ +%.1f%% • [X] %us/%us",enr*0.02,enr*0.01,activeSkillDurationMs(nr)/1000u,activeSkillCooldownMs(nr)/1000u);
+            }else if(cls==CLS_MAGE){
+                swprintf(tCur,140,L"เวท +%.1f%% • มานา +%.1f%% • [X] %us/%us",er*0.015,er*0.03,activeSkillDurationMs(r)/1000u,activeSkillCooldownMs(r)/1000u);
+                swprintf(tNxt,140,L"เวท +%.1f%% • มานา +%.1f%% • [X] %us/%us",enr*0.015,enr*0.03,activeSkillDurationMs(nr)/1000u,activeSkillCooldownMs(nr)/1000u);
+            }else{
+                swprintf(tCur,140,L"โจมตี +%.1f%% • คริ/ดูด +%.1f%% • [X] %us/%us",er*0.015,er*0.01,activeSkillDurationMs(r)/1000u,activeSkillCooldownMs(r)/1000u);
+                swprintf(tNxt,140,L"โจมตี +%.1f%% • คริ/ดูด +%.1f%% • [X] %us/%us",enr*0.015,enr*0.01,activeSkillDurationMs(nr)/1000u,activeSkillCooldownMs(nr)/1000u);
+            }
+            wcscpy(tHint,L"สกิลนี้ปรับผลและลดคูลดาวน์ [X] อัตโนมัติตามอาชีพ");
+        }
+        drawAlphaTooltip(d,tx,ty+220,tw,ic,skillTop[si],skillBot[si],tTitle,tDesc,tCurH,tCur,tNxtH,tNxt,tHint);
+    }else if(hover==CMD_SPEC_0 || hover==CMD_SPEC_1){
+        unsigned si=(hover==CMD_SPEC_1)?1u:0u;
+        wchar_t tTitle[96];
+        swprintf(tTitle,96,L"สายอาชีพ: %ls (%ls)",specTitle(cls,si),classLabel(cls));
+        drawAlphaTooltip(d,tx,ty+40,tw,specIconId(cls,si),si?spT1:spT0,si?spB1:spB0,
+            tTitle,specLongDesc(cls,si),
+            (spec==si)?L"สถานะ: กำลังใช้งานสายนี้":L"สถานะ: ยังไม่ได้เลือก (คลิกเพื่อสลับ)",
+            specSubDesc(cls,si),
+            L"การทำงานร่วมกับปุ่ม AUTO",
+            L"กดปุ่ม AUTO เพื่อแจกแต้มคงเหลือทั้งหมดตามสัดส่วนที่เหมาะกับสายอาชีพนี้ทันที",
+            L"คลิกซ้ายเพื่อสลับสาย แล้วกดปุ่มยืนยันเพื่อบันทึก");
+    }else if(hover==CMD_ULT_INFO){
+        wchar_t tTitle[96],tCur[160];
+        swprintf(tTitle,96,L"สกิลปลุกพลัง [X] • %ls",activeSkillName(cls));
+        if(cls==CLS_WARRIOR)wcscpy(tCur,L"เกราะ +45% • พลังโจมตี +25% + ออร่า War Frenzy");
+        else if(cls==CLS_RANGER)wcscpy(tCur,L"ความเร็ว +35% • คริ +15% • ฟื้นความอึดไว + ออร่า Swiftness");
+        else if(cls==CLS_MAGE)wcscpy(tCur,L"พลังเวท +35% • ฟื้นมานา +60% + ออร่า Ancient Power");
+        else wcscpy(tCur,L"พลังโจมตี +30% • คริ +20% • ดูดเลือด 2 เท่า + ออร่า Ninjutsu");
+        drawAlphaTooltip(d,tx,ty+220,tw,IC_ULT,RGB(168,74,238),RGB(78,24,132),
+            tTitle,
+            L"ท่าไม้ตายปลุกพลังประจำอาชีพ แสดงเอฟเฟกต์ออร่า 3 มิติรอบตัวละครขณะทำงาน",
+            p->draft.level>=ACTIVE_UNLOCK_LEVEL?L"สถานะ: ปลดล็อกพร้อมใช้งาน":L"สถานะ: ล็อกอยู่ (ปลดล็อกที่ Lv.10)",
+            tCur,
+            L"ระยะเวลาและคูลดาวน์",
+            L"แสดงผลนาน 8 วินาที • คูลดาวน์ 45 วินาที (ใช้ได้เมื่อยังมีพลังชีวิต)",
+            L"กด [X] หรือ Mouse 4 ในโลกเกมเพื่อเปิดใช้งาน");
+    }else if(hover==CMD_GEM_INFO){
+        wchar_t tCur[140],tNxt[140];
+        swprintf(tCur,140,L"สะสมแล้ว %u / 25 ชิ้น • โจมตี/เวท +%u%% • สัตว์เลี้ยง +%u%%",p->draft.gems,p->draft.gems,p->draft.gems);
+        swprintf(tNxt,140,L"หาเพิ่มจากการล่ามอน Elite/Champion/Mythic และเควสล่าบอส (การันตี +1)");
+        drawAlphaTooltip(d,tx,ty+160,tw,IC_GEM,RGB(72,202,246),RGB(24,96,156),
+            L"อัญมณีสะสม (GEMS)",
+            L"อัญมณีหายากที่ช่วยเสริมพลังโจมตี พลังเวท และพลังสัตว์เลี้ยงแบบถาวร (+1% ต่อชิ้น)",
+            L"โบนัสปัจจุบัน",tCur,
+            L"วิธีหาเพิ่มเติม",tNxt,
+            L"อัปสกิล โชคลาภ เพื่อเพิ่มโอกาสดรอปอัญมณีจากศัตรูทุกตัว");
+    }else if(hover==CMD_PET_INFO){
+        wchar_t tCur[140];
+        unsigned lvPet=(unsigned)min(200.0,1.5*(p->draft.level>1?p->draft.level-1:0));
+        swprintf(tCur,140,L"รวมโบนัสสัตว์เลี้ยง +%u%% (จากเลเวล +%u%% + อัญมณี +%u%%)",lvPet+p->draft.gems,lvPet,p->draft.gems);
+        drawAlphaTooltip(d,tx,ty+240,tw,IC_PAW,RGB(196,136,64),RGB(108,62,24),
+            L"พลังสัตว์เลี้ยง (PET SCALING)",
+            L"สัตว์เลี้ยงที่เรียกออกมาจะแข็งแกร่งขึ้นตามเลเวลและอัญมณีของคุณโดยอัตโนมัติ",
+            L"โบนัสปัจจุบัน",tCur,
+            L"สเตตัสที่สัตว์เลี้ยงได้รับ",
+            L"เพิ่มทั้ง HP, พลังโจมตี, พลังเวท, เกราะ, ต้านทาน และฟื้นฟูเลือด (+1.5%/เวล สูงสุด +200%)",
+            L"มอนสเตอร์ที่สัตว์เลี้ยงช่วยฆ่าในระยะ 90 บล็อกนับ EXP และเควสให้ด้วย");
+    }else if(hover==CMD_RACE_INFO){
+        wchar_t tTitle[96],tCur[160];
+        swprintf(tTitle,96,L"โบนัสประจำเผ่า: %ls",raceLabel(race));
+        swprintf(tCur,160,L"%ls%ls",raceDesc(race),(race==RACE_UNDEAD&&p->draft.isNight)?L" [กำลังทำงานช่วงกลางคืน!]":L"");
+        drawAlphaTooltip(d,tx,ty+240,tw,IC_RACE,RGB(56,174,108),RGB(24,88,52),
+            tTitle,
+            L"ความสามารถติดตัวจากเผ่าจริงของตัวละครที่สร้างไว้ มีผลตลอดเวลาโดยไม่ต้องอัปแต้ม",
+            L"โบนัสเผ่าปัจจุบัน",tCur,
+            L"โบนัสอาชีพติดตัว (ตั้งแต่ Lv.1)",
+            classPassiveDesc(cls),
+            L"แสดงผลรวมอัตโนมัติในหน้าตัวละครและช่องสรุปค่าพลังรวม");
+    }else{
+        drawTotalSummary(d,p,tx,ty+20,tw);
+    }
+
+    SelectObject(d,old);
+}
+
+static void renderQuests(HDC d,Panel *p){
+    HFONT normal=getFont(FONT_NORMAL),small=getFont(FONT_SMALL),tiny=getFont(FONT_TINY);
+    HGDIOBJ old=SelectObject(d,normal);SetBkMode(d,TRANSPARENT);
+    wchar_t buf[200], num[24];
+    int hover=p->hover;
+
+    box(d,0,0,QW,QH,VOID_BG);
+    alphaFrame(d,0,0,368,QH,EDGE,CW_GLASS);
+
+    if(p->draft.npcOfferPending)swprintf(buf,200,L"ข้อเสนอ: %ls",p->draft.npcOfferTitle);
+    else swprintf(buf,200,L"เควส NPC %u • ค่าหัว %u • ทอง %d",p->draft.npcQuestsDone,p->draft.questsDone,p->draft.gold);
+    drawPanelHeader(d,368,IC_CROWN,RGB(232,174,42),RGB(128,82,16),L"กระดานเควสจากชาวบ้าน",buf,NULL,0,NULL,0);
+    drawTopTabs(d,p,PANEL_QUESTS);
+
+    SelectObject(d,small);
+    if(p->draft.npcOfferPending){
+        alphaBtn(d,12,98,168,32,L"รับเควส [Y]",hover==CMD_NQ_ACCEPT,1,0,0);
+        alphaBtn(d,188,98,168,32,L"ไว้ทีหลัง [N]",hover==CMD_NQ_DECLINE,0,0,0);
+    }else{
+        label(d,16,104,336,20,p->draft.npcQuestCount?L"เควสที่รับจากชาวบ้าน":L"คุยกับชาวบ้านเพื่อรับเควส แล้วกด [Y]",CYAN,DT_LEFT);
+    }
+    for(unsigned i=0;i<p->draft.npcQuestCount && i<3;i++){
+        int cy=136+(int)i*40;
+        insetTray(d,12,cy,344,36,RGB(48,68,96));
+        SelectObject(d,small);
+        swprintf(buf,200,L"• %ls",p->draft.npcQuestTitle[i]);
+        label(d,20,cy+8,328,20,buf,GOLD,DT_LEFT);
+    }
+
+    static const int qIcons[QUEST_COUNT]={IC_SWORD,IC_CRIT,IC_CROWN,IC_AGILITY};
+    static const COLORREF qTop[QUEST_COUNT]={RGB(62,168,246),RGB(232,164,38),RGB(224,62,84),RGB(52,190,126)};
+    static const COLORREF qBot[QUEST_COUNT]={RGB(24,82,152),RGB(128,74,14),RGB(118,22,38),RGB(20,96,62)};
+    int selQ=(hover>=CMD_QROW_BASE && hover<CMD_QROW_BASE+QUEST_COUNT)?(hover-CMD_QROW_BASE):0;
+
+    SelectObject(d,tiny);
+    label(d,16,250,336,16,L"ค่าหัวข้างทาง",MUTE,DT_LEFT);
+    for(int i=0;i<QUEST_COUNT;i++){
+        int cy=268+i*58;
+        const QuestSlot *q=&p->draft.quests[i];
+        int hot=(hover==CMD_QROW_BASE+i);
+        insetTray(d,12,cy,344,54,hot?GOLD:RGB(48,68,96));
+        if(hot)vGrad(d,14,cy+2,340,50,RGB(28,44,68),RGB(14,24,38));
+        swprintf(num,24,L"%u/%u",q->progress,q->target);
+        alphaTile(d,18,cy+4,44,qIcons[i],qTop[i],qBot[i],hot,0,0,0,num,NULL);
+
+        SelectObject(d,small);
+        label(d,70,cy+4,200,18,questTitle(i),hot?GOLD:CYAN,DT_LEFT);
+        swprintf(buf,200,L"ระดับ %u",q->tier+1);
+        label(d,274,cy+4,74,18,buf,GOLD,DT_RIGHT);
+
+        int bx=70, by=cy+28, bw=276, bh=16;
+        box(d,bx,by,bw,bh,INK);
+        box(d,bx+1,by+1,bw-2,bh-2,EDGE_SH);
+        box(d,bx+2,by+2,bw-4,bh-4,RGB(12,18,28));
+        int fill=q->target?(int)((uint64_t)(bw-4)*min(q->progress,q->target)/q->target):0;
+        if(fill>0)vGrad(d,bx+2,by+2,fill,bh-4,qTop[i],qBot[i]);
+        SelectObject(d,tiny);
+        swprintf(buf,200,L"%u / %u",q->progress,q->target);
+        label(d,bx,by-1,bw,bh+1,buf,WHITE,DT_CENTER);
+    }
+
+    insetTray(d,12,506,344,70,RGB(48,68,96));
+    vGrad(d,14,508,340,20,RGB(24,38,60),RGB(16,26,42));
+    unsigned r=p->draft.zoneRing;
+    SelectObject(d,tiny);
+    swprintf(buf,200,L"โซนปัจจุบัน: %ls R%u (EXP x%.1f • ทอง x%.1f)",
+             zoneTitle(r),r,zoneExpPct(r)/100.0,zoneGoldPct(r)/100.0);
+    label(d,20,509,328,18,buf,GOLD,DT_LEFT);
+    SelectObject(d,small);
+    swprintf(buf,200,L"ฆ่า %u  •  Elite %u  •  บอส %u",
+             p->draft.stats.kills,p->draft.stats.elites,p->draft.stats.bosses);
+    label(d,20,532,328,18,buf,WHITE,DT_LEFT);
+    swprintf(buf,200,L"คอมโบสูงสุด %u ฮิต  •  ตีบวก %u ครั้ง",
+             p->draft.stats.maxCombo,p->draft.stats.upgrades);
+    label(d,20,552,328,18,buf,CYAN,DT_LEFT);
+
+    SelectObject(d,small);
+    alphaBtn(d,12,654,168,32,L"รีเซ็ตความคืบหน้า",hover==CMD_QREROLL,0,0,0);
+    alphaBtn(d,188,654,168,32,L"ปิด [L]",hover==CMD_QCLOSE,0,1,0);
+
+    // Dynamic Right Tooltip for Selected/Hovered Quest
+    const QuestSlot *sq=&p->draft.quests[selQ];
+    wchar_t tTitle[96],tDesc[180],tCur[120],tRew[160];
+    swprintf(tTitle,96,L"%ls (ระดับ %u)",questTitle(selQ),sq->tier+1);
+    if(selQ==0)wcscpy(tDesc,L"กำจัดมอนสเตอร์ทั่วไปในโลกเพื่อสะสมค่าประสบการณ์และทองอย่างต่อเนื่อง");
+    else if(selQ==1)wcscpy(tDesc,L"กำจัดมอนสเตอร์ระดับ Elite, Champion หรือ Mythic เพื่อรับรางวัลโบนัสและโอกาสอัญมณี");
+    else if(selQ==2)wcscpy(tDesc,L"กำจัดบอสหรือมินิบอสประจำดันเจี้ยน การันตีรับอัญมณีสะสมเพิ่มพลังทันทีเมื่อสำเร็จ");
+    else wcscpy(tDesc,L"โจมตีต่อเนื่องจนคอมโบแตะเป้าหมายในรอบเดียว เพื่อรับ EXP และทองเสริม");
+    unsigned pct=sq->target?(unsigned)(min(sq->progress,sq->target)*100u/sq->target):0u;
+    swprintf(tCur,120,L"ทำไปแล้ว %u / %u (%u%%)",sq->progress,sq->target,pct);
+    swprintf(tRew,160,L"ได้รับ +%u EXP และ +%u ทอง%ls",
+             questExpReward(selQ,sq->tier,multiplier)*NQ_BOUNTY_EXP_PCT/100u,questGoldReward(selQ,sq->tier),
+             selQ==2?L" • การันตีอัญมณี +1":selQ==1?L" • โอกาสรับอัญมณี":L"");
+    if(p->draft.npcOfferPending || p->draft.npcQuestCount){
+        wchar_t nTitle[96],nDesc[180],nCur[120],nRew[160];
+        unsigned nType=p->draft.npcOfferPending?p->draft.npcOfferType:p->draft.npcQuestType[0];
+        wcscpy(nTitle,p->draft.npcOfferPending?p->draft.npcOfferTitle:p->draft.npcQuestTitle[0]);
+        wcscpy(nDesc,L"รับงานจากชาวบ้าน แล้วไปทำตามหมุดบนแผนที่ [M] เพื่อรับ EXP ก้อนหลัก");
+        wcscpy(nCur,p->draft.npcOfferPending?L"รอรับเควส • กด [Y] หรือปุ่มรับเควส":L"รับแล้ว • ไปทำให้สำเร็จตามจุดบนแผนที่");
+        swprintf(nRew,160,L"สำเร็จแล้วได้ประมาณ +%u EXP",nqRewardExp(&p->draft,nType));
+        drawAlphaTooltip(d,382,92,382,IC_CROWN,RGB(232,174,42),RGB(128,82,16),nTitle,nDesc,
+            L"สถานะเควส NPC",nCur,
+            L"รางวัลเมื่อสำเร็จ",nRew,
+            L"ฆ่ามอนระหว่างทางได้ EXP น้อยลง • ค่าหัวเป็นงานเสริม");
+    }else{
+        drawAlphaTooltip(d,382,92,382,qIcons[selQ],qTop[selQ],qBot[selQ],tTitle,tDesc,
+            L"ความคืบหน้าปัจจุบัน",tCur,
+            L"รางวัลเมื่อสำเร็จ",tRew,
+            L"ค่าหัวเป็นงานเสริม • ทางหลักคือรับเควสจากชาวบ้าน");
+    }
+
+    SelectObject(d,old);
+}
+
+// Render Town Blacksmith Forge Panel (Polished Voxel Style 764x524)
+static void renderForge(HDC d,Panel *p){
+    HFONT normal=getFont(FONT_NORMAL),small=getFont(FONT_SMALL),tiny=getFont(FONT_TINY);
+    HGDIOBJ old=SelectObject(d,normal);SetBkMode(d,TRANSPARENT);
+    wchar_t buf[200], num[16];
+    int hover=p->hover;
+
+    box(d,0,0,FW,FH,VOID_BG);
+    alphaFrame(d,0,0,368,FH,EDGE,CW_GLASS);
+
+    wchar_t hdr[80];
+    swprintf(hdr,80,L"โรงตีเหล็ก (%ls)",smithNpcTitle(p->draft.nearSmith));
+    swprintf(buf,200,L"ทองของคุณ: %d ทอง • ตีบวกไม่แตก 100%%",p->draft.gold);
+    drawPanelHeader(d,368,IC_SWORD,RGB(234,176,44),RGB(128,80,16),hdr,buf,NULL,0,NULL,0);
+    drawTopTabs(d,p,PANEL_FORGE);
+
+    static const COLORREF rarTop[7]={
+        RGB(136,150,170),RGB(62,196,94),RGB(58,162,246),RGB(172,88,242),RGB(242,192,48),RGB(220,52,52),RGB(255,96,210)
+    };
+    static const COLORREF rarBot[7]={
+        RGB(66,76,92),RGB(24,102,44),RGB(24,78,152),RGB(86,34,142),RGB(134,88,16),RGB(112,18,22),RGB(72,28,128)
+    };
+    int selF=-1;
+    if(hover>=CMD_FORGE_BASE && hover<CMD_FORGE_BASE+FORGE_SLOTS)selF=hover-CMD_FORGE_BASE;
+    else{
+        for(int i=0;i<FORGE_SLOTS;i++)if(p->draft.forge[i].present){selF=i;break;}
+        if(selF<0)selF=0;
+    }
+
+    insetTray(d,12,96,344,370,RGB(48,68,96));
+    for(int i=0;i<FORGE_SLOTS;i++){
+        int col=i%3, row=i/3;
+        int cx=20+col*112, cy=104+row*118;
+        const ForgeItemInfo *fi=&p->draft.forge[i];
+        int hot=(hover==CMD_FORGE_BASE+i);
+        if(!fi->present)wcscpy(num,L"—");
+        else if(fi->step>=13)wcscpy(num,L"MAX");
+        else if(fi->isPlus)wcscpy(num,L"+");
+        else swprintf(num,16,L"T%d",fi->rarity+1);
+        alphaTile(d,cx+18,cy+6,68,forgeSlotIcons[i],
+                  fi->present?rarTop[fi->rarity]:RGB(38,46,58),
+                  fi->present?rarBot[fi->rarity]:RGB(20,24,32),
+                  hot,!fi->present,0,!fi->present,num,NULL);
+        SelectObject(d,tiny);
+        label(d,cx,cy+78,104,18,forgeSlotNames[i],hot?GOLD:fi->present?WHITE:MUTE,DT_CENTER);
+    }
+
+    SelectObject(d,small);
+    alphaBtn(d,12,476,344,32,L"ปิด [U]",hover==CMD_FCLOSE,0,1,0);
+
+    // Dynamic Right Tooltip for Selected/Hovered Forge Slot
+    const ForgeItemInfo *sf=&p->draft.forge[selF];
+    wchar_t tTitle[96],tCur[120],tNxt[160],tHint[120];
+    if(!sf->present){
+        swprintf(tTitle,96,L"%ls (ไม่ได้สวมใส่)",forgeSlotNames[selF]);
+        drawAlphaTooltip(d,382,92,382,forgeSlotIcons[selF],RGB(96,110,128),RGB(46,54,66),tTitle,
+            L"ยังไม่ได้สวมใส่อุปกรณ์ในช่องนี้ กรุณาสวมใส่ก่อนตีบวก",
+            L"สถานะปัจจุบัน",L"ไม่มีอุปกรณ์ให้ตีบวก",
+            L"วิธีใช้งาน",L"สวมใส่อุปกรณ์ในช่องนี้ แล้วเดินมาใกล้ช่างตีเหล็ก / ร้านอาวุธ / ร้านเกราะในเมือง",
+            L"กด [U] เมื่ออยู่ใกล้ช่างในระยะ 14 บล็อก");
+    }else{
+        int isMax=(sf->step>=13);
+        int canAfford=(!isMax && p->draft.gold>=(int)sf->cost);
+        swprintf(tTitle,96,L"%ls • %ls%ls",forgeSlotNames[selF],rarityNames[sf->rarity],sf->isPlus?L"+":L"");
+        swprintf(tCur,120,L"ความหายาก %ls%ls (ขั้น %d / 13)",rarityNames[sf->rarity],sf->isPlus?L"+":L"",sf->step);
+        if(isMax){
+            wcscpy(tNxt,L"อุปกรณ์ชิ้นนี้ถึงขั้นสูงสุด (สีรุ้ง+) แล้ว!");
+            wcscpy(tHint,L"ไม่สามารถตีบวกเพิ่มได้อีก • กด [Esc/U] ปิด");
+        }else{
+            int ns=sf->step+1, nr=ns/2, np=ns%2;
+            swprintf(tNxt,160,L"เลื่อนเป็น %ls%ls • ใช้ %u ทอง (มี %d ทอง)%ls",
+                     rarityNames[nr],np?L"+":L"",sf->cost,p->draft.gold,canAfford?L" [พร้อมตีบวก]":L" [ทองไม่พอ]");
+            wcscpy(tHint,canAfford?L"คลิกซ้ายที่ไอคอนอุปกรณ์เพื่อตีบวกทันที! (ของไม่แตก 100%)":L"หาทองเพิ่มจากการล่ามอน / เควส / ขายของ");
+        }
+        drawAlphaTooltip(d,382,92,382,forgeSlotIcons[selF],rarTop[sf->rarity],rarBot[sf->rarity],tTitle,
+            L"ตีบวกเลื่อนขั้นความหายากและปลดล็อกสถานะ + ให้กับอุปกรณ์ที่สวมใส่อยู่ โดยของไม่แตก 100%",
+            L"ระดับปัจจุบัน",tCur,
+            isMax?L"ระดับสูงสุดแล้ว":L"ระดับถัดไป",tNxt,tHint);
+    }
+
+    SelectObject(d,old);
+}
+
+static void drawToggleRow(HDC d,int x,int y,int w,int h,const wchar_t *txt,int on,int hot){
+    COLORREF bd=hot?GOLD:on?MINT:EDGE_DK;
+    insetTray(d,x,y,w,h,bd);
+    if(on)vGrad(d,x+2,y+2,w-4,h-4,RGB(22,52,44),RGB(12,30,26));
+    int bx=x+6, by=y+(h-14)/2;
+    box(d,bx,by,14,14,INK);
+    box(d,bx+1,by+1,12,12,on?MINT:EDGE_DK);
+    box(d,bx+2,by+2,10,10,on?RGB(24,132,72):RGB(14,20,30));
+    if(on){
+        box(d,bx+4,by+6,2,4,WHITE);
+        box(d,bx+6,by+8,2,2,WHITE);
+        box(d,bx+8,by+4,2,4,WHITE);
+    }
+    SelectObject(d,getFont(FONT_TINY));
+    label(d,x+24,y,w-28,h,txt,hot?GOLD:on?WHITE:MUTE,DT_LEFT);
+}
+
+static void renderSettings(HDC d,Panel *p){
+    HFONT normal=getFont(FONT_NORMAL),small=getFont(FONT_SMALL),tiny=getFont(FONT_TINY);
+    HGDIOBJ old=SelectObject(d,normal);SetBkMode(d,TRANSPARENT);
+    const SettingsDraft *c=&p->cfg;
+    int hover=p->hover;
+    wchar_t buf[200];
+
+    box(d,0,0,SW,SH,VOID_BG);
+    alphaFrame(d,0,0,368,SH,EDGE,CW_GLASS);
+
+    drawPanelHeader(d,368,IC_WARD,RGB(62,168,246),RGB(24,78,152),
+        L"ตั้งค่า ThaiRPG • v3.9",L"ปรับค่าและใช้งานทันทีในเกม",NULL,0,NULL,0);
+    drawTopTabs(d,p,PANEL_SETTINGS);
+
+    // Tray 1: Core Systems + EXP Multiplier (y=96..252)
+    insetTray(d,12,96,344,156,RGB(48,68,96));
+    vGrad(d,14,98,340,20,RGB(24,38,60),RGB(16,26,42));
+    SelectObject(d,tiny);
+    label(d,20,99,328,18,L"ระบบหลัก ThaiRPG & อัตราคูณ EXP",GOLD,DT_LEFT);
+
+    drawToggleRow(d,18, 124,162,26,L"ปลดล็อกข้ามโซน",   c->regionUnlock,     hover==CMD_CFG_REGION);
+    drawToggleRow(d,188,124,162,26,L"โซนความโหด R0–5+",  c->enableZones,      hover==CMD_CFG_ZONES);
+    drawToggleRow(d,18, 154,162,26,L"มอนสเตอร์ฉายา",     c->enableAffixes,    hover==CMD_CFG_AFFIX);
+    drawToggleRow(d,188,154,162,26,L"บอสคลั่งเฟส 2",     c->enableBossEnrage, hover==CMD_CFG_ENRAGE);
+    drawToggleRow(d,18, 184,162,26,L"HUD กลางล่างเปิดตลอด", 1,                 hover==CMD_CFG_HUD);
+    drawToggleRow(d,188,184,162,26,L"แถบเควสบน HUD",     c->showTracker,      hover==CMD_CFG_TRACKER);
+
+    SelectObject(d,tiny);
+    label(d,20,218,70,26,L"คูณ EXP:",GOLD,DT_LEFT);
+    alphaBtn(d,92, 218,60,26,L"x1",hover==CMD_CFG_EXP1,c->killMult==1,0,0);
+    alphaBtn(d,158,218,60,26,L"x2",hover==CMD_CFG_EXP2,c->killMult==2,0,0);
+    alphaBtn(d,224,218,60,26,L"x3",hover==CMD_CFG_EXP3,c->killMult==3,0,0);
+    alphaBtn(d,290,218,60,26,L"x5",hover==CMD_CFG_EXP5,c->killMult==5,0,0);
+
+    // Tray 2: Monster Chances & Boss Enrage (y=258..406)
+    insetTray(d,12,258,344,148,RGB(48,68,96));
+    vGrad(d,14,260,340,20,RGB(24,38,60),RGB(16,26,42));
+    SelectObject(d,tiny);
+    label(d,20,261,328,18,L"ความโหดมอนฉายา & บอสคลั่ง (ลูกกลิ้งเมาส์ปรับได้)",ALPHA_OR,DT_LEFT);
+
+    static const wchar_t *mLabels[4]={
+        L"โอกาสเกิด Elite (%)",L"โอกาสเกิด Champion (%)",L"โอกาสเกิด Mythic (%)",L"HP บอสเข้าเฟสคลั่ง (%)"
+    };
+    const unsigned mVals[4]={c->eliteChance,c->champChance,c->mythicChance,c->bossEnrageHpPct};
+    static const int mCmds[4][2]={
+        {CMD_CFG_ELITE_DEC,CMD_CFG_ELITE_INC},
+        {CMD_CFG_CHAMP_DEC,CMD_CFG_CHAMP_INC},
+        {CMD_CFG_MYTHIC_DEC,CMD_CFG_MYTHIC_INC},
+        {CMD_CFG_ENRAGE_DEC,CMD_CFG_ENRAGE_INC}
+    };
+    for(int i=0;i<4;i++){
+        int ry=286+i*30;
+        SelectObject(d,tiny);
+        label(d,20,ry,196,24,mLabels[i],WHITE,DT_LEFT);
+        alphaBtn(d,220,ry,28,24,L"-",hover==mCmds[i][0],0,0,0);
+        insetTray(d,252,ry,62,24,RGB(64,86,118));
+        swprintf(buf,200,L"%u%%",mVals[i]);
+        label(d,252,ry,62,24,buf,(mVals[i]==0&&i<3)?MUTE:GOLD,DT_CENTER);
+        alphaBtn(d,318,ry,28,24,L"+",hover==mCmds[i][1],0,0,0);
+    }
+
+    // Tray 3: Mouse 3 / 4 / 5 Custom Key Binds (y=412..566)
+    insetTray(d,12,412,344,154,RGB(48,68,96));
+    vGrad(d,14,414,340,20,RGB(24,38,60),RGB(16,26,42));
+    SelectObject(d,tiny);
+    label(d,20,415,328,18,L"ปุ่มเมาส์เสริม [Controls] (คลิก < > หรือลูกกลิ้ง)",CYAN,DT_LEFT);
+
+    static const wchar_t *mbLbl[3]={L"Mouse 3 (กลาง)",L"Mouse 4 (ข้างล่าง)",L"Mouse 5 (ข้างบน)"};
+    const int mbIdx[3]={c->bind3Idx,c->bind4Idx,c->bind5Idx};
+    static const int mbCmds[3][2]={
+        {CMD_CFG_M3_PREV,CMD_CFG_M3_NEXT},
+        {CMD_CFG_M4_PREV,CMD_CFG_M4_NEXT},
+        {CMD_CFG_M5_PREV,CMD_CFG_M5_NEXT}
+    };
+    for(int i=0;i<3;i++){
+        int ry=444+i*38;
+        int idx=(mbIdx[i]>=0 && mbIdx[i]<BIND_CHOICE_COUNT)?mbIdx[i]:0;
+        SelectObject(d,tiny);
+        label(d,20,ry,116,28,mbLbl[i],WHITE,DT_LEFT);
+        alphaBtn(d,138,ry,26,28,L"<",hover==mbCmds[i][0],0,0,0);
+        insetTray(d,168,ry,148,28,hover==mbCmds[i][1]?GOLD:RGB(64,86,118));
+        label(d,172,ry,140,28,kBindChoices[idx].label,idx?MINT:MUTE,DT_CENTER);
+        alphaBtn(d,320,ry,26,28,L">",hover==mbCmds[i][1],0,0,0);
+    }
+
+    // Bottom Actions (y=574..604)
+    SelectObject(d,small);
+    alphaBtn(d,12, 574,108,30,L"ค่าเริ่มต้น",  hover==CMD_CFG_RESET,0,0,0);
+    alphaBtn(d,128,574,110,30,L"ยกเลิก",      hover==CMD_CANCEL,   0,0,0);
+    alphaBtn(d,246,574,110,30,p->failed?L"บันทึกล้ม!":L"บันทึกใช้งาน",hover==CMD_CFG_SAVE,0,1,0);
+
+    // Right Floating Window: Read-Only World Info (managed via World Manager /world)
+    int rx=382, ry0=28, rw=382, rh=558;
+    alphaFrame(d,rx,ry0,rw,rh,c->wg.enableWorldGen?MINT:EDGE,CW_GLASS);
+    vGrad(d,rx+6,ry0+6,rw-12,50,RGB(22,52,48),RGB(12,24,28));
+    box(d,rx+6,ry0+56,rw-12,2,RGB(44,92,84));
+    alphaTile(d,rx+12,ry0+11,40,IC_RACE,RGB(56,184,112),RGB(22,90,52),0,0,c->wg.enableWorldGen,0,NULL,NULL);
+    SelectObject(d,getFont(FONT_TITLE));
+    label(d,rx+58,ry0+11,rw-72,22,L"ข้อมูลโลกปัจจุบัน (WorldGen)",MINT,DT_LEFT);
+    SelectObject(d,tiny);
+    label(d,rx+58,ry0+34,rw-72,18,L"แสดงค่าอย่างเดียว • สร้าง/สลับโลกได้ที่ตัวจัดการโลก",CYAN,DT_LEFT);
+
+    // WorldGen Tray A: 2x2 Read-Only Status Badges (y=92..162)
+    insetTray(d,rx+14,92,rw-28,70,RGB(48,80,76));
+    SelectObject(d,tiny);
+    insetTray(d,rx+22, 98, 166,26,c->wg.enableWorldGen?RGB(44,122,96):RGB(44,54,72));
+    label(d,rx+28,98,154,26,c->wg.enableWorldGen?L"ปรับแต่งโลก: เปิดใช้งาน":L"ปรับแต่งโลก: ปิด (ปกติ)",c->wg.enableWorldGen?MINT:MUTE,DT_CENTER);
+    insetTray(d,rx+194,98, 166,26,c->wg.noOcean?RGB(44,122,96):RGB(44,54,72));
+    label(d,rx+200,98,154,26,c->wg.noOcean?L"ปิดมหาสมุทร: เปิด":L"ปิดมหาสมุทร: ปิด",c->wg.noOcean?MINT:MUTE,DT_CENTER);
+    insetTray(d,rx+22, 128,166,26,c->wg.autoRandomSeed?RGB(122,102,44):RGB(44,54,72));
+    label(d,rx+28,128,154,26,c->wg.autoRandomSeed?L"สุ่ม Seed เปิดเกม: เปิด":L"สุ่ม Seed เปิดเกม: ปิด",c->wg.autoRandomSeed?GOLD:MUTE,DT_CENTER);
+    insetTray(d,rx+194,128,166,26,c->wg.unrestrictedSpawn?RGB(44,122,96):RGB(44,54,72));
+    label(d,rx+200,128,154,26,c->wg.unrestrictedSpawn?L"จุดเกิด: ทุกไบโอม":L"จุดเกิด: ปกติ",c->wg.unrestrictedSpawn?MINT:MUTE,DT_CENTER);
+
+    // WorldGen Tray B: Read-Only World Parameters (y=168..316)
+    insetTray(d,rx+14,168,rw-28,148,RGB(48,68,96));
+    SelectObject(d,tiny);
+    label(d,rx+22,174,116,26,L"โหมดไบโอม:",GOLD,DT_LEFT);
+    insetTray(d,rx+142,174,218,26,RGB(56,74,102));
+    label(d,rx+148,174,206,26,wgBiomeModeLabel(c->wg.biomeMode),c->wg.enableWorldGen?CYAN:MUTE,DT_CENTER);
+
+    label(d,rx+22,210,116,26,L"ความสูงภูเขา:",GOLD,DT_LEFT);
+    insetTray(d,rx+142,210,218,26,RGB(56,74,102));
+    label(d,rx+148,210,206,26,wgTerrainLabel(c->wg.terrainScalePct),c->wg.enableWorldGen?WHITE:MUTE,DT_CENTER);
+
+    label(d,rx+22,246,116,26,L"ฝูงมอนเพิ่ม/โซน:",GOLD,DT_LEFT);
+    insetTray(d,rx+142,246,218,26,RGB(56,74,102));
+    if(c->wg.extraMobSpawns==0)wcscpy(buf,L"+0 จุด (ปกติ)");
+    else swprintf(buf,200,L"+%u จุด/โซนใหม่",c->wg.extraMobSpawns);
+    label(d,rx+148,246,206,26,buf,(c->wg.enableWorldGen&&c->wg.extraMobSpawns)?MINT:MUTE,DT_CENTER);
+
+    label(d,rx+22,282,116,26,L"World Seed:",GOLD,DT_LEFT);
+    insetTray(d,rx+142,282,218,26,RGB(56,74,102));
+    if(c->wg.worldSeed==0)wcscpy(buf,L"เดิม (ตามเกม)");
+    else swprintf(buf,200,L"%u",c->wg.worldSeed);
+    label(d,rx+148,282,206,26,buf,c->wg.worldSeed?GOLD:MUTE,DT_CENTER);
+
+    // WorldGen Tray C: Live World Info & Mode Description (y=324..574)
+    insetTray(d,rx+14,324,rw-28,250,RGB(48,68,96));
+    vGrad(d,rx+16,326,rw-32,22,RGB(24,38,60),RGB(16,26,42));
+    SelectObject(d,tiny);
+    label(d,rx+24,328,rw-48,18,L"สถานะโลกปัจจุบัน & รายละเอียดโหมดไบโอม",GOLD,DT_LEFT);
+
+    SelectObject(d,small);
+    swprintf(buf,200,L"ไบโอมตอนนี้: %ls",biomeNameTh(p->draft.curBiome));
+    label(d,rx+24,356,rw-48,22,buf,CYAN,DT_LEFT);
+    if(c->wg.worldSeed)
+        swprintf(buf,200,L"Seed ใช้งาน: %u (เกมเดิม %d) • R%u",c->wg.worldSeed,p->draft.worldSeed,p->draft.zoneRing);
+    else
+        swprintf(buf,200,L"World Seed: %d   •   โซน Ring %u",p->draft.worldSeed,p->draft.zoneRing);
+    label(d,rx+24,384,rw-48,22,buf,WHITE,DT_LEFT);
+
+    SelectObject(d,tiny);
+    swprintf(buf,200,L"Hook ไบโอม: %ls • ภูเขา: %ls • จุดเกิด: %ls",
+             (g_biomeHookReady && wgNeedBiomeHook(&c->wg))?L"พร้อม":L"ปกติ",
+             (g_terrainHookReady && wgNeedTerrainHook(&c->wg))?L"พร้อม":L"ปกติ",
+             (c->wg.enableWorldGen&&c->wg.unrestrictedSpawn)?L"ทุกไบโอม":L"ปกติ");
+    label(d,rx+24,412,rw-48,18,buf,MINT,DT_LEFT);
+
+    box(d,rx+24,436,rw-48,1,RGB(46,66,94));
+    const wchar_t *modeDesc=L"ใช้ไบโอมเดิมของ Cube World (หากสุ่ม Seed หรือปิดมหาสมุทร โซนใหม่จะเปลี่ยนแผนที่ไบโอมตาม Seed ที่เลือก)";
+    if(c->wg.biomeMode==WG_BIOME_RING_RPG)
+        modeDesc=L"โหมด RPG Progression: Ring 0 ทุ่งหญ้า/ป่าเขียว → Ring 1 ป่าดิบ/สะวันนา → Ring 2 ทะเลทราย/ภูเขา → Ring 3 ป่ามืด/หิมะ → Ring 4–5+ แดนคนตาย/แดนเพลิง!";
+    else if(c->wg.biomeMode==WG_BIOME_LUSH)
+        modeDesc=L"โหมดป่าเขียวแฟนตาซี: เน้นทุ่งหญ้า เนินเขา ป่าเขียว ป่าดงดิบ และป่าหิมะ เหมาะกับการผจญภัยสบายตา";
+    else if(c->wg.biomeMode==WG_BIOME_DARK)
+        modeDesc=L"โหมดแดนมืดและภูเขาไฟ: เปลี่ยนโซนใหม่เป็นป่ามืด แดนคนตาย แดนเพลิง และภูเขาสูง ท้าทายสุดขีด";
+    else if(c->wg.biomeMode==WG_BIOME_FROZEN)
+        modeDesc=L"โหมดดินแดนหิมะและภูเขาสูง: ปกคลุมด้วยป่าหิมะ แดนหิมะ และยอดเขาสูงตระหง่านทั่วภูมิภาคใหม่";
+    labelWrap(d,rx+24,444,rw-48,58,modeDesc,WHITE);
+    label(d,rx+24,504,rw-48,18,L"หมายเหตุ: แก้ไขการสร้างโลกได้ที่หน้าตัวจัดการโลกเท่านั้น",MUTE,DT_LEFT);
+
+    SelectObject(d,small);
+    alphaBtn(d,rx+24,526,rw-48,34,L"เลือก / สลับ / สร้างโลกใหม่ (หรือพิมพ์ /world)",hover==CMD_CFG_OPEN_WORLDS,0,1,retouch);
+
+    SelectObject(d,old);
+}
+
+static const wchar_t *wgBiomeModeDesc(unsigned mode){
+    if(mode==WG_BIOME_RING_RPG)
+        return L"โหมด RPG Progression: Ring 0 ทุ่งหญ้า/ป่าเขียว → Ring 1 ป่าดิบ/สะวันนา → Ring 2 ทะเลทราย/ภูเขา → Ring 3 ป่ามืด/หิมะ → Ring 4–5+ แดนคนตาย/แดนเพลิง";
+    if(mode==WG_BIOME_LUSH)
+        return L"โหมดป่าเขียวแฟนตาซี: เน้นทุ่งหญ้า เนินเขา ป่าเขียว ป่าดงดิบ และป่าหิมะ เหมาะกับการผจญภัยสบายตา";
+    if(mode==WG_BIOME_DARK)
+        return L"โหมดแดนมืดและภูเขาไฟ: เปลี่ยนโซนใหม่เป็นป่ามืด แดนคนตาย แดนเพลิง และภูเขาสูง ท้าทายสุดขีด";
+    if(mode==WG_BIOME_FROZEN)
+        return L"โหมดดินแดนหิมะและภูเขาสูง: ปกคลุมด้วยป่าหิมะ แดนหิมะ และยอดเขาสูงตระหง่านทั่วภูมิภาคใหม่";
+    return L"ใช้ไบโอมเดิมของ Cube World (หากสุ่ม Seed หรือปิดมหาสมุทร โซนใหม่จะเปลี่ยนแผนที่ไบโอมตาม Seed ที่เลือก)";
+}
+
+static int hitWorldSelect(int x,int y,const WorldSelectUI *ws){
+    if(!ws)return 0;
+    int totalPages=(ws->reg.count+WS_PER_PAGE-1)/WS_PER_PAGE;
+    if(totalPages<1)totalPages=1;
+    int page=ws->page;
+    if(page<0)page=0;
+    if(page>=totalPages)page=totalPages-1;
+    int startIdx=page*WS_PER_PAGE;
+
+    // Left panel world cards (5 rows)
+    for(int i=0;i<WS_PER_PAGE;i++){
+        int idx=startIdx+i;
+        if(idx>=ws->reg.count)break;
+        int ry=94+i*72;
+        if(x>=18 && x<350 && y>=ry && y<ry+66)return CMD_WS_ROW_BASE+i;
+    }
+    // Pagination
+    if(y>=458 && y<486){
+        if(x>=18 && x<114)return CMD_WS_PAGE_PREV;
+        if(x>=254 && x<350)return CMD_WS_PAGE_NEXT;
+    }
+    // Left footer row 1
+    if(y>=504 && y<536){
+        if(x>=12 && x<108)return CMD_WS_BACK;
+        if(x>=114 && x<254)return CMD_WS_NEW;
+        if(x>=260 && x<356)return CMD_WS_DELETE;
+    }
+    // Left footer row 2: Primary Enter World button
+    if(x>=12 && x<356 && y>=544 && y<582)return CMD_WS_ENTER;
+
+    // Right panel interactive controls (Mode B: Create New World)
+    if(ws->createMode){
+        int rx=382, rw=382;
+        if(x>=rx+22 && x<rx+rw-22 && y>=96 && y<128)return CMD_WS_CREATE_NAME;
+        if(y>=160 && y<190){
+            if(x>=rx+22 && x<rx+208)return CMD_WS_CREATE_SEED;
+            if(x>=rx+214 && x<rx+296)return CMD_WS_CREATE_RAND;
+            if(x>=rx+302 && x<rx+360)return CMD_WS_CREATE_CLEARSEED;
+        }
+        if(y>=218 && y<244){
+            if(x>=rx+22 && x<rx+188)return CMD_WS_CREATE_ENABLE;
+            if(x>=rx+194 && x<rx+360)return CMD_WS_CREATE_NOOCEAN;
+        }
+        if(y>=248 && y<274){
+            if(x>=rx+22 && x<rx+188)return CMD_WS_CREATE_SPAWN;
+            if(x>=rx+194 && x<rx+360)return CMD_WS_CREATE_AUTORND;
+        }
+        if(y>=284 && y<310){
+            if(x>=rx+120 && x<rx+146)return CMD_WS_CREATE_BIOME_PREV;
+            if(x>=rx+150 && x<rx+360)return CMD_WS_CREATE_BIOME_NEXT;
+        }
+        if(y>=318 && y<344){
+            if(x>=rx+120 && x<rx+146)return CMD_WS_CREATE_TERR_PREV;
+            if(x>=rx+150 && x<rx+360)return CMD_WS_CREATE_TERR_NEXT;
+        }
+        if(y>=352 && y<378){
+            if(x>=rx+150 && x<rx+178)return CMD_WS_CREATE_MOBS_DEC;
+            if(x>=rx+182 && x<rx+360)return CMD_WS_CREATE_MOBS_INC;
+        }
+        if(y>=544 && y<582){
+            if(x>=rx+14 && x<rx+134)return CMD_WS_CREATE_CANCEL;
+            if(x>=rx+142 && x<rx+368)return CMD_WS_CREATE_CONFIRM;
+        }
+    }
+    return 0;
+}
+
+static void renderWorldSelect(HDC d,const Panel *p){
+    HFONT normal=getFont(FONT_NORMAL),small=getFont(FONT_SMALL),tiny=getFont(FONT_TINY);
+    HGDIOBJ old=SelectObject(d,normal);SetBkMode(d,TRANSPARENT);
+    const WorldSelectUI *ws=&p->ws;
+    int hover=p->hover;
+    wchar_t buf[200];
+
+    int totalPages=(ws->reg.count+WS_PER_PAGE-1)/WS_PER_PAGE;
+    if(totalPages<1)totalPages=1;
+    int page=ws->page;
+    if(page<0)page=0;
+    if(page>=totalPages)page=totalPages-1;
+    int startIdx=page*WS_PER_PAGE;
+    int selIdx=ws->selectedIdx;
+    if(selIdx<0 || selIdx>=ws->reg.count)selIdx=0;
+    const WorldProfile *sel=(ws->reg.count>0)?&ws->reg.worlds[selIdx]:NULL;
+    int selIsActive=(sel && strcmp(sel->id,ws->reg.activeId)==0);
+
+    box(d,0,0,WW,WH,VOID_BG);
+
+    // =========================================================================
+    // LEFT PANEL: World List (x=0..368, y=0..614)
+    // =========================================================================
+    alphaFrame(d,0,0,368,WH,EDGE,CW_GLASS);
+    drawPanelHeader(d,368,IC_CROWN,RGB(246,192,64),RGB(142,88,20),
+        L"เลือกโลกผจญภัย",
+        ws->charSummary[0]?ws->charSummary:L"เลือกโลกที่ต้องการเล่นต่อ หรือสร้างโลกใหม่",
+        NULL,0,NULL,0);
+
+    // World list tray (y=66..494)
+    insetTray(d,12,66,344,428,RGB(48,68,96));
+    vGrad(d,14,68,340,20,RGB(24,38,60),RGB(16,26,42));
+    SelectObject(d,tiny);
+    swprintf(buf,200,L"รายการโลกทั้งหมด (%d โลก) • ดับเบิลคลิกเพื่อเข้าเล่น",ws->reg.count);
+    label(d,20,69,328,18,buf,GOLD,DT_LEFT);
+
+    for(int i=0;i<WS_PER_PAGE;i++){
+        int idx=startIdx+i;
+        int ry=94+i*72;
+        if(idx>=ws->reg.count){
+            insetTray(d,18,ry,332,66,RGB(34,46,66));
+            continue;
+        }
+        const WorldProfile *w=&ws->reg.worlds[idx];
+        int isSel=(idx==selIdx);
+        int isAct=(strcmp(w->id,ws->reg.activeId)==0);
+        int isHov=(hover==CMD_WS_ROW_BASE+i);
+        COLORREF bd=isSel?GOLD:(isHov?CYAN:(isAct?MINT:RGB(56,78,108)));
+        box(d,18,ry,332,66,INK);
+        box(d,19,ry+1,330,64,bd);
+        if(isSel)vGrad(d,21,ry+3,326,60,RGB(44,72,112),RGB(22,38,64));
+        else if(isHov)vGrad(d,21,ry+3,326,60,RGB(34,54,84),RGB(18,30,50));
+        else vGrad(d,21,ry+3,326,60,RGB(22,34,54),RGB(14,22,36));
+
+        // Active indicator dot + World Name
+        SelectObject(d,small);
+        int nameW=isAct?224:310;
+        swprintf(buf,200,L"%ls%ls",isSel?L"▸ ":L"",w->name);
+        label(d,28,ry+8,nameW,22,buf,isSel?GOLD:WHITE,DT_LEFT);
+
+        if(isAct){
+            box(d,258,ry+9,84,20,RGB(16,66,42));
+            box(d,259,ry+10,82,18,RGB(24,96,58));
+            SelectObject(d,tiny);
+            label(d,258,ry+9,84,20,L"● โหลดอยู่",MINT,DT_CENTER);
+        }
+
+        // Line 2: Seed + Biome Mode
+        SelectObject(d,tiny);
+        wchar_t seedTxt[32];
+        if(w->seed==0)wcscpy(seedTxt,L"Seed เดิม");
+        else swprintf(seedTxt,32,L"Seed %u",w->seed);
+        swprintf(buf,200,L"%ls • %ls",seedTxt,wgBiomeModeLabel(w->biomeMode));
+        label(d,28,ry+33,312,16,buf,isSel?CYAN:MUTE,DT_LEFT);
+
+        // Line 3: Separate DB file status & Last played
+        if(w->dbExists){
+            double mb = (double)w->dbSizeBytes / (1024.0 * 1024.0);
+            if(mb >= 1.0)
+                swprintf(buf,200,L"ไฟล์โลก: %.1f MB • เล่นล่าสุด: %hs",mb,w->lastPlayed[0]?w->lastPlayed:"-");
+            else
+                swprintf(buf,200,L"ไฟล์โลก: %u KB • เล่นล่าสุด: %hs",(unsigned)(w->dbSizeBytes/1024ULL),w->lastPlayed[0]?w->lastPlayed:"-");
+        }else{
+            swprintf(buf,200,L"ไฟล์โลกใหม่ (เริ่มที่ 0,0) • สร้าง: %hs",w->createdAt[0]?w->createdAt:"-");
+        }
+        label(d,28,ry+49,312,14,buf,RGB(132,158,184),DT_LEFT);
+    }
+
+    // Pagination bar (y=458..486)
+    SelectObject(d,tiny);
+    alphaBtn(d,18,458,96,28,L"< ก่อนหน้า",hover==CMD_WS_PAGE_PREV,0,0,page<=0);
+    swprintf(buf,200,L"หน้า %d / %d",page+1,totalPages);
+    label(d,118,458,132,28,buf,MUTE,DT_CENTER);
+    alphaBtn(d,254,458,96,28,L"ถัดไป >",hover==CMD_WS_PAGE_NEXT,0,0,page+1>=totalPages);
+
+    // Footer Row 1 (y=504..536)
+    SelectObject(d,small);
+    alphaBtn(d,12, 504,96, 32,L"ย้อนกลับ",       hover==CMD_WS_BACK,  0,0,ws->switching);
+    alphaBtn(d,114,504,140,32,L"+ สร้างโลกใหม่", hover==CMD_WS_NEW,   ws->createMode,0,ws->switching || ws->reg.count>=WS_MAX_WORLDS);
+    int selIsDefault=(sel && strcmp(sel->id,"world_default")==0);
+    int delDisabled=(ws->switching || ws->reg.count<=1 || selIsActive || selIsDefault);
+    int delArmed=(ws->deleteConfirmIdx==selIdx && !delDisabled);
+    alphaBtn(d,260,504,96, 32,delArmed?L"ยืนยันลบ?":L"ลบโลก",hover==CMD_WS_DELETE,delArmed,0,delDisabled);
+
+    // Footer Row 2 (y=544..582): Primary Enter button
+    const wchar_t *enterLbl=selIsActive?L"▶  เข้าเล่นโลกนี้ (โลกปัจจุบัน)":L"▶  สลับโลก & เข้าเล่นทันที";
+    alphaBtn(d,12,544,344,38,enterLbl,hover==CMD_WS_ENTER,0,1,!sel);
+
+    SelectObject(d,tiny);
+    label(d,12,588,344,18,L"Enter เข้าเล่น • Esc ย้อนกลับ • ↑↓ เลือกรายการโลก",MUTE,DT_CENTER);
+
+    // =========================================================================
+    // RIGHT PANEL: Mode A (World Details) or Mode B (Create New World)
+    // =========================================================================
+    int rx=382, rw=382;
+    if(!ws->createMode){
+        alphaFrame(d,rx,0,rw,WH,selIsActive?MINT:EDGE,CW_GLASS);
+        vGrad(d,rx+6,6,rw-12,50,RGB(22,48,64),RGB(12,22,34));
+        box(d,rx+6,56,rw-12,2,RGB(44,82,110));
+        alphaTile(d,rx+12,11,40,IC_RACE,RGB(56,184,112),RGB(22,90,52),0,0,selIsActive,0,NULL,NULL);
+        SelectObject(d,getFont(FONT_TITLE));
+        label(d,rx+58,11,rw-72,22,sel?sel->name:L"รายละเอียดโลก",selIsActive?MINT:GOLD,DT_LEFT);
+        SelectObject(d,tiny);
+        label(d,rx+58,34,rw-72,18,selIsActive?L"โลกที่โหลดอยู่ในเกมตอนนี้ (พร้อมเข้าเล่นทันที)":L"รายละเอียดและการตั้งค่า WorldGen ของโลกนี้",CYAN,DT_LEFT);
+
+        if(sel){
+            // Tray 1: Main World Info (y=66..218)
+            insetTray(d,rx+14,66,rw-28,152,RGB(48,68,96));
+            vGrad(d,rx+16,68,rw-32,20,RGB(24,38,60),RGB(16,26,42));
+            SelectObject(d,tiny);
+            label(d,rx+24,69,rw-48,18,L"ข้อมูลโลกผจญภัย",GOLD,DT_LEFT);
+
+            SelectObject(d,small);
+            swprintf(buf,200,L"ชื่อโลก: %ls",sel->name);
+            label(d,rx+24,96,rw-48,22,buf,WHITE,DT_LEFT);
+            if(sel->seed==0)wcscpy(buf,L"World Seed: เดิม (ตามตัวเกม)");
+            else swprintf(buf,200,L"World Seed: %u",sel->seed);
+            label(d,rx+24,122,rw-48,22,buf,GOLD,DT_LEFT);
+
+            SelectObject(d,tiny);
+            if(sel->dbExists){
+                double mb = (double)sel->dbSizeBytes / (1024.0 * 1024.0);
+                if(mb >= 1.0)
+                    swprintf(buf,200,L"ไฟล์เซฟโลก: %hs (%.1f MB • แยกอิสระ)",selIsActive?"Save\\world.db":"ThaiRPG_Worlds\\*.db",mb);
+                else
+                    swprintf(buf,200,L"ไฟล์เซฟโลก: %hs (%u KB • แยกอิสระ)",selIsActive?"Save\\world.db":"ThaiRPG_Worlds\\*.db",(unsigned)(sel->dbSizeBytes/1024ULL));
+            }else{
+                wcscpy(buf,L"ไฟล์เซฟโลก: ยังไม่สร้าง (จะสร้าง .db ใหม่เริ่มที่ 0,0)");
+            }
+            label(d,rx+24,150,rw-48,18,buf,selIsDefault?MINT:CYAN,DT_LEFT);
+
+            swprintf(buf,200,L"สร้างเมื่อ: %hs",sel->createdAt[0]?sel->createdAt:"-");
+            label(d,rx+24,172,rw-48,18,buf,MUTE,DT_LEFT);
+            swprintf(buf,200,L"เล่นล่าสุด: %hs",sel->lastPlayed[0]?sel->lastPlayed:"-");
+            label(d,rx+24,192,rw-48,18,buf,MUTE,DT_LEFT);
+
+            // Tray 2: WorldGen Summary (y=226..382)
+            insetTray(d,rx+14,226,rw-28,156,RGB(48,80,76));
+            vGrad(d,rx+16,228,rw-32,20,RGB(20,44,44),RGB(14,28,30));
+            SelectObject(d,tiny);
+            label(d,rx+24,229,rw-48,18,L"การตั้งค่าการสร้างโลก (WorldGen)",MINT,DT_LEFT);
+
+            swprintf(buf,200,L"• ปรับแต่งสร้างโลก: %ls",sel->enableWorldGen?L"เปิดใช้งาน":L"ปิด (วานิลลา)");
+            label(d,rx+24,256,rw-48,18,buf,sel->enableWorldGen?MINT:MUTE,DT_LEFT);
+            swprintf(buf,200,L"• โหมดไบโอม: %ls",wgBiomeModeLabel(sel->biomeMode));
+            label(d,rx+24,278,rw-48,18,buf,sel->enableWorldGen?CYAN:MUTE,DT_LEFT);
+            swprintf(buf,200,L"• ปิดมหาสมุทร (NoOcean): %ls",sel->noOcean?L"เปิด":L"ปิด");
+            label(d,rx+24,300,rw-48,18,buf,sel->noOcean?WHITE:MUTE,DT_LEFT);
+            swprintf(buf,200,L"• ปลดจุดเกิดทุกไบโอม: %ls",sel->unrestrictedSpawn?L"เปิด (ทุกไบโอม)":L"ปิด (ปกติ)");
+            label(d,rx+24,322,rw-48,18,buf,sel->unrestrictedSpawn?WHITE:MUTE,DT_LEFT);
+            swprintf(buf,200,L"• ความสูงภูเขา: %ls   •   ฝูงมอนเพิ่ม: +%u จุด",wgTerrainLabel(sel->terrainScalePct),sel->extraMobSpawns);
+            label(d,rx+24,344,rw-48,18,buf,WHITE,DT_LEFT);
+
+            // Tray 3: Mode Description & Switch Info (y=390..598)
+            insetTray(d,rx+14,390,rw-28,208,RGB(48,68,96));
+            vGrad(d,rx+16,392,rw-32,20,RGB(24,38,60),RGB(16,26,42));
+            label(d,rx+24,393,rw-48,18,L"รายละเอียดโหมดไบโอม & การสลับโลก",GOLD,DT_LEFT);
+
+            labelWrap(d,rx+24,420,rw-48,74,wgBiomeModeDesc(sel->biomeMode),WHITE);
+            box(d,rx+24,500,rw-48,1,RGB(46,66,94));
+
+            if(ws->statusMsg[0]){
+                labelWrap(d,rx+24,510,rw-48,76,ws->statusMsg,ws->switching?MINT:GOLD);
+            }else if(selIsActive){
+                labelWrap(d,rx+24,510,rw-48,76,L"โลกนี้กำลังใช้งานอยู่ — กด \"เข้าเล่นโลกนี้\" หรือ Enter เพื่อลุยต่อทันที (พิมพ์ /world กลางเกมเพื่อกลับมาหน้านี้ได้ทุกเมื่อ)",MINT);
+            }else{
+                labelWrap(d,rx+24,510,rw-48,76,L"แต่ละโลกแยกไฟล์ world.db อิสระ เมื่อสลับโลก ระบบจะสำรองไฟล์ก่อน แล้วย้ายโดยไม่ทับโลกอื่น แล้วโหลดตัวละครเดิมโดยไม่ปิดเกม",CYAN);
+            }
+        }
+    }else{
+        // Mode B: Create New World inline
+        alphaFrame(d,rx,0,rw,WH,MINT,CW_GLASS);
+        vGrad(d,rx+6,6,rw-12,50,RGB(20,56,48),RGB(12,26,28));
+        box(d,rx+6,56,rw-12,2,RGB(44,104,88));
+        alphaTile(d,rx+12,11,40,IC_ORB,RGB(78,224,148),RGB(24,104,64),0,0,1,0,NULL,NULL);
+        SelectObject(d,getFont(FONT_TITLE));
+        label(d,rx+58,11,rw-72,22,L"สร้างโลกใหม่",MINT,DT_LEFT);
+        SelectObject(d,tiny);
+        label(d,rx+58,34,rw-72,18,L"ตั้งชื่อโลก สุ่ม Seed และเลือกโหมดไบโอมในหน้านี้",CYAN,DT_LEFT);
+
+        // Tray 1: World Name + Seed (y=66..202)
+        insetTray(d,rx+14,66,rw-28,136,RGB(48,80,76));
+        SelectObject(d,tiny);
+        label(d,rx+22,74,rw-44,18,L"ชื่อโลก (คลิกช่องด้านล่างแล้วพิมพ์ไทย / อังกฤษได้):",GOLD,DT_LEFT);
+        {
+            int nf=(ws->focusField==1);
+            COLORREF nbd=nf?GOLD:(hover==CMD_WS_CREATE_NAME?CYAN:RGB(68,94,126));
+            box(d,rx+22,96,rw-44,32,INK);
+            box(d,rx+23,97,rw-46,30,nbd);
+            box(d,rx+25,99,rw-50,26,RGB(12,20,34));
+            SelectObject(d,small);
+            if(ws->newName[0]){
+                swprintf(buf,200,L"%ls%ls",ws->newName,(nf && ws->caretOn)?L"|":L"");
+                label(d,rx+32,96,rw-64,32,buf,WHITE,DT_LEFT);
+            }else if(nf){
+                label(d,rx+32,96,rw-64,32,ws->caretOn?L"|":L"",GOLD,DT_LEFT);
+            }else{
+                SelectObject(d,tiny);
+                label(d,rx+32,96,rw-64,32,L"เว้นว่าง = ตั้งชื่ออัตโนมัติ (โลกใหม่ #...)",RGB(118,142,168),DT_LEFT);
+            }
+        }
+
+        SelectObject(d,tiny);
+        label(d,rx+22,138,rw-44,18,L"World Seed (ตัวเลขสูงสุด 9 หลัก • 0 = เดิมตามเกม):",GOLD,DT_LEFT);
+        {
+            int sf=(ws->focusField==2);
+            COLORREF sbd=sf?GOLD:(hover==CMD_WS_CREATE_SEED?CYAN:RGB(68,94,126));
+            box(d,rx+22,160,186,30,INK);
+            box(d,rx+23,161,184,28,sbd);
+            box(d,rx+25,163,180,24,RGB(12,20,34));
+            SelectObject(d,small);
+            if(ws->newSeedStr[0]){
+                swprintf(buf,200,L"%ls%ls",ws->newSeedStr,(sf && ws->caretOn)?L"|":L"");
+                label(d,rx+30,160,170,30,buf,GOLD,DT_LEFT);
+            }else if(sf){
+                label(d,rx+30,160,170,30,ws->caretOn?L"|":L"",GOLD,DT_LEFT);
+            }else{
+                SelectObject(d,tiny);
+                label(d,rx+30,160,170,30,L"0 (เดิมตามเกม)",MUTE,DT_LEFT);
+            }
+            SelectObject(d,tiny);
+            alphaBtn(d,rx+214,160,82,30,L"สุ่ม Seed",hover==CMD_WS_CREATE_RAND,0,1,0);
+            alphaBtn(d,rx+302,160,58,30,L"เดิม (0)",hover==CMD_WS_CREATE_CLEARSEED,0,0,0);
+        }
+
+        // Tray 2: WorldGen Controls (y=210..442)
+        insetTray(d,rx+14,210,rw-28,232,RGB(48,68,96));
+        drawToggleRow(d,rx+22, 218,166,26,L"เปิดปรับแต่งสร้างโลก",   ws->newWg.enableWorldGen,    hover==CMD_WS_CREATE_ENABLE);
+        drawToggleRow(d,rx+194,218,166,26,L"ปิดมหาสมุทร (NoOcean)",  ws->newWg.noOcean,           hover==CMD_WS_CREATE_NOOCEAN);
+        drawToggleRow(d,rx+22, 248,166,26,L"ปลดจุดเกิดทุกไบโอม",     ws->newWg.unrestrictedSpawn, hover==CMD_WS_CREATE_SPAWN);
+        drawToggleRow(d,rx+194,248,166,26,L"สุ่ม Seed ทุกเปิดเกม",   ws->newWg.autoRandomSeed,    hover==CMD_WS_CREATE_AUTORND);
+
+        SelectObject(d,tiny);
+        label(d,rx+22,284,96,26,L"โหมดไบโอม:",GOLD,DT_LEFT);
+        alphaBtn(d,rx+120,284,26,26,L"<",hover==CMD_WS_CREATE_BIOME_PREV,0,0,0);
+        insetTray(d,rx+150,284,180,26,hover==CMD_WS_CREATE_BIOME_NEXT?GOLD:RGB(64,86,118));
+        label(d,rx+154,284,172,26,wgBiomeModeLabel(ws->newWg.biomeMode),ws->newWg.enableWorldGen?CYAN:MUTE,DT_CENTER);
+        alphaBtn(d,rx+334,284,26,26,L">",hover==CMD_WS_CREATE_BIOME_NEXT,0,0,0);
+
+        label(d,rx+22,318,96,26,L"ความสูงภูเขา:",GOLD,DT_LEFT);
+        alphaBtn(d,rx+120,318,26,26,L"<",hover==CMD_WS_CREATE_TERR_PREV,0,0,0);
+        insetTray(d,rx+150,318,180,26,hover==CMD_WS_CREATE_TERR_NEXT?GOLD:RGB(64,86,118));
+        label(d,rx+154,318,172,26,wgTerrainLabel(ws->newWg.terrainScalePct),ws->newWg.enableWorldGen?WHITE:MUTE,DT_CENTER);
+        alphaBtn(d,rx+334,318,26,26,L">",hover==CMD_WS_CREATE_TERR_NEXT,0,0,0);
+
+        label(d,rx+22,352,122,26,L"ฝูงมอนเพิ่ม/โซน:",GOLD,DT_LEFT);
+        alphaBtn(d,rx+150,352,28,26,L"-",hover==CMD_WS_CREATE_MOBS_DEC,0,0,0);
+        insetTray(d,rx+182,352,148,26,hover==CMD_WS_CREATE_MOBS_INC?GOLD:RGB(64,86,118));
+        if(ws->newWg.extraMobSpawns==0)wcscpy(buf,L"+0 จุด (ปกติ)");
+        else swprintf(buf,200,L"+%u จุด/โซนใหม่",ws->newWg.extraMobSpawns);
+        label(d,rx+186,352,140,26,buf,(ws->newWg.enableWorldGen&&ws->newWg.extraMobSpawns)?MINT:MUTE,DT_CENTER);
+        alphaBtn(d,rx+334,352,26,26,L"+",hover==CMD_WS_CREATE_MOBS_INC,0,0,0);
+
+        box(d,rx+22,382,rw-44,1,RGB(46,66,94));
+        labelWrap(d,rx+22,388,rw-44,50,wgBiomeModeDesc(ws->newWg.biomeMode),MUTE);
+
+        // Tray 3: Tip / Status (y=450..534)
+        insetTray(d,rx+14,450,rw-28,84,RGB(48,68,96));
+        SelectObject(d,tiny);
+        if(ws->statusMsg[0]){
+            labelWrap(d,rx+24,460,rw-48,66,ws->statusMsg,ws->switching?MINT:GOLD);
+        }else{
+            labelWrap(d,rx+24,460,rw-48,66,L"เมื่อกด \"สร้าง & เข้าเล่นเลย\" ระบบจะสร้างไฟล์ world.db ใหม่แยกอิสระสำหรับโลกนี้ ปรับภูมิประเทศตาม Seed แล้วโหลดตัวละครเดิมโดยไม่ปิดเกม (กด Tab สลับช่องพิมพ์)",MUTE);
+        }
+
+        // Footer buttons (y=544..582)
+        SelectObject(d,small);
+        alphaBtn(d,rx+14, 544,120,38,L"ยกเลิก",hover==CMD_WS_CREATE_CANCEL,0,0,ws->switching);
+        alphaBtn(d,rx+142,544,226,38,ws->switching?L"กำลังสร้างโลก...":L"✓  สร้าง & เข้าเล่นเลย",hover==CMD_WS_CREATE_CONFIRM,0,1,ws->switching);
+    }
+
+    SelectObject(d,old);
+}
+
+static SettingsDraft snapshotSettings(void){
+    SettingsDraft c;
+    memset(&c,0,sizeof c);
+    AcquireSRWLockShared(&lock);
+    c.regionUnlock     = regionUnlock;
+    c.enableZones      = (int)mCfg.enableZones;
+    c.enableAffixes    = (int)mCfg.enableAffixes;
+    c.enableBossEnrage = (int)mCfg.enableBossEnrage;
+    c.showHud          = 1;
+    c.showTracker      = showTracker;
+    c.killMult         = multiplier;
+    c.eliteChance      = mCfg.eliteChance;
+    c.champChance      = mCfg.championChance;
+    c.mythicChance     = mCfg.mythicChance;
+    c.bossEnrageHpPct  = mCfg.bossEnrageHpPct;
+    c.bind3Idx         = bindIndexFromCode(mBindName3);
+    c.bind4Idx         = bindIndexFromCode(mBindName4);
+    c.bind5Idx         = bindIndexFromCode(mBindName5);
+    c.wg               = wgCfg;
+    ReleaseSRWLockShared(&lock);
+    return c;
+}
+

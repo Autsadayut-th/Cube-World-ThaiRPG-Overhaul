@@ -1,0 +1,704 @@
+#pragma once
+// ============================================================
+// Phase 1: Region Unlock + Town Blacksmith NPC Proximity Scanner
+// ============================================================
+typedef struct { BYTE *first,*last,*end; } MsvcVec;
+typedef struct CreatureListNode {
+    struct CreatureListNode *next,*prev;
+    BYTE *val;
+} CreatureListNode;
+typedef struct {
+    CreatureListNode *head;
+    size_t size;
+} CreatureList;
+
+#include "../ItemRarity.h"
+
+static void reportI(const char *label,int val);
+static unsigned syncItemRegion(BYTE *item,int rx,int ry){
+    if(!item || item[0]==0)return 0;
+    int *ix=(int*)(item+0x0C), *iy=(int*)(item+0x10);
+    if(*ix==rx && *iy==ry)return 0;
+    *ix=rx;*iy=ry;
+    return 1;
+}
+
+static unsigned syncRegionUnlock(State *s,BYTE *p){
+    if(retouch || !p)return 0;
+    int rx=0,ry=0;
+    int64_t px=0,py=0;
+    const int64_t DOTS_PER_REGION=4096LL*65536LL;
+    __try { rx=*(int*)(p+0x150); ry=*(int*)(p+0x154); px=*(int64_t*)(p+0x10); py=*(int64_t*)(p+0x18); }
+    __except(EXCEPTION_EXECUTE_HANDLER){return 0;}
+    // Inventory follows Creature.current_region, independent of the RPG grid.
+    const int bagX=rx,bagY=ry;
+    if(px!=0 || py!=0){
+        // Derive region directly from authoritative dot coordinates so a stale player+0x150/0x154
+        // on freshly created/loaded characters can never save home=(0,0) or trigger bogus Ring 50!
+        rx=wsFloorDivI64(px,DOTS_PER_REGION);
+        ry=wsFloorDivI64(py,DOTS_PER_REGION);
+    }
+    if(g_activeCellId>0u){
+        int ox=0, oy=0;
+        wsCellOriginRegion(g_activeCellId,&ox,&oy);
+        if(!s->hasHome || s->homeX!=ox || s->homeY!=oy){
+            s->hasHome=1; s->homeX=ox; s->homeY=oy;
+            saveHomeRegion(s);
+        }
+    }else if(!s->hasHome && (rx!=0 || ry!=0)){
+        if(wsPosInWorldCell(0u,(int64_t)rx*DOTS_PER_REGION,(int64_t)ry*DOTS_PER_REGION)){
+            s->hasHome=1;s->homeX=rx;s->homeY=ry;
+            saveHomeRegion(s);
+        }
+    }
+    if(s->hasHome){
+        InterlockedExchange(&g_wgHomeX,(LONG)s->homeX);
+        InterlockedExchange(&g_wgHomeY,(LONG)s->homeY);
+        InterlockedExchange(&g_wgHomeValid,1);
+    }
+    if(g_activeCellId>0u && !wsPosInWorldCell(g_activeCellId,(int64_t)rx*DOTS_PER_REGION,(int64_t)ry*DOTS_PER_REGION)){
+        // Transient pre-teleport frame before player enters target cell: keep Ring 0 and avoid false alerts
+        s->zoneRing=0u;
+        return 0;
+    }
+    unsigned prevRing=s->zoneRing;
+    s->zoneRing=s->hasHome?calcZoneRing(rx,ry,s->homeX,s->homeY):0u;
+    ULONGLONG now=GetTickCount64();
+    int regionChanged=(!s->hasRegion || rx!=s->regX || ry!=s->regY);
+    int bagChanged=regionUnlock && (!s->inventorySynced || s->inventoryX!=bagX || s->inventoryY!=bagY);
+    if(!regionChanged && !bagChanged && now<s->lastRegionSync)return 0;
+    int wasInRegion=s->hasRegion;
+    s->hasRegion=1;s->regX=rx;s->regY=ry;s->lastRegionSync=now+250;
+
+    unsigned synced=0;
+    if(!regionUnlock)s->inventorySynced=0;
+    if(regionUnlock){
+        if(bagChanged){
+            reportI("inventory native X",bagX);reportI("inventory native Y",bagY);
+            s->inventoryX=bagX;s->inventoryY=bagY;s->inventorySynced=1;
+        }
+        __try {
+            for(int slot=1;slot<=9;slot++)synced+=syncItemRegion(p+0x278+slot*0xA0,bagX,bagY);
+            synced+=syncItemRegion(p+0x1D8,bagX,bagY);
+            MsvcVec *tabs=(MsvcVec*)(p+0x9F0);
+            if(tabs->first && tabs->last > tabs->first){
+                size_t tabBytes=(size_t)(tabs->last - tabs->first);
+                size_t tabCount=tabBytes/sizeof(MsvcVec);
+                if(tabBytes%sizeof(MsvcVec)==0 && tabCount>=1 && tabCount<=16){
+                    for(size_t t=0;t<tabCount && t<2;t++){
+                        MsvcVec *tv=(MsvcVec*)(tabs->first + t*sizeof(MsvcVec));
+                        if(!tv->first || tv->last<=tv->first)continue;
+                        size_t sb=(size_t)(tv->last - tv->first);
+                        if(sb%0xA4!=0)continue;
+                        size_t sc=sb/0xA4;
+                        if(sc>4096)sc=4096;
+                        for(size_t k=0;k<sc;k++){
+                            BYTE *stack=tv->first + k*0xA4;
+                            if(*(int*)stack>0)synced+=syncItemRegion(stack+4,bagX,bagY);
+                        }
+                    }
+                }
+            }
+        }__except(EXCEPTION_EXECUTE_HANDLER){}
+    }
+
+    static volatile LONG loggedOnce;
+    if(synced && !InterlockedExchange(&loggedOnce,1))report("region unlock synced items",synced);
+    if(regionChanged && wasInRegion){
+        unsigned r=s->zoneRing;
+        wchar_t msg[200];
+        if(mCfg.enableZones){
+            swprintf(msg,200,L"[โซน %u] เข้าสู่ \"%ls\" (แนะนำ Lv.%u–%u • EXP x%.1f • ทอง +%u%%)",
+                     r,zoneTitle(r),zoneRecMin(r),zoneRecMax(r),zoneExpPct(r)/100.0,zoneGoldPct(r)>100?zoneGoldPct(r)-100:0);
+            queueChat(msg,0.55f,0.95f,0.75f);
+            if(s->level<zoneRecMin(r)){
+                swprintf(msg,200,L"[คำเตือน!] เขตนี้แนะนำเลเวล %u ขึ้นไป (คุณเลเวล %u) มอนสเตอร์จะโหดมาก ระวังตัวด้วย!",zoneRecMin(r),s->level);
+                queueChat(msg,1.0f,0.40f,0.40f);
+            }
+        }else if(regionUnlock){
+            queueChat(L"[ThaiRPG] เข้าสู่ภูมิภาคใหม่ — อาวุธ ชุดเกราะ และพาหนะทั้งหมดพร้อมใช้งานเต็มพลัง!",0.55f,0.95f,0.75f);
+        }
+        (void)prevRing;
+    }
+    return synced;
+}
+
+static int calcCompassDir(int64_t dx,int64_t dy){
+    // Cube World: +X = East, -X = West, +Y = North, -Y = South
+    int64_t ax=dx<0?-dx:dx, ay=dy<0?-dy:dy;
+    if(ax==0 && ay==0)return 0;
+    if(ax*100 > ay*241)return dx>0?2:6; // E : W
+    if(ay*100 > ax*241)return dy>0?0:4; // N : S
+    if(dx>0)return dy>0?1:3;            // NE : SE
+    return dy>0?7:5;                    // NW : SW
+}
+static const wchar_t *compassLabelTh(int dir){
+    static const wchar_t *n[8]={
+        L"เหนือ (N)",L"ตะวันออกเฉียงเหนือ (NE)",L"ตะวันออก (E)",L"ตะวันออกเฉียงใต้ (SE)",
+        L"ใต้ (S)",L"ตะวันตกเฉียงใต้ (SW)",L"ตะวันตก (W)",L"ตะวันตกเฉียงเหนือ (NW)"
+    };
+    return n[dir&7];
+}
+static const wchar_t *compassShort(int dir){
+    static const wchar_t *s[8]={L"N",L"NE",L"E",L"SE",L"S",L"SW",L"W",L"NW"};
+    return s[dir&7];
+}
+static int isqrt64(uint64_t v){
+    if(v==0)return 0;
+    uint64_t r=v, x=(v+1)>>1;
+    while(x<r){r=x;x=(x+v/x)>>1;}
+    return (int)r;
+}
+
+static void scanNearbyMonsters(BYTE *world,BYTE *p,unsigned ring,RadarState *outRadar){
+    if(outRadar)memset(outRadar,0,sizeof *outRadar);
+    if(!world || !p)return;
+    __try {
+        int64_t px=*(int64_t*)(p+0x10), py=*(int64_t*)(p+0x18);
+        CreatureList *cl=(CreatureList*)(world+0x40);
+        if(!cl->head || cl->size==0 || cl->size>8192)return;
+        CreatureListNode *cur=cl->head->next;
+        const int64_t maxScan=85LL*65536LL;
+        const int64_t bossRange=70LL*65536LL;
+        int bestBossDist=999999, bestMythDist=999999;
+        for(size_t i=0;i<cl->size && i<1024 && cur && cur!=cl->head;i++,cur=cur->next){
+            BYTE *c=cur->val;
+            if(!c || c==p)continue;
+            if(wsCheckNpc && (c[0x60]==NPC || c[0x60]==NPC_INTERACT) && *(float*)(c+0x180)>0 &&
+               InterlockedExchange(&wsCheckNpc,0))report("world travel living NPC",1);
+            if(c[0x60]!=HOSTILE)continue;
+            int64_t sdx=*(int64_t*)(c+0x10)-px, sdy=*(int64_t*)(c+0x18)-py;
+            int64_t dx=sdx<0?-sdx:sdx, dy=sdy<0?-sdy:sdy;
+            if(dx>maxScan || dy>maxScan)continue;
+            float *hpPtr=(float*)(c+0x180);
+            if(!(*hpPtr>0.0f))continue;
+
+            if(wsCheckMob && InterlockedExchange(&wsCheckMob,0))
+                report("world travel nearby living hostile",1);
+            MobInfo mi=classifyMonster(c,ring);
+            int distBlk=isqrt64((uint64_t)(dx>>16)*(uint64_t)(dx>>16)+(uint64_t)(dy>>16)*(uint64_t)(dy>>16));
+            if(mi.isBoss){
+                float maxHP=lookupMobMaxHP(mi.id,1);
+                if(mCfg.enableBossEnrage && dx<=55LL*65536LL && dy<=55LL*65536LL){
+                    if(maxHP>0.0f && *hpPtr >= maxHP*0.95f && isBossEnraged(mi.id)){
+                        clearBossEnraged(mi.id);
+                    }else if(maxHP>0.0f && *hpPtr < maxHP*(mCfg.bossEnrageHpPct*0.01f)){
+                        if(markBossEnraged(mi.id)){
+                            addNativeBuff(c,BUFF_WAR_FRENZY,30000.0f);
+                            queueSound(SFX_BOSS_ROAR);
+                            wchar_t msg[190];
+                            swprintf(msg,190,L"[คำเตือน!] บอสเข้าสู่โหมดคลั่ง! (โจมตี +%u%%, ความเร็ว +%u%%, คริ +%u%%)",
+                                     mCfg.bossEnrageAtkPct,mCfg.bossEnrageHastePct,mCfg.bossEnrageCritPct);
+                            queueChat(msg,1.0f,0.32f,0.32f);
+                            report("boss enraged",(unsigned)(mi.id&0xFFFFFFFFu));
+                        }else{
+                            addNativeBuff(c,BUFF_WAR_FRENZY,15000.0f);
+                        }
+                    }
+                }
+                if(outRadar && dx<=bossRange && dy<=bossRange && distBlk<bestBossDist){
+                    bestBossDist=distBlk;
+                    outRadar->hasBoss=1;
+                    outRadar->bossId=mi.id;
+                    outRadar->bossHP=*hpPtr;
+                    outRadar->bossMaxHP=(maxHP>=*hpPtr && maxHP>0.0f)?maxHP:*hpPtr;
+                    outRadar->bossFlags=*(const unsigned*)(c+0x80);
+                    outRadar->bossEnraged=isBossEnraged(mi.id);
+                    outRadar->bossDist=distBlk;
+                    outRadar->bossDir=calcCompassDir(sdx,sdy);
+                    memset(outRadar->bossName,0,sizeof outRadar->bossName);
+                    for(int k=0;k<16;k++){
+                        char ch=(char)c[0x958+k];
+                        if(ch<32 || ch>126)break;
+                        outRadar->bossName[k]=ch;
+                    }
+                }
+            }else if(mCfg.enableAffixes && mi.tier==MOB_MYTHIC){
+                if(dx<=55LL*65536LL && dy<=55LL*65536LL){
+                    addNativeBuff(c,BUFF_FLAME_RUSH,15000.0f);
+                    if(markMythicAnnounced(mi.id)){
+                        wchar_t msg[190];
+                        swprintf(msg,190,L"[ศัตรูระดับตำนาน!] พบมอนสเตอร์ Mythic ห่าง %d บล็อก ทิศ %ls! (EXP x%.1f • +%u ทอง)",
+                                 distBlk,compassShort(calcCompassDir(sdx,sdy)),mCfg.mythicExpPct/100.0,mCfg.mythicGoldBonus);
+                        queueChat(msg,1.0f,0.72f,0.28f);
+                    }
+                }
+                if(outRadar && distBlk<bestMythDist){
+                    bestMythDist=distBlk;
+                    float mMax=lookupMobMaxHP(mi.id,0);
+                    outRadar->hasMythic=1;
+                    outRadar->mythicId=mi.id;
+                    outRadar->mythicHP=*hpPtr;
+                    outRadar->mythicMaxHP=(mMax>=*hpPtr && mMax>0.0f)?mMax:*hpPtr;
+                    outRadar->mythicDist=distBlk;
+                    outRadar->mythicDir=calcCompassDir(sdx,sdy);
+                }
+            }else if(mCfg.enableAffixes && mi.tier==MOB_CHAMPION && dx<=55LL*65536LL && dy<=55LL*65536LL){
+                addNativeBuff(c,affixAuraBuff(mi.affix),15000.0f);
+                if(mi.affix==AFFIX_REGEN && mCfg.affixRegenPerSecPct){
+                    float maxHP=lookupMobMaxHP(mi.id,0);
+                    if(maxHP>0.0f && *hpPtr<maxHP){
+                        float heal=maxHP*(mCfg.affixRegenPerSecPct*0.01f*0.25f);
+                        *hpPtr=min(maxHP,*hpPtr+heal);
+                    }
+                }
+            }
+        }
+    }__except(EXCEPTION_EXECUTE_HANDLER){}
+}
+
+static unsigned findNearbyBlacksmith(BYTE *world,BYTE *p,BYTE *game){
+    if(!world || !p)return 0;
+    unsigned found=0;
+    __try {
+        // 1. Check active shopkeeper classType in cube::Game (+0x1EA0)
+        if(game){
+            unsigned shopCls=(unsigned)(*(int*)(game+0x1EA0));
+            if(isSmithNpcClass(shopCls))return shopCls;
+        }
+        // 2. Scan World::creatures (std::list<Creature*> at world + 0x40) for nearby Town Blacksmith/Vendor NPCs
+        int64_t px=*(int64_t*)(p+0x10), py=*(int64_t*)(p+0x18), pz=*(int64_t*)(p+0x20);
+        CreatureList *cl=(CreatureList*)(world+0x40);
+        if(!cl->head || cl->size==0 || cl->size>8192)return 0;
+        CreatureListNode *cur=cl->head->next;
+        const int64_t maxXY=14LL*65536LL, maxZ=10LL*65536LL;
+        for(size_t i=0;i<cl->size && i<1024 && cur && cur!=cl->head;i++,cur=cur->next){
+            BYTE *c=cur->val;
+            if(!c || c==p)continue;
+            BYTE kind=c[0x60];
+            if(kind!=NPC && kind!=NPC_INTERACT)continue;
+            unsigned ct=c[0x14c];
+            if(!isSmithNpcClass(ct))continue;
+            int64_t dx=*(int64_t*)(c+0x10)-px; if(dx<0)dx=-dx;
+            int64_t dy=*(int64_t*)(c+0x18)-py; if(dy<0)dy=-dy;
+            int64_t dz=*(int64_t*)(c+0x20)-pz; if(dz<0)dz=-dz;
+            if(dx<=maxXY && dy<=maxXY && dz<=maxZ){found=ct;break;}
+        }
+    }__except(EXCEPTION_EXECUTE_HANDLER){}
+    return found;
+}
+
+static void scanNearbyQuestNpcs(State *s, BYTE *world, BYTE *p){
+    if(!s) return;
+    s->npcFindKind = 0;
+    s->npcFindClass = 0;
+    s->npcFindDist = 0;
+    s->npcFindDir = 0;
+    if(!world || !p) return;
+    __try {
+        int64_t px=*(int64_t*)(p+0x10), py=*(int64_t*)(p+0x18), pz=*(int64_t*)(p+0x20);
+        CreatureList *cl=(CreatureList*)(world+0x40);
+        if(!cl->head || cl->size==0 || cl->size>8192) return;
+        CreatureListNode *cur=cl->head->next;
+        const int64_t maxXY=280LL*65536LL, maxZ=80LL*65536LL;
+        int bestDist=999999, bestKind=0, bestDir=0;
+        unsigned bestClass=0;
+        for(size_t i=0;i<cl->size && i<1024 && cur && cur!=cl->head;i++,cur=cur->next){
+            BYTE *c=cur->val;
+            if(!c || c==p) continue;
+            unsigned kind=c[0x60];
+            unsigned ct=c[0x14c];
+            unsigned findKind=npcFindKindFrom(kind, ct);
+            if(!findKind) continue;
+            float hp=*(float*)(c+0x180);
+            if(!(hp>0.0f)) continue;
+            int64_t sdx=*(int64_t*)(c+0x10)-px, sdy=*(int64_t*)(c+0x18)-py, sdz=*(int64_t*)(c+0x20)-pz;
+            int64_t dx=sdx<0?-sdx:sdx, dy=sdy<0?-sdy:sdy, dz=sdz<0?-sdz:sdz;
+            if(dx>maxXY || dy>maxXY || dz>maxZ) continue;
+            int distBlk=isqrt64((uint64_t)(dx>>16)*(uint64_t)(dx>>16)+(uint64_t)(dy>>16)*(uint64_t)(dy>>16));
+            if(distBlk<bestDist || (distBlk==bestDist && findKind==1 && bestKind!=1)){
+                bestDist=distBlk;
+                bestKind=(int)findKind;
+                bestClass=ct;
+                bestDir=calcCompassDir(sdx,sdy);
+            }
+        }
+        if(bestKind){
+            s->npcFindKind=(unsigned)bestKind;
+            s->npcFindClass=bestClass;
+            s->npcFindDist=bestDist;
+            s->npcFindDir=bestDir;
+        }
+    }__except(EXCEPTION_EXECUTE_HANDLER){
+        s->npcFindKind=0;
+    }
+}
+
+static void formatNpcFindHud(wchar_t *out, size_t cap, const State *s){
+    if(!out || cap<2) return;
+    out[0]=0;
+    if(!s || !s->npcFindKind) return;
+    const wchar_t *who = (s->npcFindKind==2) ? townNpcTitle(s->npcFindClass) : L"ชาวบ้าน";
+    if(s->npcFindDist<=8) swprintf(out, cap, L"%lsอยู่ใกล้ — เข้าไปคุยเพื่อรับเควส", who);
+    else swprintf(out, cap, L"%ls ห่าง %d บล็อก ทิศ %ls", who, s->npcFindDist, compassShort(s->npcFindDir));
+}
+
+// ============================================================
+// Active Class Skill Trigger (Game Tick Thread)
+// ============================================================
+#include "../FireNova.h"
+static void triggerActiveSkill(State *s,BYTE *p){
+    if(!s->player || !p)return;
+    float hpNow=0.0f;
+    __try { hpNow=*(float*)(p+0x180); } __except(EXCEPTION_EXECUTE_HANDLER){return;}
+    if(!(hpNow>0.0f)){
+        showSkillToast(s,L"[X] ใช้สกิลปลุกพลังไม่ได้ตอนนี้",3,1.0f,0.45f,0.45f);
+        return;
+    }
+    ULONGLONG now=GetTickCount64();
+    if(s->level<ACTIVE_UNLOCK_LEVEL){
+        wchar_t msg[140];
+        swprintf(msg,140,L"[X] สกิลปลุกพลัง (%ls) จะปลดล็อกเมื่อถึงเลเวล %u!",activeSkillName(s->cls),ACTIVE_UNLOCK_LEVEL);
+        showSkillToast(s,msg,2,1.0f,0.75f,0.45f);
+        return;
+    }
+    if(now<s->activeReadyAt){
+        unsigned rem=(unsigned)((s->activeReadyAt-now+999)/1000);
+        wchar_t msg[120];
+        swprintf(msg,120,L"[X] %ls กำลังคูลดาวน์อีก %u วินาที",activeSkillName(s->cls),rem);
+        showSkillToast(s,msg,2,0.75f,0.85f,1.0f);
+        return;
+    }
+    unsigned durMs=activeSkillDurationMs(s->skills[4]);
+    unsigned cdMs=activeSkillCooldownMs(s->skills[4]);
+    s->activeStartAt=now;
+    s->activeUntil=now+durMs;
+    s->activeReadyAt=now+cdMs;
+    int buffId=BUFF_WAR_FRENZY;
+    int auraId=BUFF_BULWARK;
+    unsigned sfx=SFX_WAR_ACTIVE;
+    __try {
+        float *hpPtr=(float*)(p+0x180);
+        float *mpPtr=(float*)(p+0x188);
+        float *stPtr=(float*)(p+0x9A0);
+        float *v=(float*)(p+0x34);
+        float *a=(float*)(p+0x40);
+        int moving=(a[0]*a[0]+a[1]*a[1]>0.01f);
+        if(s->cls==CLS_WARRIOR){
+            buffId=BUFF_WAR_FRENZY; auraId=BUFF_BULWARK; sfx=SFX_WAR_ACTIVE;
+            if(s->maxHP>0 && *hpPtr>0)*hpPtr=min(s->maxHP,*hpPtr+s->maxHP*0.25f);
+            if(moving){v[0]+=a[0]*18.0f;v[1]+=a[1]*18.0f;}
+        }else if(s->cls==CLS_RANGER){
+            buffId=BUFF_SWIFTNESS; auraId=BUFF_INSTANT_SHOOT; sfx=SFX_RANGER_ACTIVE;
+            *stPtr=1.0f;
+            if(moving){v[0]+=a[0]*24.0f;v[1]+=a[1]*24.0f;}
+        }else if(s->cls==CLS_MAGE){
+            buffId=BUFF_ANCIENT_POWER; auraId=BUFF_MANA_SHIELD; sfx=SFX_MAGE_ACTIVE;
+            *mpPtr=1.0f;
+        }else if(s->cls==CLS_ROGUE){
+            buffId=BUFF_NINJUTSU; auraId=BUFF_FLAME_RUSH; sfx=SFX_ROGUE_ACTIVE;
+            *stPtr=1.0f;
+            if(moving){v[0]+=a[0]*28.0f;v[1]+=a[1]*28.0f;}
+        }
+    }__except(EXCEPTION_EXECUTE_HANDLER){}
+    addNativeBuff(p,buffId,(float)durMs);
+    addNativeBuff(p,auraId,(float)durMs);
+    queueSound(sfx);
+    wchar_t msg[160];
+    swprintf(msg,160,L"[X] เปิดใช้สกิลปลุกพลัง: %ls! (%u วินาที • CD %u วิ)",activeSkillName(s->cls),durMs/1000u,cdMs/1000u);
+    showSkillToast(s,msg,1,1.0f,0.85f,0.32f);
+    report("active skill triggered",s->cls);
+}
+
+static int g_vanillaUltWasDown;
+static ULONGLONG g_vanillaUltCheckAt;
+static int g_vanillaUltAbility;
+static int g_xWasDown;
+
+static void resetVanillaUltWatch(void){
+    g_vanillaUltWasDown=0;
+    g_vanillaUltCheckAt=0;
+    g_vanillaUltAbility=0;
+}
+
+static void monitorVanillaUltimate(State *s,BYTE *game,BYTE *p){
+    if(!s||!game||!p){resetVanillaUltWatch();return;}
+    int down=0;
+    __try{down=game[0x1A73]?1:0;}__except(EXCEPTION_EXECUTE_HANDLER){down=0;}
+    unsigned spec=0,cls=s->cls;
+    __try{spec=p[0x14d]?1u:0u;cls=p[0x14c]?p[0x14c]:s->cls;}__except(EXCEPTION_EXECUTE_HANDLER){}
+    int ability=vanillaUltAbility(cls,spec);
+    const wchar_t *name=vanillaUltName(cls,spec);
+    ULONGLONG now=GetTickCount64();
+    if(down && !g_vanillaUltWasDown){
+        float cd=skillCooldownMs(p,ability);
+        g_vanillaUltAbility=ability;
+        wchar_t msg[96];
+        if(cd>50.0f){
+            unsigned rem=(unsigned)((cd+999.0f)/1000.0f);
+            swprintf(msg,96,L"[R] %ls คูลดาวน์อีก %u วินาที",name,rem);
+            showSkillToast(s,msg,2,0.75f,0.85f,1.0f);
+            g_vanillaUltCheckAt=0;
+            report("vanilla ultimate cooldown",rem);
+        }else{
+            swprintf(msg,96,L"[R] กดสกิลอัลติ: %ls",name);
+            showSkillToast(s,msg,1,1.0f,0.88f,0.35f);
+            g_vanillaUltCheckAt=now+90;
+            report("vanilla ultimate pressed", (unsigned)ability);
+        }
+    }
+    if(g_vanillaUltCheckAt && now>=g_vanillaUltCheckAt){
+        float cd=skillCooldownMs(p,ability);
+        BYTE action=0;
+        float stun=0.0f,hp=0.0f;
+        __try{action=p[0x68];stun=*(float*)(p+0x130);hp=*(float*)(p+0x180);}__except(EXCEPTION_EXECUTE_HANDLER){}
+        wchar_t msg[96];
+        if(cd>50.0f || action==(BYTE)g_vanillaUltAbility){
+            swprintf(msg,96,L"[R] ใช้สกิลอัลติแล้ว: %ls",name);
+            showSkillToast(s,msg,1,0.45f,0.95f,0.55f);
+            report("vanilla ultimate used",(unsigned)g_vanillaUltAbility);
+        }else if(!(hp>0.0f)){
+            showSkillToast(s,L"[R] ใช้สกิลอัลติไม่ได้ตอนนี้",3,1.0f,0.45f,0.45f);
+        }else if(stun>0.0f){
+            showSkillToast(s,L"[R] ติดสถานะอยู่ ใช้สกิลอัลติไม่ได้",3,1.0f,0.55f,0.35f);
+        }else if(action==0x32){
+            showSkillToast(s,L"[R] กำลังทำท่าอื่น ใช้สกิลอัลติไม่ได้",3,1.0f,0.55f,0.35f);
+        }else{
+            swprintf(msg,96,L"[R] ใช้ %ls ไม่สำเร็จ",name);
+            showSkillToast(s,msg,3,1.0f,0.55f,0.35f);
+            report("vanilla ultimate failed",(unsigned)g_vanillaUltAbility);
+        }
+        g_vanillaUltCheckAt=0;
+    }
+    g_vanillaUltWasDown=down;
+}
+
+static void pollActiveSkillHotkey(void){
+    if(!g_isGameExe || opened || chatActive){g_xWasDown=0;return;}
+    if(owner && GetForegroundWindow()!=owner)return;
+    int xDown=((GetAsyncKeyState('X')&0x8000)!=0) && ((GetAsyncKeyState(VK_CONTROL)&0x8000)==0);
+    if(xDown && !g_xWasDown)InterlockedExchange(&pendingActiveSkill,1);
+    g_xWasDown=xDown;
+}
+
+static volatile LONG g_wsPendingMidGameOpen,g_wsNeedNoiseApply;
+static ULONGLONG g_wsSafeLandUntil,g_wsLastPosSaveMs;
+static float g_wsSafeLandHp;
+static int g_wsWasDead,g_wsForceMpTest,g_wsHasLivePos;
+static char g_wsDeathWorldId[64],g_wsLiveWorldId[64];
+static wchar_t g_wsLiveCharKey[80];
+static int64_t g_wsLiveX,g_wsLiveY,g_wsLiveZ;
+
+// ============================================================
+// Fair Chat Commands (OnChat vt[1] — Read-Only Stats, Quests, Help)
+// ============================================================
+static const wchar_t *nqActiveTitle(const State *s);
+static int onChat(Mod *m,MsvcWStr *msg){
+    if(!active || !inWorld || !msg || !msg->size || msg->size>64)return 0;
+    const wchar_t *s=(msg->res>=8)?msg->u.ptr:msg->u.buf;
+    if(!s || s[0]!=L'/')return 0;
+    wchar_t cmd[68];
+    size_t len=msg->size;
+    while(len && (s[len-1]==L' '||s[len-1]==L'\r'||s[len-1]==L'\n'))len--;
+    if(!len)return 0;
+    wmemcpy(cmd,s,len);cmd[len]=0;
+
+    if(!_wcsicmp(cmd,L"/stats")){
+        AcquireSRWLockShared(&lock);
+        State snap=state;
+        ReleaseSRWLockShared(&lock);
+        wchar_t line1[200],line2[200];
+        swprintf(line1,200,L"[ThaiRPG] เลเวล %u • %ls • เผ่า %ls (%ls) • อัญมณี %u/25 • ทอง %d",
+                 snap.level,classLabel(snap.cls),raceLabel(snap.race),raceDesc(snap.race),snap.gems,snap.gold);
+        swprintf(line2,200,L"[สถิติการล่า] มอน %u • Elite %u • บอส %u • คอมโบสูงสุด %u • เควส %u • ตีบวก %u",
+                 snap.stats.kills,snap.stats.elites,snap.stats.bosses,snap.stats.maxCombo,snap.questsDone,snap.stats.upgrades);
+        queueChat(line1,1.0f,0.90f,0.40f);
+        queueChat(line2,0.65f,0.95f,0.80f);
+        return 1;
+    }
+    if(!_wcsicmp(cmd,L"/quests")){
+        AcquireSRWLockShared(&lock);
+        State snap=state;
+        ReleaseSRWLockShared(&lock);
+        wchar_t line[200];
+        swprintf(line,200,L"[เควส] มอน %u/%u • Elite %u/%u • บอส %u/%u • คอมโบ %u/%u (สำเร็จแล้ว %u)",
+                 snap.quests[0].progress,snap.quests[0].target,
+                 snap.quests[1].progress,snap.quests[1].target,
+                 snap.quests[2].progress,snap.quests[2].target,
+                 snap.quests[3].progress,snap.quests[3].target,snap.questsDone);
+        queueChat(line,0.55f,0.92f,1.0f);
+        if(snap.npcOfferPending){
+            wchar_t offer[180];
+            swprintf(offer,180,L"[เควส NPC] มีข้อเสนอ: %ls  • กด [Y] รับ หรือ [N] ไว้ทีหลัง",snap.npcOfferTitle);
+            queueChat(offer,1.0f,0.88f,0.32f);
+        }
+        if(snap.npcQuestCount){
+            wchar_t npc[180];
+            swprintf(npc,180,L"[เควส NPC] กำลังทำ: %ls  • ค้าง %u งาน • สำเร็จแล้ว %u",
+                     nqActiveTitle(&snap),snap.npcQuestCount,snap.npcQuestsDone);
+            queueChat(npc,0.45f,0.92f,1.0f);
+        }else{
+            queueChat(L"[เควส NPC] ยังไม่มีงานที่รับไว้ คุยกับชาวบ้านแล้วกด [Y]",0.75f,0.82f,0.90f);
+        }
+        if(snap.npcFindKind){
+            wchar_t find[160];
+            formatNpcFindHud(find,160,&snap);
+            wchar_t line[180];
+            swprintf(line,180,L"[หาคน] %ls",find);
+            queueChat(line,0.55f,0.92f,1.0f);
+        }else{
+            queueChat(L"[หาคน] ยังไม่พบชาวบ้านหรือเมืองในระยะที่โหลดอยู่ ลองเดินต่อ",0.75f,0.82f,0.90f);
+        }
+        return 1;
+    }
+    if(!_wcsicmp(cmd,L"/zone")){
+        AcquireSRWLockShared(&lock);
+        State snap=state;
+        ReleaseSRWLockShared(&lock);
+        unsigned r=snap.zoneRing;
+        wchar_t line1[200],line2[200];
+        swprintf(line1,200,L"[โซน %u] %ls (แนะนำ Lv.%u–%u) • ห่างเขตเกิด %u เขต%ls",
+                 r,zoneTitle(r),zoneRecMin(r),zoneRecMax(r),r,mCfg.enableZones?L"":L" [ปิดระบบโซน]");
+        swprintf(line2,200,L"[พลังมอนในโซน] HP +%u%% • โจมตี +%u%% • เกราะ +%u%% • EXP x%.1f • ทอง x%.2f",
+                 zoneHpPct(r),zoneAtkPct(r),zoneArmPct(r),zoneExpPct(r)/100.0,zoneGoldPct(r)/100.0);
+        wchar_t line3[200];
+        swprintf(line3,200,L"[ฝูงมอน] โซนนี้เพิ่มจุดเกิดศัตรู +%u จุด ตามระยะจากบ้าน",extraMobTarget(r));
+        queueChat(line1,1.0f,0.88f,0.38f);
+        queueChat(line2,0.65f,0.92f,1.0f);
+        queueChat(line3,0.55f,0.92f,0.75f);
+        return 1;
+    }
+    if(!_wcsicmp(cmd,L"/world") || !_wcsicmp(cmd,L"/worlds")){
+        if(retouch){
+            queueChat(L"[ThaiRPG] โหมด Retouch ใช้ระบบเลือกโลกของ Retouch แทน",1.0f,0.75f,0.35f);
+        }else{
+            InterlockedExchange(&g_wsPendingMidGameOpen,1);
+        }
+        return 1;
+    }
+    if(!_wcsicmp(cmd,L"/help")){
+        queueChat(L"[ThaiRPG ปุ่มลัด] [P] สเตตัส • [L] เควส • [U] โรงตีเหล็ก • [O] ตั้งค่า & สร้างโลก • [X/Mouse4] ปลุกพลัง",0.65f,0.92f,1.0f);
+        queueChat(L"[ThaiRPG คำสั่ง] [F7] คูณ EXP • HUD กลางล่างเปิดตลอด • [F9] แถบเควส • [Y]/[N] รับเควส NPC • แชท: /world /stats /quests /zone /help",0.75f,0.88f,0.95f);
+        queueChat(L"[ThaiRPG หาคน] HUD จะบอกชาวบ้านหรือเมืองที่ใกล้ที่สุดในระยะที่โหลดอยู่ โดยไม่สปอน NPC เพิ่ม",0.55f,0.92f,1.0f);
+        queueChat(L"[ThaiRPG ไอเทม] ระดับสีแดง / สีรุ้ง ดรอปจาก Mythic และบอส • ตีบวกต่อได้ที่โรงตีเหล็ก",1.0f,0.45f,0.55f);
+        return 1;
+    }
+    return 0;
+}
+
+// ============================================================
+// Mouse 3 / 4 / 5 Custom Key Bindings ([Controls] in LevelPoints.ini)
+// ============================================================
+enum {
+    MBIND_NONE   = 0,
+    MBIND_ACTIVE = -1, // Trigger Active Class Skill
+    MBIND_STATUS = -2, // Open Status Panel (P)
+    MBIND_QUESTS = -3  // Open Quest Board (L)
+};
+static int mBind3, mBind4=MBIND_ACTIVE, mBind5; // DirectInput scancode (>0) or special (<0)
+static wchar_t mBindName3[16]=L"NONE", mBindName4[16]=L"ACTIVE", mBindName5[16]=L"NONE";
+static volatile LONG mHeld3, mHeld4, mHeld5;
+
+typedef struct { const wchar_t *code; const wchar_t *label; } BindChoice;
+static const BindChoice kBindChoices[] = {
+    {L"NONE",   L"NONE (ไม่ตั้งค่า)"},
+    {L"ACTIVE", L"ACTIVE (สกิล [X])"},
+    {L"STATUS", L"STATUS (สเตตัส [P])"},
+    {L"QUESTS", L"QUESTS (เควส [L])"},
+    {L"SHIFT",  L"SHIFT (กลิ้งหลบ)"},
+    {L"CTRL",   L"CTRL (กดค้าง)"},
+    {L"SPACE",  L"SPACE (กระโดด)"},
+    {L"TAB",    L"TAB (ปุ่ม Tab)"},
+    {L"ALT",    L"ALT (ปุ่ม Alt)"},
+    {L"Q",      L"Q (ปุ่ม Q)"},
+    {L"E",      L"E (ปุ่ม E)"},
+    {L"R",      L"R (ปุ่ม R)"},
+    {L"F",      L"F (ปุ่ม F)"}
+};
+enum { BIND_CHOICE_COUNT = (int)(sizeof(kBindChoices)/sizeof(kBindChoices[0])) };
+
+static int bindIndexFromCode(const wchar_t *code){
+    if(!code||!code[0])return 0;
+    for(int i=0;i<BIND_CHOICE_COUNT;i++)
+        if(!_wcsicmp(code,kBindChoices[i].code))return i;
+    return 0;
+}
+
+static int parseBindName(const wchar_t *name){
+    if(!name || !name[0] || !_wcsicmp(name,L"NONE"))return MBIND_NONE;
+    if(!_wcsicmp(name,L"ACTIVE")||!_wcsicmp(name,L"X"))return MBIND_ACTIVE;
+    if(!_wcsicmp(name,L"STATUS")||!_wcsicmp(name,L"P"))return MBIND_STATUS;
+    if(!_wcsicmp(name,L"QUESTS")||!_wcsicmp(name,L"L"))return MBIND_QUESTS;
+    if(!_wcsicmp(name,L"SHIFT"))return 0x2A; // DIK_LSHIFT
+    if(!_wcsicmp(name,L"CTRL"))return 0x1D;  // DIK_LCONTROL
+    if(!_wcsicmp(name,L"SPACE"))return 0x39; // DIK_SPACE
+    if(!_wcsicmp(name,L"TAB"))return 0x0F;   // DIK_TAB
+    if(!_wcsicmp(name,L"ALT"))return 0x38;   // DIK_LMENU
+    // Single letter A..Z -> DirectInput scancode via MapVirtualKeyW
+    if(name[1]==0){
+        wchar_t ch=name[0];
+        if(ch>=L'a'&&ch<=L'z')ch-=(L'a'-L'A');
+        if((ch>=L'A'&&ch<=L'Z')||(ch>=L'0'&&ch<=L'9')){
+            UINT sc=MapVirtualKeyW((UINT)ch,MAPVK_VK_TO_VSC);
+            if(sc>0 && sc<256)return (int)sc;
+        }
+    }
+    return MBIND_NONE;
+}
+
+// Retouch log polling (kept for compatibility if someone runs Retouch)
+static uint64_t retouchLogPos;
+static int retouchLogReady;
+static ULONGLONG retouchLogNextPoll;
+static void syncRetouchLogEOF(void){
+    if(!retouchLog[0])return;
+    WIN32_FILE_ATTRIBUTE_DATA info;
+    if(GetFileAttributesExW(retouchLog,GetFileExInfoStandard,&info)){
+        retouchLogPos=((uint64_t)info.nFileSizeHigh<<32)|info.nFileSizeLow;
+        retouchLogReady=1;
+    }
+}
+static int parseRetouchLogLine(const char *line,unsigned *outAmount,int *outElite,int *outBoss){
+    const char *k=strstr(line,"Kill credited:");
+    if(k){
+        const char *hpStr=strstr(k,"max health ");
+        const char *elStr=strstr(k,"enemy level ");
+        const char *xpStr=strstr(k,", +");
+        unsigned maxHP=hpStr?(unsigned)strtoul(hpStr+11,NULL,10):0;
+        unsigned elvl=elStr?(unsigned)strtoul(elStr+12,NULL,10):1;
+        unsigned rxp=(xpStr && strstr(xpStr," XP"))?(unsigned)strtoul(xpStr+3,NULL,10):0;
+        int isBoss=(maxHP>=1500 || rxp>=150);
+        unsigned base=max(rxp*2u, 20u+min(elvl,200u)*8u);
+        if(isBoss)base=max(base, 400u+min(elvl,200u)*20u);
+        *outAmount=base*luckFactor(roll(100))*multiplier;
+        *outElite=isBoss?1:(roll(10)==0);
+        *outBoss=isBoss;
+        return 1;
+    }
+    const char *q=strstr(line,"Quest complete");
+    if(q){
+        const char *xpStr=strstr(q,", +");
+        unsigned qxp=(xpStr && strstr(xpStr," XP"))?(unsigned)strtoul(xpStr+3,NULL,10):0;
+        if(qxp){*outAmount=max(qxp,200u)*multiplier;*outElite=1;*outBoss=0;return 1;}
+    }
+    return 0;
+}
+static void pollRetouchKills(State *s,BYTE *p){
+    if(!retouch || !retouchLog[0] || !s->player)return;
+    ULONGLONG now=GetTickCount64();
+    if(now<retouchLogNextPoll)return;
+    retouchLogNextPoll=now+250;
+    if(!retouchLogReady){syncRetouchLogEOF();return;}
+    WIN32_FILE_ATTRIBUTE_DATA info;
+    if(!GetFileAttributesExW(retouchLog,GetFileExInfoStandard,&info))return;
+    uint64_t sz=((uint64_t)info.nFileSizeHigh<<32)|info.nFileSizeLow;
+    if(sz<retouchLogPos)retouchLogPos=0;
+    if(sz==retouchLogPos)return;
+    FILE *f=_wfsopen(retouchLog,L"rb",_SH_DENYNO);
+    if(!f)return;
+    if(_fseeki64(f,(long long)retouchLogPos,SEEK_SET)==0){
+        char line[512];
+        while(fgets(line,sizeof line,f)){
+            size_t len=strlen(line);
+            if(!len || line[len-1]!='\n')break;
+            retouchLogPos=(uint64_t)_ftelli64(f);
+            unsigned amt=0;int el=0,bs=0;
+            if(parseRetouchLogLine(line,&amt,&el,&bs)){
+                awardKill(s,amt,el);
+                advanceQuestKill(s,p,el,bs);
+            }
+        }
+    }
+    fclose(f);
+}
+
