@@ -143,14 +143,14 @@ typedef struct {
 } TravelItemId;
 
 // Verified on Cube World Steam 1.0.0-1 via live FormatItemName probe:
-//   Glider = (24, 1), Boat = (24, 2), Reins = (24, 3); ClimbingSpikes resolved dynamically.
+//   Glider = (24, 1), Boat = (24, 2), Reins = (24, 3), ClimbingSpikes = (24, 18)
 static TravelItemId g_travelItemIds[TRAVEL_COUNT] = {
-    { 1, 24, 1 }, // TRAVEL_GLIDER
-    { 1, 24, 2 }, // TRAVEL_BOAT
-    { 1, 24, 3 }, // TRAVEL_REINS
-    { 0, 24, 4 }  // TRAVEL_SPIKES (probed dynamically across cat 10..31, id 0..31)
+    { 1, 24, 1  }, // TRAVEL_GLIDER
+    { 1, 24, 2  }, // TRAVEL_BOAT
+    { 1, 24, 3  }, // TRAVEL_REINS
+    { 1, 24, 18 }  // TRAVEL_SPIKES
 };
-static int g_travelProbeDone = 0;
+static int g_travelProbeDone = 1;
 
 typedef struct { BYTE *first, *last, *end; } P4Vec;
 typedef void *(*P4AllocFn)(size_t);

@@ -29,7 +29,7 @@ ButtonUse 18 0
 ButtonLamp 33 0
 ButtonUltimateSkill 19 0
 ButtonClassSkill 16 0
-ButtonWalk 34 0
+ButtonWalk 35 0
 ButtonCallPet 20 0
 ButtonWorldMap 50 0
 ButtonRingMenu 15 0
