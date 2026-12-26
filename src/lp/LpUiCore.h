@@ -117,7 +117,7 @@ typedef struct {
 
 typedef struct {
     int mode, step;
-    unsigned level,cls,spec,race,isNight,gems,questsDone,nearSmith,zoneRing;
+    unsigned level,cls,spec,race,isNight,gems,questsDone,nearSmith,zoneRing,skillRune;
     int gold,worldSeed,curBiome;
     unsigned points[STAT_COUNT];
     unsigned skills[SKILL_COUNT];
@@ -151,6 +151,7 @@ static VisualKey makeVisualKey(const Panel *p){
     k.level=p->draft.level;k.cls=p->draft.cls;k.spec=p->draft.spec;k.race=p->draft.race;
     k.isNight=p->draft.isNight;k.gems=p->draft.gems;
     k.questsDone=p->draft.questsDone;k.nearSmith=p->draft.nearSmith;k.zoneRing=p->draft.zoneRing;
+    k.skillRune=clampSkillRune(p->draft.skillRune);
     k.gold=p->draft.gold;k.worldSeed=p->draft.worldSeed;k.curBiome=p->draft.curBiome;
     memcpy(k.points,p->draft.points,sizeof k.points);
     memcpy(k.skills,p->draft.skills,sizeof k.skills);
@@ -515,6 +516,12 @@ static int hitStatus(int x,int y){
         if(x>=128 && x<238)return CMD_CANCEL;
         if(x>=246 && x<356)return CMD_CONFIRM;
     }
+    // Right bottom Skill Rune selector buttons (382..764, y=576..604)
+    if(y>=576 && y<604){
+        if(x>=394 && x<510)return CMD_RUNE_0;
+        if(x>=516 && x<632)return CMD_RUNE_1;
+        if(x>=638 && x<752)return CMD_RUNE_2;
+    }
     return 0;
 }
 static int hitQuest(int x,int y){
@@ -767,5 +774,45 @@ static void drawTotalSummary(HDC d,const Panel *p,int x,int y,int w){
     swprintf(buf,160,L"โบนัสเผ่า%ls: %ls",raceLabel(s->race),raceDesc(s->race));
     label(d,ix,y+h-52,iw,18,buf,raceColor(s->race),DT_LEFT);
     label(d,ix,y+h-30,iw,18,L"ชี้เมาส์ที่ไทล์เพื่อดูรายละเอียด • หมุนลูกกลิ้งเมาส์ปรับแต้มได้",MUTE,DT_LEFT);
+}
+
+static void drawSkillRuneCard(HDC d,const Panel *p,int x,int y,int w){
+    const State *s=&p->draft;
+    unsigned rune=clampSkillRune(s->skillRune);
+    const SpecSkillDef *zDef=getZSkillDef(s->cls,s->spec);
+    const SpecSkillDef *vDef=getVSkillDef(s->cls,s->spec);
+    int h=154;
+    alphaFrame(d,x,y,w,h,EDGE,CW_GLASS);
+    vGrad(d,x+6,y+6,w-12,24,RGB(26,42,68),RGB(14,22,36));
+    box(d,x+6,y+30,w-12,2,RGB(44,68,100));
+
+    wchar_t buf[160];
+    int ix=x+14, iw=w-28;
+    SelectObject(d,getFont(FONT_TINY));
+    swprintf(buf,160,L"Action Bar 8 สายอาชีพ • รูน: %ls",skillRuneName(rune));
+    label(d,ix,y+9,iw,18,buf,GOLD,DT_LEFT);
+
+    unsigned zCd=(skillEffectiveCooldownMs(zDef->cdMs,s->skills[4],rune)+500)/1000;
+    unsigned vCd=(skillEffectiveCooldownMs(vDef->cdMs,s->skills[4],rune)+500)/1000;
+    int vShots=skillEffectiveShotCount(vDef,rune);
+    unsigned vDmg=(unsigned)(skillEffectiveDamage(vDef,s)+0.5f);
+    unsigned xDur=activeSkillDurationMs(s->skills[4])/1000u;
+    unsigned xCd=activeSkillCooldownMs(s->skills[4]);
+    if(rune==SKILL_RUNE_OVERCHARGE){xCd=(xCd*85u+50u)/100u;if(xCd<20000u)xCd=20000u;}
+    xCd=(xCd+500)/1000;
+
+    swprintf(buf,160,L"[Z] %ls (Lv.5 • CD %uวิ) — %ls",zDef->name,zCd,zDef->shortDesc);
+    label(d,ix,y+36,iw,18,buf,CYAN,DT_LEFT|DT_END_ELLIPSIS);
+    swprintf(buf,160,L"[V] %ls (Lv.10 • %dนัด • ~%u • CD %uวิ)",vDef->name,vShots,vDmg,vCd);
+    label(d,ix,y+56,iw,18,buf,ALPHA_OR,DT_LEFT|DT_END_ELLIPSIS);
+    swprintf(buf,160,L"[X] %ls (Lv.10 • นาน %uวิ • CD %uวิ)",activeSpecSkillName(s->cls,s->spec),xDur,xCd);
+    label(d,ix,y+76,iw,18,buf,MINT,DT_LEFT|DT_END_ELLIPSIS);
+
+    swprintf(buf,160,L"รูน%ls: %ls",skillRuneName(rune),skillRuneShortDesc(rune));
+    label(d,ix,y+97,iw,18,buf,WHITE,DT_LEFT|DT_END_ELLIPSIS);
+
+    alphaBtn(d,x+12, y+118,116,28,L"สมดุล",        p->hover==CMD_RUNE_0,rune==SKILL_RUNE_BALANCED,  0,0);
+    alphaBtn(d,x+134,y+118,116,28,L"พายุ (+4นัด)", p->hover==CMD_RUNE_1,rune==SKILL_RUNE_TEMPEST,   0,0);
+    alphaBtn(d,x+256,y+118,114,28,L"อัดแน่น +28%", p->hover==CMD_RUNE_2,rune==SKILL_RUNE_OVERCHARGE,0,0);
 }
 

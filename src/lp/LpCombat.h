@@ -334,9 +334,9 @@ static void formatNpcFindHud(wchar_t *out, size_t cap, const State *s){
 }
 
 // ============================================================
-// Active Class Skill Trigger (Game Tick Thread)
+// Pillar 1 Skill Engine + Active Class Skill Trigger (Game Tick Thread)
 // ============================================================
-#include "../FireNova.h"
+#include "../SkillEngine.h"
 static void triggerActiveSkill(State *s,BYTE *p){
     if(!s->player || !p)return;
     float hpNow=0.0f;
@@ -345,28 +345,34 @@ static void triggerActiveSkill(State *s,BYTE *p){
         showSkillToast(s,L"[X] ใช้สกิลปลุกพลังไม่ได้ตอนนี้",3,1.0f,0.45f,0.45f);
         return;
     }
+    const wchar_t *ultName=activeSpecSkillName(s->cls,s->spec);
     ULONGLONG now=GetTickCount64();
     if(s->level<ACTIVE_UNLOCK_LEVEL){
         wchar_t msg[140];
-        swprintf(msg,140,L"[X] สกิลปลุกพลัง (%ls) จะปลดล็อกเมื่อถึงเลเวล %u!",activeSkillName(s->cls),ACTIVE_UNLOCK_LEVEL);
+        swprintf(msg,140,L"[X] สกิลปลุกพลัง (%ls) จะปลดล็อกเมื่อถึงเลเวล %u!",ultName,ACTIVE_UNLOCK_LEVEL);
         showSkillToast(s,msg,2,1.0f,0.75f,0.45f);
         return;
     }
     if(now<s->activeReadyAt){
         unsigned rem=(unsigned)((s->activeReadyAt-now+999)/1000);
         wchar_t msg[120];
-        swprintf(msg,120,L"[X] %ls กำลังคูลดาวน์อีก %u วินาที",activeSkillName(s->cls),rem);
+        swprintf(msg,120,L"[X] %ls กำลังคูลดาวน์อีก %u วินาที",ultName,rem);
         showSkillToast(s,msg,2,0.75f,0.85f,1.0f);
         return;
     }
     unsigned durMs=activeSkillDurationMs(s->skills[4]);
     unsigned cdMs=activeSkillCooldownMs(s->skills[4]);
+    if(clampSkillRune(s->skillRune)==SKILL_RUNE_OVERCHARGE){
+        cdMs=(cdMs*85u+50u)/100u;
+        if(cdMs<20000u)cdMs=20000u;
+    }
     s->activeStartAt=now;
     s->activeUntil=now+durMs;
     s->activeReadyAt=now+cdMs;
     int buffId=BUFF_WAR_FRENZY;
     int auraId=BUFF_BULWARK;
     unsigned sfx=SFX_WAR_ACTIVE;
+    unsigned sp=s->spec?1u:0u;
     __try {
         float *hpPtr=(float*)(p+0x180);
         float *mpPtr=(float*)(p+0x188);
@@ -375,27 +381,50 @@ static void triggerActiveSkill(State *s,BYTE *p){
         float *a=(float*)(p+0x40);
         int moving=(a[0]*a[0]+a[1]*a[1]>0.01f);
         if(s->cls==CLS_WARRIOR){
-            buffId=BUFF_WAR_FRENZY; auraId=BUFF_BULWARK; sfx=SFX_WAR_ACTIVE;
-            if(s->maxHP>0 && *hpPtr>0)*hpPtr=min(s->maxHP,*hpPtr+s->maxHP*0.25f);
-            if(moving){v[0]+=a[0]*18.0f;v[1]+=a[1]*18.0f;}
+            if(sp){
+                buffId=BUFF_BULWARK; auraId=BUFF_REGENERATION; sfx=SFX_SHIELD_SLAM;
+                if(s->maxHP>0 && *hpPtr>0)*hpPtr=min(s->maxHP,*hpPtr+s->maxHP*0.35f);
+            }else{
+                buffId=BUFF_WAR_FRENZY; auraId=BUFF_FLAME_RUSH; sfx=SFX_WAR_ACTIVE;
+                if(s->maxHP>0 && *hpPtr>0)*hpPtr=min(s->maxHP,*hpPtr+s->maxHP*0.25f);
+                if(moving){v[0]+=a[0]*20.0f;v[1]+=a[1]*20.0f;}
+            }
         }else if(s->cls==CLS_RANGER){
-            buffId=BUFF_SWIFTNESS; auraId=BUFF_INSTANT_SHOOT; sfx=SFX_RANGER_ACTIVE;
-            *stPtr=1.0f;
-            if(moving){v[0]+=a[0]*24.0f;v[1]+=a[1]*24.0f;}
+            if(sp){
+                buffId=BUFF_SWIFTNESS; auraId=BUFF_DODGE; sfx=SFX_RANGER_ACTIVE;
+                *stPtr=1.0f;
+                if(moving){v[0]+=a[0]*28.0f;v[1]+=a[1]*28.0f;}
+            }else{
+                buffId=BUFF_INSTANT_SHOOT; auraId=BUFF_SWIFTNESS; sfx=SFX_SALVO;
+                *stPtr=1.0f;
+                if(moving){v[0]+=a[0]*22.0f;v[1]+=a[1]*22.0f;}
+            }
         }else if(s->cls==CLS_MAGE){
-            buffId=BUFF_ANCIENT_POWER; auraId=BUFF_MANA_SHIELD; sfx=SFX_MAGE_ACTIVE;
-            *mpPtr=1.0f;
+            if(sp){
+                buffId=BUFF_MANA_SHIELD; auraId=BUFF_REGENERATION; sfx=SFX_WATER_SPLASH;
+                *mpPtr=1.0f;
+                if(s->maxHP>0 && *hpPtr>0)*hpPtr=min(s->maxHP,*hpPtr+s->maxHP*0.30f);
+            }else{
+                buffId=BUFF_ANCIENT_POWER; auraId=BUFF_INSTANT_FIRE; sfx=SFX_MAGE_ACTIVE;
+                *mpPtr=1.0f;
+            }
         }else if(s->cls==CLS_ROGUE){
-            buffId=BUFF_NINJUTSU; auraId=BUFF_FLAME_RUSH; sfx=SFX_ROGUE_ACTIVE;
-            *stPtr=1.0f;
-            if(moving){v[0]+=a[0]*28.0f;v[1]+=a[1]*28.0f;}
+            if(sp){
+                buffId=BUFF_NINJUTSU; auraId=BUFF_SHADOW_CLONE; sfx=SFX_ROGUE_ACTIVE;
+                *stPtr=1.0f;
+                if(moving){v[0]+=a[0]*28.0f;v[1]+=a[1]*28.0f;}
+            }else{
+                buffId=BUFF_NINJUTSU; auraId=BUFF_CAMOUFLAGE; sfx=SFX_ROGUE_ACTIVE;
+                *stPtr=1.0f;
+                if(moving){v[0]+=a[0]*28.0f;v[1]+=a[1]*28.0f;}
+            }
         }
     }__except(EXCEPTION_EXECUTE_HANDLER){}
     addNativeBuff(p,buffId,(float)durMs);
     addNativeBuff(p,auraId,(float)durMs);
     queueSound(sfx);
     wchar_t msg[160];
-    swprintf(msg,160,L"[X] เปิดใช้สกิลปลุกพลัง: %ls! (%u วินาที • CD %u วิ)",activeSkillName(s->cls),durMs/1000u,cdMs/1000u);
+    swprintf(msg,160,L"[X] เปิดใช้สกิลปลุกพลัง: %ls! (%u วินาที • CD %u วิ)",ultName,durMs/1000u,cdMs/1000u);
     showSkillToast(s,msg,1,1.0f,0.85f,0.32f);
     report("active skill triggered",s->cls);
 }

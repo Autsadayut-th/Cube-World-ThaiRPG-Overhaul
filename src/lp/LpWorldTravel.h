@@ -725,6 +725,7 @@ static int wsBeginTravel(BYTE *game,const WorldProfile *target,int slot,int midg
     g_wsHasLivePos=0;g_wsSafeLandUntil=0;g_wsWasDead=0;
     g_wsPendingRestoreWorldId[0]=0;
     InterlockedExchange(&pendingNova,0);
+    InterlockedExchange(&pendingSkillZ,0);
     InterlockedExchange(&pendingActiveSkill,0);
     InterlockedExchange(&g_wsPendingMidGameOpen,0);
     InterlockedExchange(&inWorld,0);

@@ -214,20 +214,22 @@ static void render(HDC d,Panel *p){
             L"กดปุ่ม AUTO เพื่อแจกแต้มคงเหลือทั้งหมดตามสัดส่วนที่เหมาะกับสายอาชีพนี้ทันที",
             L"คลิกซ้ายเพื่อสลับสาย แล้วกดปุ่มยืนยันเพื่อบันทึก");
     }else if(hover==CMD_ULT_INFO){
-        wchar_t tTitle[96],tCur[160];
-        swprintf(tTitle,96,L"สกิลปลุกพลัง [X] • %ls",activeSkillName(cls));
-        if(cls==CLS_WARRIOR)wcscpy(tCur,L"เกราะ +45% • พลังโจมตี +25% + ออร่า War Frenzy");
-        else if(cls==CLS_RANGER)wcscpy(tCur,L"ความเร็ว +35% • คริ +15% • ฟื้นความอึดไว + ออร่า Swiftness");
-        else if(cls==CLS_MAGE)wcscpy(tCur,L"พลังเวท +35% • ฟื้นมานา +60% + ออร่า Ancient Power");
-        else wcscpy(tCur,L"พลังโจมตี +30% • คริ +20% • ดูดเลือด 2 เท่า + ออร่า Ninjutsu");
+        wchar_t tTitle[96],tCur[160],tDur[120];
+        swprintf(tTitle,96,L"สกิลปลุกพลัง [X] • %ls",activeSpecSkillName(cls,spec));
+        if(cls==CLS_WARRIOR)wcscpy(tCur,spec?L"เกราะ +45% • ฮีล 35% + ออร่า Bulwark & ฟื้นฟู":L"เกราะ +45% • โจมตี +25% + ออร่า War Frenzy & Flame Rush");
+        else if(cls==CLS_RANGER)wcscpy(tCur,spec?L"เร็ว +35% • คริ +15% + ออร่า Swiftness & Dodge":L"เร็ว +35% • คริ +15% + ออร่า Instant Shoot & Swiftness");
+        else if(cls==CLS_MAGE)wcscpy(tCur,spec?L"เวท +35% • ฮีล 30% + ออร่า Mana Shield & ฟื้นฟู":L"เวท +35% • ฟื้นมานา +60% + ออร่า Ancient Power & Instant Fire");
+        else wcscpy(tCur,spec?L"โจมตี +30% • คริ +20% + ออร่า Ninjutsu & ร่างแยกเงา":L"โจมตี +30% • คริ +20% + ออร่า Ninjutsu & พรางตัว");
+        swprintf(tDur,120,L"แสดงผลนาน %u วินาที • คูลดาวน์ %u วินาที (ปรับตามสกิลชำนาญ)",
+                 activeSkillDurationMs(p->draft.skills[4])/1000u,activeSkillCooldownMs(p->draft.skills[4])/1000u);
         drawAlphaTooltip(d,tx,ty+220,tw,IC_ULT,RGB(168,74,238),RGB(78,24,132),
             tTitle,
-            L"ท่าไม้ตายปลุกพลังประจำอาชีพ แสดงเอฟเฟกต์ออร่า 3 มิติรอบตัวละครขณะทำงาน",
+            L"ท่าไม้ตายปลุกพลังประจำสายอาชีพ แสดงเอฟเฟกต์ออร่า 3 มิติรอบตัวละครขณะทำงาน",
             p->draft.level>=ACTIVE_UNLOCK_LEVEL?L"สถานะ: ปลดล็อกพร้อมใช้งาน":L"สถานะ: ล็อกอยู่ (ปลดล็อกที่ Lv.10)",
             tCur,
             L"ระยะเวลาและคูลดาวน์",
-            L"แสดงผลนาน 8 วินาที • คูลดาวน์ 45 วินาที (ใช้ได้เมื่อยังมีพลังชีวิต)",
-            L"กด [X] หรือ Mouse 4 ในโลกเกมเพื่อเปิดใช้งาน");
+            tDur,
+            L"กด [X] หรือ Mouse 4 ในโลกเกม • ดูสกิล [Z]/[V] ได้ที่แผงด้านขวาล่าง");
     }else if(hover==CMD_GEM_INFO){
         wchar_t tCur[140],tNxt[140];
         swprintf(tCur,140,L"สะสมแล้ว %u / 25 ชิ้น • โจมตี/เวท +%u%% • สัตว์เลี้ยง +%u%%",p->draft.gems,p->draft.gems,p->draft.gems);
@@ -262,6 +264,7 @@ static void render(HDC d,Panel *p){
             L"แสดงผลรวมอัตโนมัติในหน้าตัวละครและช่องสรุปค่าพลังรวม");
     }else{
         drawTotalSummary(d,p,tx,ty+20,tw);
+        drawSkillRuneCard(d,p,tx,458,tw);
     }
 
     SelectObject(d,old);
@@ -492,7 +495,7 @@ static void renderSettings(HDC d,Panel *p){
     alphaFrame(d,0,0,368,SH,EDGE,CW_GLASS);
 
     drawPanelHeader(d,368,IC_WARD,RGB(62,168,246),RGB(24,78,152),
-        L"ตั้งค่า ThaiRPG • v3.9",L"ปรับค่าและใช้งานทันทีในเกม",NULL,0,NULL,0);
+        L"ตั้งค่า ThaiRPG • v4.0",L"ปรับค่าและใช้งานทันทีในเกม",NULL,0,NULL,0);
     drawTopTabs(d,p,PANEL_SETTINGS);
 
     // Tray 1: Core Systems + EXP Multiplier (y=96..252)

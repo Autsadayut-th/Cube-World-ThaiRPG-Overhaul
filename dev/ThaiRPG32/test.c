@@ -308,6 +308,161 @@ static void testStatCacheAcrossWorldReload(void){
     wcscpy(cachedStatKey,savedKey); cachedMaxHP=savedHp; cachedPower=savedPow; cachedMagic=savedMag;
     puts("PASS 44: Spell Power/Attack/HP cached across same-char world travel (zero cross-char bleed)");
 }
+static void testPillar1SkillEngine(void){
+    BYTE world[0x80]={0},p[0xA00]={0};
+    NovaList *list=(NovaList*)(world+0x60);
+    NovaNode head={0};
+    head.next=head.prev=&head;
+    list->head=&head; list->count=0;
+    *(uint64_t*)(p+8)=505;
+    *(float*)(p+0x180)=100.f;
+    float *mp=(float*)(p+0x188);
+    float *st=(float*)(p+0x9A0);
+    float *vel=(float*)(p+0x34);
+    int prevRetouch=retouch;
+    retouch=0;
+
+    // TEST 45: All 8 Specs [V] Signature Burst
+    const int wantVType[4][2]={
+        {PROJ_FIREBALL,PROJ_BULLET},
+        {PROJ_ARROW,PROJ_BOOMERANG},
+        {PROJ_FIREBALL,PROJ_BULLET},
+        {PROJ_SHURIKEN,PROJ_SHURIKEN}
+    };
+    for(unsigned cls=CLS_WARRIOR;cls<=CLS_ROGUE;cls++){
+        for(unsigned spec=0;spec<2;spec++){
+            State s={0};
+            s.player=p; s.cls=cls; s.spec=spec; s.level=9;
+            s.maxHP=200.f; s.power=30.f; s.magic=30.f;
+            *(float*)(p+0x180)=100.f; *mp=1.f; *st=1.f;
+            novaBudget=16;
+            // Level 9 blocked
+            assert(!castSignatureSkill(&s,world,p,1000,testNovaAlloc));
+            assert(list->count==0);
+            // Level 10 succeeds
+            s.level=10;
+            assert(castSignatureSkill(&s,world,p,1000,testNovaAlloc));
+            assert(list->count==8);
+            assert(head.next->shot.type==wantVType[cls-1][spec]);
+            assert(head.next->shot.damage>100.f);
+            assert(*mp>=0.749f && *mp<=0.751f);
+            // Guardian & Water Mage heal on [V]
+            if((cls==CLS_WARRIOR && spec==1) || (cls==CLS_MAGE && spec==1)){
+                assert(*(float*)(p+0x180)>120.f);
+            }
+            // Cooldown blocks recast
+            assert(!castSignatureSkill(&s,world,p,1500,testNovaAlloc));
+            // Free nodes
+            for(NovaNode *n=head.next;n!=&head;){NovaNode *nx=n->next;free(n);n=nx;}
+            head.next=head.prev=&head; list->count=0;
+        }
+    }
+    puts("PASS 45: Pillar 1 [V] Signature Burst across all 8 specializations");
+
+    // TEST 46: All 8 Specs [Z] Tactical Mobility / Utility (Lv.5+)
+    for(unsigned cls=CLS_WARRIOR;cls<=CLS_ROGUE;cls++){
+        for(unsigned spec=0;spec<2;spec++){
+            State s={0};
+            s.player=p; s.cls=cls; s.spec=spec; s.level=4;
+            s.maxHP=200.f; s.power=25.f; s.magic=25.f;
+            *(float*)(p+0x30)=0.f; // yaw=0 -> forward (0, +1)
+            vel[0]=vel[1]=vel[2]=0.f;
+            *(float*)(p+0x180)=100.f; *mp=0.5f; *st=0.5f; *(float*)(p+0x18C)=0.f;
+            novaBudget=16;
+            assert(!castTacticalSkill(&s,world,p,2000,testNovaAlloc)); // Lv.4 locked
+            s.level=5;
+            assert(castTacticalSkill(&s,world,p,2000,testNovaAlloc));
+            const SpecSkillDef *zDef=getZSkillDef(cls,spec);
+            assert(list->count==(size_t)zDef->projCount);
+            if(cls==CLS_RANGER && spec==0){
+                // Backstep Shot: backward leap (-Y), jump (+Z), 3 forward arrows (+Y)
+                assert(vel[1]<-15.f && vel[2]>5.f);
+                assert(head.next->shot.type==PROJ_ARROW && head.next->shot.velocity[1]>20.f);
+            }else if(cls==CLS_ROGUE && spec==0){
+                assert(*(float*)(p+0x18C)==1.0f && vel[1]>15.f);
+            }else if(cls==CLS_MAGE && spec==1){
+                assert(*(float*)(p+0x180)>=149.f && *mp>=0.64f);
+            }
+            for(NovaNode *n=head.next;n!=&head;){NovaNode *nx=n->next;free(n);n=nx;}
+            head.next=head.prev=&head; list->count=0;
+        }
+    }
+    puts("PASS 46: Pillar 1 [Z] Tactical Mobility/Utility across all 8 specs (Lv.5+)");
+
+    // TEST 47: Skill Runes (Tempest / Overcharge), Mastery Synergy & INI Persistence
+    {
+        State m={0};
+        m.player=p; m.cls=CLS_MAGE; m.spec=0; m.level=30; m.magic=40.f;
+        const SpecSkillDef *vFire=getVSkillDef(CLS_MAGE,0);
+        float dmgBal=skillEffectiveDamage(vFire,&m);
+        unsigned cdBal=skillEffectiveCooldownMs(vFire->cdMs,0,SKILL_RUNE_BALANCED);
+        assert(cdBal==8000u);
+
+        // Tempest Rune: 12 shots, +25% TTL, +15% CD
+        m.skillRune=SKILL_RUNE_TEMPEST;
+        *mp=1.f; *(float*)(p+0x180)=100.f; novaBudget=16;
+        assert(castSignatureSkill(&m,world,p,5000,testNovaAlloc));
+        assert(list->count==12);
+        assert(head.next->shot.ttl==1125);
+        assert(m.novaReadyAt==5000+9200);
+        for(NovaNode *n=head.next;n!=&head;){NovaNode *nx=n->next;free(n);n=nx;}
+        head.next=head.prev=&head; list->count=0;
+
+        // Overcharge Rune + Mastery 25: +30% mastery, +28% overcharge, -25% mastery CD, -20% overcharge CD, 35% MP cost
+        m.skillRune=SKILL_RUNE_OVERCHARGE;
+        m.skills[4]=25; m.novaReadyAt=0;
+        *mp=0.30f; // insufficient for 35% overcharge cost!
+        novaBudget=16;
+        assert(!castSignatureSkill(&m,world,p,10000,testNovaAlloc));
+        *mp=0.50f;
+        assert(castSignatureSkill(&m,world,p,10000,testNovaAlloc));
+        assert(list->count==8);
+        assert(head.next->shot.damage > dmgBal*1.65f);
+        assert(*mp>=0.149f && *mp<=0.151f);
+        assert(m.novaReadyAt==10000+4800); // 8000 * 0.75 * 0.80 = 4800
+        for(NovaNode *n=head.next;n!=&head;){NovaNode *nx=n->next;free(n);n=nx;}
+        head.next=head.prev=&head; list->count=0;
+
+        // [P] Hitboxes & panelDirty + INI round-trip
+        assert(hitStatus(450,590)==CMD_RUNE_0);
+        assert(hitStatus(570,590)==CMD_RUNE_1);
+        assert(hitStatus(690,590)==CMD_RUNE_2);
+        wcscpy(m.key,L"RuneTest#3");
+        state=m; state.skillRune=SKILL_RUNE_BALANCED;
+        Panel pnl={0}; pnl.initial=state; pnl.draft=state;
+        assert(!panelDirty(&pnl));
+        choose(&pnl,CMD_RUNE_1);
+        assert(pnl.draft.skillRune==SKILL_RUNE_TEMPEST && panelDirty(&pnl));
+        assert(commitPanel(&pnl));
+        assert(state.skillRune==SKILL_RUNE_TEMPEST);
+        State reloaded={0}; wcscpy(reloaded.key,L"RuneTest#3"); reloaded.level=30;
+        load(&reloaded);
+        assert(reloaded.skillRune==SKILL_RUNE_TEMPEST);
+        DeleteFileW(file);
+    }
+    puts("PASS 47: Pillar 1 Skill Runes (Tempest/Overcharge), Mastery synergy & INI save/load");
+
+    // TEST 48: 8-Spec [X] Awakening Ultimate & 600x80 Action Bar HUD geometry
+    {
+        for(unsigned cls=CLS_WARRIOR;cls<=CLS_ROGUE;cls++){
+            assert(wcscmp(activeSpecSkillName(cls,0),activeSpecSkillName(cls,1))!=0);
+        }
+        State g={0};
+        g.player=p; g.cls=CLS_WARRIOR; g.spec=1; g.level=15; g.maxHP=200.f;
+        g.skillRune=SKILL_RUNE_OVERCHARGE; g.skills[4]=25;
+        *(float*)(p+0x180)=100.f;
+        triggerActiveSkill(&g,p);
+        assert(*(float*)(p+0x180)>=169.f); // Guardian +35% HP heal
+        assert(g.activeReadyAt>0 && g.activeUntil>0);
+        // Verify symmetric 760x136 HUD: 464px centered EXP bar + side Action Bar dock beside MP
+        assert(HUD_CORE_W==464 && HUD_CX==148 && HUD_W==760 && HUD_H==136);
+        assert(HUD_CX*2 + HUD_CORE_W == HUD_W);
+    }
+    puts("PASS 48: Pillar 1 8-Spec Awakening [X] & Side-Docked Action Bar HUD (464px EXP)");
+
+    retouch=prevRetouch;
+}
+
 int main(void){
     testInventoryMap();
     wchar_t temp[MAX_PATH];
@@ -2950,6 +3105,7 @@ int main(void){
     testHostPlayerSurvival();
     testInteractKeyDiagnostics();
     testStatCacheAcrossWorldReload();
-    puts("ALL 44 THAIRPG TESTS PASSED!");
+    testPillar1SkillEngine();
+    puts("ALL 48 THAIRPG TESTS PASSED!");
     return 0;
 }

@@ -133,13 +133,23 @@ static COLORREF raceColor(unsigned race){
     return cols[race<=RACE_UNKNOWN?race:RACE_UNKNOWN];
 }
 
-// Active Class Ultimate Skill (unlocked at Level 10, 8s duration, 45s cooldown)
+// Active Class Ultimate Skill (unlocked at Level 10, 8s..12s duration, 45s..25s cooldown)
 static const wchar_t *activeSkillName(unsigned cls){
     switch(cls){
         case CLS_WARRIOR: return L"โทสะไททัน";
         case CLS_RANGER:  return L"พายุสายลม";
         case CLS_MAGE:    return L"กระแสอาร์เคน";
         case CLS_ROGUE:   return L"เงาสังหาร";
+        default:          return L"ปลุกพลัง";
+    }
+}
+static const wchar_t *activeSpecSkillName(unsigned cls,unsigned spec){
+    unsigned s=spec?1u:0u;
+    switch(cls){
+        case CLS_WARRIOR: return s?L"เกราะเทพการ์เดียน":L"โทสะเบอร์เซิร์ก";
+        case CLS_RANGER:  return s?L"พายุสเกาท์":L"ศรปลิดวิญญาณ";
+        case CLS_MAGE:    return s?L"ธาราอมตะ":L"เพลิงอาร์เคน";
+        case CLS_ROGUE:   return s?L"นินจาไร้เงา":L"เงาสังหาร";
         default:          return L"ปลุกพลัง";
     }
 }
@@ -560,6 +570,11 @@ static void load(State *s){
     }else{
         s->hasSavedSpec=0;
     }
+    wchar_t rnBuf[16]={0};
+    GetPrivateProfileStringW(s->key,L"skillRune",L"",rnBuf,16,file);
+    unsigned rn=0;
+    if(rnBuf[0] && swscanf(rnBuf,L"%u",&rn)==1 && rn<SKILL_RUNE_COUNT)s->skillRune=rn;
+    else s->skillRune=SKILL_RUNE_BALANCED;
     loadQuests(s);
     loadStats(s);
 }

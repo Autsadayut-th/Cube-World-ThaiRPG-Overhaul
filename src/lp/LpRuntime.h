@@ -140,7 +140,7 @@ static void playerTick(State *s,BYTE *p){
 static void reportI(const char *label,int val){
     if(!*diagnostic)return;
     FILE *fp=_wfopen(diagnostic,L"ab");
-    if(fp){fprintf(fp,"ThaiRPG 3.9 | %s = %d\n",label,val);fclose(fp);}
+    if(fp){fprintf(fp,"ThaiRPG 4.0 | %s = %d\n",label,val);fclose(fp);}
 }
 
 static int g_xpHudInit;
@@ -411,12 +411,15 @@ static void tick(Mod *m,BYTE *game){
         g_xWasDown=0;
     }
     int charChanged=(next.player!=state.player || next.cls!=state.cls || wcscmp(next.key,state.key));
-    static int vHeld;
-    static ULONGLONG lastNovaInput;
+    static int vHeld,zHeld;
+    static ULONGLONG lastNovaInput,lastSkillZInput;
+    int noMod=!((GetAsyncKeyState(VK_CONTROL)|GetAsyncKeyState(VK_MENU))&0x8000);
     int vDown=g_isGameExe && (GetAsyncKeyState('V')&0x8000);
-    int novaRequested=InterlockedExchange(&pendingNova,0) ||
-        (vDown && !vHeld && !((GetAsyncKeyState(VK_CONTROL)|GetAsyncKeyState(VK_MENU))&0x8000));
+    int zDown=g_isGameExe && (GetAsyncKeyState('Z')&0x8000);
+    int novaRequested=InterlockedExchange(&pendingNova,0) || (vDown && !vHeld && noMod);
+    int skillZRequested=InterlockedExchange(&pendingSkillZ,0) || (zDown && !zHeld && noMod);
     vHeld=vDown;
+    zHeld=zDown;
     if(charChanged || next.base!=state.base){
         if(next.player){
             migrateFromRetouchIfNeeded(&next);
@@ -518,10 +521,23 @@ static void tick(Mod *m,BYTE *game){
             if(inputTime-lastNovaInput>=150){
                 lastNovaInput=inputTime;
                 if(game[0x668] || gameWindowOpenExceptMapOverlay(game,1))
-                    report("fire nova blocked by menu",1);
+                    report("skill V blocked by menu",1);
                 else {
-                    report("fire nova key V",state.level);
-                    castNova(&state,world,p,inputTime,(NovaAlloc)(g_gameBase+0x392BAC));
+                    report("skill V key",state.level);
+                    castSignatureSkill(&state,world,p,inputTime,(NovaAlloc)(g_gameBase+0x392BAC));
+                }
+            }
+        }
+        if(skillZRequested && !charChanged && !retouch && g_isGameExe && g_gameBase &&
+           !opened && !chatActive && (!owner || GetForegroundWindow()==owner)){
+            ULONGLONG inputTime=GetTickCount64();
+            if(inputTime-lastSkillZInput>=150){
+                lastSkillZInput=inputTime;
+                if(game[0x668] || gameWindowOpenExceptMapOverlay(game,1))
+                    report("skill Z blocked by menu",1);
+                else {
+                    report("skill Z key",state.level);
+                    castTacticalSkill(&state,world,p,inputTime,(NovaAlloc)(g_gameBase+0x392BAC));
                 }
             }
         }

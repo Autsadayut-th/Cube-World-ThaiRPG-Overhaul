@@ -1,26 +1,26 @@
-# ThaiRPG Overhaul v3.9
+# ThaiRPG Overhaul v4.0.0.0
 
 อัปเดต: 26 ธ.ค. 2026
 
-โปรเจกต์นี้อยู่ที่ **ThaiRPG Overhaul v3.9** (แท็กปิดเฟส `v3.9.0.2`) สำหรับ Cube World Steam 1.0.0-1 บน CubeModLoader 7.3
+โปรเจกต์นี้อยู่ที่ **ThaiRPG Overhaul v4.0** (แท็ก `v4.0.0.0` — Pillar 1: Skill Engine & 8-Spec Mastery) สำหรับ Cube World Steam 1.0.0-1 บน CubeModLoader 7.3
 
 ## เลขเวอร์ชันที่ใช้ตอนนี้
 
 | ส่วน | เวอร์ชัน | เวอร์ชันไฟล์ PE (`VS_VERSION_INFO`) |
 |---|---|---|
-| ThaiRPG Overhaul (`LevelPoints.dll`) | **v3.9** | `3.9.0.0` |
+| ThaiRPG Overhaul (`LevelPoints.dll`) | **v4.0** | `4.0.0.0` |
 | คู่มือและการ์ดไอเทม (`ItemDetails.dll`) | **v1.7** | `1.7.0.0` |
 | ม็อดภาษาไทย (`ThaiMod.dll`) | v3.9.12 | — |
 | CubeModLoader | 7.3 Silent | — |
 | เกมที่รองรับ | Cube World Steam 1.0.0-1 | — |
 
-ล็อกในเกมจะขึ้น `ThaiRPG 3.9` (`Mods\LevelPoints.log`) และ `ItemDetails 1.7` (`Mods\ItemDetails\items.log`) ส่วนหน้าตั้งค่า `[O]` จะขึ้น `ตั้งค่า ThaiRPG • v3.9`
+ล็อกในเกมจะขึ้น `ThaiRPG 4.0` (`Mods\LevelPoints.log`) และ `ItemDetails 1.7` (`Mods\ItemDetails\items.log`) ส่วนหน้าตั้งค่า `[O]` จะขึ้น `ตั้งค่า ThaiRPG • v4.0`
 
 ## ไฟล์ที่ติดตั้งอยู่
 
 | ไฟล์ | ขนาด | SHA-256 |
 |---|---|---|
-| `LevelPoints.dll` | 519,680 B | `25D260832B684570D35460DF228B06BE982264053833D880DBC3B1915C647087` |
+| `LevelPoints.dll` | 539,648 B | `35D769371C0C914A0059323354A87B428AF0D99CE5CFC5AF1BFD2C6060C25809` |
 | `ItemDetails.dll` | 188,928 B | `21E1128D841236525E22D3C814BA2C6447C10AADF841633A7F1A5A56421BB817` |
 | `ThaiMod.dll` | 84,480 B | `A0C0C88264654E2664C6C3CE6E33022EB313DE149BB7D2264DD566ABF16DDEF2` |
 | `dict_en.xml` | 309,891 B | `379CD56E0F10C5A9F2CD6E53869FD9A6C50DC71AEA8B8F95CD1A59F78373AD18` |
@@ -29,8 +29,17 @@
 
 - `LevelPoints.dll` ตรงกันทั้ง `dev\ThaiRPG32\nova\`, `scripts\LevelPoints\`, และ Steam `Mods\`
 - `ItemDetails.dll` ตรงกันทั้ง `mod\Mods\` และ Steam `Mods\`
-- ผลทดสอบชุดอัตโนมัติ: **44/44 ผ่าน** (รวมเทส Inventory, North-Up Minimap, Fire Nova + Spell Power scaling/cache, Host Player Survival และ E-key WM/DI diagnostics) + `testItem.exe` (`frame.cpp`) **ผ่านทั้งหมด**
+- ผลทดสอบชุดอัตโนมัติ: **48/48 ผ่าน** (รวม Pillar 1 Skill Engine 8 สายอาชีพ `[Z]/[V]/[X]`, Skill Runes, Mastery Synergy และ Side-Docked Action Bar HUD) + `testItem.exe` (`frame.cpp`) **ผ่านทั้งหมด**
 - `SetupGUI.ps1 -SelfTest`: **ผ่าน**
+
+## สิ่งที่เพิ่มใหม่ใน v4.0.0.0 (Pillar 1 — Skill Engine & 8-Spec Mastery)
+
+- **สกิลประจำสายครบ 8 สายอาชีพ (`src/SkillEngine.h`):**
+  - **`[Z]` สกิลยุทธวิธี (Lv.5+):** `พุ่งคลั่ง` / `ปราการเหล็ก` (นักรบ) • `ถอยยิงปลิดชีพ` / `ย่างก้าววายุ` (นักธนู) • `วาร์ปเพลิง` / `เกราะธารา` (นักเวท) • `ม่านเงาสังหาร` / `ร่างแยกเงา` (โจร) — ใช้ปุ่ม `Z` ไม่ชนเมนูคราฟต์ `[C]`
+  - **`[V]` สกิลหลักประจำสาย (Lv.10+):** ขยายจาก `Fire Nova` ครบ 8 สาย (`คลื่นปฐพี` / `คลื่นโล่พิทักษ์` • `ฝนธนูสังหาร` / `พายุศรวายุ` • `โนวาอัคคี` / `คลื่นวารี` • `ดาวกระจายพิษ` / `วงแหวนเงา`)
+  - **`[X]` สกิลปลุกพลัง 8 สาย (Lv.10+):** แยกชื่อและออร่าเฉพาะทั้ง 8 สายอาชีพ
+- **ระบบรูนปรับแต่งสกิล & แผง `[P]`:** เลือกรูน 3 แบบ (`สมดุล` / `พายุ +4 นัด` / `อัดแน่น +28% แรง & -20% CD`) ได้จากหน้า `[P]` พร้อมบันทึก `skillRune` ต่อตัวละครลง `LevelPoints.ini` และสเกลร่วมกับสกิลชำนาญอาชีพ (`skills[4]`)
+- **Action Bar HUD 3 ช่อง (`[Z]` `[V]` `[X]`) ข้างหลอด MP:** วางแถบสกิลติดด้านขวาข้างหลอด MP พร้อมตัวนับคูลดาวน์และป้ายรูน โดยคงความกว้างแถบ EXP ที่ `464px` เท่าความกว้าง HP + MP และเว้นช่องกลางให้ปุ่ม `[E]` ตามเดิม
 
 ## สิ่งที่เพิ่มและปรับปรุงใน v3.9
 

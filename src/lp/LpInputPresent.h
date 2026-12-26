@@ -351,6 +351,10 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
             if(!(lp&(1L<<30)))InterlockedExchange(&pendingNova,1);
             return 1;
         }
+        if(key=='Z' && !retouch && !(GetKeyState(VK_CONTROL)&0x8000) && !(GetKeyState(VK_MENU)&0x8000)){
+            if(!(lp&(1L<<30)))InterlockedExchange(&pendingSkillZ,1);
+            return 1;
+        }
         if(key==VK_F7){if(!(lp&(1L<<30)))cycleSpeed();return 1;}
         if(key==VK_F8){if(!(lp&(1L<<30))){showHud=1;WritePrivateProfileStringW(L"Settings",L"ShowHud",L"1",file);}return 1;}
         if(key==VK_F9){if(!(lp&(1L<<30)))toggleSetting(&showTracker,L"ShowTracker");return 1;}

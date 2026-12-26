@@ -123,7 +123,8 @@ static int commitSettings(const SettingsDraft *c){
 static int panelDirty(const Panel *p){
     return memcmp(p->draft.points,p->initial.points,sizeof p->draft.points)!=0 ||
            memcmp(p->draft.skills,p->initial.skills,sizeof p->draft.skills)!=0 ||
-           (p->draft.spec?1u:0u)!=(p->initial.spec?1u:0u);
+           (p->draft.spec?1u:0u)!=(p->initial.spec?1u:0u) ||
+           clampSkillRune(p->draft.skillRune)!=clampSkillRune(p->initial.skillRune);
 }
 
 static int commitPanel(Panel *p){
@@ -133,19 +134,24 @@ static int commitPanel(Panel *p){
        !wcscmp(state.key,p->initial.key) && !memcmp(state.points,p->initial.points,sizeof state.points) && validSkills(&p->draft)){
         unsigned *a=p->draft.points, *k=p->draft.skills;
         unsigned newSpec=p->draft.spec?1u:0u;
-        wchar_t buf[128],ext[64],spBuf[8];
+        unsigned newRune=clampSkillRune(p->draft.skillRune);
+        wchar_t buf[128],ext[64],spBuf[8],rnBuf[8];
         swprintf(buf,128,L"%u,%u,%u,%u,%u,%u,%u,%u,%u",a[0],a[1],a[2],a[3],a[4],k[0],k[1],k[2],k[3]);
         swprintf(ext,64,L"%u,%u,%u",a[5],a[6],k[4]);
         swprintf(spBuf,8,L"%u",newSpec);
+        swprintf(rnBuf,8,L"%u",newRune);
         if(WritePrivateProfileStringW(state.key,L"points",buf,file) &&
            WritePrivateProfileStringW(state.key,L"v24",ext,file) &&
-           WritePrivateProfileStringW(state.key,L"spec",spBuf,file)){
+           WritePrivateProfileStringW(state.key,L"spec",spBuf,file) &&
+           WritePrivateProfileStringW(state.key,L"skillRune",rnBuf,file)){
             memcpy(state.points,a,sizeof state.points);
             memcpy(state.skills,k,sizeof state.skills);
             state.spec=newSpec;
+            state.skillRune=newRune;
             memcpy(p->initial.points,a,sizeof p->initial.points);
             memcpy(p->initial.skills,k,sizeof p->initial.skills);
             p->initial.spec=newSpec;
+            p->initial.skillRune=newRune;
             InterlockedExchange(&pendingSpecSync,(LONG)(newSpec?2:1));
             queueSound(SFX_SKILL_UP);
             ok=1;
@@ -196,6 +202,9 @@ static void chooseStep(Panel *p,int cmd,int amt){
     if(cmd==CMD_STEP_MAX){p->step=9999;return;}
     if(cmd==CMD_SPEC_0){p->draft.spec=0;return;}
     if(cmd==CMD_SPEC_1){p->draft.spec=1;return;}
+    if(cmd==CMD_RUNE_0){p->draft.skillRune=SKILL_RUNE_BALANCED;return;}
+    if(cmd==CMD_RUNE_1){p->draft.skillRune=SKILL_RUNE_TEMPEST;return;}
+    if(cmd==CMD_RUNE_2){p->draft.skillRune=SKILL_RUNE_OVERCHARGE;return;}
     if(cmd==CMD_AUTO){autoAllocateDraft(&p->draft);return;}
     if(cmd==CMD_RESET){memset(p->draft.points,0,sizeof p->draft.points);memset(p->draft.skills,0,sizeof p->draft.skills);return;}
     if(cmd>=1 && cmd<=STAT_COUNT){
@@ -315,19 +324,25 @@ extern unsigned char paintSkillFx(void *swap,float r,float g,float b,float flash
 static void drawSkillFx(void *swap){
     if(retouch || !active)return;
     ULONGLONG now=GetTickCount64();
-    ULONGLONG actStart=0,actUntil=0,lvUntil=0;
+    ULONGLONG actStart=0,actUntil=0,lvUntil=0,novaUntil=0,zUntil=0;
+    float fxR=1.f,fxG=0.29f,fxB=0.035f;
     unsigned cls=0;
     AcquireSRWLockShared(&lock);
     actStart=state.activeStartAt;
-    ULONGLONG novaUntil=state.novaFxUntil;
+    novaUntil=state.novaFxUntil;
+    zUntil=state.zFxUntil;
     actUntil=state.activeUntil;
     lvUntil=state.levelUntil;
     cls=state.cls;
+    if(state.skillFxR>0.f || state.skillFxG>0.f || state.skillFxB>0.f){
+        fxR=state.skillFxR; fxG=state.skillFxG; fxB=state.skillFxB;
+    }
     ReleaseSRWLockShared(&lock);
 
-    if(now<novaUntil){
-        float remaining=min(1.f,(float)(novaUntil-now)/550.f);
-        paintSkillFx(swap,1.f,.29f,.035f,remaining,.48f*remaining,1.f-remaining,1.f-remaining);
+    ULONGLONG burstUntil=novaUntil>zUntil?novaUntil:zUntil;
+    if(now<burstUntil){
+        float remaining=min(1.f,(float)(burstUntil-now)/550.f);
+        paintSkillFx(swap,fxR,fxG,fxB,remaining,.48f*remaining,1.f-remaining,1.f-remaining);
     }else if(now<actUntil){
         float r=1.0f,g=0.80f,b=0.25f;
         if(cls==CLS_WARRIOR){r=1.0f;g=0.38f;b=0.14f;}
@@ -447,11 +462,13 @@ static int clientToPanel(HWND h,int cx,int cy,int pw,int ph,int *outPx,int *outP
     return (px>=0 && px<pw && py>=0 && py<ph);
 }
 
-enum { HUD_W=464, HUD_H=80 };
+// Symmetric 760x136 canvas: center 464px (x=148..612) matches native HP+MP width;
+// right wing (x=622..758, y=82..134) docks the [Z][V][X] Action Bar directly beside MP.
+enum { HUD_CX=148, HUD_CORE_W=464, HUD_W=760, HUD_H=136 };
 static void drawLevelBar(void *swap){
     static HDC d;
     static unsigned *pixels;
-    static unsigned lastLevel,lastFree,lastXP,lastAward,lastSpeed,lastPrize,lastEffect,lastLost,lastGained,lastCls,lastSpec,lastQ0,lastQ2,lastTrk,lastActKey,lastSmith,lastRing,lastToastKind;
+    static unsigned lastLevel,lastFree,lastXP,lastAward,lastSpeed,lastPrize,lastEffect,lastLost,lastGained,lastCls,lastSpec,lastQ0,lastQ2,lastTrk,lastActKey,lastVKey,lastZKey,lastRune,lastSmith,lastRing,lastToastKind;
     static wchar_t lastToast[96];
     static int failed,failStreak,hasDrawn,retryWait;
     if(!active)return;
@@ -462,6 +479,7 @@ static void drawLevelBar(void *swap){
     if(owner && IsIconic(owner))return;
     AcquireSRWLockShared(&lock);
     unsigned level=state.player?state.level:0, freePoints=available(&state),xp=state.xp,cls=state.cls,spec=state.spec;
+    unsigned rune=clampSkillRune(state.skillRune);
     unsigned speed=multiplier,prize=state.bonusLevels,smith=state.nearSmith,ring=state.zoneRing;
     unsigned npcFindKind=state.npcFindKind,npcFindClass=state.npcFindClass;
     int npcFindDist=state.npcFindDist,npcFindDir=state.npcFindDir;
@@ -490,6 +508,18 @@ static void drawLevelBar(void *swap){
         else if(now<state.activeReadyAt){actState=3;actSec=(unsigned)((state.activeReadyAt-now+999)/1000);}
         else actState=1;
     }
+    unsigned vState=0, vSec=0;
+    if(!retouch && level>=ACTIVE_UNLOCK_LEVEL){
+        if(now<state.novaFxUntil){vState=2;vSec=0;}
+        else if(now<state.novaReadyAt){vState=3;vSec=(unsigned)((state.novaReadyAt-now+999)/1000);}
+        else vState=1;
+    }
+    unsigned zState=0, zSec=0;
+    if(!retouch && level>=SKILL_Z_UNLOCK_LEVEL){
+        if(now<state.zFxUntil){zState=2;zSec=0;}
+        else if(now<state.zReadyAt){zState=3;zSec=(unsigned)((state.zReadyAt-now+999)/1000);}
+        else zState=1;
+    }
     unsigned toastKind=(now<state.skillToastUntil)?state.skillToastKind:0;
     wchar_t toast[96];
     if(toastKind){wcsncpy(toast,state.skillToast,95);toast[95]=0;}
@@ -504,25 +534,43 @@ static void drawLevelBar(void *swap){
         if(!surface){failed=1;report("HUD bitmap error",1);return;}
         SelectObject(d,surface);SetBkMode(d,TRANSPARENT);
     }
-    unsigned q0Key=(q0p<<16)|q0t, q2Key=(q2p<<16)|q2t, actKey=(actState<<16)|actSec;
+    unsigned q0Key=(q0p<<16)|q0t, q2Key=(q2p<<16)|q2t;
+    unsigned actKey=(actState<<16)|actSec, vKey=(vState<<16)|vSec, zKey=(zState<<16)|zSec;
     static unsigned lastNpcHudKey;
     static wchar_t lastNpcHud[96];
     static wchar_t lastNpcFindHud[96];
-    int dirty=!hasDrawn || level!=lastLevel||freePoints!=lastFree||xp!=lastXP||award!=lastAward||speed!=lastSpeed||prize!=lastPrize||effect!=lastEffect||lost!=lastLost||gained!=lastGained||cls!=lastCls||spec!=lastSpec||q0Key!=lastQ0||q2Key!=lastQ2||trk!=lastTrk||actKey!=lastActKey||smith!=lastSmith||ring!=lastRing||toastKind!=lastToastKind||wcscmp(toast,lastToast)||npcHudKey!=lastNpcHudKey||wcscmp(npcHud,lastNpcHud)||wcscmp(npcFindHud,lastNpcFindHud);
+    int dirty=!hasDrawn || level!=lastLevel||freePoints!=lastFree||xp!=lastXP||award!=lastAward||speed!=lastSpeed||prize!=lastPrize||effect!=lastEffect||lost!=lastLost||gained!=lastGained||cls!=lastCls||spec!=lastSpec||q0Key!=lastQ0||q2Key!=lastQ2||trk!=lastTrk||actKey!=lastActKey||vKey!=lastVKey||zKey!=lastZKey||rune!=lastRune||smith!=lastSmith||ring!=lastRing||toastKind!=lastToastKind||wcscmp(toast,lastToast)||npcHudKey!=lastNpcHudKey||wcscmp(npcHud,lastNpcHud)||wcscmp(npcFindHud,lastNpcFindHud);
     if(dirty){
         unsigned total=needed(level);
         wchar_t buf[96], corner[16];
         box(d,0,0,HUD_W,HUD_H,VOID_BG);
-        // Leave the center clear for the native interaction key.
-        alphaFrame(d,0,0,190,52,effect&4?GOLD:EDGE,CW_GLASS);
-        alphaFrame(d,274,0,190,52,EDGE,CW_GLASS);
+        // Center 464px (x=148..612) matches HP+MP; leave center 84px (x=338..422) clear for [E].
+        alphaFrame(d,HUD_CX,0,190,52,effect&4?GOLD:EDGE,CW_GLASS);
+        alphaFrame(d,HUD_CX+274,0,190,52,EDGE,CW_GLASS);
+
+        // Left box: Spec emblem + LV.X + Zone/Rune
+        alphaTile(d,HUD_CX+8,7,38,specIconId(cls,spec),
+                  (cls==CLS_WARRIOR)?RGB(222,108,52):(cls==CLS_RANGER)?RGB(58,184,102):(cls==CLS_MAGE)?RGB(64,152,238):RGB(196,64,118),
+                  (cls==CLS_WARRIOR)?RGB(116,42,18):(cls==CLS_RANGER)?RGB(22,88,46):(cls==CLS_MAGE)?RGB(24,72,140):RGB(98,22,56),
+                  effect&4,0,1,0,NULL,NULL);
 
         HGDIOBJ old=SelectObject(d,getFont(FONT_HUD16));
         swprintf(buf,96,L"LV.%u • %ls",level,specTitle(cls,spec));
-        label(d,53,5,130,20,buf,ALPHA_OR,DT_LEFT|DT_END_ELLIPSIS);
+        label(d,HUD_CX+53,5,130,20,buf,ALPHA_OR,DT_LEFT|DT_END_ELLIPSIS);
         SelectObject(d,getFont(FONT_TINY));
-        // Alpha White-Bordered EXP Bar
-        int bx=0, by=54, bw=HUD_W, bh=24;
+        if(mCfg.enableZones && !retouch){
+            int underLvl=(level<zoneRecMin(ring));
+            COLORREF zCol=underLvl?CORAL:(ring==0?MINT:ring<=2?GOLD:RGB(255,136,92));
+            if(ring==0)swprintf(buf,96,L"%ls • รูน%ls",zoneTitle(ring),skillRuneName(rune));
+            else swprintf(buf,96,L"%ls%ls R%u • x%.1f",underLvl?L"! ":L"",zoneTitle(ring),ring,zoneExpPct(ring)/100.0);
+            label(d,HUD_CX+53,26,130,20,buf,zCol,DT_LEFT|DT_END_ELLIPSIS);
+        }else{
+            swprintf(buf,96,L"รูน%ls • [Z][V][X]",skillRuneName(rune));
+            label(d,HUD_CX+53,26,130,20,buf,CYAN,DT_LEFT|DT_END_ELLIPSIS);
+        }
+
+        // Alpha White-Bordered EXP Bar (exact 464px width aligned with HP + MP!)
+        int bx=HUD_CX, by=54, bw=HUD_CORE_W, bh=24;
         box(d,bx,by,bw,bh,INK);
         box(d,bx+1,by+1,bw-2,bh-2,EDGE);
         box(d,bx+2,by+2,bw-4,bh-4,RGB(12,18,26));
@@ -538,55 +586,35 @@ static void drawLevelBar(void *swap){
         label(d,bx,by-1,bw,bh+1,buf,WHITE,DT_CENTER|DT_END_ELLIPSIS);
 
         swprintf(buf,96,L"[F7] x%u",speed);
-        label(d,15,by,120,bh,buf,WHITE,DT_LEFT);
+        label(d,bx+12,by,110,bh,buf,WHITE,DT_LEFT);
         if(award&&prize)swprintf(buf,96,L"+%u EXP +%u LV",award,prize);
         else if(award)swprintf(buf,96,L"+%u EXP",award);
         else if(freePoints)swprintf(buf,96,L"[P] %u แต้ม",freePoints);
-        else wcscpy(buf,L"[P] สกิล");
-        label(d,308,by,140,bh,buf,(award||freePoints)?MINT:CYAN,DT_RIGHT);
+        else swprintf(buf,96,L"[P] รูน%ls",skillRuneName(rune));
+        label(d,bx+bw-146,by,134,bh,buf,(award||freePoints)?MINT:CYAN,DT_RIGHT);
 
-        
-        // Player info: [X] Ultimate Glossy Tile + Zone & Quest lines
-        if(actState==0)wcscpy(corner,L"10");
-        else if(actState==1)wcscpy(corner,L"X");
-        else swprintf(corner,16,L"%u",actSec);
-        COLORREF uTop=(actState==2)?RGB(238,176,42):(actState==1)?RGB(162,72,234):RGB(54,64,78);
-        COLORREF uBot=(actState==2)?RGB(132,78,14):(actState==1)?RGB(76,24,132):RGB(28,34,44);
-        alphaTile(d,8,7,38,IC_ULT,uTop,uBot,actState==2,actState==0||actState==3,actState==1,0,corner,NULL);
-
-        SelectObject(d,getFont(FONT_TINY));
-        if(mCfg.enableZones && !retouch){
-            int underLvl=(level<zoneRecMin(ring));
-            COLORREF zCol=underLvl?CORAL:(ring==0?MINT:ring<=2?GOLD:RGB(255,136,92));
-            if(ring==0)swprintf(buf,96,L"%ls (Lv.%u–%u)",zoneTitle(ring),zoneRecMin(ring),zoneRecMax(ring));
-            else swprintf(buf,96,L"%ls%ls R%u • EXP x%.1f",underLvl?L"! ":L"",zoneTitle(ring),ring,zoneExpPct(ring)/100.0);
-            label(d,53,26,130,20,buf,zCol,DT_LEFT|DT_END_ELLIPSIS);
-        }else{
-            swprintf(buf,96,L"[X] %ls",activeSkillName(cls));
-            label(d,53,26,130,20,buf,actState==2?GOLD:actState==1?MINT:MUTE,DT_LEFT|DT_END_ELLIPSIS);
-        }
-
+        // Right glass box (x=HUD_CX+274..HUD_CX+464): Quest / NPC / Toast / Blacksmith
         if(npcHud[0]){
-            label(d,282,5,174,20,npcHud,GOLD,DT_LEFT|DT_END_ELLIPSIS);
+            label(d,HUD_CX+282,5,174,20,npcHud,GOLD,DT_LEFT|DT_END_ELLIPSIS);
         }else if(trk){
             swprintf(buf,96,L"[L] มอน %u/%u • บอส %u/%u",q0p,q0t,q2p,q2t);
-            label(d,282,5,174,20,buf,CYAN,DT_LEFT|DT_END_ELLIPSIS);
+            label(d,HUD_CX+282,5,174,20,buf,CYAN,DT_LEFT|DT_END_ELLIPSIS);
         }else{
-            if(actState==2)swprintf(buf,96,L"★ %ls ทำงาน (%u วิ)",activeSkillName(cls),actSec);
-            else if(actState==3)swprintf(buf,96,L"คูลดาวน์ %ls (%u วิ)",activeSkillName(cls),actSec);
-            else if(actState==1)swprintf(buf,96,L"[X] %ls พร้อมใช้งาน!",activeSkillName(cls));
-            else swprintf(buf,96,L"%ls ปลดล็อกที่ Lv.%u",activeSkillName(cls),ACTIVE_UNLOCK_LEVEL);
-            label(d,282,5,174,20,buf,actState==2?GOLD:actState==1?MINT:MUTE,DT_LEFT|DT_END_ELLIPSIS);
+            const wchar_t *uName=activeSpecSkillName(cls,spec);
+            if(actState==2)swprintf(buf,96,L"★ %ls ทำงาน (%u วิ)",uName,actSec);
+            else if(actState==3)swprintf(buf,96,L"คูลดาวน์ %ls (%u วิ)",uName,actSec);
+            else if(actState==1)swprintf(buf,96,L"[X] %ls พร้อมใช้งาน!",uName);
+            else swprintf(buf,96,L"%ls ปลดล็อกที่ Lv.%u",uName,ACTIVE_UNLOCK_LEVEL);
+            label(d,HUD_CX+282,5,174,20,buf,actState==2?GOLD:actState==1?MINT:MUTE,DT_LEFT|DT_END_ELLIPSIS);
         }
 
-        // Status message / Blacksmith Proximity Banner
         if(toastKind){
             COLORREF tcol=(toastKind==3)?CORAL:(toastKind==2)?CYAN:GOLD;
-            alphaFrame(d,280,25,178,22,tcol,CW_GLASS);
+            alphaFrame(d,HUD_CX+280,25,178,22,tcol,CW_GLASS);
             SelectObject(d,getFont(FONT_TINY));
-            label(d,282,26,174,20,toast,tcol,DT_CENTER|DT_END_ELLIPSIS);
+            label(d,HUD_CX+282,26,174,20,toast,tcol,DT_CENTER|DT_END_ELLIPSIS);
         }else if(effect||lost){
-            alphaFrame(d,280,25,178,22,lost?CORAL:GOLD,CW_GLASS);
+            alphaFrame(d,HUD_CX+280,25,178,22,lost?CORAL:GOLD,CW_GLASS);
             SelectObject(d,getFont(FONT_TINY));
             if(lost)swprintf(buf,96,L"เสีย %u EXP",lost);
             else if(effect&16)wcscpy(buf,L"เควสสำเร็จ! รับรางวัลแล้ว");
@@ -595,21 +623,46 @@ static void drawLevelBar(void *swap){
                 if(gained)swprintf(up,28,L"LEVEL UP +%u  ",gained);
                 swprintf(buf,96,L"%ls%ls%ls",up,(effect&1)?L"ELITE  ":L"",(effect&2)?L"อัญมณี +1":L"");
             }
-            label(d,282,26,174,20,buf,lost?CORAL:effect&8?MINT:GOLD,DT_CENTER|DT_END_ELLIPSIS);
+            label(d,HUD_CX+282,26,174,20,buf,lost?CORAL:effect&8?MINT:GOLD,DT_CENTER|DT_END_ELLIPSIS);
         }else if(smith){
-            alphaFrame(d,280,25,178,22,GOLD,CW_GLASS);
+            alphaFrame(d,HUD_CX+280,25,178,22,GOLD,CW_GLASS);
             SelectObject(d,getFont(FONT_TINY));
             swprintf(buf,96,L"[U] ตีบวก • %ls",smithNpcTitle(smith));
-            label(d,282,26,174,20,buf,GOLD,DT_CENTER|DT_END_ELLIPSIS);
+            label(d,HUD_CX+282,26,174,20,buf,GOLD,DT_CENTER|DT_END_ELLIPSIS);
         }else if(npcFindHud[0]){
-            alphaFrame(d,280,25,178,22,CYAN,CW_GLASS);
+            alphaFrame(d,HUD_CX+280,25,178,22,CYAN,CW_GLASS);
             SelectObject(d,getFont(FONT_TINY));
-            label(d,282,26,174,20,npcFindHud,CYAN,DT_CENTER|DT_END_ELLIPSIS);
+            label(d,HUD_CX+282,26,174,20,npcFindHud,CYAN,DT_CENTER|DT_END_ELLIPSIS);
         }
+
+        // 3-Slot Action Bar Dock directly beside the native MP bar (x=622..758, y=82..134)
+        int sx=HUD_CX+HUD_CORE_W+10, sy=82;
+        alphaFrame(d,sx,sy,136,52,EDGE,CW_GLASS);
+        int zIcon=(cls==CLS_WARRIOR)?(spec?IC_SHIELD:IC_SWORD):(cls==CLS_RANGER)?IC_AGILITY:(cls==CLS_MAGE)?(spec?IC_WARD:IC_ORB):IC_CRIT;
+        if(zState==0)wcscpy(corner,L"5");
+        else if(zState==1 || zState==2)wcscpy(corner,L"Z");
+        else swprintf(corner,16,L"%u",zSec);
+        COLORREF zTop=(zState==2)?RGB(238,176,42):(zState==1)?RGB(46,158,214):RGB(54,64,78);
+        COLORREF zBot=(zState==2)?RGB(132,78,14):(zState==1)?RGB(20,76,126):RGB(28,34,44);
+        alphaTile(d,sx+7,sy+7,38,zIcon,zTop,zBot,zState==2,zState==0||zState==3,zState==1,0,corner,NULL);
+
+        if(vState==0)wcscpy(corner,L"10");
+        else if(vState==1 || vState==2)wcscpy(corner,L"V");
+        else swprintf(corner,16,L"%u",vSec);
+        COLORREF vTop=(vState==2)?RGB(246,188,52):(vState==1)?((cls==CLS_MAGE&&!spec)?RGB(228,88,44):(cls==CLS_RANGER)?RGB(52,182,102):(cls==CLS_ROGUE)?RGB(198,58,118):RGB(222,116,46)):RGB(54,64,78);
+        COLORREF vBot=(vState==2)?RGB(138,84,16):(vState==1)?((cls==CLS_MAGE&&!spec)?RGB(120,34,14):(cls==CLS_RANGER)?RGB(20,92,48):(cls==CLS_ROGUE)?RGB(102,22,58):RGB(116,48,16)):RGB(28,34,44);
+        alphaTile(d,sx+49,sy+7,38,specIconId(cls,spec),vTop,vBot,vState==2,vState==0||vState==3,vState==1,0,corner,vState==1?skillRuneBadge(rune):NULL);
+
+        if(actState==0)wcscpy(corner,L"10");
+        else if(actState==1)wcscpy(corner,L"X");
+        else swprintf(corner,16,L"%u",actSec);
+        COLORREF uTop=(actState==2)?RGB(238,176,42):(actState==1)?RGB(162,72,234):RGB(54,64,78);
+        COLORREF uBot=(actState==2)?RGB(132,78,14):(actState==1)?RGB(76,24,132):RGB(28,34,44);
+        alphaTile(d,sx+91,sy+7,38,IC_ULT,uTop,uBot,actState==2,actState==0||actState==3,actState==1,0,corner,NULL);
 
         SelectObject(d,old);GdiFlush();
         for(int i=0;i<HUD_W*HUD_H;i++)pixels[i]=resolveAlphaPixel(pixels[i]&0xffffff);
-        lastLevel=level;lastFree=freePoints;lastXP=xp;lastAward=award;lastSpeed=speed;lastPrize=prize;lastEffect=effect;lastLost=lost;lastGained=gained;lastCls=cls;lastSpec=spec;lastQ0=q0Key;lastQ2=q2Key;lastTrk=trk;lastActKey=actKey;lastSmith=smith;lastRing=ring;lastToastKind=toastKind;wcsncpy(lastToast,toast,95);lastToast[95]=0;
+        lastLevel=level;lastFree=freePoints;lastXP=xp;lastAward=award;lastSpeed=speed;lastPrize=prize;lastEffect=effect;lastLost=lost;lastGained=gained;lastCls=cls;lastSpec=spec;lastQ0=q0Key;lastQ2=q2Key;lastTrk=trk;lastActKey=actKey;lastVKey=vKey;lastZKey=zKey;lastRune=rune;lastSmith=smith;lastRing=ring;lastToastKind=toastKind;wcsncpy(lastToast,toast,95);lastToast[95]=0;
         lastNpcHudKey=npcHudKey;wcsncpy(lastNpcHud,npcHud,95);lastNpcHud[95]=0;
         wcsncpy(lastNpcFindHud,npcFindHud,95);lastNpcFindHud[95]=0;
         hasDrawn=1;
@@ -621,7 +674,7 @@ static void drawLevelBar(void *swap){
         if(!hudOnce){
             hudOnce=1;
             report("HUD overlay drawn",level);
-            if(pixels)report("HUD pixel sample",(pixels[20*HUD_W+20]>>24)&0xFFu);
+            if(pixels)report("HUD pixel sample",(pixels[20*HUD_W+HUD_CX+20]>>24)&0xFFu);
         }
         failStreak=0;
     }

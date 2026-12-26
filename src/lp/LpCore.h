@@ -23,12 +23,12 @@ static float cachedMaxHP,cachedPower,cachedMagic;
 static void report(const char *event,unsigned value){
     if(!diagnostic[0])return;
     FILE *f=_wfopen(diagnostic,L"ab");
-    if(f){fprintf(f,"ThaiRPG 3.9 | %s = %u\n",event,value);fclose(f);}
+    if(f){fprintf(f,"ThaiRPG 4.0 | %s = %u\n",event,value);fclose(f);}
 }
 static void reportHex(const char *event,uint64_t value){
     if(!diagnostic[0])return;
     FILE *f=_wfopen(diagnostic,L"ab");
-    if(f){fprintf(f,"ThaiRPG 3.9 | %s = 0x%llX\n",event,(unsigned long long)value);fclose(f);}
+    if(f){fprintf(f,"ThaiRPG 4.0 | %s = 0x%llX\n",event,(unsigned long long)value);fclose(f);}
 }
 
 enum {
@@ -57,9 +57,15 @@ enum {
     RACE_UNDEAD    = 7,
     RACE_UNKNOWN   = 8,
     // Active skill timing
-    ACTIVE_UNLOCK_LEVEL = 10,
-    ACTIVE_DURATION_MS  = 8000,
-    ACTIVE_COOLDOWN_MS  = 45000
+    SKILL_Z_UNLOCK_LEVEL = 5,
+    ACTIVE_UNLOCK_LEVEL  = 10,
+    ACTIVE_DURATION_MS   = 8000,
+    ACTIVE_COOLDOWN_MS   = 45000,
+    // Skill Runes (Pillar 1)
+    SKILL_RUNE_BALANCED   = 0,
+    SKILL_RUNE_TEMPEST    = 1,
+    SKILL_RUNE_OVERCHARGE = 2,
+    SKILL_RUNE_COUNT      = 3
 };
 
 enum {
@@ -85,6 +91,9 @@ enum {
     CMD_FCLOSE       = 60,
     CMD_RACE_INFO    = 61,
     CMD_QROW_BASE    = 62, // 62..65 -> quest rows 0..3
+    CMD_RUNE_0       = 66, // Pillar 1 Skill Rune: Balanced
+    CMD_RUNE_1       = 67, // Pillar 1 Skill Rune: Tempest
+    CMD_RUNE_2       = 68, // Pillar 1 Skill Rune: Overcharge
     CMD_FORGE_BASE   = 70, // 70..78 -> forge slots 0..8
     CMD_TAB_SETTINGS = 80,
     // In-game Settings [O] commands
@@ -173,19 +182,30 @@ enum {
 
 // CWSDK 7.3 SoundEffect IDs & Buff IDs
 enum {
+    SFX_SLAM_GROUND    = 0x0C,
+    SFX_SALVO          = 0x16,
+    SFX_SHIELD_SLAM    = 0x19,
     SFX_LEVEL_UP       = 0x1D,
     SFX_SKILL_UP       = 0x1E,
     SFX_QUEST_COMPLETE = 0x1F,
+    SFX_FIREBALL       = 0x29,
+    SFX_WATER_SPLASH   = 0x2C,
     SFX_PICKUP         = 0x30,
     SFX_UPGRADE        = 0x32,
+    SFX_SWIRL          = 0x33,
+    SFX_EXPLOSION      = 0x54,
     SFX_WAR_ACTIVE     = 0x60, // sound_bulwark (impactful shield slam)
     SFX_RANGER_ACTIVE  = 0x33, // sound_swirl (wind burst)
     SFX_MAGE_ACTIVE    = 0x5F, // sound_manashield (arcane burst)
     SFX_ROGUE_ACTIVE   = 0x33, // sound_swirl (sharp shadow whoosh)
     BUFF_WAR_FRENZY    = 0x02,
+    BUFF_CAMOUFLAGE    = 0x03,
+    BUFF_INSTANT_FIRE  = 0x09,
     BUFF_INSTANT_SHOOT = 0x0A,
+    BUFF_DODGE         = 0x0B,
     BUFF_SWIFTNESS     = 0x0C,
     BUFF_NINJUTSU      = 0x0D,
+    BUFF_SHADOW_CLONE  = 0x0F,
     BUFF_ANCIENT_POWER = 0x21
 };
 
@@ -297,6 +317,9 @@ typedef struct {
     ULONGLONG until,lastDash,lastStamina,lastRegen,deathTime,levelUntil,questUntil,lastRegionSync,lastSmithScan,lastMobScan,lastNpcFindScan;
     ULONGLONG activeUntil,activeReadyAt,activeStartAt;
     ULONGLONG novaReadyAt,novaFxUntil;
+    ULONGLONG zReadyAt,zFxUntil;
+    unsigned skillRune;
+    float skillFxR,skillFxG,skillFxB;
     ULONGLONG skillToastUntil;
     unsigned skillToastKind; // 1=ok, 2=info, 3=fail
     wchar_t skillToast[96];
@@ -315,6 +338,7 @@ static ChatMsg chatQueue[10];
 static int chatHead,chatTail;
 static volatile LONG pendingForgeSlot = -1;
 static volatile LONG pendingActiveSkill = 0;
+static volatile LONG pendingSkillZ = 0;
 static volatile LONG pendingSpecSync = 0; // 1 -> spec 0, 2 -> spec 1
 
 static void queueSound(unsigned sfx){
