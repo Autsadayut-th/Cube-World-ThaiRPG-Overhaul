@@ -114,6 +114,9 @@ typedef struct {
     SettingsDraft cfg;
     WorldSelectUI ws;
     int forgeIndex;
+    int stashPage;
+    BagEquipEntry bagItems[8];
+    int bagCount;
     int hover, mx, my, showMouse, failed, mode, step;
 } Panel;
 
@@ -133,7 +136,11 @@ typedef struct {
     unsigned wsHash;
     WorldGenConfig wsNewWg;
     unsigned castle,stones,wildQuest,jobProgress;
-    int forgeIndex;
+    int forgeIndex, stashPage, bagCount;
+    unsigned stashCount, recipeCount;
+    int hasPetActive;
+    SetBonusSummary setBonus;
+    Pillar4State p4;
     int hover,failed;
 } VisualKey;
 
@@ -188,6 +195,11 @@ static VisualKey makeVisualKey(const Panel *p){
     k.castle=p->draft.castle;
     k.jobProgress=p->draft.jobProgress;
     k.wildQuest=p->draft.wildQuest;k.stones=p->draft.stones;k.forgeIndex=p->forgeIndex;
+    k.stashPage=p->stashPage;k.bagCount=p->bagCount;
+    k.stashCount=p->draft.stashCount;k.recipeCount=p->draft.recipeCount;
+    k.hasPetActive=p->draft.hasPetActive;
+    k.setBonus=p->draft.setBonus;
+    k.p4=p->draft.p4;
     k.hover=p->hover;k.failed=p->failed;
     return k;
 }
@@ -481,10 +493,60 @@ static const COLORREF skillBot[SKILL_COUNT]={
 
 static int hitTabs(int x,int y){
     if(y>=64 && y<90){
-        if(x>=12  && x<95)  return CMD_TAB_STATUS;
-        if(x>=99  && x<182) return CMD_TAB_QUESTS;
-        if(x>=186 && x<269) return CMD_TAB_FORGE;
-        if(x>=273 && x<356) return CMD_TAB_SETTINGS;
+        if(x>=12  && x<66)  return CMD_TAB_STATUS;
+        if(x>=70  && x<124) return CMD_TAB_QUESTS;
+        if(x>=128 && x<182) return CMD_TAB_FORGE;
+        if(x>=186 && x<240) return CMD_TAB_STASH;
+        if(x>=244 && x<298) return CMD_TAB_ADVENTURE;
+        if(x>=302 && x<356) return CMD_TAB_SETTINGS;
+    }
+    return 0;
+}
+
+static int hitStash(int x,int y){
+    if(x<0||x>=W||y<0||y>=H)return 0;
+    int t=hitTabs(x,y); if(t)return t;
+    if(y>=98 && y<122){
+        if(x>=12 && x<180)return CMD_STASH_PAGE_0;
+        if(x>=188 && x<356)return CMD_STASH_PAGE_1;
+    }
+    for(int i=0;i<STASH_PER_PAGE;i++){
+        int col=i%3, row=i/3;
+        int cx=12+col*116, cy=132+row*104;
+        if(x>=cx && x<cx+112 && y>=cy && y<cy+96)return CMD_STASH_WITHDRAW_BASE+i;
+    }
+    if(y>=574 && y<604 && x>=12 && x<356)return CMD_CANCEL;
+    for(int i=0;i<8;i++){
+        int ry=262+i*27;
+        if(x>=394 && x<752 && y>=ry && y<ry+24)return CMD_STASH_DEPOSIT_BASE+i;
+    }
+    if(y>=564 && y<594){
+        if(x>=394 && x<568)return CMD_RECIPE_SCAN;
+        if(x>=576 && x<752)return CMD_RECIPE_RESTORE;
+    }
+    return 0;
+}
+
+static int hitAdventure(int x,int y){
+    if(x<0||x>=W||y<0||y>=H)return 0;
+    int t=hitTabs(x,y); if(t)return t;
+    for(int i=0;i<ADV_COUNT;i++){
+        int ry=102+i*66;
+        if(x>=254 && x<352 && y>=ry+14 && y<ry+44)return CMD_ADV_UP_BASE+i;
+    }
+    if(y>=522 && y<552){
+        if(x>=20 && x<226)return CMD_LANTERN_UPGRADE;
+        if(x>=234 && x<350)return CMD_LANTERN_TOGGLE;
+    }
+    if(y>=574 && y<604 && x>=12 && x<356)return CMD_CANCEL;
+    for(int i=0;i<TRAVEL_COUNT;i++){
+        int ry=76+i*50;
+        if(x>=640 && x<750 && y>=ry+8 && y<ry+38)return CMD_TRAVEL_BUY_BASE+i;
+    }
+    if(y>=452 && y<484){
+        if(x>=396 && x<508)return CMD_PET_SPEC_BASE+0;
+        if(x>=514 && x<626)return CMD_PET_SPEC_BASE+1;
+        if(x>=632 && x<750)return CMD_PET_SPEC_BASE+2;
     }
     return 0;
 }
@@ -658,10 +720,12 @@ static void drawPanelHeader(HDC d,int w,int iconId,COLORREF accTop,COLORREF accB
 
 static void drawTopTabs(HDC d,const Panel *p,int curMode){
     SelectObject(d,getFont(FONT_TINY));
-    alphaBtn(d,12, 64,83,26,L"[P] สกิล",   p->hover==CMD_TAB_STATUS,  curMode==PANEL_STATUS,  0,0);
-    alphaBtn(d,99, 64,83,26,L"[L] เควส",   p->hover==CMD_TAB_QUESTS,  curMode==PANEL_QUESTS,  0,0);
-    alphaBtn(d,186,64,83,26,L"[U] ช่าง",  p->hover==CMD_TAB_FORGE,   curMode==PANEL_FORGE,   0,!p->draft.nearSmith && curMode!=PANEL_FORGE);
-    alphaBtn(d,273,64,83,26,L"[O] ตั้งค่า",p->hover==CMD_TAB_SETTINGS,curMode==PANEL_SETTINGS,0,0);
+    alphaBtn(d,12, 64,54,26,L"สกิล",    p->hover==CMD_TAB_STATUS,    curMode==PANEL_STATUS,    0,0);
+    alphaBtn(d,70, 64,54,26,L"เควส",    p->hover==CMD_TAB_QUESTS,    curMode==PANEL_QUESTS,    0,0);
+    alphaBtn(d,128,64,54,26,L"ช่าง",    p->hover==CMD_TAB_FORGE,     curMode==PANEL_FORGE,     0,!p->draft.nearSmith && curMode!=PANEL_FORGE);
+    alphaBtn(d,186,64,54,26,L"คลัง",    p->hover==CMD_TAB_STASH,     curMode==PANEL_STASH,     0,retouch);
+    alphaBtn(d,244,64,54,26,L"ผจญภัย", p->hover==CMD_TAB_ADVENTURE, curMode==PANEL_ADVENTURE, 0,retouch);
+    alphaBtn(d,302,64,54,26,L"ตั้งค่า", p->hover==CMD_TAB_SETTINGS,  curMode==PANEL_SETTINGS,  0,0);
 }
 
 // Dynamic Auto-Height Voxel Tooltip — tightly hugs content with zero empty dead space!

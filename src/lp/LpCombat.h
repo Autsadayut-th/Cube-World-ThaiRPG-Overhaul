@@ -13,6 +13,7 @@ typedef struct {
 } CreatureList;
 
 #include "../ItemRarity.h"
+#include "Pillar3.h"
 
 static void reportI(const char *label,int val);
 static unsigned syncItemRegion(BYTE *item,int rx,int ry){
@@ -655,6 +656,16 @@ static int onChat(Mod *m,MsvcWStr *msg){
         }else{
             InterlockedExchange(&g_wsPendingMidGameOpen,1);
         }
+        return 1;
+    }
+    if(!_wcsicmp(cmd,L"/stash") || !_wcsicmp(cmd,L"/recipes")){
+        if(retouch)queueChat(L"[ThaiRPG] คลังกลางและสูตรถาวรใช้ได้เฉพาะโหมด ThaiRPG ปกติ",1.0f,0.75f,0.35f);
+        else InterlockedExchange(&pendingOpenPanel,PANEL_STASH);
+        return 1;
+    }
+    if(!_wcsicmp(cmd,L"/travel") || !_wcsicmp(cmd,L"/pet") || !_wcsicmp(cmd,L"/lantern")){
+        if(retouch)queueChat(L"[ThaiRPG] ระบบผจญภัย สัตว์เลี้ยง และตะเกียงใช้ได้เฉพาะโหมด ThaiRPG ปกติ",1.0f,0.75f,0.35f);
+        else InterlockedExchange(&pendingOpenPanel,PANEL_ADVENTURE);
         return 1;
     }
     if(!_wcsicmp(cmd,L"/help")){

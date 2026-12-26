@@ -40,7 +40,7 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
         return;
     }
     panelDims(curMode,&pw,&ph);
-    if(curMode==PANEL_QUESTS || curMode==PANEL_FORGE || curMode==PANEL_SETTINGS){
+    if(curMode==PANEL_QUESTS || curMode==PANEL_FORGE || curMode==PANEL_SETTINGS || curMode==PANEL_STASH || curMode==PANEL_ADVENTURE){
         AcquireSRWLockShared(&lock);
         memcpy(ui.draft.quests,state.quests,sizeof state.quests);
         memcpy(ui.draft.forge,state.forge,sizeof state.forge);
@@ -62,7 +62,14 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
         ui.draft.nearSmith=state.nearSmith;
         ui.draft.worldSeed=state.worldSeed;
         ui.draft.curBiome=state.curBiome;
+        ui.draft.setBonus=state.setBonus;
+        ui.draft.p4=state.p4;
+        ui.draft.stashCount=state.stashCount;
+        ui.draft.recipeCount=state.recipeCount;
+        ui.draft.hasPetActive=state.hasPetActive;
+        BYTE *pp=(BYTE*)state.player;
         ReleaseSRWLockShared(&lock);
+        if(curMode==PANEL_STASH && pp)ui.bagCount=scanBagEquipItems(pp,ui.bagItems,8);
     }else if(curMode==PANEL_WORLDS){
         ULONGLONG now=GetTickCount64();
         ui.ws.caretOn=(ui.ws.createMode && ui.ws.focusField)?(int)((now/480ULL)&1ULL):0;
@@ -99,6 +106,8 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
         else if(curMode==PANEL_FORGE)renderForge(d,&copy);
         else if(curMode==PANEL_SETTINGS)renderSettings(d,&copy);
         else if(curMode==PANEL_WORLDS)renderWorldSelect(d,&copy);
+        else if(curMode==PANEL_STASH)renderStash(d,&copy);
+        else if(curMode==PANEL_ADVENTURE)renderAdventure(d,&copy);
         else render(d,&copy);
         GdiFlush();
         for(int i=0;i<pw*ph;i++)pixels[i]=resolveAlphaPixel(pixels[i]&0xffffff);
@@ -215,6 +224,12 @@ static int openPanelMode(HWND h,int targetMode){
         ui.forgeIndex=snap.forge[6].present?6:5;
         if(!snap.forge[ui.forgeIndex].present)
             for(int j=0;j<FORGE_SLOTS;j++)if(snap.forge[j].present){ui.forgeIndex=j;break;}
+    }
+    if(targetMode==PANEL_STASH && snap.player){
+        ensureStashLoaded();
+        ensureRecipesLoaded(snap.key);
+        refreshSetBonuses(&snap,(BYTE*)snap.player);
+        ui.bagCount=scanBagEquipItems((BYTE*)snap.player,ui.bagItems,8);
     }
     owner=h;panelRect[2]=0.0f;
     opened=ui.initial.player!=NULL ? targetMode : PANEL_NONE;
@@ -355,6 +370,12 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
     }
 
     if(!inWorld)return 0;
+    {
+        LONG reqOpen=InterlockedExchange(&pendingOpenPanel,0);
+        if((reqOpen==PANEL_STASH || reqOpen==PANEL_ADVENTURE) && !retouch && active && seenFrame && seenMouse && !broken){
+            openPanelMode(h,(int)reqOpen);
+        }
+    }
     if(InterlockedCompareExchange64(&wildMovie,0,0)){
         if(msg==WM_KEYDOWN && key==VK_F6){InterlockedExchange64(&wildMovie,0);return 1;}
         if((opened==PANEL_QUESTS || opened==PANEL_FORGE) && (msg==WM_LBUTTONDOWN || msg==WM_RBUTTONDOWN))return 1;
@@ -460,9 +481,14 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
                 opened=PANEL_NONE;closedNow=1;
             }else{
                 ui.mx=px;ui.my=py;ui.hover=panelHit((int)opened,px,py);
-                if(msg==WM_LBUTTONDOWN && (ui.hover==CMD_TAB_STATUS || ui.hover==CMD_TAB_QUESTS || ui.hover==CMD_TAB_FORGE || ui.hover==CMD_TAB_SETTINGS)){
+                if(msg==WM_LBUTTONDOWN && (ui.hover==CMD_TAB_STATUS || ui.hover==CMD_TAB_QUESTS || ui.hover==CMD_TAB_FORGE || ui.hover==CMD_TAB_STASH || ui.hover==CMD_TAB_ADVENTURE || ui.hover==CMD_TAB_SETTINGS)){
                     if(opened==PANEL_STATUS && panelDirty(&ui))commitPanel(&ui);
-                    switchTo=(ui.hover==CMD_TAB_STATUS)?PANEL_STATUS:(ui.hover==CMD_TAB_QUESTS)?PANEL_QUESTS:(ui.hover==CMD_TAB_FORGE)?PANEL_FORGE:PANEL_SETTINGS;
+                    if(ui.hover==CMD_TAB_STATUS)switchTo=PANEL_STATUS;
+                    else if(ui.hover==CMD_TAB_QUESTS)switchTo=PANEL_QUESTS;
+                    else if(ui.hover==CMD_TAB_FORGE)switchTo=PANEL_FORGE;
+                    else if(ui.hover==CMD_TAB_STASH && !retouch)switchTo=PANEL_STASH;
+                    else if(ui.hover==CMD_TAB_ADVENTURE && !retouch)switchTo=PANEL_ADVENTURE;
+                    else if(ui.hover==CMD_TAB_SETTINGS)switchTo=PANEL_SETTINGS;
                 }else{
                     int modStep=(GetKeyState(VK_CONTROL)&0x8000)?10:(GetKeyState(VK_SHIFT)&0x8000)?5:0;
                     int effStep=modStep?modStep:(ui.step>0?ui.step:1);
@@ -527,6 +553,12 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
             if(key==VK_ESCAPE||key=='U')cmd=CMD_FCLOSE;
             else if(key=='P')switchTo=PANEL_STATUS;
             else if(key==(WPARAM)questKey)switchTo=PANEL_QUESTS;
+            else if(key=='O')switchTo=PANEL_SETTINGS;
+        }else if(curMode==PANEL_STASH || curMode==PANEL_ADVENTURE){
+            if(key==VK_ESCAPE)cmd=CMD_CANCEL;
+            else if(key=='P')switchTo=PANEL_STATUS;
+            else if(key==(WPARAM)questKey)switchTo=PANEL_QUESTS;
+            else if(key=='U')switchTo=PANEL_FORGE;
             else if(key=='O')switchTo=PANEL_SETTINGS;
         }else if(curMode==PANEL_SETTINGS){
             if(key==VK_ESCAPE||key=='O')cmd=CMD_CANCEL;

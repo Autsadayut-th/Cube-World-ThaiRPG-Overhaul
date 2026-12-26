@@ -97,6 +97,8 @@ enum {
     CMD_FORGE_BASE   = 70, // 70..78 -> forge slots 0..8
     CMD_TAB_SETTINGS = 80,
     CMD_TEMPER=81, CMD_GUARD=82,
+    CMD_TAB_STASH    = 83,
+    CMD_TAB_ADVENTURE = 84,
     // In-game Settings [O] commands
     CMD_CFG_REGION      = 90,
     CMD_CFG_ZONES       = 91,
@@ -162,16 +164,31 @@ enum {
     CMD_WS_CREATE_MOBS_DEC   = 232,
     CMD_WS_CREATE_MOBS_INC   = 233,
     CMD_WS_CREATE_CANCEL     = 234,
-    CMD_WS_CREATE_CONFIRM    = 235
+    CMD_WS_CREATE_CONFIRM    = 235,
+    // Pillar 3 (Shared Stash + Permanent Recipes + Set Bonuses)
+    CMD_STASH_WITHDRAW_BASE  = 240, // 240..251 -> 12 slots on current page
+    CMD_STASH_PAGE_0         = 252,
+    CMD_STASH_PAGE_1         = 253,
+    CMD_STASH_DEPOSIT_BASE   = 254, // 254..261 -> up to 8 visible bag items
+    CMD_RECIPE_SCAN          = 262,
+    CMD_RECIPE_RESTORE       = 263,
+    // Pillar 4 (Adventure Skills + Travel Shop + Pet RPG + Lantern)
+    CMD_ADV_UP_BASE          = 270, // 270..274 -> 5 adventure skills
+    CMD_TRAVEL_BUY_BASE      = 275, // 275..278 -> 4 travel passes
+    CMD_PET_SPEC_BASE        = 279, // 279..281 -> Guardian/Striker/Gale
+    CMD_LANTERN_UPGRADE      = 282,
+    CMD_LANTERN_TOGGLE       = 283
 };
 
 enum {
-    PANEL_NONE     = 0,
-    PANEL_STATUS   = 1,
-    PANEL_QUESTS   = 2,
-    PANEL_FORGE    = 3,
-    PANEL_SETTINGS = 4,
-    PANEL_WORLDS   = 5
+    PANEL_NONE      = 0,
+    PANEL_STATUS    = 1,
+    PANEL_QUESTS    = 2,
+    PANEL_FORGE     = 3,
+    PANEL_SETTINGS  = 4,
+    PANEL_WORLDS    = 5,
+    PANEL_STASH     = 6,
+    PANEL_ADVENTURE = 7
 };
 
 enum {
@@ -297,6 +314,27 @@ typedef struct {
     int mythicDist, mythicDir;
 } RadarState;
 
+#define P34_TYPES_DEFINED
+typedef struct {
+    unsigned rarTier;
+    unsigned rarCount;
+    unsigned matGroup;
+    unsigned matCount;
+    unsigned temperTier;
+    unsigned bonusH[7];
+} SetBonusSummary;
+
+typedef struct {
+    unsigned advRank[5];
+    unsigned travelOwnedMask;
+    unsigned petLevel;
+    unsigned petXp;
+    unsigned petSpec;
+    unsigned lanternTier;
+    unsigned lanternOn;
+    unsigned travelTplMask;
+} Pillar4State;
+
 typedef struct {
     void *player;
     unsigned cls,spec,race,isNight,nearSmith;
@@ -331,6 +369,10 @@ typedef struct {
     wchar_t skillToast[96];
     wchar_t key[80];
     Sprint sprint;
+    SetBonusSummary setBonus;
+    Pillar4State p4;
+    unsigned recipeCount, stashCount;
+    int hasPetActive;
 } State;
 static State state;
 
@@ -347,6 +389,9 @@ static volatile LONG pendingForgeSlot = -1;
 static volatile LONG pendingActiveSkill = 0;
 static volatile LONG pendingSkillZ = 0;
 static volatile LONG pendingSpecSync = 0; // 1 -> spec 0, 2 -> spec 1
+static volatile LONG pendingP3Cmd = 0;
+static volatile LONG pendingP4Cmd = 0;
+static volatile LONG pendingOpenPanel = 0;
 
 static void queueSound(unsigned sfx){
     AcquireSRWLockExclusive(&eventLock);

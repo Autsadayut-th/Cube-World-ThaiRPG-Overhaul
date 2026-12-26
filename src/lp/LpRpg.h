@@ -371,6 +371,7 @@ static const int forgeSlotIcons[FORGE_SLOTS]={
 };
 #include "ForgeBalance.h"
 #include "Temper.h"
+#include "Pillar4.h"
 static void weaponKey(wchar_t *out,const BYTE *it){
     // Exclude region coordinates, which change during travel.
     swprintf(out,48,L"blade_%02X%02X_%08X_%08X_%02X%02X",
@@ -621,6 +622,7 @@ static void load(State *s){
     else s->skillRune=SKILL_RUNE_BALANCED;
     loadQuests(s);
     loadStats(s);
+    loadPillar4Ini(&s->p4,s->key,file);
 }
 
 static unsigned needed(unsigned level){return 100 + 20*(level>1?level-1:0);}

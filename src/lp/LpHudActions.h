@@ -387,6 +387,8 @@ static int panelHit(int mode,int x,int y){
     if(mode==PANEL_FORGE)return hitForge(x,y);
     if(mode==PANEL_SETTINGS)return hitSettings(x,y);
     if(mode==PANEL_WORLDS)return hitWorldSelect(x,y,&ui.ws);
+    if(mode==PANEL_STASH)return hitStash(x,y);
+    if(mode==PANEL_ADVENTURE)return hitAdventure(x,y);
     return hitStatus(x,y);
 }
 
@@ -440,6 +442,36 @@ static void command(int cmd){
         ReleaseSRWLockExclusive(&lock);
         return;
     }
+    if(cmd==CMD_STASH_PAGE_0){ui.stashPage=0;return;}
+    if(cmd==CMD_STASH_PAGE_1){ui.stashPage=1;return;}
+    if(cmd>=CMD_STASH_WITHDRAW_BASE && cmd<CMD_STASH_WITHDRAW_BASE+STASH_PER_PAGE){
+        int idx=(ui.stashPage?1:0)*STASH_PER_PAGE+(cmd-CMD_STASH_WITHDRAW_BASE);
+        InterlockedExchange(&pendingP3Cmd,(LONG)(idx+1));
+        return;
+    }
+    if(cmd>=CMD_STASH_DEPOSIT_BASE && cmd<CMD_STASH_DEPOSIT_BASE+8){
+        int row=cmd-CMD_STASH_DEPOSIT_BASE;
+        if(row>=0 && row<ui.bagCount){
+            InterlockedExchange(&pendingP3Cmd,(LONG)(1000+ui.bagItems[row].slotIdx));
+        }
+        return;
+    }
+    if(cmd==CMD_RECIPE_SCAN){InterlockedExchange(&pendingP3Cmd,2001);return;}
+    if(cmd==CMD_RECIPE_RESTORE){InterlockedExchange(&pendingP3Cmd,2002);return;}
+    if(cmd>=CMD_ADV_UP_BASE && cmd<CMD_ADV_UP_BASE+ADV_COUNT){
+        InterlockedExchange(&pendingP4Cmd,(LONG)(1+(cmd-CMD_ADV_UP_BASE)));
+        return;
+    }
+    if(cmd>=CMD_TRAVEL_BUY_BASE && cmd<CMD_TRAVEL_BUY_BASE+TRAVEL_COUNT){
+        InterlockedExchange(&pendingP4Cmd,(LONG)(11+(cmd-CMD_TRAVEL_BUY_BASE)));
+        return;
+    }
+    if(cmd>=CMD_PET_SPEC_BASE && cmd<CMD_PET_SPEC_BASE+PET_SPEC_COUNT){
+        InterlockedExchange(&pendingP4Cmd,(LONG)(21+(cmd-CMD_PET_SPEC_BASE)));
+        return;
+    }
+    if(cmd==CMD_LANTERN_UPGRADE){InterlockedExchange(&pendingP4Cmd,31);return;}
+    if(cmd==CMD_LANTERN_TOGGLE){InterlockedExchange(&pendingP4Cmd,32);return;}
     if(cmd==CMD_CONFIRM){
         if(commitPanel(&ui)){opened=PANEL_NONE;report("saved",1);}
         else ui.failed=1;

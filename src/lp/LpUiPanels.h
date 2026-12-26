@@ -1127,3 +1127,237 @@ static SettingsDraft snapshotSettings(void){
     ReleaseSRWLockShared(&lock);
     return c;
 }
+
+// ============================================================
+// Pillar 3 Panel: Shared Stash + Set Bonuses + Permanent Recipes
+// ============================================================
+static void renderStash(HDC d,const Panel *p){
+    SetBkMode(d,TRANSPARENT);
+    box(d,0,0,W,H,VOID_BG);
+    const State *s=&p->draft;
+    alphaFrame(d,0,0,368,H,EDGE,CW_GLASS);
+    wchar_t buf[160], r1[64], r2[64];
+    swprintf(r1,64,L"คลัง %u/%u",s->stashCount,(unsigned)STASH_SLOTS);
+    swprintf(r2,64,L"สูตร %u/%u",s->recipeCount,(unsigned)RECIPE_MAX);
+    drawPanelHeader(d,368,IC_CHEST,RGB(78,168,246),RGB(34,82,152),
+        L"คลังกลาง & สูตร",L"ใช้ข้ามโลกและข้ามตัวละคร",r1,CYAN,r2,GOLD);
+    drawTopTabs(d,p,PANEL_STASH);
+
+    SelectObject(d,getFont(FONT_TINY));
+    int pg=p->stashPage?1:0;
+    alphaBtn(d,12, 98,168,24,L"หน้า 1 (ช่อง 1–12)", p->hover==CMD_STASH_PAGE_0, pg==0, 0,0);
+    alphaBtn(d,188,98,168,24,L"หน้า 2 (ช่อง 13–24)",p->hover==CMD_STASH_PAGE_1, pg==1, 0,0);
+
+    ensureStashLoaded();
+    for(int i=0;i<STASH_PER_PAGE;i++){
+        int idx=pg*STASH_PER_PAGE+i;
+        int col=i%3, row=i/3;
+        int cx=12+col*116, cy=132+row*104;
+        int hot=(p->hover==CMD_STASH_WITHDRAW_BASE+i);
+        const StashSlot *sl=&g_stash.slots[idx];
+        int filled=(sl->used && sl->item[0]!=0);
+        int rar=filled?(int)(signed char)sl->item[0x14]:0;
+        if(rar<0)rar=0; if(rar>6)rar=6;
+        COLORREF border=hot?GOLD:filled?rarityColors[rar]:RGB(52,72,96);
+        insetTray(d,cx,cy,112,96,border);
+        SelectObject(d,getFont(FONT_TINY));
+        swprintf(buf,64,L"#%d",idx+1);
+        label(d,cx+6,cy+4,32,16,buf,MUTE,DT_LEFT);
+        if(filled){
+            int plus=itemIsPlus(rar,*(const unsigned*)(sl->item+8));
+            SelectObject(d,getFont(FONT_SMALL));
+            label(d,cx+4,cy+22,104,20,p3ItemCategoryName(sl->item[0]),WHITE,DT_CENTER);
+            SelectObject(d,getFont(FONT_TINY));
+            swprintf(buf,64,L"%ls%ls",rarityNames[rar],plus?L"+":L"");
+            label(d,cx+4,cy+46,104,18,buf,rarityColors[rar],DT_CENTER);
+            label(d,cx+4,cy+70,104,18,hot?L"[คลิกเพื่อถอน]":L"คลิกถอนเข้ากระเป๋า",hot?GOLD:CYAN,DT_CENTER);
+        }else{
+            SelectObject(d,getFont(FONT_TINY));
+            label(d,cx+4,cy+40,104,20,L"ว่าง",RGB(96,112,130),DT_CENTER);
+        }
+    }
+    SelectObject(d,getFont(FONT_SMALL));
+    alphaBtn(d,12,574,344,30,L"ปิดหน้าต่าง [ESC]",p->hover==CMD_CANCEL,0,0,0);
+
+    // Right Column Top: Active Set Bonuses
+    alphaFrame(d,382,6,382,212,GOLD,CW_GLASS);
+    SelectObject(d,getFont(FONT_TITLE));
+    label(d,396,16,354,24,L"เซ็ตโบนัสอุปกรณ์ (Set Bonuses)",GOLD,DT_LEFT);
+    const SetBonusSummary *sb=&s->setBonus;
+    SelectObject(d,getFont(FONT_SMALL));
+    if(sb->rarTier && sb->rarCount)
+        swprintf(buf,160,L"• เซ็ตระดับ: %ls ขึ้นไป (%u ชิ้น)",rarityNames[min(sb->rarTier,6u)],sb->rarCount);
+    else wcscpy(buf,L"• เซ็ตระดับ: ยังไม่ครบ 4 ชิ้น (หายากขึ้นไป)");
+    label(d,396,46,354,20,buf,sb->rarTier?MINT:MUTE,DT_LEFT);
+
+    if(sb->matGroup && sb->matCount)
+        swprintf(buf,160,L"• เซ็ตวัสดุ: %ls (%u ชิ้น)",p3MaterialGroupName(sb->matGroup),sb->matCount);
+    else wcscpy(buf,L"• เซ็ตวัสดุ: สวมวัสดุกลุ่มเดียวกัน 2 หรือ 4 ชิ้น");
+    label(d,396,70,354,20,buf,sb->matGroup?CYAN:MUTE,DT_LEFT);
+
+    if(sb->temperTier){
+        static const unsigned tLv[4]={0,5,8,10};
+        swprintf(buf,160,L"• เซ็ตตีบวก: อาวุธ +%u ขึ้นไป (ทำงานอยู่)",tLv[min(sb->temperTier,3u)]);
+    }else wcscpy(buf,L"• เซ็ตตีบวก: ตีบวกอาวุธถึง +5 / +8 / +10");
+    label(d,396,94,354,20,buf,sb->temperTier?GOLD:MUTE,DT_LEFT);
+
+    insetTray(d,394,122,358,84,RGB(64,96,128));
+    SelectObject(d,getFont(FONT_TINY));
+    swprintf(buf,160,L"HP +%.1f%% • โจมตี +%.1f%% • เวท +%.1f%%",
+        sb->bonusH[0]/100.0,sb->bonusH[1]/100.0,sb->bonusH[2]/100.0);
+    label(d,404,132,338,20,buf,WHITE,DT_LEFT);
+    swprintf(buf,160,L"เกราะ +%.1f%% • ต้านเวท +%.1f%%",
+        sb->bonusH[3]/100.0,sb->bonusH[4]/100.0);
+    label(d,404,154,338,20,buf,WHITE,DT_LEFT);
+    swprintf(buf,160,L"คริติคอล +%.1f%% • ความเร็ว +%.1f%%",
+        sb->bonusH[5]/100.0,sb->bonusH[6]/100.0);
+    label(d,404,176,338,20,buf,MINT,DT_LEFT);
+
+    // Right Column Middle: Deposit from Equipment Bag
+    alphaFrame(d,382,226,382,262,CYAN,CW_GLASS);
+    SelectObject(d,getFont(FONT_TITLE));
+    label(d,396,234,354,24,L"ฝากของจากกระเป๋าอุปกรณ์ (คลิกเพื่อฝาก)",CYAN,DT_LEFT);
+    SelectObject(d,getFont(FONT_TINY));
+    if(p->bagCount<=0){
+        label(d,396,340,354,24,L"ไม่พบอุปกรณ์ในกระเป๋าสำหรับฝาก",MUTE,DT_CENTER);
+    }else{
+        for(int i=0;i<p->bagCount && i<8;i++){
+            const BagEquipEntry *be=&p->bagItems[i];
+            int ry=262+i*27;
+            int hot=(p->hover==CMD_STASH_DEPOSIT_BASE+i);
+            insetTray(d,394,ry,358,24,hot?GOLD:RGB(56,78,104));
+            swprintf(buf,120,L"ช่อง #%d  %ls  [%ls%ls]",be->slotIdx+1,p3ItemCategoryName(be->category),
+                     rarityNames[min((unsigned)be->rarity,6u)],be->isPlus?L"+":L"");
+            label(d,404,ry+3,260,18,buf,rarityColors[min((unsigned)be->rarity,6u)],DT_LEFT);
+            label(d,672,ry+3,72,18,hot?L"[ฝากเลย]":L"ฝาก >>",hot?GOLD:MINT,DT_RIGHT);
+        }
+    }
+
+    // Right Column Bottom: Permanent Crafting Recipes
+    alphaFrame(d,382,496,382,112,MINT,CW_GLASS);
+    SelectObject(d,getFont(FONT_TITLE));
+    swprintf(buf,120,L"สูตรคราฟต์ถาวร (%u / %u สูตร)",s->recipeCount,(unsigned)RECIPE_MAX);
+    label(d,396,506,354,24,buf,MINT,DT_LEFT);
+    SelectObject(d,getFont(FONT_TINY));
+    label(d,396,534,354,22,L"บันทึกอัตโนมัติจากกระเป๋าและปลดล็อกเขตให้ใช้ได้ทุกโลก",WHITE,DT_LEFT);
+    SelectObject(d,getFont(FONT_SMALL));
+    alphaBtn(d,394,564,174,30,L"สแกนสูตรในกระเป๋า",p->hover==CMD_RECIPE_SCAN,0,0,0);
+    alphaBtn(d,576,564,176,30,L"เรียกคืนสูตรลงกระเป๋า",p->hover==CMD_RECIPE_RESTORE,0,1,s->recipeCount==0);
+}
+
+// ============================================================
+// Pillar 4 Panel: Adventure Skills + Travel Shop + Pet RPG + Lantern
+// ============================================================
+static void renderAdventure(HDC d,const Panel *p){
+    SetBkMode(d,TRANSPARENT);
+    box(d,0,0,W,H,VOID_BG);
+    const State *s=&p->draft;
+    const Pillar4State *p4=&s->p4;
+    alphaFrame(d,0,0,368,H,EDGE,CW_GLASS);
+    wchar_t buf[160], r1[64], r2[64];
+    swprintf(r1,64,L"ทอง %d",s->gold);
+    swprintf(r2,64,L"โซน Ring %u",s->zoneRing);
+    drawPanelHeader(d,368,IC_BOOTS,RGB(48,196,158),RGB(20,104,88),
+        L"ผจญภัย & สัตว์เลี้ยง",L"ทักษะติดตัว • เดินทาง • ตะเกียง",r1,GOLD,r2,CYAN);
+    drawTopTabs(d,p,PANEL_ADVENTURE);
+
+    // 5 Passive Adventure Skills
+    for(int i=0;i<ADV_COUNT;i++){
+        int ry=102+i*66;
+        int eff=advSkillEffectiveValue((unsigned)i,s->level,p4->advRank[i],p4->travelOwnedMask);
+        unsigned cost=advUpgradeCost(p4->advRank[i]);
+        int maxed=(p4->advRank[i]>=ADV_MAX_RANK);
+        int hot=(p->hover==CMD_ADV_UP_BASE+i);
+        insetTray(d,12,ry,344,60,hot?GOLD:RGB(56,82,108));
+        SelectObject(d,getFont(FONT_SMALL));
+        swprintf(buf,120,L"%ls  (Lv.%u+ • ระดับ %u/10)",advSkillNames[i],advUnlockLevels[i],p4->advRank[i]);
+        label(d,22,ry+8,228,20,buf,WHITE,DT_LEFT);
+        SelectObject(d,getFont(FONT_TINY));
+        swprintf(buf,120,L"ความเร็วปัจจุบัน: +%d  (ไร้ล็อกเขต)",eff);
+        label(d,22,ry+32,228,18,buf,eff>0?MINT:MUTE,DT_LEFT);
+        if(maxed) wcscpy(buf,L"เต็มแล้ว");
+        else swprintf(buf,64,L"อัป %u G",cost);
+        alphaBtn(d,254,ry+14,98,30,buf,hot,0,!maxed && s->gold>=(int)cost,maxed || s->gold<(int)cost);
+    }
+
+    // Lantern Slot Card
+    insetTray(d,12,436,344,126,GOLD);
+    SelectObject(d,getFont(FONT_TITLE));
+    swprintf(buf,120,L"ช่องตะเกียง: %ls",lanternTierNames[min(p4->lanternTier,(unsigned)LANTERN_MAX_TIER)]);
+    label(d,22,444,324,22,buf,GOLD,DT_LEFT);
+    SelectObject(d,getFont(FONT_TINY));
+    int rad=(p4->lanternOn && p4->lanternTier>0)?lanternRadiusTable[min(p4->lanternTier,(unsigned)LANTERN_MAX_TIER)]:0;
+    swprintf(buf,140,L"ระดับ %u/%u • รัศมีแสง: %d • สถานะ: %ls",
+             p4->lanternTier,(unsigned)LANTERN_MAX_TIER,rad,p4->lanternOn?L"เปิดใช้งาน":L"ปิดอยู่");
+    label(d,22,472,324,20,buf,WHITE,DT_LEFT);
+    label(d,22,494,324,18,L"เพิ่มแสงสว่างรอบตัวตอนกลางคืนและในถ้ำโดยอัตโนมัติ",CYAN,DT_LEFT);
+    SelectObject(d,getFont(FONT_SMALL));
+    unsigned lCost=lanternUpgradeCost(p4->lanternTier);
+    int lMax=(p4->lanternTier>=LANTERN_MAX_TIER);
+    if(lMax) wcscpy(buf,L"ตะเกียงระดับสูงสุดแล้ว");
+    else swprintf(buf,80,L"อัปตะเกียง (%u ทอง)",lCost);
+    alphaBtn(d,20,522,206,30,buf,p->hover==CMD_LANTERN_UPGRADE,0,!lMax && s->gold>=(int)lCost,lMax || s->gold<(int)lCost);
+    alphaBtn(d,234,522,116,30,p4->lanternOn?L"สถานะ: เปิด":L"สถานะ: ปิด",p->hover==CMD_LANTERN_TOGGLE,p4->lanternOn,0,0);
+
+    alphaBtn(d,12,574,344,30,L"ปิดหน้าต่าง [ESC]",p->hover==CMD_CANCEL,0,0,0);
+
+    // Right Top Card: Travel Shop (Glider / Boat / Reins / Spikes)
+    alphaFrame(d,382,6,382,286,CYAN,CW_GLASS);
+    SelectObject(d,getFont(FONT_TITLE));
+    label(d,396,16,354,24,L"ร้านร่อน / เรือ & อุปกรณ์เดินทาง",CYAN,DT_LEFT);
+    SelectObject(d,getFont(FONT_TINY));
+    label(d,396,44,354,20,s->nearSmith?L"อยู่ใกล้ NPC ในเมือง — พร้อมซื้อและปลดล็อกโบนัสถาวร":L"ต้องอยู่ใกล้ NPC ร้านค้าในเมือง (≤ 14 บล็อก) เพื่อซื้อ",
+          s->nearSmith?MINT:GOLD,DT_LEFT);
+    for(int i=0;i<TRAVEL_COUNT;i++){
+        int ry=76+i*50;
+        int owned=(p4->travelOwnedMask & (1u<<i))!=0;
+        unsigned price=travelShopPrice((unsigned)i,s->zoneRing);
+        int hot=(p->hover==CMD_TRAVEL_BUY_BASE+i);
+        insetTray(d,394,ry,360,44,owned?MINT:hot?GOLD:RGB(56,78,104));
+        SelectObject(d,getFont(FONT_SMALL));
+        label(d,404,ry+5,228,18,travelItemNames[i],owned?MINT:WHITE,DT_LEFT);
+        SelectObject(d,getFont(FONT_TINY));
+        label(d,404,ry+24,228,16,owned?L"ปลดล็อกแล้ว (+20 ความเร็วทุกโลก)":L"เพิ่มความเร็ว +20 ถาวรทุกโลก",owned?CYAN:MUTE,DT_LEFT);
+        if(owned) wcscpy(buf,L"มีแล้ว");
+        else swprintf(buf,64,L"ซื้อ %u G",price);
+        alphaBtn(d,640,ry+8,110,30,buf,hot,owned,!owned && s->nearSmith && s->gold>=(int)price,owned || !s->nearSmith || s->gold<(int)price);
+    }
+
+    // Right Bottom Card: Pet Leveling & 3-Spec Bond RPG
+    alphaFrame(d,382,300,382,308,MINT,CW_GLASS);
+    SelectObject(d,getFont(FONT_TITLE));
+    swprintf(buf,120,L"สัตว์เลี้ยง RPG • Lv.%u / %u",p4->petLevel,(unsigned)PET_MAX_LEVEL);
+    label(d,396,312,354,24,buf,MINT,DT_LEFT);
+    SelectObject(d,getFont(FONT_TINY));
+    label(d,396,340,354,20,s->hasPetActive?L"สถานะ: สัตว์เลี้ยงพร้อมรบ (รับ EXP เมื่อกำจัดมอน & ส่งพลังสายใย)"
+                                         :L"สถานะ: ยังไม่ได้สวมใส่/เรียกสัตว์เลี้ยง",
+          s->hasPetActive?CYAN:MUTE,DT_LEFT);
+
+    unsigned pNeed=petXpNeeded(p4->petLevel);
+    unsigned pPct=(p4->petLevel>=PET_MAX_LEVEL)?100u:(pNeed?min(100u,(p4->petXp*100u)/pNeed):0u);
+    insetTray(d,396,368,354,24,RGB(48,96,86));
+    if(pPct>0)box(d,398,370,(int)(350u*pPct/100u),20,RGB(44,178,132));
+    swprintf(buf,96,L"Pet EXP: %u / %u (%u%%)",p4->petXp,pNeed,pPct);
+    label(d,396,370,354,20,buf,WHITE,DT_CENTER);
+
+    SelectObject(d,getFont(FONT_SMALL));
+    swprintf(buf,120,L"สายพัฒนาปัจจุบัน: %ls",petSpecNames[p4->petSpec%PET_SPEC_COUNT]);
+    label(d,396,404,354,20,buf,GOLD,DT_LEFT);
+    SelectObject(d,getFont(FONT_TINY));
+    label(d,396,426,354,20,petSpecDesc(p4->petSpec),WHITE,DT_LEFT);
+
+    for(int i=0;i<PET_SPEC_COUNT;i++){
+        int bx=(i==0)?396:(i==1)?514:632;
+        int bw=(i==2)?118:112;
+        alphaBtn(d,bx,452,bw,32,petSpecNames[i],p->hover==CMD_PET_SPEC_BASE+i,(int)(p4->petSpec%PET_SPEC_COUNT)==i,0,0);
+    }
+
+    insetTray(d,396,496,354,98,RGB(56,82,108));
+    SelectObject(d,getFont(FONT_TINY));
+    float lvPct=(p4->petLevel>1u)?min(250.0f,2.5f*(float)(p4->petLevel-1u)):0.0f;
+    swprintf(buf,140,L"• โบนัสเลเวลสัตว์เลี้ยง: ทุกค่าพลังหลัก +%.1f%%",lvPct);
+    label(d,406,506,334,20,buf,WHITE,DT_LEFT);
+    swprintf(buf,140,L"• โบนัสสาย%ls: %ls",petSpecNames[p4->petSpec%PET_SPEC_COUNT],petSpecDesc(p4->petSpec));
+    label(d,406,530,334,36,buf,MINT,DT_LEFT);
+    label(d,406,568,334,20,L"เก็บ Pet EXP อัตโนมัติเมื่อล่ามอน/บอสขณะมีสัตว์เลี้ยง",CYAN,DT_LEFT);
+}

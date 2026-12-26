@@ -452,7 +452,17 @@ static void tick(Mod *m,BYTE *game){
             report("character level",next.level);
         }
         state=next;report("level",next.level);
-        if(state.player && !retouch)syncRegionUnlock(&state,p);
+        if(state.player && !retouch){
+            syncRegionUnlock(&state,p);
+            ensureStashLoaded();
+            ensureRecipesLoaded(state.key);
+            refreshSetBonuses(&state,p);
+            state.stashCount=stashUsedCount(&g_stash);
+            state.recipeCount=g_recipes.count;
+            state.hasPetActive=playerHasActivePet(p);
+            applyAdventureSkillsToCreature(p,state.level,&state.p4);
+            applyLanternToCreature(p,&state.p4);
+        }
         if(state.player && world){
             __try { state.worldSeed=*(int*)(world+0x220); } __except(EXCEPTION_EXECUTE_HANDLER){}
             state.curBiome=queryCurrentBiome(world,state.regX,state.regY);
@@ -545,6 +555,139 @@ static void tick(Mod *m,BYTE *game){
             unsigned before=state.stats.upgrades;
             executeForgeUpgrade(&state,p,fSlot%FORGE_SLOTS,fSlot>=FORGE_SLOTS);
             if(state.stats.upgrades!=before)jobEvent(&state,NQ_SMITH);
+        }
+        if(!retouch){
+            applyAdventureSkillsToCreature(p,state.level,&state.p4);
+            applyLanternToCreature(p,&state.p4);
+            static ULONGLONG lastP34Scan;
+            ULONGLONG nowP34=GetTickCount64();
+            if(nowP34>=lastP34Scan){
+                lastP34Scan=nowP34+500;
+                ensureStashLoaded();
+                ensureRecipesLoaded(state.key);
+                wchar_t rPath[MAX_PATH]; buildRecipePath(rPath,MAX_PATH,file,state.key);
+                unsigned newRec=recipeScanAndLearn(p,&g_recipes,rPath);
+                if(newRec){
+                    wchar_t rmsg[140];
+                    swprintf(rmsg,140,L"[สูตรถาวร] บันทึกสูตรคราฟต์ใหม่ %u สูตร (รวม %u สูตร ใช้ได้ทุกโลก)",newRec,(unsigned)g_recipes.count);
+                    queueChat(rmsg,0.45f,0.95f,0.85f);
+                }
+                refreshSetBonuses(&state,p);
+                state.stashCount=stashUsedCount(&g_stash);
+                state.recipeCount=g_recipes.count;
+                state.hasPetActive=playerHasActivePet(p);
+            }
+            LONG p3=InterlockedExchange(&pendingP3Cmd,0);
+            if(p3){
+                ensureStashLoaded();
+                ensureRecipesLoaded(state.key);
+                wchar_t sPath[MAX_PATH]; buildStashPath(sPath,MAX_PATH,file);
+                wchar_t rPath[MAX_PATH]; buildRecipePath(rPath,MAX_PATH,file,state.key);
+                if(p3>=1 && p3<=STASH_SLOTS){
+                    int rc=stashWithdrawToBag(p,(int)(p3-1),&g_stash,sPath);
+                    if(rc==1){
+                        state.stashCount=stashUsedCount(&g_stash);
+                        queueSound(SFX_PICKUP);
+                        queueChat(L"[คลังกลาง] ถอนไอเทมเข้ากระเป๋าอุปกรณ์เรียบร้อยแล้ว",0.45f,0.95f,0.75f);
+                    }else if(rc==-1){
+                        queueChat(L"[คลังกลาง] กระเป๋าอุปกรณ์เต็ม ไม่สามารถถอนได้",1.0f,0.55f,0.35f);
+                    }
+                }else if(p3>=1000 && p3<1000+BAG_SCAN_LIMIT){
+                    int rc=stashDepositFromBag(p,(int)(p3-1000),&g_stash,sPath);
+                    if(rc==1){
+                        state.stashCount=stashUsedCount(&g_stash);
+                        queueSound(SFX_UPGRADE);
+                        queueChat(L"[คลังกลาง] ฝากไอเทมเข้าคลังกลางข้ามโลกเรียบร้อยแล้ว",0.45f,0.95f,0.85f);
+                    }else if(rc==-1){
+                        queueChat(L"[คลังกลาง] คลังกลางเต็ม (24/24 ช่อง)",1.0f,0.55f,0.35f);
+                    }
+                }else if(p3==2001){
+                    unsigned got=recipeScanAndLearn(p,&g_recipes,rPath);
+                    state.recipeCount=g_recipes.count;
+                    wchar_t m2[140];
+                    swprintf(m2,140,got?L"[สูตรถาวร] สแกนและบันทึกเพิ่ม %u สูตร (รวม %u)":L"[สูตรถาวร] สูตรทั้งหมดในกระเป๋าถูกบันทึกครบแล้ว (%u สูตร)",got?got:(unsigned)g_recipes.count,(unsigned)g_recipes.count);
+                    queueChat(m2,0.55f,0.92f,1.0f);
+                }else if(p3==2002){
+                    unsigned rest=recipeRestoreMissing(p,&g_recipes);
+                    wchar_t m2[140];
+                    swprintf(m2,140,rest?L"[สูตรถาวร] เรียกคืนสูตรคราฟต์ลงกระเป๋า %u สูตร":L"[สูตรถาวร] ไม่มีสูตรที่ขาดหาย หรือกระเป๋าเต็ม",rest);
+                    queueChat(m2,rest?0.45f:1.0f,rest?0.95f:0.70f,rest?0.75f:0.35f);
+                    if(rest)queueSound(SFX_PICKUP);
+                }
+            }
+            LONG p4=InterlockedExchange(&pendingP4Cmd,0);
+            if(p4){
+                int *goldPtr=(int*)(p+0xAAC);
+                int curGold=0;
+                __try { curGold=*goldPtr; } __except(EXCEPTION_EXECUTE_HANDLER){ curGold=0; }
+                if(p4>=1 && p4<=ADV_COUNT){
+                    unsigned idx=(unsigned)(p4-1);
+                    unsigned cost=advUpgradeCost(state.p4.advRank[idx]);
+                    if(state.p4.advRank[idx]>=ADV_MAX_RANK){
+                        queueChat(L"[ผจญภัย] ทักษะนี้ถึงระดับสูงสุดแล้ว (10/10)",1.0f,0.85f,0.40f);
+                    }else if(curGold<(int)cost){
+                        wchar_t m2[140]; swprintf(m2,140,L"[ผจญภัย] ทองไม่พอสำหรับอัป %ls (ต้องการ %u ทอง)",advSkillNames[idx],cost);
+                        queueChat(m2,1.0f,0.55f,0.35f);
+                    }else{
+                        __try { *goldPtr=curGold-(int)cost; } __except(EXCEPTION_EXECUTE_HANDLER){}
+                        state.p4.advRank[idx]++;
+                        state.gold=curGold-(int)cost;
+                        savePillar4Ini(&state.p4,state.key,file);
+                        applyAdventureSkillsToCreature(p,state.level,&state.p4);
+                        queueSound(SFX_SKILL_UP);
+                        wchar_t m2[140]; swprintf(m2,140,L"[ผจญภัย] อัป %ls เป็นระดับ %u/10 สำเร็จ!",advSkillNames[idx],state.p4.advRank[idx]);
+                        queueChat(m2,0.45f,0.95f,0.75f);
+                    }
+                }else if(p4>=11 && p4<=10+TRAVEL_COUNT){
+                    unsigned idx=(unsigned)(p4-11);
+                    if(!state.nearSmith){
+                        queueChat(L"[ร้านเดินทาง] กรุณาเข้าใกล้ NPC ร้านค้าในเมือง (≤ 14 บล็อก) เพื่อซื้ออุปกรณ์เดินทาง",1.0f,0.72f,0.35f);
+                    }else{
+                        int gTmp=curGold;
+                        int rc=buyTravelPass(&state.p4,&gTmp,idx,state.zoneRing);
+                        if(rc==1){
+                            __try { *goldPtr=gTmp; } __except(EXCEPTION_EXECUTE_HANDLER){}
+                            state.gold=gTmp;
+                            savePillar4Ini(&state.p4,state.key,file);
+                            applyAdventureSkillsToCreature(p,state.level,&state.p4);
+                            queueSound(SFX_UPGRADE);
+                            wchar_t m2[160]; swprintf(m2,160,L"[ร้านเดินทาง] ซื้อ %ls สำเร็จ! ปลดล็อกโบนัสความเร็วถาวรทุกโลก",travelItemNames[idx]);
+                            queueChat(m2,0.45f,0.95f,0.85f);
+                        }else if(rc==-1){
+                            queueChat(L"[ร้านเดินทาง] คุณมีอุปกรณ์เดินทางชิ้นนี้แล้ว",1.0f,0.85f,0.40f);
+                        }else if(rc==-2){
+                            wchar_t m2[140]; swprintf(m2,140,L"[ร้านเดินทาง] ทองไม่พอ (ราคา %u ทอง)",travelShopPrice(idx,state.zoneRing));
+                            queueChat(m2,1.0f,0.55f,0.35f);
+                        }
+                    }
+                }else if(p4>=21 && p4<21+PET_SPEC_COUNT){
+                    state.p4.petSpec=(unsigned)(p4-21);
+                    savePillar4Ini(&state.p4,state.key,file);
+                    queueSound(SFX_SKILL_UP);
+                    wchar_t m2[160]; swprintf(m2,160,L"[สัตว์เลี้ยง] เปลี่ยนสายสัตว์เลี้ยงเป็น [%ls] (%ls)",petSpecNames[state.p4.petSpec],petSpecDesc(state.p4.petSpec));
+                    queueChat(m2,0.55f,0.95f,0.85f);
+                }else if(p4==31){
+                    int gTmp=curGold;
+                    int rc=upgradeLantern(&state.p4,&gTmp);
+                    if(rc==1){
+                        __try { *goldPtr=gTmp; } __except(EXCEPTION_EXECUTE_HANDLER){}
+                        state.gold=gTmp;
+                        savePillar4Ini(&state.p4,state.key,file);
+                        applyLanternToCreature(p,&state.p4);
+                        queueSound(SFX_UPGRADE);
+                        wchar_t m2[160]; swprintf(m2,160,L"[ตะเกียง] อัปเกรดเป็น %ls (รัศมีแสง %d) สำเร็จ!",lanternTierNames[state.p4.lanternTier],lanternRadiusTable[state.p4.lanternTier]);
+                        queueChat(m2,1.0f,0.88f,0.42f);
+                    }else if(rc==-1){
+                        wchar_t m2[140]; swprintf(m2,140,L"[ตะเกียง] ทองไม่พอ (ต้องการ %u ทอง)",lanternUpgradeCost(state.p4.lanternTier));
+                        queueChat(m2,1.0f,0.55f,0.35f);
+                    }
+                }else if(p4==32){
+                    state.p4.lanternOn=state.p4.lanternOn?0u:1u;
+                    savePillar4Ini(&state.p4,state.key,file);
+                    if(state.p4.lanternOn)applyLanternToCreature(p,&state.p4);
+                    queueChat(state.p4.lanternOn?L"[ตะเกียง] เปิดแสงสว่างตะเกียงแล้ว":L"[ตะเกียง] ปิดแสงสว่างตะเกียงแล้ว",1.0f,0.88f,0.45f);
+                }
+            }
         }
     }
     if(next.player){
@@ -671,6 +814,17 @@ static void onDeath(Mod *m,BYTE *game,BYTE *target,BYTE *attacker){
         villageKill(&state,target[0x60],mi.isBoss);
         bossStone(&state,mi.isBoss);
         tryAwardRarityDrop(local, mi.tier==MOB_MYTHIC, mi.isBoss, r);
+        if(state.hasPetActive || byPet){
+            unsigned pGain=12u + (isEliteOrHigher?15u:0u) + (mi.isBoss?45u:0u) + r*5u;
+            unsigned pUps=awardPetXp(&state.p4,pGain);
+            savePillar4Ini(&state.p4,state.key,file);
+            if(pUps){
+                queueSound(SFX_LEVEL_UP);
+                wchar_t pm[160];
+                swprintf(pm,160,L"[สัตว์เลี้ยง] สัตว์เลี้ยงเลเวลอัปเป็น Lv.%u! (สาย%ls)",state.p4.petLevel,petSpecNames[state.p4.petSpec%PET_SPEC_COUNT]);
+                queueChat(pm,0.45f,0.98f,0.72f);
+            }
+        }
     }
     ReleaseSRWLockExclusive(&lock);
 }
@@ -742,24 +896,32 @@ static void bonus(void *who,float *value,int i){
         unsigned spcH=specStatHundredths(state.cls,state.spec,i);
         unsigned racH=raceStatHundredths(state.race,state.isNight,i);
         unsigned actH=activeSkillStatHundredths(state.cls,activeNow,i);
+        unsigned setH=retouch?0u:setBonusStatHundredths(&state.setBonus,i);
+        unsigned bndH=retouch?0u:petBondOwnerHundredths(&state.p4,state.hasPetActive,i);
         if(i==5){
-            float add=0.0002f*effective(state.skills[0])+0.0001f*(clsH+spcH+racH+actH);
+            float add=0.0002f*effective(state.skills[0])+0.0001f*(clsH+spcH+racH+actH+setH+bndH);
             if(add>0 && *value<1.0f)*value=min(1.0f,*value+add);
         }else if(i==6){
-            *value*=(1.0f+0.0004f*effective(state.skills[2]))*(1.0f+0.0001f*clsH)*(1.0f+0.0001f*spcH)*(1.0f+0.0001f*racH)*(1.0f+0.0001f*actH);
+            *value*=(1.0f+0.0004f*effective(state.skills[2]))*(1.0f+0.0001f*clsH)*(1.0f+0.0001f*spcH)*(1.0f+0.0001f*racH)*(1.0f+0.0001f*actH)*(1.0f+0.0001f*(setH+bndH));
         }else{
             if(clsH)*value*=1.0f+0.0001f*clsH;
             if(spcH)*value*=1.0f+0.0001f*spcH;
             if(racH)*value*=1.0f+0.0001f*racH;
             if(actH)*value*=1.0f+0.0001f*actH;
+            if(setH+bndH)*value*=1.0f+0.0001f*(setH+bndH);
         }
         if((i==0 && state.maxHP!=*value)||(i==1 && state.power!=*value)||(i==2 && state.magic!=*value)){
             needStore=1;stored=*value;
         }
     }else if(inWorld && state.player && ((const BYTE*)who)[0x60]==PET){
+        float p4Pet=retouch?0.0f:petEntityStatBonus(&state.p4,i);
         if(i<=4 || i==7){
-            float petBonus=min(2.0f,0.015f*(state.level>1?state.level-1:0))+0.01f*state.gems;
+            float petBonus=min(2.0f,0.015f*(state.level>1?state.level-1:0))+0.01f*state.gems+p4Pet;
             *value*=1.0f+petBonus;
+        }else if(i==5 && p4Pet>0.0f && *value<1.0f){
+            *value=min(1.0f,*value+p4Pet);
+        }else if(i==6 && p4Pet>0.0f){
+            *value*=1.0f+p4Pet;
         }
     }else if(inWorld && ((const BYTE*)who)[0x60]==HOSTILE){
         applyMonsterStatBonus((const BYTE*)who,value,i,state.zoneRing);

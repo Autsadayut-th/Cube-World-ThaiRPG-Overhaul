@@ -24,8 +24,8 @@
 1. **Pillar 0 (ที่เหลือ):** Data Store แยกจาก `LevelPoints.ini` (JSON/SQLite ต่อตัวละคร), Borderless Windowed, Unified Build Script
 2. **Pillar 1 — Skill Engine & 8-Spec Mastery:** ✅ เสร็จแล้วใน **`v4.0.0.0`** (`src/SkillEngine.h`, Action Bar `[Z]/[V]/[X]` ข้างหลอด MP, รูน 3 แบบใน `[P]`)
 3. **Pillar 2 — Multiverse Realms & Waypoints:** มิติธาตุ / มิติ Rift Ring 3–5+ / เสาวาร์ปข้ามโลกต่อยอดจาก `WorldHotSwap.h` + `WorldGen.h`
-4. **Pillar 3 — Endgame Gear & Shared Stash:** คลังเก็บของกลางข้ามโลก, ตำราคราฟต์ถาวร, ฝังรูน/รีโรลในโรงตีเหล็ก `[U]`, เซ็ตโบนัส
-5. **Pillar 4 — Alpha Exploration & Pet RPG:** ทักษะผจญภัยติดตัวไร้ล็อกเขต + ร้านร่อน/เรือ + ระบบเลเวลและสายสัตว์เลี้ยง + ช่องตะเกียง
+4. **Pillar 3 — Endgame Gear & Shared Stash:** ✅ ทำแล้วในโค้ด (`src/lp/Pillar3.h` — Shared Stash 24 ช่อง, สูตรคราฟต์ถาวร, เซ็ตโบนัส, แท็บ `คลัง` / `/stash`)
+5. **Pillar 4 — Alpha Exploration & Pet RPG:** ✅ ทำแล้วในโค้ด (`src/lp/Pillar4.h` — ทักษะผจญภัย 5 สายไร้ล็อกเขต, ร้านร่อน/เรือ, เลเวล+สายสัตว์เลี้ยง 3 สาย, ช่องตะเกียง 5 ระดับ, แท็บ `ผจญภัย` / `/travel` / `/pet` / `/lantern`)
 6. **Pillar 5 — Dynamic Events & Multi-Phase Bosses:** กระดานค่าหัว/เควสต่อเนื่อง, ท่าพิเศษบอสผ่าน `World::projectiles`, Blood Moon
 
 > **วิธีเริ่มแชตใหม่แบบประหยัดโทเคน:** แท็กไฟล์นี้แล้วระบุงานเดียวชัดๆ เช่น `@docs/v4-start-th.md โหมดประหยัดโทเคน เริ่มทำ Pillar 1 สกิล [V] ครบ 4 อาชีพ`
