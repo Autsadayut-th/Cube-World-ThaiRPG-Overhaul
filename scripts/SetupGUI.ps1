@@ -742,7 +742,7 @@ function New-DarkNum($parent, [int]$x, [int]$y, [int]$w, [int]$h, [int]$min, [in
 # Main Window
 # ==============================================================================
 $form = [System.Windows.Forms.Form]::new()
-$form.Text = 'Cube World  |  ตัวติดตั้งม็อดภาษาไทย & ThaiRPG Overhaul v4.1.0.0'
+$form.Text = 'Cube World  |  ตัวติดตั้งม็อดภาษาไทย & ThaiRPG Overhaul v4.2.0.0 Astral Expansion'
 $form.StartPosition = 'CenterScreen'
 $form.ShowIcon = $false
 $form.FormBorderStyle = 'FixedSingle'
@@ -785,9 +785,9 @@ if (Test-Path -LiteralPath $logoFile) {
 
 $null = Caption $hero 'C U B E   W O R L D     /     T H A I R P G   O V E R H A U L' 24 12 460 22 12.5 $C_MINT Bold
 $null = Caption $hero 'ม็อดภาษาไทย & ThaiRPG' 22 32 355 44 29 $C_TEXT Bold
-$badge = Caption $hero 'v4.1.0.0' 372 42 78 26 14 $C_GOLD Bold 'MiddleCenter'
+$badge = Caption $hero 'v4.2.0.0' 372 42 78 26 14 $C_GOLD Bold 'MiddleCenter'
 $badge.BackColor = ColorHex '3A2E14'
-$null = Caption $hero 'ชุดติดตั้งและจัดการม็อดครบวงจร  •  ภาษาไทย + โซนความโหด + มอนฉายา + บอสคลั่ง + โรงตีเหล็ก NPC' 24 77 560 22 13 $C_MUTED
+$null = Caption $hero 'Astral Expansion  •  สัญญาล่า 24 งาน  •  สมุดบันทึก  •  โมเดล 725 ชิ้น' 24 77 560 22 13 $C_MUTED
 
 # --- Tab Navigation Bar (108..152) ---
 $tabBar = Place $form ([System.Windows.Forms.Panel]::new()) 0 108 820 44
@@ -846,7 +846,7 @@ $cardOpts = New-Card $pnlTab1 20 142 780 186
 $null = Caption $cardOpts 'เลือกส่วนประกอบ • สำรองโมเดลเดิมอัตโนมัติ' 16 10 380 24 14.5 $C_MINT Bold
 
 $chkThai = New-DarkCheck $cardOpts 'ภาษาไทย • เมนู บทสนทนา ไอเทม และโลโก้' 18 40 412 24 14 $C_TEXT Bold
-$chkRpg = New-DarkCheck $cardOpts 'ThaiRPG Overhaul 4.1.0.0 (LevelPoints.dll)' 18 70 412 24 14 $C_GOLD Bold
+$chkRpg = New-DarkCheck $cardOpts 'ThaiRPG v4.2.0.0 Astral Expansion' 18 70 412 24 14 $C_GOLD Bold
 $chkItem = New-DarkCheck $cardOpts 'ItemDetails ภาษาไทย [F2]' 18 100 412 24 14 $C_BLUE Bold
 $chkModels = New-DarkCheck $cardOpts 'ชุดโมเดล HD + Wild Breeds (725 ชิ้น • 7 แพ็ก)' 18 130 412 24 14 $C_MINT Bold
 $null = Caption $cardOpts 'อาวุธ 485 • มอนสเตอร์/สัตว์ 204 • Wild Breeds 36 (สำรองเดิมอัตโนมัติ)' 38 156 394 20 11 $C_MUTED
@@ -1004,7 +1004,7 @@ foreach ($cb in @($cmbM3, $cmbM4, $cmbM5)) {
 
 # Tab 2 Action Buttons & Status
 $btnSaveIni    = ActionButton $pnlTab2 'บันทึกการตั้งค่าลง LevelPoints.ini' 20 398 310 38 '5EEAD4' '86F5E4' '072B27' 14.5
-$btnResetIni   = ActionButton $pnlTab2 'คืนค่าเริ่มต้น v4.1.0.0' 342 398 185 38 '243752' '334D70' 'FFFFFF' 13.5
+$btnResetIni   = ActionButton $pnlTab2 'คืนค่าเริ่มต้น v4.2.0.0' 342 398 185 38 '243752' '334D70' 'FFFFFF' 13.5
 $btnOpenIni    = ActionButton $pnlTab2 'เปิด LevelPoints.ini (Notepad)' 539 398 261 38 '1E2E47' '2C4161' 'C4D4E8' 13.5
 $lblIniStatus  = Caption $pnlTab2 '' 22 442 776 22 12.5 $C_MINT
 
@@ -1159,7 +1159,7 @@ $footer = Place $form ([System.Windows.Forms.Panel]::new()) 0 628 820 40
 $footer.BackColor = $C_TABBAR
 $footTop = Place $footer ([System.Windows.Forms.Panel]::new()) 0 0 820 1
 $footTop.BackColor = $C_CARD_BD
-$null = Caption $footer 'Cube World ThaiRPG Overhaul v4.1.0.0  •  เซฟเกมและแต้มตัวละครปลอดภัย ไม่ถูกลบเมื่ออัปเดตหรือถอนม็อด' 20 8 630 24 12.5 $C_MUTED
+$null = Caption $footer 'ThaiRPG v4.2.0.0 Astral Expansion  •  เก็บเซฟและแต้มตัวละครไว้เมื่ออัปเดตหรือถอนม็อด' 20 8 630 24 12.5 $C_MUTED
 $lnkFooterGame = Place $footer ([System.Windows.Forms.LinkLabel]::new()) 660 10 140 22
 $lnkFooterGame.Text = 'เปิดโฟลเดอร์เกม'
 $lnkFooterGame.TextAlign = 'MiddleRight'
@@ -1245,7 +1245,7 @@ function Load-IniToForm {
         $lblIniStatus.Text = "โหลดค่าปัจจุบันจาก $ini แล้ว"
     } else {
         $lblIniStatus.ForeColor = $C_GOLD
-        $lblIniStatus.Text = 'ยังไม่พบไฟล์ LevelPoints.ini — แสดงค่าเริ่มต้น v4.1.0.0 (กดบันทึกเพื่อสร้างไฟล์ได้เลย)'
+        $lblIniStatus.Text = 'ยังไม่พบไฟล์ LevelPoints.ini — แสดงค่าเริ่มต้น v4.2.0.0 (กดบันทึกเพื่อสร้างไฟล์ได้เลย)'
     }
 }
 
@@ -1325,7 +1325,10 @@ function Update-Status {
     $installed = New-Object System.Collections.Generic.List[string]
     if (Test-Path -LiteralPath (Join-Path $g 'Mods\ThaiRPG_Models\installed.csv')) { $installed.Add('โมเดล') }
     if ($hasThai) { $installed.Add('ThaiMod') }
-    if ($hasRpg)  { $installed.Add('ThaiRPG 4.1.0.0') }
+    if ($hasRpg) {
+        $version = (Get-Item -LiteralPath (Join-Path $g 'Mods\LevelPoints.dll')).VersionInfo.FileVersion
+        $installed.Add($(if ($version -eq '4.2.0.0') {'ThaiRPG v4.2.0.0 Astral Expansion'} elseif ($version) {"ThaiRPG v$version"} else {'ThaiRPG'}))
+    }
     if ($hasItem) { $installed.Add('ItemDetails') }
 
     if ($installed.Count -gt 0) {
@@ -1386,7 +1389,7 @@ $btnInstall.Add_Click({
         if ($onlyModels -and !$groups.Count) { throw 'กรุณาเลือกอย่างน้อย 1 รายการ' }
         if ($chkRpg.Checked -or $groups.Count) {
             if ((Get-FileHash -LiteralPath (Join-Path $g 'cubeworld.exe')).Hash -ne $script:ExpectedExeHash) {
-                throw 'ไฟล์ cubeworld.exe เป็นคนละเวอร์ชันกับ Steam Release ที่ ThaiRPG 4.1.0.0 รองรับ'
+                throw 'ไฟล์ cubeworld.exe เป็นคนละเวอร์ชันกับ Steam Release ที่ ThaiRPG v4.2.0.0 Astral Expansion รองรับ'
             }
         }
         if ($groups.Count) {
@@ -1468,7 +1471,7 @@ $btnInstall.Add_Click({
             Write-Log "ติดตั้ง ThaiMod.dll, dict_en.xml และฟอนต์ $($fontItem.Label) แล้ว"
         }
 
-        # --- 2. ThaiRPG Overhaul v4.1.0.0 (LevelPoints.dll + ThaiRPG-Swap.exe) ---
+        # --- 2. ThaiRPG Overhaul v4.2.0.0 Astral Expansion (LevelPoints.dll + ThaiRPG-Swap.exe) ---
         if ($chkRpg.Checked) {
             $lpSrc = Join-Path $script:LpDir 'LevelPoints.dll'
             if (-not (Test-Path -LiteralPath $lpSrc)) { throw "ไม่พบไฟล์ $lpSrc" }
@@ -1480,8 +1483,8 @@ $btnInstall.Add_Click({
             Copy-Item -LiteralPath $lpSrc -Destination $lpDst -Force
             Copy-Item -LiteralPath $swapSrc -Destination (Join-Path $modsDir 'ThaiRPG-Swap.exe') -Force
             $modStates['Mods\LevelPoints.dll'] = $true
-            $installedNames.Add('ThaiRPG Overhaul 4.1.0.0')
-            Write-Log 'ติดตั้ง ThaiRPG Overhaul v4.1.0.0 (Mods\LevelPoints.dll + ThaiRPG-Swap.exe) แล้ว'
+            $installedNames.Add('ThaiRPG Overhaul v4.2.0.0 Astral Expansion')
+            Write-Log 'ติดตั้ง ThaiRPG Overhaul v4.2.0.0 Astral Expansion (Mods\LevelPoints.dll + ThaiRPG-Swap.exe) แล้ว'
         }
 
         # --- 3. ItemDetails [F2] ---
@@ -1505,7 +1508,7 @@ $btnInstall.Add_Click({
         Write-Log 'อัปเดต mods-settings.cwb เรียบร้อยแล้ว'
 
         $summary = "ติดตั้งสำเร็จ: $($installedNames -join ', ')`n`nเข้าเกมแล้วกด:`n• [P] สเตตัส & 8 เผ่า   • [L] กระดานเควส   • [U] โรงตีเหล็ก NPC   • [O] ตั้งค่า & สร้างโลก   • [F2] ดูไอเทม"
-        Write-Log '[สำเร็จ] พร้อมเข้าเล่น Cube World ThaiRPG Overhaul v4.1.0.0 แล้ว!'
+        Write-Log '[สำเร็จ] พร้อมเข้าเล่น Cube World ThaiRPG Overhaul v4.2.0.0 Astral Expansion แล้ว!'
         Update-Status
         [System.Windows.Forms.MessageBox]::Show($summary, 'ติดตั้งสำเร็จ', 'OK', 'Information') | Out-Null
     } catch {
@@ -1520,7 +1523,7 @@ $btnInstall.Add_Click({
 $btnUninstall.Add_Click({
     $g = $txtDir.Text.Trim()
     $ans = [System.Windows.Forms.MessageBox]::Show(
-        "ต้องการถอนม็อดทั้งหมด (ThaiMod, ThaiRPG 4.1.0.0, ItemDetails และโมเดล) และคืนค่าไฟล์เกมต้นฉบับใช่ไหม?`n`n• เซฟเกม (Save\) จะไม่ถูกลบ`n• ข้อมูลเลเวลและแต้มตัวละคร (Mods\LevelPoints.ini) จะยังถูกเก็บไว้",
+        "ต้องการถอนม็อดทั้งหมด (ThaiMod, ThaiRPG v4.2.0.0 Astral Expansion, ItemDetails และโมเดล) และคืนค่าไฟล์เกมต้นฉบับใช่ไหม?`n`n• เซฟเกม (Save\) จะไม่ถูกลบ`n• ข้อมูลเลเวลและแต้มตัวละคร (Mods\LevelPoints.ini) จะยังถูกเก็บไว้",
         'ยืนยันการถอนการติดตั้ง',
         [System.Windows.Forms.MessageBoxButtons]::YesNo,
         [System.Windows.Forms.MessageBoxIcon]::Question

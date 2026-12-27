@@ -1,4 +1,5 @@
 #pragma once
+#include "../ThaiRpgVersion.h"
 typedef struct {void **vt; BYTE priority[64];} Mod;
 static void *vt[64];
 static Mod mod;
@@ -23,12 +24,12 @@ static float cachedMaxHP,cachedPower,cachedMagic;
 static void report(const char *event,unsigned value){
     if(!diagnostic[0])return;
     FILE *f=_wfopen(diagnostic,L"ab");
-    if(f){fprintf(f,"ThaiRPG 4.1 | %s = %u\n",event,value);fclose(f);}
+    if(f){fprintf(f,THAIRPG_LOG_PREFIX "%s = %u\n",event,value);fclose(f);}
 }
 static void reportHex(const char *event,uint64_t value){
     if(!diagnostic[0])return;
     FILE *f=_wfopen(diagnostic,L"ab");
-    if(f){fprintf(f,"ThaiRPG 4.1 | %s = 0x%llX\n",event,(unsigned long long)value);fclose(f);}
+    if(f){fprintf(f,THAIRPG_LOG_PREFIX "%s = 0x%llX\n",event,(unsigned long long)value);fclose(f);}
 }
 
 enum {

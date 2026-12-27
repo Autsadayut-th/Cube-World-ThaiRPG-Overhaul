@@ -581,7 +581,7 @@ static void renderSettings(HDC d,Panel *p){
     alphaFrame(d,0,0,368,SH,EDGE,CW_GLASS);
 
     drawPanelHeader(d,368,IC_WARD,RGB(62,168,246),RGB(24,78,152),
-        L"ตั้งค่า ThaiRPG • v4.1",L"กด Enter เพื่อบันทึก • Esc เพื่อยกเลิก",NULL,0,NULL,0);
+        L"ตั้งค่า • v" THAIRPG_VERSION_W L" Astral Expansion",L"กด Enter เพื่อบันทึก • Esc เพื่อยกเลิก",NULL,0,NULL,0);
     drawTopTabs(d,p,PANEL_SETTINGS);
 
     // Tray 1: Core Systems + EXP Multiplier (y=96..252)

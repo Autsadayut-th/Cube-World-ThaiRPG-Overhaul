@@ -142,7 +142,7 @@ static void playerTick(State *s,BYTE *p){
 static void reportI(const char *label,int val){
     if(!*diagnostic)return;
     FILE *fp=_wfopen(diagnostic,L"ab");
-    if(fp){fprintf(fp,"ThaiRPG 4.1 | %s = %d\n",label,val);fclose(fp);}
+    if(fp){fprintf(fp,THAIRPG_LOG_PREFIX "%s = %d\n",label,val);fclose(fp);}
 }
 
 static int g_xpHudInit;

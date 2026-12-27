@@ -1,6 +1,6 @@
 #define _CRT_RAND_S
 #include <stdlib.h>
-// Cube World 1.0.0-1 — ThaiRPG Overhaul v4.1 (North-Up Minimap, Bottom-Center HUD, Package B RPG, Opt-In WorldGen, Hot-Swap)
+// Cube World 1.0.0-1 — ThaiRPG Overhaul v4.2.0.0 Astral Expansion (North-Up Minimap, Bottom-Center HUD, Package B RPG, Opt-In WorldGen, Hot-Swap)
 // Features: RegionUnlock + 8 Real Races + 8 Real Synced Class Specializations (+0x14D) +
 //           Real HP Regen + Bulk/Auto Point Allocation + Class Active Skill (Native 3D Aura) +
 //           Town Blacksmith NPC Forge (U) + Quest & Boss Board (L) + Pet Scaling +
