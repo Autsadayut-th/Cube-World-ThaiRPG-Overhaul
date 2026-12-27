@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="60" viewBox="0 0 320 60" role="img" aria-labelledby="title">
+  <title id="title">ดาวน์โหลดเวอร์ชันล่าสุด</title>
+  <path fill="#0b3446" d="M6 0h308v6h6v48h-6v6H6v-6H0V6h6z"/>
+  <path fill="#42e8ce" d="M8 3h304v5h5v42h-5v5H8v-5H3V8h5z"/>
+  <path fill="#a3fff0" d="M8 3h304v4H8z"/>
+  <path fill="#0b3446" d="M33 14h6v13h6v-4h5v6h-5v5h-5v5h-8v-5h-5v-5h-5v-6h5v4h6zM20 38h5v4h22v-4h5v8H20z"/>
+  <text x="184" y="37" text-anchor="middle" font-family="Tahoma, Noto Sans Thai, sans-serif" font-size="20" font-weight="bold" fill="#092e40">ดาวน์โหลดเวอร์ชันล่าสุด</text>
+</svg>
