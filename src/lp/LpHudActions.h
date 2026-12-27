@@ -370,6 +370,7 @@ static void drawSkillFx(void *swap){
         }
     }
 }
+#include "Journal.h"
 static Panel ui;
 static SRWLOCK panelLock=SRWLOCK_INIT;
 static volatile LONG seenMouse,seenFrame,broken;
@@ -381,8 +382,26 @@ static void panelDims(int mode,int *pw,int *ph){
     else if(mode==PANEL_SETTINGS){*pw=SW;*ph=SH;}
     else if(mode==PANEL_WORLDS){*pw=WW;*ph=WH;}
     else{*pw=W;*ph=H;}
+    if(mode!=PANEL_WORLDS){
+        *pw+=ui.rail;
+        if(!ui.rail)*ph+=NAV_FOOTER;
+    }
 }
 static int panelHit(int mode,int x,int y){
+    if(mode!=PANEL_WORLDS && ui.rail){
+        if(x<ui.rail)return navHit(x,y);
+        x-=ui.rail;
+        if(y>=64 && y<90 && x<368)return 0;
+    }
+    if(mode==PANEL_JOURNAL){
+        int tab=ui.rail?0:hitTabs(x,y);
+        return tab?tab:journalHit(&ui,x,y);
+    }
+    if(mode==PANEL_QUESTS && ui.draft.npcQuestCount>3 && x>=316 && x<356){
+        if(y>=136 && y<172)return CMD_JOB_PREV;
+        if(y>=216 && y<252)return CMD_JOB_NEXT;
+    }
+    if(mode==PANEL_QUESTS && !ui.draft.npcOfferPending && y>=98 && y<132)return 0;
     if(mode==PANEL_QUESTS)return hitQuest(x,y);
     if(mode==PANEL_FORGE)return hitForge(x,y);
     if(mode==PANEL_SETTINGS)return hitSettings(x,y);
@@ -393,6 +412,11 @@ static int panelHit(int mode,int x,int y){
 }
 
 static void command(int cmd){
+    if(opened==PANEL_JOURNAL && cmd>=J_TAB){journalAction(&ui,cmd);return;}
+    if(cmd==CMD_JOB_PREV || cmd==CMD_JOB_NEXT){
+        ui.jobPage=cmd==CMD_JOB_NEXT && ui.draft.npcQuestCount>3;
+        return;
+    }
     if(cmd==CMD_CANCEL || cmd==CMD_QCLOSE || cmd==CMD_FCLOSE){opened=PANEL_NONE;return;}
     if(cmd==CMD_CFG_SAVE){
         if(commitSettings(&ui.cfg)){opened=PANEL_NONE;}
@@ -444,6 +468,14 @@ static void command(int cmd){
     }
     if(cmd==CMD_STASH_PAGE_0){ui.stashPage=0;return;}
     if(cmd==CMD_STASH_PAGE_1){ui.stashPage=1;return;}
+    if(cmd==CMD_BAG_PREV || cmd==CMD_BAG_NEXT){
+        int page=ui.bagPage+(cmd==CMD_BAG_NEXT?1:-1);
+        if(page>=0 && page<bagPageCount(ui.bagTotal)){
+            ui.bagPage=page;
+            ui.bagCount=0; // Ignore row clicks until the next page has been drawn.
+        }
+        return;
+    }
     if(cmd>=CMD_STASH_WITHDRAW_BASE && cmd<CMD_STASH_WITHDRAW_BASE+STASH_PER_PAGE){
         int idx=(ui.stashPage?1:0)*STASH_PER_PAGE+(cmd-CMD_STASH_WITHDRAW_BASE);
         InterlockedExchange(&pendingP3Cmd,(LONG)(idx+1));
@@ -478,6 +510,25 @@ static void command(int cmd){
     }else choose(&ui,cmd);
 }
 
+// Called under panelLock. Keep fine wheel steps local to the hovered list.
+static void scrollPanelList(int mode,int x,int y,int delta){
+    x-=ui.rail;
+    int list=0;
+    if(mode==PANEL_QUESTS && x>=12 && x<356 && y>=136 && y<252)list=1;
+    if(mode==PANEL_STASH && x>=12 && x<356 && y>=98 && y<548)list=2;
+    if(mode==PANEL_STASH && x>=394 && x<752 && y>=232 && y<478)list=3;
+    if(list!=ui.wheelList){ui.wheelRemainder=0;ui.wheelList=list;}
+    if(!list)return;
+    ui.wheelRemainder+=delta;
+    while(abs(ui.wheelRemainder)>=WHEEL_DELTA){
+        int up=ui.wheelRemainder>0;
+        ui.wheelRemainder+=up?-WHEEL_DELTA:WHEEL_DELTA;
+        if(list==1)command(up?CMD_JOB_PREV:CMD_JOB_NEXT);
+        if(list==2)command(up?CMD_STASH_PAGE_0:CMD_STASH_PAGE_1);
+        if(list==3)command(up?CMD_BAG_PREV:CMD_BAG_NEXT);
+    }
+}
+#include "../PanelScale.h"
 static int clientToPanel(HWND h,int cx,int cy,int pw,int ph,int *outPx,int *outPy){
     RECT rc;
     if(!h || !GetClientRect(h,&rc) || rc.right<=rc.left || rc.bottom<=rc.top)return 0;
@@ -489,16 +540,14 @@ static int clientToPanel(HWND h,int cx,int cy,int pw,int ph,int *outPx,int *outP
     float px0=rSnap[0], py0=rSnap[1], sc=rSnap[2], bbW=rSnap[3], bbH=rSnap[4];
     if(sc<=0.0f || bbW<=0.0f || bbH<=0.0f){
         bbW=cw;bbH=ch;
-        float sx=(bbW-8.0f)/pw, sy=(bbH-8.0f)/ph;
-        sc=sx<sy?sx:sy;
-        if(sc>1.0f)sc=1.0f;
+        sc=panelScale(bbW,bbH,pw,ph,opened==PANEL_WORLDS);
         if(sc<=0.0f)return 0;
         px0=(opened==PANEL_WORLDS)?(float)(int)((bbW-pw*sc)/2.0f)
                                   :((bbW>=pw*sc+56.0f)?28.0f:(float)(int)((bbW-pw*sc)/2.0f));
         py0=(float)(int)((bbH-ph*sc)/2.0f);
     }
     float bx=cx*(bbW/cw), by=cy*(bbH/ch);
-    int px=(int)((bx-px0)/sc), py=(int)((by-py0)/sc);
+    int px=bx<px0?-1:(int)((bx-px0)/sc), py=by<py0?-1:(int)((by-py0)/sc);
     if(outPx)*outPx=px;
     if(outPy)*outPy=py;
     return (px>=0 && px<pw && py>=0 && py<ph);
@@ -507,6 +556,20 @@ static int clientToPanel(HWND h,int cx,int cy,int pw,int ph,int *outPx,int *outP
 // Symmetric 760x136 canvas: center 464px (x=148..612) matches native HP+MP width;
 // right wing (x=622..758, y=82..134) docks the [Z][V][X] Action Bar directly beside MP.
 enum { HUD_CX=148, HUD_CORE_W=464, HUD_W=760, HUD_H=136 };
+#include "CooldownCue.h"
+static void drawCooldownCue(HDC d,int x,int y,unsigned cue){
+    if(!cue)return;
+    if(cue==CUE_READY){
+        // Two pixels around a 38px tile fit the 42px spacing.
+        box(d,x-2,y-2,42,2,MINT);
+        box(d,x-2,y+38,42,2,MINT);
+        box(d,x-2,y,2,38,MINT);
+        box(d,x+38,y,2,38,MINT);
+        return;
+    }
+    for(unsigned j=0;j<3;j++)
+        box(d,x+13*j,y+40,12,3,j<cue?GOLD:RGB(60,76,96));
+}
 static void drawLevelBar(void *swap){
     static HDC d;
     static unsigned *pixels;
@@ -536,13 +599,17 @@ static void drawLevelBar(void *swap){
     wchar_t npcHud[96];
     npcHud[0]=0;
     if(state.npcOfferPending)swprintf(npcHud,96,L"[Y] รับเควส: %ls",state.npcOfferTitle);
-    else if(state.npcQuestCount)swprintf(npcHud,96,L"เควส: %ls • [M]",nqActiveTitle(&state));
+    else if(state.npcQuestCount)swprintf(npcHud,96,L"[L] %ls",nqActiveTitle(&state));
     wchar_t npcFindHud[96];
     State findSnap;
     memset(&findSnap,0,sizeof findSnap);
     findSnap.npcFindKind=npcFindKind;findSnap.npcFindClass=npcFindClass;
     findSnap.npcFindDist=npcFindDist;findSnap.npcFindDir=npcFindDir;
     formatNpcFindHud(npcFindHud,96,&findSnap);
+    if(huntHud && !retouch && huntSession.character[0]){
+        uint64_t secs=(now-huntSession.start)/1000;
+        swprintf(npcFindHud,96,L"%llu:%02llu • %u ตัว • %.0f XP/น.",secs/60,secs%60,huntSession.kills,huntRate(&huntSession,secs*1000));
+    }
     unsigned npcHudKey=state.npcOfferPending*100u+state.npcQuestCount*10u+state.npcQuestsDone;
     unsigned actState=0, actSec=0; // 0=locked, 1=ready, 2=active, 3=cooldown
     if(level>=ACTIVE_UNLOCK_LEVEL){
@@ -562,6 +629,10 @@ static void drawLevelBar(void *swap){
         else if(now<state.zReadyAt){zState=3;zSec=(unsigned)((state.zReadyAt-now+999)/1000);}
         else zState=1;
     }
+    int cues=showCooldownCue && !retouch;
+    unsigned zCue=cues?cooldownCue(zState,now,state.zReadyAt):0;
+    unsigned vCue=cues?cooldownCue(vState,now,state.novaReadyAt):0;
+    unsigned actCue=cues?cooldownCue(actState,now,state.activeReadyAt):0;
     unsigned toastKind=(now<state.skillToastUntil)?state.skillToastKind:0;
     wchar_t toast[96];
     if(toastKind){wcsncpy(toast,state.skillToast,95);toast[95]=0;}
@@ -577,7 +648,8 @@ static void drawLevelBar(void *swap){
         SelectObject(d,surface);SetBkMode(d,TRANSPARENT);
     }
     unsigned q0Key=(q0p<<16)|q0t, q2Key=(q2p<<16)|q2t;
-    unsigned actKey=(actState<<16)|actSec, vKey=(vState<<16)|vSec, zKey=(zState<<16)|zSec;
+    unsigned actKey=(actCue<<24)|(actState<<16)|actSec;
+    unsigned vKey=(vCue<<24)|(vState<<16)|vSec, zKey=(zCue<<24)|(zState<<16)|zSec;
     static unsigned lastNpcHudKey;
     static wchar_t lastNpcHud[96];
     static wchar_t lastNpcFindHud[96];
@@ -703,6 +775,9 @@ static void drawLevelBar(void *swap){
         COLORREF uTop=(actState==2)?RGB(238,176,42):(actState==1)?RGB(162,72,234):RGB(54,64,78);
         COLORREF uBot=(actState==2)?RGB(132,78,14):(actState==1)?RGB(76,24,132):RGB(28,34,44);
         alphaTile(d,sx+91,sy+7,38,IC_ULT,uTop,uBot,actState==2,actState==0||actState==3,actState==1,0,corner,NULL);
+        drawCooldownCue(d,sx+7,sy+7,zCue);
+        drawCooldownCue(d,sx+49,sy+7,vCue);
+        drawCooldownCue(d,sx+91,sy+7,actCue);
 
         SelectObject(d,old);GdiFlush();
         for(int i=0;i<HUD_W*HUD_H;i++)pixels[i]=resolveAlphaPixel(pixels[i]&0xffffff);

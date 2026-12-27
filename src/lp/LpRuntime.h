@@ -8,6 +8,7 @@ static int nodeVisible(BYTE *node){
     return (data && frame<65536 && (uintptr_t)end>(uintptr_t)(data+frame) && data[frame])?1:0;
 }
 #include "../NpcQuest.h"
+#include "Contracts.h"
 static int menuVisible(BYTE *game){
     static const unsigned nodes[]={0,0x18,0x58,0x80,0xe8};
     if(!game)return 1;
@@ -32,15 +33,16 @@ static int inventoryOpen(BYTE *game){
 }
 static int gameWindowOpenExceptMapOverlay(BYTE *game,int skipOverlay){
     static const unsigned widgets[]={0x218,0x220,0x228,0x238,0x240,0x248,0x250,0x258,0x268,0x270,0x278};
-    static unsigned lastLoggedWidget;
+    static unsigned lastLoggedWidget[2];
     if(!game)return 0;
     __try {
         for(unsigned i=0;i<sizeof(widgets)/sizeof(widgets[0]);++i){
             if(skipOverlay && widgets[i]==0x268)continue;
             BYTE *w=*(BYTE**)(game+0x118+widgets[i]);
             if(w && nodeVisible(*(BYTE**)(w+0x178))){
-                if(lastLoggedWidget!=widgets[i]){
-                    lastLoggedWidget=widgets[i];
+                unsigned slot=skipOverlay?1u:0u;
+                if(lastLoggedWidget[slot]!=widgets[i]){
+                    lastLoggedWidget[slot]=widgets[i];
                     report("hud blocked by widget",widgets[i]);
                 }
                 return 1;
@@ -341,7 +343,7 @@ __declspec(dllexport) int LevelPointsCharacterText(const void *widget,const wcha
     return swprintf(out,capacity,L"%ls (+%u%%)",labels[row],hundredths/100);
 }
 
-static volatile LONG inventoryCoversMap;
+
 #include "SprintInput.h"
 #include "DashInput.h"
 static volatile LONG needCursorRelease,needCursorRestore,hudBlocked;
@@ -436,90 +438,6 @@ static int p4GiveTravelItemDirect(BYTE *player, unsigned idx, BYTE *outCat, int 
     return rc == -2 ? -3 : rc;
 }
 
-static int g_wildLimbAttempted = 0;
-
-// Load custom 14-char SSO Wild Breed limb/tail .cub sprites (sprites/0h.cub .. sprites/5f.cub)
-// directly into client World::spritemanager->sprites using cubeworld.exe's own MSVC allocator & parser.
-static void ensureWildLimbSpritesLoaded(BYTE *world){
-    if(g_wildLimbAttempted || !world || !wildEnabled || retouch || !g_isGameExe || !g_gameBase) return;
-    g_wildLimbAttempted = 1;
-    typedef struct { char buf[16]; size_t size; size_t res; } MsvcStdStr;
-    typedef void *(*GameNewFn)(size_t);
-    typedef void *(*SpriteCtorFn)(void*, void*, BYTE);
-    typedef void  (*ParseCubFn)(void*, MsvcStdStr*, BYTE, BYTE, BYTE);
-
-    static const struct { int id; char part; const char *path; } kJobs[14] = {
-        {0,'h',"sprites/0h.cub"}, {0,'f',"sprites/0f.cub"}, {0,'t',"sprites/0t.cub"},
-        {1,'f',"sprites/1f.cub"},
-        {2,'h',"sprites/2h.cub"}, {2,'f',"sprites/2f.cub"}, {2,'t',"sprites/2t.cub"},
-        {3,'h',"sprites/3h.cub"}, {3,'f',"sprites/3f.cub"}, {3,'t',"sprites/3t.cub"},
-        {4,'h',"sprites/4h.cub"}, {4,'f',"sprites/4f.cub"},
-        {5,'h',"sprites/5h.cub"}, {5,'f',"sprites/5f.cub"}
-    };
-
-    __try {
-        BYTE *sm = *(BYTE**)(world + 0x70);
-        if(!sm) return;
-        void *gfx = *(void**)(sm + 0x78);
-        if(!gfx) return;
-        P4Vec *vec = (P4Vec*)(sm + 0x08); // std::vector<Sprite*> sprites
-        if(!vec->first || vec->last <= vec->first) return;
-        size_t bytes = (size_t)(vec->last - vec->first);
-        if(bytes % sizeof(void*) != 0) return;
-        size_t count = bytes / sizeof(void*);
-        if(count < 2500 || count > 28000) return;
-
-        GameNewFn    gameNew = (GameNewFn)(g_gameBase + 0x392BAC);
-        SpriteCtorFn spCtor  = (SpriteCtorFn)(g_gameBase + 0x16E6B0);
-        ParseCubFn   parse   = (ParseCubFn)(g_gameBase + 0x16F320);
-
-        size_t cap = (vec->end && vec->end >= vec->first) ? ((size_t)(vec->end - vec->first) / sizeof(void*)) : count;
-        if(count + 16 > cap){
-            size_t newCap = cap < 4096 ? 4096 : (cap * 2);
-            if(newCap < count + 32) newCap = count + 32;
-            BYTE *newBuf = (BYTE*)gameNew(newCap * sizeof(void*));
-            if(!newBuf) return;
-            memcpy(newBuf, vec->first, count * sizeof(void*));
-            vec->first = newBuf;
-            vec->last  = newBuf + count * sizeof(void*);
-            vec->end   = newBuf + newCap * sizeof(void*);
-        }
-
-        unsigned baseIdx = (unsigned)count;
-        unsigned loaded = 0;
-        for(int i = 0; i < 14; i++){
-            if(GetFileAttributesA(kJobs[i].path) == INVALID_FILE_ATTRIBUTES) continue;
-            BYTE *sp = (BYTE*)gameNew(0xA8);
-            if(!sp) break;
-            memset(sp, 0, 0xA8);
-            spCtor(sp, gfx, 0);
-            MsvcStdStr s;
-            memset(&s, 0, sizeof s);
-            size_t len = strlen(kJobs[i].path);
-            memcpy(s.buf, kJobs[i].path, len + 1);
-            s.size = len;
-            s.res  = 15; // SSO: ~basic_string() is a no-op
-            parse(sp, &s, 0, 1, 0);
-            if(!*(void**)(sp + 0x70)) continue; // D3D11VertexBuffer must be valid
-            void **slot = (void**)vec->last;
-            *slot = sp;
-            vec->last += sizeof(void*);
-            short idx = (short)count++;
-            if(kJobs[i].part == 'h') g_wildHandIdx[kJobs[i].id] = idx;
-            else if(kJobs[i].part == 'f') g_wildFootIdx[kJobs[i].id] = idx;
-            else if(kJobs[i].part == 't') g_wildTailIdx[kJobs[i].id] = idx;
-            loaded++;
-        }
-        if(loaded){
-            InterlockedExchange(&g_wildLimbReady, 1);
-            report("wild custom limb sprites loaded", loaded);
-            report("wild sprite base index", baseIdx);
-        }
-    } __except(EXCEPTION_EXECUTE_HANDLER) {
-        report("wild custom limb sprites exception", 1);
-    }
-}
-
 static void tick(Mod *m,BYTE *game){
     BYTE *chat=active && game ? *(BYTE**)(game+0x118+0x280) : NULL;
     LONG isChat=(chat && chat[0x1D8])?1:0;
@@ -530,9 +448,9 @@ static void tick(Mod *m,BYTE *game){
     int inMenu=menuVisible(game);
     BYTE *world=!inMenu?*(BYTE**)(game+8):NULL;
     BYTE *p=world?*(BYTE**)(world+0x448):NULL;
-    if(world && p) ensureWildLimbSpritesLoaded(world);
     unsigned level=p&&p[0x958]?(retouch?retouchLevelOnly(p):*(unsigned*)(p+0x144)):0;
     InterlockedExchange(&inventoryCoversMap,inventoryOpen(game));
+    syncNativeMiniMap(game,(!inMenu && p && level && level<=MAX_LEVEL)?1:0);
     updateMiniMap(game,world,level && level<=MAX_LEVEL?p:NULL);
     unsigned night=0;
     if(world){
@@ -557,6 +475,7 @@ static void tick(Mod *m,BYTE *game){
         g_xWasDown=0;
     }
     int charChanged=(next.player!=state.player || next.cls!=state.cls || wcscmp(next.key,state.key));
+    huntSync(&huntSession,next.player && !retouch?next.key:NULL,g_activeWorldId,GetTickCount64());
     int shiftDown=(GetAsyncKeyState(VK_LSHIFT)&0x8000)!=0;
     int canShift=shiftDown || gesture.down;
     canShift=canShift && !retouch && next.player && !charChanged && owner && GetForegroundWindow()==owner &&
@@ -573,7 +492,13 @@ static void tick(Mod *m,BYTE *game){
     int skillZRequested=InterlockedExchange(&pendingSkillZ,0) || (zDown && !zHeld && noMod);
     vHeld=vDown;
     zHeld=zDown;
-    if(charChanged)InterlockedExchange64(&wildMovie,0);
+    if(inventoryCoversMap){
+        wildMarkInventoryOpen();
+    }
+    if(charChanged){
+        InterlockedExchange64(&wildMovie,0);
+        wildResetPets();
+    }
     if(charChanged || next.base!=state.base){
         if(next.player){
             migrateFromRetouchIfNeeded(&next);
@@ -593,8 +518,9 @@ static void tick(Mod *m,BYTE *game){
             report("character level",next.level);
         }
         state=next;report("level",next.level);
+        if(!state.player)contractCharacter[0]=0;
         if(state.player && !retouch){
-            syncRegionUnlock(&state,p);
+            if(!inventoryCoversMap)syncRegionUnlock(&state,p);
             ensureStashLoaded();
             ensureRecipesLoaded(state.key);
             refreshSetBonuses(&state,p);
@@ -653,7 +579,7 @@ static void tick(Mod *m,BYTE *game){
             if(!dashRun.sent)report("Dash pose (1 applied)",applied);
         }
         if(retouch)pollRetouchKills(&state,p);
-        else syncRegionUnlock(&state,p);
+        else if(!inventoryCoversMap)syncRegionUnlock(&state,p);
 
         // Scan for nearby Town Blacksmith NPC (250ms) and Boss Bar / Mythic Radar / Enrage (250ms)
         ULONGLONG now=GetTickCount64();
@@ -702,7 +628,7 @@ static void tick(Mod *m,BYTE *game){
             applyLanternToCreature(p,&state.p4);
             static ULONGLONG lastP34Scan;
             ULONGLONG nowP34=GetTickCount64();
-            if(nowP34>=lastP34Scan){
+            if(!inventoryCoversMap && nowP34>=lastP34Scan){
                 lastP34Scan=nowP34+500;
                 ensureStashLoaded();
                 ensureRecipesLoaded(state.key);
@@ -839,7 +765,9 @@ static void tick(Mod *m,BYTE *game){
                     savePillar4Ini(&state.p4,state.key,file);
                     report("p4 pet spec",state.p4.petSpec);
                     queueSound(SFX_SKILL_UP);
-                    wchar_t m2[160]; swprintf(m2,160,L"[สัตว์เลี้ยง] เปลี่ยนสายสัตว์เลี้ยงเป็น [%ls] (%ls)",petSpecNames[state.p4.petSpec],petSpecDesc(state.p4.petSpec));
+                    wchar_t m2[180],pet[96],bond[96];
+                    petPreview(&state.p4,state.p4.petSpec,pet,bond);
+                    swprintf(m2,180,L"[%ls] %ls • สายใยเมื่อเรียกออกมา: %ls",petSpecNames[state.p4.petSpec],pet,bond);
                     queueChat(m2,0.55f,0.95f,0.85f);
                 }else if(p4==31){
                     int gTmp=curGold;
@@ -953,6 +881,9 @@ static void onDeath(Mod *m,BYTE *game,BYTE *target,BYTE *attacker){
         skipped("level cap",state.level);
         unsigned r=state.zoneRing;
         MobInfo mi=classifyMonster(target,r);
+        huntSync(&huntSession,state.key,g_activeWorldId,GetTickCount64());
+        huntRecord(&huntSession,0,mCfg.enableAffixes?(mi.tier>=MOB_ELITE):eliteMob(target),mi.isBoss,byPet);
+        contractKill(&state,local,mCfg.enableAffixes?(mi.tier>=MOB_ELITE):eliteMob(target),mi.isBoss,byPet,mi.tier);
         villageKill(&state,target[0x60],mi.isBoss);
         bossStone(&state,mi.isBoss);
         tryAwardRarityDrop(local, mi.tier==MOB_MYTHIC, mi.isBoss, r);
@@ -975,6 +906,9 @@ static void onDeath(Mod *m,BYTE *game,BYTE *target,BYTE *attacker){
         exp64=exp64*(isEliteOrHigher||mi.isBoss?NQ_KILL_ELITE_EXP_PCT:NQ_KILL_EXP_PCT)/100u;
         unsigned expAmt=(unsigned)min(10000000ULL,exp64);
         unsigned finalExp=awardKillFull(&state,expAmt,isEliteOrHigher,0,gemExtra);
+        huntSync(&huntSession,state.key,g_activeWorldId,GetTickCount64());
+        huntRecord(&huntSession,finalExp,isEliteOrHigher,mi.isBoss,byPet);
+        contractKill(&state,local,isEliteOrHigher,mi.isBoss,byPet,mi.tier);
         if(mi.tier==MOB_CHAMPION){
             unsigned gBonus=(unsigned)min(1000000ULL,(uint64_t)mCfg.champGoldBonus*zoneGoldPct(r)/100u);
             addPlayerGold(local,gBonus);
@@ -993,7 +927,7 @@ static void onDeath(Mod *m,BYTE *game,BYTE *target,BYTE *attacker){
         bossStone(&state,mi.isBoss);
         tryAwardRarityDrop(local, mi.tier==MOB_MYTHIC, mi.isBoss, r);
         if(state.hasPetActive || byPet){
-            unsigned pGain=12u + (isEliteOrHigher?15u:0u) + (mi.isBoss?45u:0u) + r*5u;
+            unsigned pGain=petKillGain(r,isEliteOrHigher,mi.isBoss);
             unsigned pUps=awardPetXp(&state.p4,pGain);
             savePillar4Ini(&state.p4,state.key,file);
             if(pUps){
@@ -1013,6 +947,9 @@ static void playerDeath(Mod *m,BYTE *game,BYTE *player,int cause){
     ULONGLONG now=GetTickCount64();
     if(state.player && isLocalPlayer(player,state.player) && now-state.deathTime>2000){
         state.deathTime=now;
+        huntSync(&huntSession,state.key,g_activeWorldId,now);
+        huntSession.deaths++;
+        miniRecordDeath(player);
         unsigned loss=state.xp/20;
         if(loss && saveProgress(&state,state.level,state.xp-loss,state.gems)){
             state.xp-=loss;state.lost=loss;state.award=0;state.until=now+3000;

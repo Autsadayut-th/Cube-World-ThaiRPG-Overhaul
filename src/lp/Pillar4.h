@@ -301,14 +301,6 @@ static const wchar_t *petSpecNames[PET_SPEC_COUNT] = {
     L"พิทักษ์", L"จู่โจม", L"วายุ"
 };
 
-static const wchar_t *petSpecDesc(unsigned spec){
-    switch(spec % PET_SPEC_COUNT){
-        case PET_SPEC_STRIKER: return L"โจมตี +35% • คริ +10% (สายใย: โจมตี +3%)";
-        case PET_SPEC_GALE:    return L"ความเร็ว +25% • ต้านเวท +35% (สายใย: เร็ว +3%)";
-        default:               return L"HP +40% • เกราะ +35% (สายใย: เกราะ +4%)";
-    }
-}
-
 static unsigned petXpNeeded(unsigned petLevel){
     unsigned lv = petLevel < 1u ? 1u : (petLevel > PET_MAX_LEVEL ? PET_MAX_LEVEL : petLevel);
     return 60u + lv * 35u + (lv * lv) / 2u;
@@ -379,6 +371,7 @@ static unsigned petBondOwnerHundredths(const Pillar4State *p4, int hasPet, int s
 }
 
 // ------------------------------------------------------------
+#include "PetPlanner.h"
 // 4. Lantern Slot (Creature::lamp_diameter +0xB74)
 // ------------------------------------------------------------
 static const wchar_t *lanternTierNames[LANTERN_MAX_TIER + 1] = {

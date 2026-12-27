@@ -236,6 +236,7 @@ static struct {
     WorldProfile target;
     ULONGLONG readyAt,deadline;
 } travel;
+static int wpTravelBusy(void){return travel.phase!=0;}
 
 static int g_wsPrevInMenu, g_wsLastMenuSrc, g_wsConfirmed, g_wsDryRunSwapTest;
 static PendingWorldEnter g_bootPending;

@@ -21,6 +21,13 @@
 *.db*
 *.bak
 *.zip
+!/mod/models/creatures/creatures-hd.zip
+!/mod/models/creatures/monsters-remastered.zip
+!/mod/models/weapons/melee.zip
+!/mod/models/weapons/ranged-magic.zip
+!/mod/models/wild-breeds/wild-breeds.zip
+!/mod/models/weapons/astral.zip
+!/mod/models/creatures/astral.zip
 .env*
 /Save/
 /Mods/

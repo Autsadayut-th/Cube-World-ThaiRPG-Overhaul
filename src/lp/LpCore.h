@@ -172,12 +172,18 @@ enum {
     CMD_STASH_DEPOSIT_BASE   = 254, // 254..261 -> up to 8 visible bag items
     CMD_RECIPE_SCAN          = 262,
     CMD_RECIPE_RESTORE       = 263,
+    CMD_BAG_PREV             = 264,
+    CMD_BAG_NEXT             = 265,
+    CMD_JOB_PREV             = 266,
+    CMD_JOB_NEXT             = 267,
     // Pillar 4 (Adventure Skills + Travel Shop + Pet RPG + Lantern)
     CMD_ADV_UP_BASE          = 270, // 270..274 -> 5 adventure skills
     CMD_TRAVEL_BUY_BASE      = 275, // 275..278 -> 4 travel passes
     CMD_PET_SPEC_BASE        = 279, // 279..281 -> Guardian/Striker/Gale
     CMD_LANTERN_UPGRADE      = 282,
-    CMD_LANTERN_TOGGLE       = 283
+    CMD_LANTERN_TOGGLE       = 283,
+    CMD_TAB_JOURNAL=290, J_TAB=300, J_ROW=310, J_SAVE=320, J_SHOW, J_NAME, J_DELETE, J_CLEAR, J_TRACK, J_HUD, J_RESET,
+    J_CHAPTER=330
 };
 
 enum {
@@ -188,7 +194,8 @@ enum {
     PANEL_SETTINGS  = 4,
     PANEL_WORLDS    = 5,
     PANEL_STASH     = 6,
-    PANEL_ADVENTURE = 7
+    PANEL_ADVENTURE = 7,
+    PANEL_JOURNAL = 8
 };
 
 enum {
@@ -322,6 +329,7 @@ typedef struct {
     unsigned matCount;
     unsigned temperTier;
     unsigned bonusH[7];
+    unsigned rarPieces[7],matPieces[6],temperRank;
 } SetBonusSummary;
 
 typedef struct {

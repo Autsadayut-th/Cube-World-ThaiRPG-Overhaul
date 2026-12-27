@@ -24,10 +24,10 @@ static int wildPair(const WildFactory *api,BYTE *zone,unsigned h,int id,unsigned
         api->ctor(sp);
         *(LongVec3*)sp=pos[j];
         *(float*)(sp+0x18)=(float)((h+90u*j)%360u)*.01745329f;
-        int kind=id<3?PASSIVE:HOSTILE;
+        int kind=wildTameable(id)?PASSIVE:HOSTILE;
         *(int*)(sp+0x1c)=kind;
         *(int*)(sp+0x20)=race;
-        *(int*)(sp+0x24)=id<3?1:calcSpawnMobLevel(ring,h);
+        *(int*)(sp+0x24)=wildTameable(id)?1:calcSpawnMobLevel(ring,h);
         *(int*)(sp+0x28)=0;
         *(int*)(sp+0x2c)=-1;
         *(int*)(sp+0x30)=WILD_PAIR_MARK;

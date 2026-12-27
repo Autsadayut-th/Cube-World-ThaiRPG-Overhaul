@@ -381,15 +381,15 @@ static int wildSave(State *s,unsigned value){
     if(!storeCount(s,key,value))return 0;
     s->wildQuest=value;return 1;
 }
-static void saveNpcQuests(const State *s){
-    if(!s || !s->key[0]) return;
+static int saveNpcQuests(const State *s){
+    if(!s || !s->key[0]) return 0;
     wchar_t key[80], buf[256];
     nqIniKey(key, 80);
     int n = swprintf(buf, 256, L"%u,%u,%u", s->npcQuestCount, s->npcQuestsDone, s->npcOfferPending ? s->npcOfferType : 0);
     for(unsigned i = 0; i < s->npcQuestCount && i < NQ_MAX && n > 0 && n < 240; i++)
         n += swprintf(buf + n, 256 - n, L",%u,%u", s->npcQuestType[i], s->npcQuestStatus[i]);
     if(n>0 && n<220)swprintf(buf+n,256-n,L";%u,%u,%u,%u,%u",s->jobProgress,s->jobDone,s->jobNext,s->castle,s->castleLater);
-    WritePrivateProfileStringW(s->key, key, buf, file);
+    return WritePrivateProfileStringW(s->key, key, buf, file);
 }
 
 static void loadNpcQuests(State *s){
@@ -547,6 +547,12 @@ static unsigned nqRewardExp(const State *s, unsigned type){
     return exp;
 }
 
+static unsigned nqRewardGold(const State *s,unsigned type){
+    return (type==NQ_CASTLE?500u:40u)+s->level*4u+s->zoneRing*15u;
+}
+
+#include "lp/QuestTracker.h"
+
 static int nqComplete(State *s, BYTE *p, unsigned type){
     if(!s || !p) return 0;
     ULONGLONG now = GetTickCount64();
@@ -565,7 +571,7 @@ static int nqComplete(State *s, BYTE *p, unsigned type){
     }
     unsigned doneType = s->npcQuestType[slot];
     unsigned rewardExp = nqRewardExp(s, doneType);
-    unsigned rewardGold = (type==NQ_CASTLE?500u:40u) + s->level * 4u + s->zoneRing * 15u;
+    unsigned rewardGold = nqRewardGold(s,doneType);
     addPlayerGold(p, rewardGold);
     awardKillFull(s, rewardExp, 1, doneType == NQ_BOSS || doneType == NQ_WITCH, 0);
     for(unsigned i = (unsigned)slot; i + 1 < s->npcQuestCount; i++){
@@ -653,7 +659,7 @@ static int nqTryCompleteSpeech(State *s, BYTE *player, unsigned type){
 
 static void trackWildNpc(State *s){
     if(retouch || g_wgMpClientBypass || !wildEnabled || nqFindSlot(s,NQ_WILD)<0 || s->wildQuest>=63)return;
-    for(int i=0;i<WILD_COUNT;i++){
+    for(int i=0;i<WILD_ORIGINAL;i++){
         WildSight sight=wildNearby[i];
         if(!sight.seen || sight.tamed || sight.dist>25 || (s->wildQuest&(1u<<i)))continue;
         if(!wildSave(s,s->wildQuest|(1u<<i)))return;

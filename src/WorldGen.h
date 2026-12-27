@@ -1224,7 +1224,7 @@ static void onZoneGenerated(Mod *m, BYTE *zone){
         unsigned present=countMarkedZoneSpawns(zone,&hasPair);
         ReleaseSRWLockExclusive(&g_spawnBoostLock);
         if(hasPair)breed=-1;
-        if((extra || breed>=0) && zoneHasFriendlyNpc(zone)){ extra = 0u; if(breed>=3) breed = -1; }
+        if((extra || breed>=0) && zoneHasFriendlyNpc(zone)){ extra = 0u; if(breed>=0 && !wildTameable(breed)) breed = -1; }
         if(present>=extra && breed<0)return;
         int biome = queryCurrentBiome(world, rx, ry);
         if(biome == BIOME_OCEAN) return;

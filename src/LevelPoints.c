@@ -56,6 +56,7 @@ static void init(Mod *m){
     firstTier=GetPrivateProfileIntW(L"Settings",L"FirstTier",1,file)?1:0;
     fixedMiniMap=GetPrivateProfileIntW(L"Settings",L"FixedMiniMap",1,file)?1:0;
     miniMapFrame=GetPrivateProfileIntW(L"Settings",L"MiniMapFrame",1,file)?1:0;
+    miniLoadConfig();
     regionUnlock=GetPrivateProfileIntW(L"Settings",L"RegionUnlock",1,file)?1:0;
     showHud=1;
     WritePrivateProfileStringW(L"Settings",L"ShowHud",L"1",file);
@@ -106,6 +107,7 @@ static void init(Mod *m){
     }
     wildEnabled=!retouch && GetPrivateProfileIntW(L"WildBreeds",L"Enabled",1,file)!=0;
     report("wild breeds build",wildEnabled);
+    if(wildEnabled)report("wild native slots 2469-2504",36);
     installWorldGenHooks();
     installRarityHooks();
     installNpcQuestHooks();

@@ -111,14 +111,38 @@ typedef struct {
 
 typedef struct {
     State initial, draft;
+    struct JournalView {
+        int page,slot,job,confirm,editing,ready,hud;
+        wchar_t scope[WP_SCOPE_SIZE],names[9][25],edit[25],note[96];
+        int used[9],x[9],y[9];
+        HuntSession hunt;
+        ContractProgress contracts;
+        int chapter,contract,contractsReady;
+        uint64_t seconds;
+    } journal;
     SettingsDraft cfg;
     WorldSelectUI ws;
     int forgeIndex;
     int stashPage;
     BagEquipEntry bagItems[8];
-    int bagCount;
+    int bagCount,bagPage,bagTotal;
+    int rail,jobPage,wheelRemainder,wheelList;
     int hover, mx, my, showMouse, failed, mode, step;
 } Panel;
+
+static int bagPageCount(int total){return total>0?(total+7)/8:1;}
+
+static void refreshBagPage(Panel *p,BYTE *player){
+    BagEquipEntry all[BAG_SCAN_LIMIT]={0};
+    p->bagTotal=scanBagEquipItems(player,all,BAG_SCAN_LIMIT);
+    int pages=bagPageCount(p->bagTotal);
+    if(p->bagPage>=pages)p->bagPage=pages-1;
+    if(p->bagPage<0)p->bagPage=0;
+    int first=p->bagPage*8;
+    p->bagCount=min(8,p->bagTotal-first);
+    memset(p->bagItems,0,sizeof p->bagItems);
+    memcpy(p->bagItems,all+first,p->bagCount*sizeof(*all));
+}
 
 typedef struct {
     int mode, step;
@@ -136,7 +160,10 @@ typedef struct {
     unsigned wsHash;
     WorldGenConfig wsNewWg;
     unsigned castle,stones,wildQuest,jobProgress;
-    int forgeIndex, stashPage, bagCount;
+    int forgeIndex, stashPage, bagCount, bagPage, bagTotal;
+    int rail,jobPage;
+    struct JournalView journal;
+    BagEquipEntry bagItems[8];
     unsigned stashCount, recipeCount;
     int hasPetActive;
     SetBonusSummary setBonus;
@@ -159,6 +186,8 @@ static VisualKey makeVisualKey(const Panel *p){
     VisualKey k;
     memset(&k,0,sizeof k);
     k.mode=p->mode;k.step=p->step;
+    k.rail=p->rail;k.jobPage=p->jobPage;
+    if(p->mode==PANEL_JOURNAL)k.journal=p->journal;
     k.level=p->draft.level;k.cls=p->draft.cls;k.spec=p->draft.spec;k.race=p->draft.race;
     k.isNight=p->draft.isNight;k.gems=p->draft.gems;
     k.questsDone=p->draft.questsDone;k.nearSmith=p->draft.nearSmith;k.zoneRing=p->draft.zoneRing;
@@ -196,6 +225,10 @@ static VisualKey makeVisualKey(const Panel *p){
     k.jobProgress=p->draft.jobProgress;
     k.wildQuest=p->draft.wildQuest;k.stones=p->draft.stones;k.forgeIndex=p->forgeIndex;
     k.stashPage=p->stashPage;k.bagCount=p->bagCount;
+    if(p->mode==PANEL_STASH){
+        k.bagPage=p->bagPage;k.bagTotal=p->bagTotal;
+        memcpy(k.bagItems,p->bagItems,sizeof k.bagItems);
+    }
     k.stashCount=p->draft.stashCount;k.recipeCount=p->draft.recipeCount;
     k.hasPetActive=p->draft.hasPetActive;
     k.setBonus=p->draft.setBonus;
@@ -493,17 +526,17 @@ static const COLORREF skillBot[SKILL_COUNT]={
 
 static int hitTabs(int x,int y){
     if(y>=64 && y<90){
-        if(x>=12  && x<66)  return CMD_TAB_STATUS;
-        if(x>=70  && x<124) return CMD_TAB_QUESTS;
-        if(x>=128 && x<182) return CMD_TAB_FORGE;
-        if(x>=186 && x<240) return CMD_TAB_STASH;
-        if(x>=244 && x<298) return CMD_TAB_ADVENTURE;
-        if(x>=302 && x<356) return CMD_TAB_SETTINGS;
+        static const int cmds[]={CMD_TAB_STATUS,CMD_TAB_QUESTS,CMD_TAB_FORGE,CMD_TAB_STASH,CMD_TAB_ADVENTURE,CMD_TAB_SETTINGS,CMD_TAB_JOURNAL};
+        if(x>=12 && x<360 && (x-12)%50<48)return cmds[(x-12)/50];
     }
     return 0;
 }
 
 static int hitStash(int x,int y){
+    if(y>=232 && y<258){
+        if(x>=606 && x<642)return CMD_BAG_PREV;
+        if(x>=716 && x<752)return CMD_BAG_NEXT;
+    }
     if(x<0||x>=W||y<0||y>=H)return 0;
     int t=hitTabs(x,y); if(t)return t;
     if(y>=98 && y<122){
@@ -718,14 +751,20 @@ static void drawPanelHeader(HDC d,int w,int iconId,COLORREF accTop,COLORREF accB
     }
 }
 
+#include "PanelNav.h"
 static void drawTopTabs(HDC d,const Panel *p,int curMode){
     SelectObject(d,getFont(FONT_TINY));
-    alphaBtn(d,12, 64,54,26,L"สกิล",    p->hover==CMD_TAB_STATUS,    curMode==PANEL_STATUS,    0,0);
-    alphaBtn(d,70, 64,54,26,L"เควส",    p->hover==CMD_TAB_QUESTS,    curMode==PANEL_QUESTS,    0,0);
-    alphaBtn(d,128,64,54,26,L"ช่าง",    p->hover==CMD_TAB_FORGE,     curMode==PANEL_FORGE,     0,!p->draft.nearSmith && curMode!=PANEL_FORGE);
-    alphaBtn(d,186,64,54,26,L"คลัง",    p->hover==CMD_TAB_STASH,     curMode==PANEL_STASH,     0,retouch);
-    alphaBtn(d,244,64,54,26,L"ผจญภัย", p->hover==CMD_TAB_ADVENTURE, curMode==PANEL_ADVENTURE, 0,retouch);
-    alphaBtn(d,302,64,54,26,L"ตั้งค่า", p->hover==CMD_TAB_SETTINGS,  curMode==PANEL_SETTINGS,  0,0);
+    if(p->rail){
+        insetTray(d,12,64,344,26,RGB(53,84,108));
+        label(d,21,66,326,22,panelHint(p,curMode),CYAN,DT_LEFT|DT_END_ELLIPSIS);
+        return;
+    }
+    static const wchar_t *shortName[]={L"สกิล",L"เควส",L"ช่าง",L"คลัง",L"ผจญภัย",L"ตั้งค่า",L"บันทึก"};
+    for(int i=0;i<NAV_ROWS;i++){
+        const NavEntry *n=navItems+i;
+        alphaBtn(d,12+50*i,64,48,26,shortName[i],p->hover==n->cmd,curMode==n->mode,0,
+            (i==2 && !p->draft.nearSmith && curMode!=PANEL_FORGE) || (retouch && (i==3 || i==4 || i==6)));
+    }
 }
 
 // Dynamic Auto-Height Voxel Tooltip — tightly hugs content with zero empty dead space!

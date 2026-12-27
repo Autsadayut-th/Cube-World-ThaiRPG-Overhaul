@@ -4,12 +4,12 @@ fs.mkdirSync(out,{recursive:true})
 const slots=['chest1','chest2','chest3','chest4','chest5','shoulder1','shoulder2','shoulder3','shoulder4','shoulder5','foot1','foot2']
 const dims=[[14,15,12,14,16,8],[14,15,12,21,21,14],[14,15,12,14,16,8],[14,14,12,14,16,8],[18,16,20,14,12,14],[18,16,20,16,11,20]]
 const palettes=[
- [0x284870,0x538eb7,0xbef2fb,0xfff8da,0x41e5eb,0xf2af51],
- [0x341c30,0x693040,0xa7452a,0xffeba5,0xff5e19,0xffb629],
- [0x201937,0x422966,0x8252ac,0xffe3b8,0x44ffc3,0xe7a6ff],
- [0x211b2b,0x514255,0xa9927f,0xffefd0,0xff3650,0xb3293d],
- [0x3b2531,0x793d35,0xb85a3a,0xffe1a3,0xff981e,0xe0ab46],
- [0x1c3659,0x336698,0x77bceb,0xe2feff,0x39fff8,0x91eefa]]
+ [0x182e53,0x366696,0x83caef,0xf3fbff,0x43e4ef,0xffb54b],
+ [0x291c32,0x62263a,0xbd4226,0xffefaa,0xff6518,0xffc035],
+ [0x181631,0x392862,0x9259d1,0xe6ceff,0x5dffd9,0xffcd65],
+ [0x17182a,0x35354c,0x777692,0xffefd2,0xff3148,0xb72845],
+ [0x301e32,0x813c38,0xd06e42,0xffebbd,0xffaf12,0xf5be52],
+ [0x122748,0x23508a,0x5caeef,0xe0ffff,0x21fff5,0x95eaff]]
 const black=0x100f20
 const ids=new Set(),icons=[]
 for(let i=0;i<6;i++)for(let body=0;body<=1;body++){
@@ -31,85 +31,115 @@ for(let i=0;i<6;i++)for(let body=0;body<=1;body++){
    if(a**p+v**p+q**p<=1)put(x,y,z,typeof color==='function'?color(Math.abs(x),y,z):color)
   }
  }
- if(!body && (i===0||i===2||i===3)){
-  const skull=i===3,cat=i===2
-  core(0,5,4,5.8,5.6,4.3,(x,y,z)=>z<2?base:skull&&y>6?ivory:z>6?mid:base)
-  pair(4,6,4,7,2,5,skull?ink:mid)
-  pair(4,5,4,7,6,9,ink);pair(3,4,4,6,8,10,ink)
-  pair(4,5,5,6,10,11,skull?mid:cat?gold:ivory)
-  pair(4,5,8,8,6,8,cat?gold:mid)
-  if(!cat)core(0,10,3,3.2,4,2.2,skull?ivory:0xffedcc)
-  else box(-2,2,10,11,2,4,mid)
-  pair(2,4,9,10,4,6,black)
-  pair(2,3,11,11,4,5,eye)
-  pair(3,4,10,10,6,6,skull?mid:ink)
-  if(skull){
-   pair(1,4,8,9,7,7,ivory);box(-1,1,9,11,5,7,ivory)
-   pair(2,3,11,12,1,3,ivory);pair(1,2,12,13,1,1,black)
-   pair(4,6,7,8,2,3,ivory)
-  }else if(cat){
-   pair(4,6,9,9,3,3,gold);pair(5,6,8,9,1,1,mid)
-   box(-1,1,9,10,6,7,gold);box(-1,1,10,10,7,7,ivory)
-   pair(1,2,9,9,7,8,ivory)
-  }else{
-   box(-1,1,8,10,5,7,ivory);pair(5,6,2,6,5,6,eye)
-   pair(5,6,1,4,6,7,ivory);pair(4,5,9,9,2,3,ivory)
+ if(i===0 && !body){
+  // Northern collie: tapered ears, split mask, white blaze and amber eyes.
+  core(0,5,4,5.9,5.6,4.6,(x,y,z)=>z<3?ivory:x<1&&y>=5?ivory:z>6?mid:base,3.2)
+  for(let k=0;k<5;k++){
+   pair(1.5+k*.85,5.5,3,6,7+k,7+k,ink)
+   if(k<4)pair(2.5+k*.6,4.5,6,6,7+k,7+k,mid)
   }
-  box(-1,1,cat?12:13,cat?12:13,3,4,black)
- }else if(!body && i===1){
-  core(0,6,4.5,6,6.8,4.5,(x,y,z)=>z<3?mid:z<6?base:ink)
-  box(-4,4,10,13,2,5,base);box(-3,3,13,14,2,3,gold)
-  pair(3,5,9,11,5,7,black);pair(3,4,12,12,5,6,eye)
-  pair(1,2,13,13,5,5,ink)
-  for(let k=0;k<4;k++)pair(k,k+2,6,10-k,7+k,8+k,k===3?gold:eye)
-  pair(5,6,4,8,4,6,mid);pair(5,6,5,6,6,7,gold)
- }else if(!body && i===4){
-  core(0,7,8,7,6.8,7.3,(x,y,z)=>z>12?ink:z<6?base:mid)
-  box(-5,5,10,14,3,6,base);box(-4,4,15,15,5,5,ink)
-  box(-4,4,13,14,8,12,ink);box(-3,3,14,15,9,11,eye)
-  box(-1,1,15,15,9,11,black);box(-1,1,15,15,11,11,ivory)
-  pair(3,4,14,15,5,7,ivory)
-  pair(6,8,4,8,10,13,gold);pair(7,8,3,6,14,16,ivory)
-  box(-2,2,3,10,14,16,gold);box(-1,1,5,9,17,18,eye)
- }else if(!body){
-  core(0,7,8,7.8,6,6.8,(x,y,z)=>z<5?ink:z>11?mid:base,4)
-  box(-6,6,12,13,6,11,ink);pair(1,5,14,14,8,9,eye)
-  pair(3,6,13,14,10,11,ivory);pair(4,6,12,13,4,6,mid)
-  for(let k=0;k<4;k++)box(-3+k,3-k,12,14,5-k,5-k,k===0?eye:mid)
-  for(let x of [-6,-3,0,3,6]){
-   let a=18-Math.abs(x)*.7
-   box(x-1.5,x+1.5,5,9,12,Math.floor(a),mid)
-   box(x-1,x+1,6,8,Math.floor(a),Math.floor(a)+1,ivory)
+  pair(4.5,6.5,3,7,2,4,ivory)
+  pair(5.5,6.5,2,5,4,5,mid)
+  pair(3.5,5.5,7,9,2,3,ivory)
+  pair(1.5,4.5,8,10,4,6,ink)
+  pair(2.5,4.5,11,11,4,6,black)
+  pair(3.5,4.5,11,11,4,5,gold)
+  pair(3.5,3.5,11,11,6,6,ivory)
+  pair(2.5,4.5,9,10,7,7,mid)
+  box(-.5,.5,8,11,4,7,ivory)
+  core(0,10.5,2.6,3.2,3.6,2.1,ivory)
+  box(-1.5,1.5,13,14,3,4,black)
+  box(-.5,.5,14,14,2,2,ink)
+ }else if(i===0){
+  core(0,7.5,3.5,4.9,7.9,4.3,(x,y,z)=>
+   z<2||y>=12?ivory:z>=6&&x<2?mid:z<4?ink:base)
+  for(let k=0;k<3;k++){
+   pair(3.5,5.5,9+k,12,2+k,4+k,ivory)
+   pair(4.5,5.5,6+k,8+k,3+k,3+k,mid)
   }
+  core(0,12,4,5.6,1.15,4.1,ink,4)
+  box(-1.5,1.5,13,14,1,3,gold)
+  box(-.5,.5,14,15,2,3,eye)
+ }else if(i===1 && !body){
+  // Basalt brow and a hooked, sunlit beak.
+  core(0,6,5,6.3,6.6,5.2,(x,y,z)=>z<3?mid:z<7?base:ink)
+  box(-4,4,10,13,2,4,mid);box(-3,3,13,14,3,4,gold)
+  box(-1,1,14,14,2,3,ivory)
+  pair(2,5,10,11,5,7,ink);pair(3,5,12,13,5,6,gold)
+  pair(3,4,13,13,6,6,ivory);pair(2,6,9,11,7,8,mid)
+  for(let k=0;k<3;k++)box(k-3,3-k,4+k,9-k,9+k,9+k,k===2?gold:eye)
+  pair(5,7,4,7,4,6,mid);pair(6,7,5,6,5,5,eye)
  }else if(i===1){
-  core(0,10,4,9.3,10,4.3,base)
-  core(0,10,4,10.2,10.4,7.8,(x,y,z)=>{
-   const d=Math.abs(y-10)
-   if(z<4)return base
-   if(z===4)return gold
-   return (Math.abs(x-4)+d*.36<1.4||Math.abs(d-5)<.75||x===0)?eye:ink
+  core(0,10,4,10.4,10.4,4.2,(x,y,z)=>z<3?mid:z===4?gold:ink)
+  core(0,10,5,9.6,9.6,7.1,(x,y,z)=>{
+   const r=Math.max(x,Math.abs(y-10),.68*(x+Math.abs(y-10)))
+   if(z<5)return base
+   if(r===4||r===8||r>4&&(x===0||y===10||x===Math.abs(y-10)))return eye
+   return r<4?mid:z>9?base:ink
   })
-  box(-2,2,8,12,10,11,mid);box(-1,1,9,11,12,12,eye);put(0,10,13,gold)
- }else if(i<4){
-  core(0,7.5,3.5,4.2,7.6,4.2,(x,y,z)=>{
-   if(y===12||y===11)return gold
-   if(z<2)return i===0?ivory:ink
-   if(i===3)return y%3===0 && z>2?ivory:ink
-   if(i===2)return z>4&&Math.abs(y-6)+x<4?mid:ink
-   return z>5?mid:base
-  })
-  if(i===0){pair(4,6,4,9,4,5,ivory);pair(5,6,2,5,5,6,eye)}
-  if(i===2){pair(3,4,6,8,3,5,gold);pair(4,5,7,7,4,4,eye)}
-  if(i===3){pair(3,4,10,12,3,5,gold);box(-1,1,2,11,6,7,ivory)}
- }else{
-  const o=i===5?4:0
-  core(0,5,o+7,6.2,5.1,7.6,(x,y,z)=>z<o+4?ink:z===o+4?gold:base)
-  for(let k=0;k<4;k++){
-   pair(k,k+2,9,10,o+6+k,o+7+k,k===0?eye:gold)
-   pair(5,6+k%2,2,8,o+8+k,o+9+k,k===0?ink:k===3?ivory:mid)
+  box(-2,2,8,12,11,12,eye);box(-1,1,9,11,13,13,gold)
+ }else if(i===2 && !body){
+  core(0,6,4,6.3,5.7,4.7,(x,y,z)=>z<2?mid:z>6?base:ink)
+  for(let k=0;k<5;k++){
+   pair(1.5+k,6.5,4,7,7+k,7+k,base)
+   if(k<4)pair(2.5+k,5.5,7,7,7+k,7+k,mid)
   }
-  box(-1,1,10,10,o+7,o+9,eye)
-  if(i===5)pair(5,7,4,7,16,18,ivory)
+  pair(1,5,10,11,4,6,ink);pair(2,5,12,12,4,5,eye)
+  pair(3,4,12,12,4,5,black);pair(4,5,12,12,6,6,eye)
+  pair(4,7,9,11,2,3,mid);pair(5,7,10,11,3,3,ivory)
+  box(-2,2,11,12,2,3,base);box(-1,1,13,13,3,3,gold)
+  pair(1,3,10,11,7,8,gold);box(-1,1,10,11,6,7,gold)
+ }else if(i===2){
+  core(0,7.5,3.5,4.2,7.9,4.2,(x,y,z)=>y===12?gold:z<3?base:z>4&&Math.abs(y-6)+x<4?mid:ink)
+  for(let k=0;k<3;k++)pair(3,5,3+3*k,4+3*k,4,5,mid)
+  pair(4,5,11,12,3,5,gold);pair(5,6,12,12,4,4,eye)
+ }else if(i===3 && !body){
+  core(0,5,4,6,5.9,4.6,(x,y,z)=>y>6?ivory:base)
+  for(let k=0;k<4;k++)pair(2+k,6,2,5,8+k,8+k,k===3?mid:ink)
+  pair(1,5,9,10,4,7,ink);pair(2,5,11,11,5,5,eye)
+  pair(3,5,9,11,7,7,ivory);box(-1,1,9,11,4,8,ivory)
+  box(-3,3,9,12,2,4,ivory);box(-2,2,12,13,3,4,ink)
+  pair(2,3,11,12,0,2,ivory);pair(4,6,5,8,2,4,mid)
+  box(-1,1,5,9,8,8,eye)
+ }else if(i===3){
+  core(0,7.5,3.5,4.6,7.9,4.2,(x,y,z)=>z<2?base:y===12?gold:ink)
+  box(-1,1,1,13,6,7,ivory)
+  for(let y of [3,6,9]){
+   pair(1,4,y,y,5,6,ivory);pair(4,5,y,y+1,3,5,ivory)
+  }
+  pair(3,6,10,12,3,6,gold);pair(5,6,11,11,4,5,eye)
+ }else if(i===4 && !body){
+  core(0,7,8,7.4,7.5,7.6,(x,y,z)=>z>12?ink:z<5?base:mid)
+  box(-5,5,11,14,3,6,base);box(-4,4,14,15,5,5,ink)
+  pair(3,4,14,15,5,7,ivory)
+  box(-5,5,12,14,7,13,ink);box(-4,4,15,15,8,12,eye)
+  box(-2,2,15,15,7,13,gold);box(-1,1,15,15,8,12,black)
+  box(-2,0,15,15,11,12,ivory)
+  for(let k=0;k<4;k++)pair(5+k,7+k,5,9,10+k*2,12+k*2,k>1?ivory:gold)
+  box(-2,2,4,10,14,16,base);box(-1,1,6,8,17,18,mid)
+ }else if(i===4){
+  core(0,5,7,6.8,5.9,7.2,(x,y,z)=>z<4?ink:z===4?gold:z>10?base:mid)
+  for(let k=0;k<10;k++)box(k-6,k-4,9,10,k+3,k+4,base)
+  box(-2,2,10,11,3,5,gold);box(-1,1,11,11,4,4,eye)
+  pair(4,7,2,8,9,12,ink);pair(5,7,2,8,12,13,gold)
+ }else if(!body){
+  core(0,7,8,8.1,6.5,7.2,(x,y,z)=>z<5?ink:z>11?mid:base,4)
+  box(-7,7,12,13,6,11,ink);pair(1,6,14,14,8,9,eye)
+  pair(3,7,13,14,10,11,ivory);pair(4,7,12,13,4,6,mid)
+  for(let x of [-6,-3,0,3,6]){
+   let a=18-Math.floor(Math.abs(x)*.7)
+   box(x-1.5,x+1.5,5,10,12,a,mid)
+   box(x-1,x+1,6,9,a,a+1,ivory)
+  }
+  box(-1,1,11,14,11,14,eye)
+ }else{
+  core(0,5,11,7.2,5.7,8.7,(x,y,z)=>z<7?ink:z===7?mid:base)
+  for(let k=0;k<5;k++){
+   const r=5-Math.abs(k-2)*1.5
+   box(-r,r,9,10,9+2*k,10+2*k,ink)
+   box(1-r,r-1,10,10,9+2*k,10+2*k,k===2?ivory:eye)
+  }
+  pair(5,8,2,8,13,17,mid);pair(6,8,3,7,17,19,ivory)
  }
  const file='spike-'+slots[2*i+body]+'.cub'
  const vox=new Set()

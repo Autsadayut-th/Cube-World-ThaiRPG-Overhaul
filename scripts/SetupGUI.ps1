@@ -1,5 +1,6 @@
 ﻿param([switch]$SelfTest, [string]$CaptureDir)
 
+. "$PSScriptRoot\ThaiModels.ps1"
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
@@ -83,33 +84,16 @@ function Find-CubeWorldDir {
 
 function Get-AvailableFonts([string]$modDir) {
     $list = New-Object System.Collections.Generic.List[object]
-    $labelMap = @{
-        'ChakraPetch-Bold.ttf'      = 'Chakra Petch Bold (แนะนำ)'
-        'Kanit-Bold.ttf'            = 'Kanit Bold (คมชัด อ่านง่าย)'
-        'IBMPlexSansThai-Bold.ttf'  = 'IBM Plex Sans Thai Bold (โมเดิร์น)'
-        'LeelawadeeUI-Bold.ttf'     = 'Leelawadee UI Bold (สไตล์วินโดวส์)'
-        'Leelawadee-Bold.ttf'       = 'Leelawadee Bold (กะทัดรัด)'
-        'Tahoma-Bold.ttf'           = 'Tahoma Bold (คลาสสิก)'
+    $primary = Join-Path $modDir 'fonts\ChakraPetch-Bold.ttf'
+    if (Test-Path -LiteralPath $primary) {
+        $list.Add([PSCustomObject]@{ Label = 'Chakra Petch Bold'; FileName = 'ChakraPetch-Bold.ttf'; Path = $primary })
+        return ,$list
     }
-    $fontsDir = Join-Path $modDir 'fonts'
-    if (Test-Path -LiteralPath $fontsDir) {
-        $files = Get-ChildItem -LiteralPath $fontsDir -Filter '*.ttf' -File -ErrorAction SilentlyContinue | Sort-Object Name
-        # Put ChakraPetch-Bold first if present
-        $ordered = New-Object System.Collections.Generic.List[object]
-        foreach ($f in $files) { if ($f.Name -ieq 'ChakraPetch-Bold.ttf') { $ordered.Add($f) } }
-        foreach ($f in $files) { if ($f.Name -ine 'ChakraPetch-Bold.ttf') { $ordered.Add($f) } }
-        foreach ($f in $ordered) {
-            $lbl = if ($labelMap.ContainsKey($f.Name)) { $labelMap[$f.Name] } else { [System.IO.Path]::GetFileNameWithoutExtension($f.Name) }
-            $list.Add([PSCustomObject]@{ Label = $lbl; FileName = $f.Name; Path = $f.FullName })
-        }
+    $fallback = Join-Path $modDir 'Mods\ThaiMod\font.ttf'
+    if (Test-Path -LiteralPath $fallback) {
+        $list.Add([PSCustomObject]@{ Label = 'Chakra Petch Bold'; FileName = 'font.ttf'; Path = $fallback })
     }
-    if ($list.Count -eq 0) {
-        $fallback = Join-Path $modDir 'Mods\ThaiMod\font.ttf'
-        if (Test-Path -LiteralPath $fallback) {
-            $list.Add([PSCustomObject]@{ Label = 'Chakra Petch Bold (ค่าเริ่มต้น)'; FileName = 'font.ttf'; Path = $fallback })
-        }
-    }
-    return $list
+    return ,$list
 }
 
 function Set-ModsSettingsCwb([string]$gameDir, [hashtable]$modStates, [string[]]$removeMods) {
@@ -811,7 +795,7 @@ $tabBar.BackColor = $C_TABBAR
 $tabBottomLine = Place $tabBar ([System.Windows.Forms.Panel]::new()) 0 43 820 1
 $tabBottomLine.BackColor = $C_CARD_BD
 
-$btnTab1 = ActionButton $tabBar '1. ติดตั้ง & ฟอนต์'      20  0 190 41 '111C30' '1A2942' '5EEAD4' 13.5
+$btnTab1 = ActionButton $tabBar '1. ติดตั้งม็อด'          20  0 190 41 '111C30' '1A2942' '5EEAD4' 13.5
 $btnTab2 = ActionButton $tabBar '2. ตั้งค่า ThaiRPG'      214 0 190 41 '111C30' '1A2942' '94A3B8' 13.5
 $btnTab3 = ActionButton $tabBar '3. จัดการโลก (Worlds)'   408 0 190 41 '111C30' '1A2942' '94A3B8' 13.5
 $btnTab4 = ActionButton $tabBar '4. คู่มือปุ่มลัด & โซน'  602 0 198 41 '111C30' '1A2942' '94A3B8' 13.5
@@ -859,41 +843,32 @@ $btnBrowse = ActionButton $cardDir 'เลือกโฟลเดอร์' 644
 $cardOpts = New-Card $pnlTab1 20 142 780 186
 
 # Left column: Components
-$null = Caption $cardOpts 'เลือกส่วนประกอบที่จะติดตั้ง' 16 10 380 24 14.5 $C_MINT Bold
+$null = Caption $cardOpts 'เลือกส่วนประกอบ • สำรองโมเดลเดิมอัตโนมัติ' 16 10 380 24 14.5 $C_MINT Bold
 
-$chkThai = New-DarkCheck $cardOpts 'ม็อดภาษาไทย (ThaiMod.dll + dict_en.xml + โลโก้ภาษาไทย)' 18 40 412 24 14 $C_TEXT Bold
-$chkThai.Checked = $true
-$null = Caption $cardOpts 'แปลเมนู ไอเทม สกิล เผ่า และ UI ภาษาไทยครบทุกหน้า' 38 62 392 18 12 $C_MUTED
-
-$chkRpg = New-DarkCheck $cardOpts 'ThaiRPG Overhaul 3.8 (LevelPoints.dll)' 18 88 412 24 14 $C_GOLD Bold
-$chkRpg.Checked = $true
-$null = Caption $cardOpts 'ปลดล็อกข้ามโซน • 8 เผ่า • สกิล Z/X/C • โรงตีเหล็ก NPC • โซน/ฉายา/บอสคลั่ง' 38 110 398 18 12 $C_MUTED
-
-$hasItemDetailsSrc = Test-Path -LiteralPath (Join-Path $script:ModDir 'Mods\ItemDetails.dll')
-$chkItem = New-DarkCheck $cardOpts 'ItemDetails ภาษาไทย [F2] (ItemDetails.dll + items-th.tsv)' 18 136 412 24 14 $C_BLUE Bold
-$chkItem.Checked = $hasItemDetailsSrc
-$chkItem.Enabled = $hasItemDetailsSrc
-$itemSubText = if ($hasItemDetailsSrc) { 'พรีวิวเมื่อชี้ไอเทมยังรอยืนยันในเกม • กด F2 เปิดคู่มือทุกหมวด' } else { '(ไม่พบ ItemDetails.dll ในชุดติดตั้งนี้)' }
-$null = Caption $cardOpts $itemSubText 38 158 398 18 12 $C_MUTED
-
+$chkThai = New-DarkCheck $cardOpts 'ภาษาไทย • เมนู บทสนทนา ไอเทม และโลโก้' 18 40 412 24 14 $C_TEXT Bold
+$chkRpg = New-DarkCheck $cardOpts 'ThaiRPG Overhaul 4.1.0.0 (LevelPoints.dll)' 18 70 412 24 14 $C_GOLD Bold
+$chkItem = New-DarkCheck $cardOpts 'ItemDetails ภาษาไทย [F2]' 18 100 412 24 14 $C_BLUE Bold
+$chkModels = New-DarkCheck $cardOpts 'ชุดโมเดล HD + Wild Breeds (725 ชิ้น • 7 แพ็ก)' 18 130 412 24 14 $C_MINT Bold
+$null = Caption $cardOpts 'อาวุธ 485 • มอนสเตอร์/สัตว์ 204 • Wild Breeds 36 (สำรองเดิมอัตโนมัติ)' 38 156 394 20 11 $C_MUTED
+foreach ($box in @($chkThai,$chkRpg,$chkItem,$chkModels)) { $box.Checked = $true }
+$chkItem.Enabled = Test-Path -LiteralPath (Join-Path $script:ModDir 'Mods\ItemDetails.dll')
+$chkItem.Checked = $chkItem.Enabled
 # Vertical divider
 $vdiv = Place $cardOpts ([System.Windows.Forms.Panel]::new()) 442 14 1 158
 $vdiv.BackColor = $C_CARD_BD
 
-# Right column: Font + Loader Mode
-$null = Caption $cardOpts 'ฟอนต์ภาษาไทยในเกม' 458 10 210 24 14.5 $C_MINT Bold
-$cmbFont = New-DarkCombo $cardOpts 458 38 220 28 13
+# Right column: Font Info + Loader Mode
 $script:FontList = Get-AvailableFonts $script:ModDir
-foreach ($f in $script:FontList) { [void]$cmbFont.Items.Add($f.Label) }
-if ($cmbFont.Items.Count -gt 0) { $cmbFont.SelectedIndex = 0 }
-$btnApplyFont = ActionButton $cardOpts 'ใช้ฟอนต์นี้' 684 37 82 28 '243752' '334D70' '5EEAD4' 12.5
+$null = Caption $cardOpts 'ฟอนต์ภาษาไทยในเกม' 458 10 300 24 14.5 $C_MINT Bold
+$null = Caption $cardOpts 'Chakra Petch Bold' 458 36 300 22 14 $C_TEXT Bold
+$null = Caption $cardOpts 'ปรับระดับสระและวรรณยุกต์เรียบร้อย (ติดตั้งอัตโนมัติ)' 458 58 308 20 11.5 $C_MUTED
 
-$null = Caption $cardOpts 'โหมดตัวโหลดม็อด (Mod Loader)' 458 84 300 24 14.5 $C_MINT Bold
-$cmbLoader = New-DarkCombo $cardOpts 458 112 308 28 13
+$null = Caption $cardOpts 'โหมดตัวโหลดม็อด (Mod Loader)' 458 88 300 24 14.5 $C_MINT Bold
+$cmbLoader = New-DarkCombo $cardOpts 458 114 308 28 13
 [void]$cmbLoader.Items.Add('ชุด ThaiRPG เต็มระบบ (CML 7.3 — แนะนำ)')
 [void]$cmbLoader.Items.Add('ใช้งานร่วมกับ Cube World Retouch')
 $cmbLoader.SelectedIndex = 0
-$lblLoaderHint = Caption $cardOpts 'ใช้ CubeModLoader 7.3 (ถ้ามี Retouch จะพักไว้เป็น .disabled)' 458 144 310 32 11.5 $C_MUTED 'Regular' 'TopLeft'
+$lblLoaderHint = Caption $cardOpts 'ใช้ CubeModLoader 7.3 (ถ้ามี Retouch จะพักไว้เป็น .disabled)' 458 146 310 32 11.5 $C_MUTED 'Regular' 'TopLeft'
 
 $cmbLoader.Add_SelectedIndexChanged({
     if ($cmbLoader.SelectedIndex -eq 0) {
@@ -1336,7 +1311,6 @@ function Update-Status {
         $btnInstall.Enabled = $false
         $btnPlay.Enabled = $false
         $btnUninstall.Enabled = $false
-        $btnApplyFont.Enabled = $false
         $btnSaveIni.Enabled = $false
         return
     }
@@ -1349,6 +1323,7 @@ function Update-Status {
     $hasCML     = Test-Path -LiteralPath (Join-Path $g 'CubeModLoader.fip')
 
     $installed = New-Object System.Collections.Generic.List[string]
+    if (Test-Path -LiteralPath (Join-Path $g 'Mods\ThaiRPG_Models\installed.csv')) { $installed.Add('โมเดล') }
     if ($hasThai) { $installed.Add('ThaiMod') }
     if ($hasRpg)  { $installed.Add('ThaiRPG 4.1.0.0') }
     if ($hasItem) { $installed.Add('ItemDetails') }
@@ -1379,16 +1354,13 @@ function Update-Status {
     $btnInstall.Enabled = $true
     $btnInstall.Text = if ($installed.Count -gt 0) { 'อัปเดต / ติดตั้งม็อด' } else { 'ติดตั้งม็อดทั้งหมด' }
     $btnPlay.Enabled = $true
-    $btnApplyFont.Enabled = ($script:FontList.Count -gt 0)
     $btnSaveIni.Enabled = $true
     $btnUninstall.Enabled = ($installed.Count -gt 0) -or (Test-Path -LiteralPath (Join-Path (Get-GameBackupDir $g) 'dict_en.xml')) -or (Test-Path -LiteralPath (Join-Path $script:BakDir 'dict_en.xml'))
 }
 
 function Get-SelectedFontItem {
     if ($script:FontList.Count -eq 0) { return $null }
-    $idx = $cmbFont.SelectedIndex
-    if ($idx -lt 0 -or $idx -ge $script:FontList.Count) { $idx = 0 }
-    return $script:FontList[$idx]
+    return $script:FontList[0]
 }
 
 $btnBrowse.Add_Click({
@@ -1403,51 +1375,27 @@ $btnBrowse.Add_Click({
 
 $txtDir.Add_TextChanged({ Update-Status })
 
-$btnApplyFont.Add_Click({
-    $g = $txtDir.Text.Trim()
-    try {
-        if (Get-Process -Name cubeworld -ErrorAction SilentlyContinue) { throw 'กรุณาปิดเกม Cube World ก่อนเปลี่ยนฟอนต์' }
-        if (-not $g -or -not (Test-Path -LiteralPath (Join-Path $g 'cubeworld.exe'))) { throw 'ไม่พบ cubeworld.exe' }
-        $fontItem = Get-SelectedFontItem
-        if (-not $fontItem -or -not (Test-Path -LiteralPath $fontItem.Path)) { throw 'ไม่พบไฟล์ฟอนต์ที่เลือก' }
-
-        Install-BackupOriginals $g { param($m) Write-Log $m }
-        Copy-Item -LiteralPath $fontItem.Path -Destination (Join-Path $g 'resource1.dat') -Force
-        Copy-Item -LiteralPath $fontItem.Path -Destination (Join-Path $g 'resource2.dat') -Force
-        $tmDir = Join-Path $g 'Mods\ThaiMod'
-        if (Test-Path -LiteralPath $tmDir) {
-            Copy-Item -LiteralPath $fontItem.Path -Destination (Join-Path $tmDir 'font.ttf') -Force
-        }
-        Write-Log "เปลี่ยนฟอนต์เป็น $($fontItem.Label) เรียบร้อยแล้ว!"
-        [System.Windows.Forms.MessageBox]::Show(
-            "เปลี่ยนฟอนต์เกมเป็น $($fontItem.Label) เรียบร้อยแล้ว",
-            'เปลี่ยนฟอนต์สำเร็จ',
-            [System.Windows.Forms.MessageBoxButtons]::OK,
-            [System.Windows.Forms.MessageBoxIcon]::Information
-        ) | Out-Null
-    } catch {
-        Write-Log "[ผิดพลาด] $($_.Exception.Message)"
-        [System.Windows.Forms.MessageBox]::Show($_.Exception.Message, 'เปลี่ยนฟอนต์ไม่สำเร็จ', 'OK', 'Error') | Out-Null
-    }
-})
-
 $btnInstall.Add_Click({
     $g = $txtDir.Text.Trim()
     try {
         $txtLog.Clear()
         if (Get-Process -Name cubeworld -ErrorAction SilentlyContinue) { throw 'กรุณาปิดเกม Cube World ก่อนดำเนินการ' }
         if (-not $g -or -not (Test-Path -LiteralPath (Join-Path $g 'cubeworld.exe'))) { throw 'ไม่พบ cubeworld.exe ในโฟลเดอร์ที่เลือก' }
-        if (-not $chkThai.Checked -and -not $chkRpg.Checked -and -not $chkItem.Checked) {
-            throw 'กรุณาเลือกอย่างน้อย 1 ม็อดที่จะติดตั้ง'
-        }
-
-        if ($chkRpg.Checked) {
-            $exeHash = (Get-FileHash -LiteralPath (Join-Path $g 'cubeworld.exe') -Algorithm SHA256).Hash
-            if ($exeHash -ne $script:ExpectedExeHash) {
+        $groups = if ($chkModels.Checked) { @('weapons','creatures','wild-breeds') } else { @() }
+        $onlyModels = !$chkThai.Checked -and !$chkRpg.Checked -and !$chkItem.Checked
+        if ($onlyModels -and !$groups.Count) { throw 'กรุณาเลือกอย่างน้อย 1 รายการ' }
+        if ($chkRpg.Checked -or $groups.Count) {
+            if ((Get-FileHash -LiteralPath (Join-Path $g 'cubeworld.exe')).Hash -ne $script:ExpectedExeHash) {
                 throw 'ไฟล์ cubeworld.exe เป็นคนละเวอร์ชันกับ Steam Release ที่ ThaiRPG 4.1.0.0 รองรับ'
             }
         }
-
+        if ($groups.Count) {
+            Write-Log 'กำลังสำรอง ติดตั้ง และตรวจสอบโมเดลด้วย SHA-256'
+            $form.Refresh()
+            $total = Sync-ThaiModels $g $groups
+            Write-Log "ตรวจสอบโมเดลผ่าน $total ไฟล์"
+            if ($onlyModels) { Update-Status; return }
+        }
         Install-BackupOriginals $g { param($m) Write-Log $m }
         $modsDir = Join-Path $g 'Mods'
         New-Item -ItemType Directory -Force -Path $modsDir | Out-Null
@@ -1552,6 +1500,7 @@ $btnInstall.Add_Click({
             Write-Log 'ติดตั้ง ItemDetails.dll และฐานข้อมูลไอเทมภาษาไทย (items-th.tsv) แล้ว'
         }
 
+        if ($groups.Count) { $installedNames.Add("โมเดล $total ไฟล์") }
         Set-ModsSettingsCwb $g $modStates @()
         Write-Log 'อัปเดต mods-settings.cwb เรียบร้อยแล้ว'
 
@@ -1571,7 +1520,7 @@ $btnInstall.Add_Click({
 $btnUninstall.Add_Click({
     $g = $txtDir.Text.Trim()
     $ans = [System.Windows.Forms.MessageBox]::Show(
-        "ต้องการถอนม็อดทั้งหมด (ThaiMod, ThaiRPG 4.1.0.0, ItemDetails) และคืนค่าไฟล์เกมต้นฉบับใช่ไหม?`n`n• เซฟเกม (Save\) จะไม่ถูกลบ`n• ข้อมูลเลเวลและแต้มตัวละคร (Mods\LevelPoints.ini) จะยังถูกเก็บไว้",
+        "ต้องการถอนม็อดทั้งหมด (ThaiMod, ThaiRPG 4.1.0.0, ItemDetails และโมเดล) และคืนค่าไฟล์เกมต้นฉบับใช่ไหม?`n`n• เซฟเกม (Save\) จะไม่ถูกลบ`n• ข้อมูลเลเวลและแต้มตัวละคร (Mods\LevelPoints.ini) จะยังถูกเก็บไว้",
         'ยืนยันการถอนการติดตั้ง',
         [System.Windows.Forms.MessageBoxButtons]::YesNo,
         [System.Windows.Forms.MessageBoxIcon]::Question
@@ -1583,6 +1532,12 @@ $btnUninstall.Add_Click({
         if (Get-Process -Name cubeworld -ErrorAction SilentlyContinue) { throw 'กรุณาปิดเกม Cube World ก่อนดำเนินการ' }
         if (-not $g -or -not (Test-Path -LiteralPath (Join-Path $g 'cubeworld.exe'))) { throw 'ไม่พบ cubeworld.exe' }
 
+        $restored = Sync-ThaiModels $g -Restore
+        if ($restored) {
+            Write-Log "คืนสถานะโมเดลก่อนติดตั้งแล้ว $restored ไฟล์"
+            Update-Status
+            if (!(Test-Path -LiteralPath (Get-GameBackupDir $g)) -and !(Test-Path -LiteralPath "$g\Mods\LevelPoints.dll") -and !(Test-Path -LiteralPath "$g\Mods\ThaiMod.dll") -and !(Test-Path -LiteralPath "$g\Mods\ItemDetails.dll")) { return }
+        }
         $gameBak = Get-GameBackupDir $g
         foreach ($bf in @('dict_en.xml', 'resource1.dat', 'resource2.dat', 'logo.bmp')) {
             $bak = Join-Path $gameBak $bf
@@ -1655,14 +1610,14 @@ $btnSaveIni.Add_Click({
         $ini = Join-Path $g 'Mods\LevelPoints.ini'
         $multVal = switch ($cmbIniExp.SelectedIndex) { 0 { '1' } 2 { '3' } 3 { '5' } default { '2' } }
 
-        Set-IniValue $ini 'Settings' 'RegionUnlock'   (if ($chkIniRegion.Checked) { '1' } else { '0' })
-        Set-IniValue $ini 'Settings' 'ShowHud'        (if ($chkIniHud.Checked)    { '1' } else { '0' })
-        Set-IniValue $ini 'Settings' 'ShowTracker'    (if ($chkIniTrack.Checked)  { '1' } else { '0' })
+        Set-IniValue $ini 'Settings' 'RegionUnlock'   $(if ($chkIniRegion.Checked) { '1' } else { '0' })
+        Set-IniValue $ini 'Settings' 'ShowHud'        $(if ($chkIniHud.Checked)    { '1' } else { '0' })
+        Set-IniValue $ini 'Settings' 'ShowTracker'    $(if ($chkIniTrack.Checked)  { '1' } else { '0' })
         Set-IniValue $ini 'Settings' 'KillMultiplier' $multVal
 
-        Set-IniValue $ini 'Zones'    'EnableZones'      (if ($chkIniZones.Checked)  { '1' } else { '0' })
-        Set-IniValue $ini 'Monsters' 'EnableAffixes'    (if ($chkIniAffix.Checked)  { '1' } else { '0' })
-        Set-IniValue $ini 'Monsters' 'EnableBossEnrage' (if ($chkIniEnrage.Checked) { '1' } else { '0' })
+        Set-IniValue $ini 'Zones'    'EnableZones'      $(if ($chkIniZones.Checked)  { '1' } else { '0' })
+        Set-IniValue $ini 'Monsters' 'EnableAffixes'    $(if ($chkIniAffix.Checked)  { '1' } else { '0' })
+        Set-IniValue $ini 'Monsters' 'EnableBossEnrage' $(if ($chkIniEnrage.Checked) { '1' } else { '0' })
         Set-IniValue $ini 'Monsters' 'EliteChance'      ([string][int]$numElite.Value)
         Set-IniValue $ini 'Monsters' 'ChampionChance'   ([string][int]$numChamp.Value)
         Set-IniValue $ini 'Monsters' 'MythicChance'     ([string][int]$numMythic.Value)

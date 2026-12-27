@@ -1,0 +1,42 @@
+﻿$ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$root=Split-Path -Parent $PSScriptRoot
+$zip=Join-Path $root 'dist\CubeWorld-ThaiRPG-v4.1.0.0-NativeWild.zip'
+[void][IO.Directory]::CreateDirectory((Split-Path $zip))
+$stage=Join-Path ([IO.Path]::GetTempPath()) ("ThaiRPG-package-"+[guid]::NewGuid())
+[void][IO.Directory]::CreateDirectory("$stage\scripts\LevelPoints")
+foreach ($rel in 'Setup-ThaiRPG.bat','README-TH.md','mod','itemdata','scripts\SetupGUI.ps1','scripts\ThaiModels.ps1','scripts\LevelPoints\LevelPoints.dll','scripts\LevelPoints\ThaiRPG-Swap.exe','scripts\LevelPoints\ModernControls.ps1','scripts\LevelPoints\CubeModLoader.fip') {
+    Copy-Item -LiteralPath (Join-Path $root $rel) -Destination (Join-Path $stage $rel) -Recurse
+}
+$rows=Import-Csv -LiteralPath "$stage\mod\models\manifest.csv"
+if ($rows.Count -ne 725) { throw 'Model count mismatch' }
+$sha=[Security.Cryptography.SHA256]::Create()
+$archives=@{}
+try {
+    foreach ($row in $rows) {
+        $packRel=if ($row.PSObject.Properties['Pack']) { $row.Pack } else { '' }
+        if ($packRel) {
+            $packPath=Join-Path "$stage\mod\models" ($packRel -replace '/','\')
+            if (!$archives.ContainsKey($packPath)) { $archives[$packPath]=[IO.Compression.ZipFile]::OpenRead($packPath) }
+            $entry=$archives[$packPath].GetEntry($row.Name)
+            if (!$entry) { throw "$packRel::$($row.Name)" }
+            $s=$entry.Open()
+            try { $h=([BitConverter]::ToString($sha.ComputeHash($s)) -replace '-','') } finally { $s.Dispose() }
+            if ($h -ne $row.SHA256) { throw "$packRel::$($row.Name)" }
+        } else {
+            $file=Join-Path "$stage\mod\models" "$($row.Group)\$($row.Name)"
+            if ((Get-FileHash -LiteralPath $file).Hash -ne $row.SHA256) { throw $file }
+        }
+    }
+    $packedTotal=0
+    foreach ($z in $archives.Values) { $packedTotal+=$z.Entries.Count }
+    if ($archives.Count -and $packedTotal -ne 725) { throw 'Packed entry count mismatch' }
+} finally {
+    foreach ($z in $archives.Values) { $z.Dispose() }
+    $sha.Dispose()
+}
+if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
+[IO.Compression.ZipFile]::CreateFromDirectory($stage,$zip)
+Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
+Get-Item -LiteralPath $zip

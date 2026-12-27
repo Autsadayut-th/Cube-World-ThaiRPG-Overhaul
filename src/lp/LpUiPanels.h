@@ -290,7 +290,7 @@ static void renderQuests(HDC d,Panel *p){
         alphaBtn(d,12,98,168,32,L"รับเควส [Y]",hover==CMD_NQ_ACCEPT,1,0,0);
         alphaBtn(d,188,98,168,32,L"ไว้ทีหลัง [N]",hover==CMD_NQ_DECLINE,0,0,0);
     }else{
-        label(d,16,104,336,20,p->draft.npcQuestCount?L"เควสที่รับจากชาวบ้าน":L"คุยกับชาวบ้านเพื่อรับเควส แล้วกด [Y]",CYAN,DT_LEFT);
+        label(d,16,104,336,20,p->draft.npcQuestCount?L"งานชาวบ้าน • /track ดูทุกงาน":L"คุยกับชาวบ้านเพื่อรับเควส แล้วกด [Y]",CYAN,DT_LEFT);
     }
     if(!p->draft.npcQuestCount){
         insetTray(d,12,136,344,98,RGB(48,68,96));
@@ -300,12 +300,20 @@ static void renderQuests(HDC d,Panel *p){
         SelectObject(d,tiny);
         label(d,88,182,254,24,p->draft.npcOfferPending?L"กด Y เพื่อรับ หรือ N เพื่อไว้ทีหลัง":L"ระหว่างเดินทาง ลองล่าค่าหัวด้านล่าง",MUTE,DT_LEFT);
     }
-    for(unsigned i=0;i<p->draft.npcQuestCount && i<3;i++){
-        int cy=136+(int)i*40;
-        insetTray(d,12,cy,344,36,RGB(48,68,96));
+    int paged=p->draft.npcQuestCount>3;
+    if(paged){
+        alphaBtn(d,316,136,40,36,L"<",hover==CMD_JOB_PREV,0,0,!p->jobPage);
+        alphaBtn(d,316,216,40,36,L">",hover==CMD_JOB_NEXT,0,0,p->jobPage);
+        label(d,316,176,40,36,p->jobPage?L"2/2":L"1/2",CYAN,DT_CENTER);
+    }
+    for(unsigned row=0;row<3;row++){
+        unsigned i=row+(paged && p->jobPage?3:0);
+        if(i>=p->draft.npcQuestCount)break;
+        int cy=136+(int)row*40;
+        insetTray(d,12,cy,paged?298:344,36,RGB(48,68,96));
         SelectObject(d,small);
-        swprintf(buf,200,L"• %ls",p->draft.npcQuestTitle[i]);
-        label(d,20,cy+8,328,20,buf,GOLD,DT_LEFT);
+        swprintf(buf,200,L"%u. %ls",i+1,p->draft.npcQuestTitle[i]);
+        label(d,20,cy+8,paged?282:328,20,buf,GOLD,DT_LEFT|DT_END_ELLIPSIS);
     }
 
     static const int qIcons[QUEST_COUNT]={IC_SWORD,IC_CRIT,IC_CROWN,IC_AGILITY};
@@ -386,8 +394,6 @@ static void renderQuests(HDC d,Panel *p){
         wcscpy(nDesc,L"รับงานจากชาวบ้าน แล้วไปทำตามหมุดบนแผนที่ [M] เพื่อรับ EXP ก้อนหลัก");
         wcscpy(nCur,p->draft.npcOfferPending?L"รอรับเควส • กด [Y] หรือปุ่มรับเควส":L"รับแล้ว • ไปทำให้สำเร็จตามจุดบนแผนที่");
         swprintf(nRew,160,L"สำเร็จแล้วได้ประมาณ +%u EXP",nqRewardExp(&p->draft,nType));
-        if(!p->draft.npcOfferPending && activeJob(&p->draft))nType=activeJob(&p->draft);
-        if(!p->draft.npcOfferPending && !activeJob(&p->draft) && p->draft.castle && p->draft.castle<7)nType=NQ_CASTLE;
         if(nType==NQ_CASTLE){
             unsigned st=p->draft.castle;
             wcscpy(nTitle,nqTitleFor(NQ_CASTLE));
@@ -434,6 +440,7 @@ static int forgeReady(const Panel *p,int protect){
     if(!f->present || !f->cost || p->draft.gold<(int)f->cost)return 0;
     return !protect || (forgeHand(i) && !f->cracked && f->rank>=3 && p->draft.stones);
 }
+#include "ForgePreview.h"
 static void renderForge(HDC d,Panel *p){
     HGDIOBJ old=SelectObject(d,getFont(FONT_NORMAL));SetBkMode(d,TRANSPARENT);
     wchar_t buf[180],num[16];
@@ -508,7 +515,12 @@ static void renderForge(HDC d,Panel *p){
     unsigned rates[]={r.win,100-r.win-r.down-r.crack,r.down,r.crack};
     COLORREF colors[]={MINT,CYAN,GOLD,coral};
     const wchar_t *titles[]={L"สำเร็จ",L"คงขั้นเดิม",L"ลด 1 ขั้น",L"แตกร้าว"};
-    label(d,408,174,314,22,repair?L"ผลการซ่อม":L"โอกาสต่อครั้ง • ไม่ใช้หิน",WHITE,DT_LEFT);
+    int previewGuard=hover==CMD_GUARD && hand && !repair && level>=3 && s->stones;
+    if(previewGuard){
+        rates[2]+=rates[3];rates[3]=0;
+        titles[2]=L"ใช้หิน 1";titles[3]=L"ลด/ร้าว";
+    }
+    label(d,408,174,314,22,repair?L"ผลการซ่อม":previewGuard?L"โอกาสต่อครั้ง • ใช้หินป้องกัน":L"โอกาสต่อครั้ง • ไม่ใช้หิน",WHITE,DT_LEFT);
     for(int i=0;i<4;i++){
         int y=201+i*29;
         label(d,408,y,82,22,titles[i],rates[i]?WHITE:MUTE,DT_LEFT);
@@ -528,7 +540,13 @@ static void renderForge(HDC d,Panel *p){
     label(d,396,361,348,22,buf,forgeReady(p,0)?MUTE:coral,DT_LEFT);
     box(d,396,392,348,1,slate);
     const wchar_t *hint=repair?L"ซ่อมก่อนตีบวกครั้งถัดไป":!hand?L"อุปกรณ์ชิ้นนี้ไม่ต้องใช้หิน":level<3?L"เริ่มใช้หินได้เมื่อตีจาก +3 ไป +4":!s->stones?L"หินหมด • ล่าบอสเพื่อหาเพิ่ม":L"ใช้ 1 หินเฉพาะเมื่อกันลดขั้นหรือร้าว";
-    label(d,396,406,348,30,hint,CYAN,DT_LEFT);
+    label(d,396,399,348,26,hint,CYAN,DT_LEFT);
+    if(hand && !repair && level<10){
+        unsigned stones=previewGuard?s->stones:0;
+        swprintf(buf,180,L"ถึง +%u เฉลี่ย %.0f ทอง • หิน %u ก้อน",level+1,
+                 forgeNextGold(level,f->rarity,stones),stones);
+        label(d,396,428,348,24,buf,GOLD,DT_LEFT);
+    }
     SelectObject(d,getFont(FONT_NORMAL));
     alphaBtn(d,394,462,172,44,repair?L"ซ่อมอาวุธ":L"ตีบวก",hover==CMD_TEMPER,0,1,!forgeReady(p,0));
     alphaBtn(d,574,462,172,44,L"ตีด้วยหินป้องกัน",hover==CMD_GUARD,0,0,!forgeReady(p,1));
@@ -1182,16 +1200,16 @@ static void renderStash(HDC d,const Panel *p){
     // Right Column Top: Active Set Bonuses
     alphaFrame(d,382,6,382,212,GOLD,CW_GLASS);
     SelectObject(d,getFont(FONT_TITLE));
-    label(d,396,16,354,24,L"เซ็ตโบนัสอุปกรณ์ (Set Bonuses)",GOLD,DT_LEFT);
+    label(d,396,16,354,24,L"โบนัสเซ็ต • ดูขั้นถัดไป /sets",GOLD,DT_LEFT);
     const SetBonusSummary *sb=&s->setBonus;
     SelectObject(d,getFont(FONT_SMALL));
     if(sb->rarTier && sb->rarCount)
-        swprintf(buf,160,L"• เซ็ตระดับ: %ls ขึ้นไป (%u ชิ้น)",rarityNames[min(sb->rarTier,6u)],sb->rarCount);
-    else wcscpy(buf,L"• เซ็ตระดับ: ยังไม่ครบ 4 ชิ้น (หายากขึ้นไป)");
+        swprintf(buf,160,L"• %lsขึ้นไป %u ชิ้น • โบนัส %u ชิ้น",rarityNames[min(sb->rarTier,6u)],sb->rarPieces[min(sb->rarTier,6u)],sb->rarCount);
+    else swprintf(buf,160,L"• หายากขึ้นไป %u / 4 ชิ้น",sb->rarPieces[1]);
     label(d,396,46,354,20,buf,sb->rarTier?MINT:MUTE,DT_LEFT);
 
     if(sb->matGroup && sb->matCount)
-        swprintf(buf,160,L"• เซ็ตวัสดุ: %ls (%u ชิ้น)",p3MaterialGroupName(sb->matGroup),sb->matCount);
+        swprintf(buf,160,L"• %ls %u ชิ้น • โบนัส %u ชิ้น",p3MaterialGroupName(sb->matGroup),sb->matPieces[sb->matGroup],sb->matCount);
     else wcscpy(buf,L"• เซ็ตวัสดุ: สวมวัสดุกลุ่มเดียวกัน 2 หรือ 4 ชิ้น");
     label(d,396,70,354,20,buf,sb->matGroup?CYAN:MUTE,DT_LEFT);
 
@@ -1215,8 +1233,14 @@ static void renderStash(HDC d,const Panel *p){
 
     // Right Column Middle: Deposit from Equipment Bag
     alphaFrame(d,382,226,382,262,CYAN,CW_GLASS);
-    SelectObject(d,getFont(FONT_TITLE));
-    label(d,396,234,354,24,L"ฝากของจากกระเป๋าอุปกรณ์ (คลิกเพื่อฝาก)",CYAN,DT_LEFT);
+    SelectObject(d,getFont(FONT_SMALL));
+    swprintf(buf,120,L"ฝากอุปกรณ์ • %d ชิ้น",p->bagTotal);
+    label(d,396,234,206,24,buf,CYAN,DT_LEFT);
+    int pages=bagPageCount(p->bagTotal);
+    swprintf(buf,120,L"%d / %d",p->bagPage+1,pages);
+    label(d,642,233,74,24,buf,WHITE,DT_CENTER);
+    alphaBtn(d,606,232,36,26,L"<",p->hover==CMD_BAG_PREV,0,0,p->bagPage==0);
+    alphaBtn(d,716,232,36,26,L">",p->hover==CMD_BAG_NEXT,0,0,p->bagPage+1>=pages);
     SelectObject(d,getFont(FONT_TINY));
     if(p->bagCount<=0){
         label(d,396,340,354,24,L"ไม่พบอุปกรณ์ในกระเป๋าสำหรับฝาก",MUTE,DT_CENTER);
@@ -1258,7 +1282,7 @@ static void renderAdventure(HDC d,const Panel *p){
     swprintf(r1,64,L"ทอง %d",s->gold);
     swprintf(r2,64,L"โซน Ring %u",s->zoneRing);
     drawPanelHeader(d,368,IC_BOOTS,RGB(48,196,158),RGB(20,104,88),
-        L"ผจญภัย & สัตว์เลี้ยง",L"ทักษะติดตัว • เดินทาง • ตะเกียง",r1,GOLD,r2,CYAN);
+        L"ผจญภัย & สัตว์เลี้ยง",L"/adv ดูงบอัปทักษะ",r1,GOLD,r2,CYAN);
     drawTopTabs(d,p,PANEL_ADVENTURE);
 
     // 5 Passive Adventure Skills
@@ -1273,7 +1297,11 @@ static void renderAdventure(HDC d,const Panel *p){
         swprintf(buf,120,L"%ls  (Lv.%u+ • ระดับ %u/10)",advSkillNames[i],advUnlockLevels[i],p4->advRank[i]);
         label(d,22,ry+8,228,20,buf,WHITE,DT_LEFT);
         SelectObject(d,getFont(FONT_TINY));
-        swprintf(buf,120,L"ความเร็วปัจจุบัน: +%d  (ไร้ล็อกเขต)",eff);
+        if(hot && !maxed){
+            AdventurePlan plan=advPlan(p4,i,p4->advRank[i]+1,s->level,s->gold>0?(unsigned)s->gold:0);
+            int balance=max(0,s->gold)-(int)plan.cost;
+            swprintf(buf,120,L"+%d → +%d • %ls %d ทอง",eff,plan.after,balance<0?L"ขาด":L"เหลือ",abs(balance));
+        }else swprintf(buf,120,L"ค่าทักษะ +%d • %ls",eff,maxed?L"เต็มแล้ว":L"ชี้ปุ่มเพื่อดูขั้นถัดไป");
         label(d,22,ry+32,228,18,buf,eff>0?MINT:MUTE,DT_LEFT);
         if(maxed) wcscpy(buf,L"เต็มแล้ว");
         else swprintf(buf,64,L"อัป %u G",cost);
@@ -1337,14 +1365,17 @@ static void renderAdventure(HDC d,const Panel *p){
     unsigned pPct=(p4->petLevel>=PET_MAX_LEVEL)?100u:(pNeed?min(100u,(p4->petXp*100u)/pNeed):0u);
     insetTray(d,396,368,354,24,RGB(48,96,86));
     if(pPct>0)box(d,398,370,(int)(350u*pPct/100u),20,RGB(44,178,132));
-    swprintf(buf,96,L"Pet EXP: %u / %u (%u%%)",p4->petXp,pNeed,pPct);
+    if(p4->petLevel>=PET_MAX_LEVEL)wcscpy(buf,L"เลเวลสูงสุด");
+    else swprintf(buf,96,L"Pet EXP: %u / %u (%u%%)",p4->petXp,pNeed,pPct);
     label(d,396,370,354,20,buf,WHITE,DT_CENTER);
 
     SelectObject(d,getFont(FONT_SMALL));
     swprintf(buf,120,L"สายพัฒนาปัจจุบัน: %ls",petSpecNames[p4->petSpec%PET_SPEC_COUNT]);
     label(d,396,404,354,20,buf,GOLD,DT_LEFT);
     SelectObject(d,getFont(FONT_TINY));
-    label(d,396,426,354,20,petSpecDesc(p4->petSpec),WHITE,DT_LEFT);
+    if(p4->petLevel>=PET_MAX_LEVEL)wcscpy(buf,L"สายใยขั้นสูงสุด");
+    else swprintf(buf,140,L"สายใยขั้นถัดไป Lv.%u • อีก %u EXP",(p4->petLevel/20+1)*20,petBondStepXp(p4));
+    label(d,396,426,354,20,buf,WHITE,DT_LEFT);
 
     for(int i=0;i<PET_SPEC_COUNT;i++){
         int bx=(i==0)?396:(i==1)?514:632;
@@ -1354,10 +1385,18 @@ static void renderAdventure(HDC d,const Panel *p){
 
     insetTray(d,396,496,354,98,RGB(56,82,108));
     SelectObject(d,getFont(FONT_TINY));
-    float lvPct=(p4->petLevel>1u)?min(250.0f,2.5f*(float)(p4->petLevel-1u)):0.0f;
-    swprintf(buf,140,L"• โบนัสเลเวลสัตว์เลี้ยง: ทุกค่าพลังหลัก +%.1f%%",lvPct);
+    int pick=p->hover-CMD_PET_SPEC_BASE;
+    int preview=pick>=0 && pick<PET_SPEC_COUNT;
+    unsigned spec=preview?(unsigned)pick:p4->petSpec%PET_SPEC_COUNT;
+    wchar_t pet[96],bond[96];
+    petPreview(p4,spec,pet,bond);
+    swprintf(buf,140,L"%ls • %ls",petSpecNames[spec],pet);
     label(d,406,506,334,20,buf,WHITE,DT_LEFT);
-    swprintf(buf,140,L"• โบนัสสาย%ls: %ls",petSpecNames[p4->petSpec%PET_SPEC_COUNT],petSpecDesc(p4->petSpec));
-    label(d,406,530,334,36,buf,MINT,DT_LEFT);
-    label(d,406,568,334,20,L"เก็บ Pet EXP อัตโนมัติเมื่อล่ามอน/บอสขณะมีสัตว์เลี้ยง",CYAN,DT_LEFT);
+    swprintf(buf,140,L"%ls • %ls",!s->hasPetActive?L"เมื่อเรียก":preview?L"ตัวอย่างสายใย":L"สายใย",bond);
+    label(d,406,532,334,20,buf,MINT,DT_LEFT);
+    if(p4->petLevel>=PET_MAX_LEVEL)wcscpy(buf,L"ชี้ปุ่มเพื่อเปรียบเทียบทั้ง 3 สาย");
+    else if(s->level>=MAX_LEVEL)wcscpy(buf,L"ผู้เล่นเลเวลสูงสุด • ไม่รับ EXP จากการล่า");
+    else if(!s->hasPetActive)wcscpy(buf,L"เรียกสัตว์เลี้ยงเพื่อรับ EXP และโบนัสสายใย");
+    else swprintf(buf,140,L"ขึ้นเลเวล • มอนปกติ %u ตัว หรือ Elite %u ตัว",petKillsLeft(p4,s->zoneRing,0,0),petKillsLeft(p4,s->zoneRing,1,0));
+    label(d,406,562,334,20,buf,CYAN,DT_LEFT);
 }

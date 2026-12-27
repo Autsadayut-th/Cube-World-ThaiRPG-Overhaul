@@ -153,23 +153,29 @@ static int isqrt64(uint64_t v){
 
 typedef struct {int seen,dist,dir,tamed;} WildSight;
 static WildSight wildNearby[WILD_COUNT];
-static void wildScan(BYTE *c,int64_t dx,int64_t dy,unsigned *ordinary,unsigned *special){
+static volatile LONG inventoryCoversMap;
+#include "WildPets.h"
+static void wildScan(BYTE *p,BYTE *c,int64_t dx,int64_t dy,unsigned *ordinary,unsigned *special){
     if(!wildEnabled || g_wgMpClientBypass || retouch)return;
     int kind=c[0x60];
     if(kind!=PET && kind!=PASSIVE && kind!=HOSTILE)return;
     if(!( *(float*)(c+0x180)>0.f))return;
-    int id=wildId(c);
+    if(kind==PET && inventoryCoversMap){
+        wildMarkInventoryOpen();
+        return;
+    }
+    int dist=isqrt64((dx*dx+dy*dy)>>32);
+    int id=wildPetIdentity(p,c,wildId(c),dist);
     if(id<0){
         for(int j=0;j<WILD_COUNT;j++)
             if(kind!=PET && *(int*)(c+0x64)==wildBreeds[j].race)*ordinary|=1u<<j;
         return;
     }
     // Apply to tagged creatures from earlier saves too. Never rename a named pet.
-    wildModels(c+0x78,id);
+    if(kind!=PET)wildModels(c+0x78,id);
     char *name=(char*)c+0x958;
-    if(!name[0])memcpy(name,wildToken[id],strlen(wildToken[id])+1);
+    if(kind!=PET && !name[0])memcpy(name,wildToken[id],strlen(wildToken[id])+1);
     if(kind!=PET)*special|=1u<<id;
-    int dist=isqrt64((dx*dx+dy*dy)>>32);
     WildSight *s=wildNearby+id;
     if(!s->seen || dist<s->dist)*s=(WildSight){1,dist,calcCompassDir(dx,dy),kind==PET};
     static LONG logged[2][WILD_COUNT];
@@ -180,9 +186,9 @@ static void wildShow(int id,WildSight sight){
     const WildBreed *b=wildBreeds+id;
     wchar_t msg[190];
     swprintf(msg,190,L"[%ls] %ls • %ls %d บล็อก • %ls",
-        sight.tamed?L"สัตว์เลี้ยง":id<3?L"จับได้":L"ศัตรู",b->name,
+        sight.tamed?L"สัตว์เลี้ยง":wildTameable(id)?L"จับได้":L"ศัตรู",b->name,
         compassShort(sight.dir),sight.dist,b->trait);
-    queueChat(msg,id<3?.48f:1.f,id<3?1.f:.69f,.82f);
+    queueChat(msg,wildTameable(id)?.48f:1.f,wildTameable(id)?1.f:.69f,.82f);
 }
 static void wildFinish(unsigned ordinary,unsigned special){
     static unsigned confirmed;
@@ -201,6 +207,7 @@ static void wildFinish(unsigned ordinary,unsigned special){
 }
 static void scanNearbyMonsters(BYTE *world,BYTE *p,unsigned ring,RadarState *outRadar){
     unsigned ordinary=0,special=0;
+    wildScanSeq++;
     memset(wildNearby,0,sizeof wildNearby);
     if(outRadar)memset(outRadar,0,sizeof *outRadar);
     if(!world || !p)return;
@@ -220,7 +227,7 @@ static void scanNearbyMonsters(BYTE *world,BYTE *p,unsigned ring,RadarState *out
             int64_t sdx=*(int64_t*)(c+0x10)-px, sdy=*(int64_t*)(c+0x18)-py;
             int64_t dx=sdx<0?-sdx:sdx, dy=sdy<0?-sdy:sdy;
             if(dx>maxScan || dy>maxScan)continue;
-            if(dx*dx+dy*dy<=maxScan*maxScan)wildScan(c,sdx,sdy,&ordinary,&special);
+            if(dx*dx+dy*dy<=maxScan*maxScan)wildScan(p,c,sdx,sdy,&ordinary,&special);
             if(c[0x60]!=HOSTILE)continue;
             float *hpPtr=(float*)(c+0x180);
             if(!(*hpPtr>0.0f))continue;
@@ -296,6 +303,7 @@ static void scanNearbyMonsters(BYTE *world,BYTE *p,unsigned ring,RadarState *out
                 }
             }
         }
+        wildScanPetsBag(p);
         wildFinish(ordinary,special);
     }__except(EXCEPTION_EXECUTE_HANDLER){}
 }
@@ -565,6 +573,59 @@ static int64_t g_wsLiveX,g_wsLiveY,g_wsLiveZ;
 // Fair Chat Commands (OnChat vt[1] — Read-Only Stats, Quests, Help)
 // ============================================================
 static const wchar_t *nqActiveTitle(const State *s);
+#include "HuntSession.h"
+#include "SetPlanner.h"
+#include "AdventurePlan.h"
+#include "ChatGuide.h"
+static volatile LONG showCooldownCue=1;
+static int cooldownChat(const wchar_t *cmd){
+    if(_wcsnicmp(cmd,L"/ready",6) || (cmd[6] && cmd[6]!=L' '))return 0;
+    const wchar_t *arg=cmd+6;
+    while(*arg==L' ')arg++;
+    if(!_wcsicmp(arg,L"on"))InterlockedExchange(&showCooldownCue,1);
+    else if(!_wcsicmp(arg,L"off"))InterlockedExchange(&showCooldownCue,0);
+    else if(*arg){
+        queueChat(L"[คูลดาวน์] ใช้ /ready on หรือ /ready off",1.f,.8f,.4f);
+        return 1;
+    }
+    queueChat(showCooldownCue?L"[คูลดาวน์] เปิดสัญญาณ 3 วินาทีสุดท้าย • /ready off เพื่อปิด":
+                              L"[คูลดาวน์] ปิดสัญญาณแล้ว • /ready on เพื่อเปิด",.55f,.95f,.85f);
+    return 1;
+}
+static HuntSession huntSession;
+static int huntCommand(const wchar_t *cmd){
+    if(_wcsnicmp(cmd,L"/hunt",5) || (cmd[5] && cmd[5]!=L' '))return 0;
+    const wchar_t *arg=cmd+5;
+    while(*arg==L' ')arg++;
+    if(retouch || (*arg && _wcsicmp(arg,L"reset"))){
+        queueChat(L"[รอบล่า] ใช้ /hunt หรือ /hunt reset ในโหมด ThaiRPG",1.f,.8f,.4f);
+        return 1;
+    }
+    AcquireSRWLockExclusive(&lock);
+    uint64_t now=GetTickCount64();
+    huntSync(&huntSession,state.player?state.key:NULL,g_activeWorldId,now);
+    HuntSession h=huntSession;
+    if(*arg && h.character[0]){
+        huntSession=(HuntSession){0};
+        huntSync(&huntSession,state.key,g_activeWorldId,now);
+    }
+    ReleaseSRWLockExclusive(&lock);
+    if(!h.character[0]){
+        queueChat(L"[รอบล่า] รอให้ตัวละครโหลดเสร็จก่อน",1.f,.8f,.4f);
+        return 1;
+    }
+    uint64_t ms=now-h.start;
+    wchar_t line[180];
+    swprintf(line,180,L"[%ls %llu:%02llu] กำจัด %u • Elite ขึ้นไป %u • บอส %u • สัตว์เลี้ยงกำจัด %u • ตาย %u",
+             *arg?L"จบรอบ":L"รอบล่า",ms/60000,ms/1000%60,h.kills,h.elite,h.boss,h.pet,h.deaths);
+    queueChat(line,.55f,.92f,1.f);
+    swprintf(line,180,L"[ล่า] %llu EXP • เฉลี่ย %.1f EXP/นาที • %ls",h.exp,huntRate(&h,ms),
+             *arg?L"เริ่มรอบใหม่แล้ว":L"/hunt reset เริ่มรอบใหม่");
+    queueChat(line,1.f,.88f,.42f);
+    return 1;
+}
+static int miniHandleChat(const wchar_t *cmd);
+static int nqTrackCommand(const wchar_t *cmd);
 static int onChat(Mod *m,MsvcWStr *msg){
     if(!active || !inWorld || !msg || !msg->size || msg->size>64)return 0;
     const wchar_t *s=(msg->res>=8)?msg->u.ptr:msg->u.buf;
@@ -575,6 +636,24 @@ static int onChat(Mod *m,MsvcWStr *msg){
     if(!len)return 0;
     wmemcpy(cmd,s,len);cmd[len]=0;
 
+    if(miniHandleChat(cmd))return 1;
+    if(nqTrackCommand(cmd))return 1;
+    if(huntCommand(cmd))return 1;
+    if(advPlanCommand(cmd))return 1;
+    if(cooldownChat(cmd))return 1;
+    if(!_wcsicmp(cmd,L"/journal")){
+        if(!retouch)InterlockedExchange(&pendingOpenPanel,PANEL_JOURNAL);
+        else queueChat(L"บันทึกใช้ได้ในโหมด ThaiRPG ปกติ",1.f,.8f,.4f);
+        return 1;
+    }
+    if(!_wcsicmp(cmd,L"/sets")){setPlanChat();return 1;}
+    if(!_wcsicmp(cmd,L"/mooncat")){
+        AcquireSRWLockExclusive(&lock);
+        int ok=wildEnabled && !retouch && !g_wgMpClientBypass && wildRequestMoonCat();
+        ReleaseSRWLockExclusive(&lock);
+        if(!ok)queueChat(L"[สัตว์เลี้ยง] เรียกแมวที่ต้องการคืนโมเดล รอสักครู่แล้วพิมพ์ /mooncat",1.f,.8f,.4f);
+        return 1;
+    }
     if(!_wcsicmp(cmd,L"/wild")){
         WildSight sights[WILD_COUNT];
         AcquireSRWLockShared(&lock);
@@ -668,9 +747,12 @@ static int onChat(Mod *m,MsvcWStr *msg){
         else InterlockedExchange(&pendingOpenPanel,PANEL_ADVENTURE);
         return 1;
     }
+    if(!_wcsnicmp(cmd,L"/help ",6)){guideSearch(cmd+6);return 1;}
     if(!_wcsicmp(cmd,L"/help")){
+        queueChat(L"[คู่มือ] /help 1 แผนที่และโลก • /help 2 ต่อสู้และเควสต์ • /help 3 อุปกรณ์ • /help 4 สัตว์ • /journal บันทึก",1.f,.86f,.42f);
+        queueChat(L"ค้นด้วย /help หมุด หรือ /help wp • Ctrl+Shift+B สลับหน้าต่างไร้ขอบ",.55f,.95f,.85f);
         queueChat(L"[ThaiRPG ปุ่มลัด] [P] สเตตัส • [L] เควส • [U] โรงตีเหล็ก • [O] ตั้งค่า & สร้างโลก • [Shift] แตะพุ่ง ค้างวิ่ง",0.65f,0.92f,1.0f);
-        queueChat(L"[ThaiRPG คำสั่ง] [F7] คูณ EXP • HUD กลางล่างเปิดตลอด • [F9] แถบเควส • [Y]/[N] รับเควส NPC • แชท: /wild /world /stats /quests /zone /help",0.75f,0.88f,0.95f);
+        queueChat(L"[ThaiRPG คำสั่ง] [F7] คูณ EXP • [F10] ซ่อน/แสดงมินิแมพ • [F11] ปักหมุด • แชท: /map /wp /wild /world /stats /hunt /quests /track /sets /adv /ready /zone /help",0.75f,0.88f,0.95f);
         queueChat(L"[ThaiRPG หาคน] HUD จะบอกชาวบ้านหรือเมืองที่ใกล้ที่สุดในระยะที่โหลดอยู่ โดยไม่สปอน NPC เพิ่ม",0.55f,0.92f,1.0f);
         queueChat(L"[ThaiRPG ไอเทม] ระดับสีแดง / สีรุ้ง ดรอปจาก Mythic และบอส • ตีบวกต่อได้ที่โรงตีเหล็ก",1.0f,0.45f,0.55f);
         return 1;

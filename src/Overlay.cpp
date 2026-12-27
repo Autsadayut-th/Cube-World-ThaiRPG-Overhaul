@@ -5,6 +5,7 @@
 #include <d3dcompiler.h>
 #include <stdint.h>
 #include "HudLayout.h"
+#include "PanelScale.h"
 
 template<class T> static void drop(T*& p){if(p){p->Release();p=nullptr;}}
 
@@ -153,7 +154,7 @@ extern "C" bool paintOverlay(IDXGISwapChain *swap,const void *pixels,int w,int h
  HRESULT hr=gpu.dev->CreateRenderTargetView(back,nullptr,&target);drop(back);
  if(FAILED(hr)){movieSurf.clear();panelSurf.clear();hudSurf.clear();bossSurf.clear();mapSurf.clear();dustSurf.clear();gpu.clear();return false;}
 
- float scale=fminf(1.f,fminf((desc.Width-8.f)/w,(desc.Height-8.f)/h));
+ float scale=panelScale((float)desc.Width,(float)desc.Height,w,h,hud!=0);
  if(scale<=0.f){drop(target);return false;}
  // Left-dock panels like Cube World Alpha on widescreen so the character stays unobstructed on the right
  // hud == -1: centered modal panel (World Selection over live 3D menu backdrop)

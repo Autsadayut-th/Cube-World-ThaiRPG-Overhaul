@@ -30,6 +30,7 @@ typedef struct {
     unsigned matCount;    // 0, 2, or 4 active threshold
     unsigned temperTier;  // 0=none, 1=(+5), 2=(+8), 3=(+10)
     unsigned bonusH[7];   // hundredths of percent: 0=HP,1=Atk,2=Spell,3=Arm,4=Res,5=Crit,6=Haste
+    unsigned rarPieces[7],matPieces[6],temperRank;
 } SetBonusSummary;
 #endif
 
@@ -125,8 +126,8 @@ static SetBonusSummary calcSetBonusesFromRaw(const BYTE *equipBase, unsigned wep
     memset(&out, 0, sizeof out);
     if(!equipBase) return out;
 
-    unsigned rarGe[7] = {0}; // count of equipped items with rarity >= r
-    unsigned matCnt[6] = {0};
+    unsigned *rarGe=out.rarPieces; // equipped items with rarity >= r
+    unsigned *matCnt=out.matPieces;
 
     for(int slot = 1; slot <= 9; slot++){
         const BYTE *it = equipBase + slot * 0xA0;
@@ -190,6 +191,7 @@ static SetBonusSummary calcSetBonusesFromRaw(const BYTE *equipBase, unsigned wep
     unsigned maxRank = 0;
     if(!crackL && wepRankL > maxRank) maxRank = wepRankL;
     if(!crackR && wepRankR > maxRank) maxRank = wepRankR;
+    out.temperRank=maxRank;
     if(maxRank >= 10u){
         out.temperTier = 3u;
         out.bonusH[1] += 1000u; out.bonusH[2] += 1000u; out.bonusH[5] += 400u;

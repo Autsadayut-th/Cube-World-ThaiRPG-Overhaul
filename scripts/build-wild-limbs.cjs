@@ -1,6 +1,5 @@
-// Generate 14 matching custom leg/hand/tail .cub sprites for the 6 Wild Breeds.
-// Paths are 14-char SSO names (sprites/0h.cub .. sprites/5f.cub) loaded dynamically into SpriteManager.
-// Preserves 100% exact vanilla limb geometry & sockets for each base species.
+// Use the native accessory slots after the original twelve head/body entries.
+const slots=require('./wild-slots.json')
 const fs = require('fs'), path = require('path');
 const [vanillaDir, outDir] = process.argv.slice(2);
 if (!vanillaDir || !outDir) { console.error('Usage: node build-wild-limbs.cjs <vanillaDir> <outDir>'); process.exit(1); }
@@ -8,12 +7,12 @@ fs.mkdirSync(outDir, { recursive: true });
 
 // Same 6 palettes as build-wild-models.cjs: [ink, base, mid, ivory, eye, gold]
 const PAL = [
-  [0x284870, 0x538eb7, 0xbef2fb, 0xfff8da, 0x41e5eb, 0xf2af51], // 0: NW.Collie (icy sky-blue & snow)
-  [0x341c30, 0x693040, 0xa7452a, 0xffeba5, 0xff5e19, 0xffb629], // 1: Ember.Shell (volcanic crimson & magma)
-  [0x201937, 0x422966, 0x8252ac, 0xffe3b8, 0x44ffc3, 0xe7a6ff], // 2: Moon.Shade (obsidian violet & mint)
-  [0x211b2b, 0x3b3042, 0x6e5b68, 0xffefd0, 0xff3650, 0xb3293d], // 3: Skull.Wolf (obsidian & ivory bone claws)
-  [0x3b2531, 0x793d35, 0xb85a3a, 0xffe1a3, 0xff981e, 0xe0ab46], // 4: Amber.Eye (russet & amber gold)
-  [0x1c3659, 0x336698, 0x77bceb, 0xe2feff, 0x39fff8, 0x91eefa], // 5: Frost.Core (glacial blue & frost crystal)
+  [0x182e53, 0x366696, 0x83caef, 0xf3fbff, 0x43e4ef, 0xffb54b], // 0: NW.Collie (icy sky-blue & snow)
+ [0x291c32,0x62263a,0xbd4226,0xffefaa,0xff6518,0xffc035],
+ [0x181631,0x392862,0x9259d1,0xe6ceff,0x5dffd9,0xffcd65],
+ [0x17182a,0x35354c,0x777692,0xffefd2,0xff3148,0xb72845],
+ [0x301e32,0x813c38,0xd06e42,0xffebbd,0xffaf12,0xf5be52],
+ [0x122748,0x23508a,0x5caeef,0xe0ffff,0x21fff5,0x95eaff]
 ];
 
 // [breedId, partCode, vanillaFile]
@@ -28,6 +27,8 @@ const JOBS = [
   [3, 'h', 'wolf-hand.cub'],
   [3, 'f', 'wolf-foot.cub'],
   [3, 't', 'wolf-tail.cub'],
+  [4, 's', 'cyclops-arm.cub'],
+  [5, 's', 'golem-arm.cub'],
   [4, 'h', 'cyclops-hand.cub'],
   [4, 'f', 'cyclops-foot.cub'],
   [5, 'h', 'golem-hand.cub'],
@@ -63,7 +64,7 @@ for (const [id, code, vFile] of JOBS) {
 
     if (code === 't') {
       // Tail: sleek base -> glowing/ivory tip
-      col = tz > 0.72 ? (id === 0 ? eye : id === 2 ? gold : ivory) : tz > 0.4 ? mid : (id === 3 ? ink : base);
+      col = tz > 0.72 ? (id === 0 ? ivory : id === 2 ? gold : ivory) : tz > 0.4 ? mid : (id === 3 ? ink : base);
     } else if (id === 0) {
       // NW.Collie: snow-ivory paws -> bright ice-cyan ankles -> sky-blue upper legs
       col = tz < 0.25 ? ivory : tz < 0.48 ? mid : tz > 0.78 ? ink : base;
@@ -92,8 +93,8 @@ for (const [id, code, vFile] of JOBS) {
     out.writeUIntBE(col, off, 3);
   }
 
-  const outFile = `${id}${code}.cub`;
+  const outFile = slots[id+code]+'.cub';
   fs.writeFileSync(path.join(outDir, outFile), out);
   count++;
 }
-console.log(`Generated ${count} custom Wild Breed limb/tail .cub sprites (0h..5f)`);
+console.log(`Generated ${count} custom Wild Breed limb/tail .cub sprites`);

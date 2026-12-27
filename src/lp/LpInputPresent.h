@@ -1,5 +1,7 @@
 #pragma once
 #include "../MiniMapDraw.h"
+#include "Borderless.h"
+static BorderlessState borderless;
 static void drawSprintDust(void *swap){
     if(retouch || inventoryCoversMap || chatActive || !TryAcquireSRWLockShared(&lock))return;
     FootDust copy=state.sprint.dust;
@@ -14,6 +16,33 @@ static void drawSprintDust(void *swap){
         if(!logged){report("Sprint foot dust drawn",drawn);logged=1;}
     }
 }
+static void drawPanelSurface(HDC d,Panel *p,int height){
+    int saved=SaveDC(d);
+    // A fresh GDI memory DC draws opaque text unless the whole pass opts out.
+    SetBkMode(d,TRANSPARENT);
+    int rail=p->mode==PANEL_WORLDS?0:p->rail;
+    SetViewportOrgEx(d,rail,0,NULL);
+    switch(p->mode){
+        case PANEL_QUESTS:renderQuests(d,p);break;
+        case PANEL_FORGE:renderForge(d,p);break;
+        case PANEL_SETTINGS:renderSettings(d,p);break;
+        case PANEL_WORLDS:renderWorldSelect(d,p);break;
+        case PANEL_STASH:renderStash(d,p);break;
+        case PANEL_ADVENTURE:renderAdventure(d,p);break;
+        case PANEL_JOURNAL:renderJournal(d,p);break;
+        default:render(d,p);break;
+    }
+    SetViewportOrgEx(d,0,0,NULL);
+    if(rail)drawNavigation(d,p,height);
+    else if(p->mode!=PANEL_WORLDS){
+        int top=height-NAV_FOOTER;
+        box(d,0,top,W,NAV_FOOTER,VOID_BG);
+        insetTray(d,0,top+2,W,NAV_FOOTER-2,EDGE);
+        SelectObject(d,getFont(FONT_SMALL));
+        label(d,12,top+4,W-24,22,panelHint(p,p->mode),CYAN,DT_LEFT|DT_END_ELLIPSIS);
+    }
+    if(saved)RestoreDC(d,saved);
+}
 static void present(Mod *m,void *swap,UINT sync,UINT flags){
     if(!InterlockedExchange(&seenFrame,1))report("Direct3D present",1);
     if(!inWorld && opened!=PANEL_WORLDS)return;
@@ -24,7 +53,12 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
     if(curMode==PANEL_NONE){drawSprintDust(swap);drawSkillFx(swap);drawLevelBar(swap);drawBossBar(swap);if(!inventoryCoversMap)drawMiniFrame(swap);return;}
     if(broken)return;
 
-    int pw=W,ph=H;panelDims(curMode,&pw,&ph);
+    int pw=W,ph=H;
+    int rail=panelRail(owner,curMode);
+    AcquireSRWLockExclusive(&panelLock);
+    if(opened==curMode && ui.rail!=rail){ui.rail=rail;panelRect[2]=0;}
+    panelDims(curMode,&pw,&ph);
+    ReleaseSRWLockExclusive(&panelLock);
     POINT pt;
     int insidePanel=0, px=0, py=0;
     int focused=(!owner || GetForegroundWindow()==owner);
@@ -40,8 +74,17 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
         return;
     }
     panelDims(curMode,&pw,&ph);
-    if(curMode==PANEL_QUESTS || curMode==PANEL_FORGE || curMode==PANEL_SETTINGS || curMode==PANEL_STASH || curMode==PANEL_ADVENTURE){
+    if(curMode==PANEL_QUESTS || curMode==PANEL_FORGE || curMode==PANEL_SETTINGS || curMode==PANEL_STASH || curMode==PANEL_ADVENTURE || curMode==PANEL_JOURNAL){
         AcquireSRWLockShared(&lock);
+        if(curMode==PANEL_JOURNAL){
+            ui.draft=state;
+            if(ui.journal.page==4 && ui.journal.contractsReady)ui.journal.contracts=contractBook;
+            if(ui.journal.job>=(int)state.npcQuestCount)ui.journal.job=0;
+            if(ui.journal.page==2){
+                ui.journal.hunt=huntSession;ui.journal.hud=huntHud;
+                ui.journal.seconds=huntSession.character[0]?(GetTickCount64()-huntSession.start)/1000:0;
+            }
+        }
         memcpy(ui.draft.quests,state.quests,sizeof state.quests);
         memcpy(ui.draft.forge,state.forge,sizeof state.forge);
         ui.draft.stats=state.stats;
@@ -52,6 +95,7 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
         ui.draft.wildQuest=state.wildQuest;
         ui.draft.npcOfferPending=state.npcOfferPending;ui.draft.npcOfferType=state.npcOfferType;
         ui.draft.npcQuestCount=state.npcQuestCount;ui.draft.npcQuestsDone=state.npcQuestsDone;
+        if(ui.draft.npcQuestCount<=3)ui.jobPage=0;
         memcpy(ui.draft.npcQuestType,state.npcQuestType,sizeof state.npcQuestType);
         memcpy(ui.draft.npcQuestStatus,state.npcQuestStatus,sizeof state.npcQuestStatus);
         memcpy(ui.draft.npcOfferTitle,state.npcOfferTitle,sizeof state.npcOfferTitle);
@@ -69,7 +113,7 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
         ui.draft.hasPetActive=state.hasPetActive;
         BYTE *pp=(BYTE*)state.player;
         ReleaseSRWLockShared(&lock);
-        if(curMode==PANEL_STASH && pp)ui.bagCount=scanBagEquipItems(pp,ui.bagItems,8);
+        if(curMode==PANEL_STASH)refreshBagPage(&ui,pp);
     }else if(curMode==PANEL_WORLDS){
         ULONGLONG now=GetTickCount64();
         ui.ws.caretOn=(ui.ws.createMode && ui.ws.focusField)?(int)((now/480ULL)&1ULL):0;
@@ -102,13 +146,7 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
     VisualKey vis=makeVisualKey(&copy);
     int dirty=!hasPanelVis || memcmp(&lastVis,&vis,sizeof vis)!=0;
     if(dirty){
-        if(curMode==PANEL_QUESTS)renderQuests(d,&copy);
-        else if(curMode==PANEL_FORGE)renderForge(d,&copy);
-        else if(curMode==PANEL_SETTINGS)renderSettings(d,&copy);
-        else if(curMode==PANEL_WORLDS)renderWorldSelect(d,&copy);
-        else if(curMode==PANEL_STASH)renderStash(d,&copy);
-        else if(curMode==PANEL_ADVENTURE)renderAdventure(d,&copy);
-        else render(d,&copy);
+        drawPanelSurface(d,&copy,ph);
         GdiFlush();
         for(int i=0;i<pw*ph;i++)pixels[i]=resolveAlphaPixel(pixels[i]&0xffffff);
         lastVis=vis;hasPanelVis=1;
@@ -220,6 +258,8 @@ static int openPanelMode(HWND h,int targetMode){
     int prevStep=(ui.step==5||ui.step==10||ui.step==50||ui.step==9999)?ui.step:1;
     SettingsDraft cfgSnap=snapshotSettings();
     ui=(Panel){.initial=snap,.draft=snap,.cfg=cfgSnap,.mx=pw/2,.my=70,.showMouse=1,.mode=targetMode,.step=prevStep};
+    ui.rail=panelRail(h,targetMode);
+    if(targetMode==PANEL_JOURNAL)journalLoad(&ui.journal);
     if(targetMode==PANEL_FORGE){
         ui.forgeIndex=snap.forge[6].present?6:5;
         if(!snap.forge[ui.forgeIndex].present)
@@ -229,7 +269,7 @@ static int openPanelMode(HWND h,int targetMode){
         ensureStashLoaded();
         ensureRecipesLoaded(snap.key);
         refreshSetBonuses(&snap,(BYTE*)snap.player);
-        ui.bagCount=scanBagEquipItems((BYTE*)snap.player,ui.bagItems,8);
+        refreshBagPage(&ui,(BYTE*)snap.player);
     }
     owner=h;panelRect[2]=0.0f;
     opened=ui.initial.player!=NULL ? targetMode : PANEL_NONE;
@@ -253,6 +293,7 @@ static int handleMouseBindAction(HWND h,int bind,int down){
 }
 
 static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
+    if(msg==WM_NCDESTROY && h==borderless.target)borderless.target=NULL;
     if(h && !owner)owner=h;
     if(InterlockedExchange(&needCursorRelease,0) && h)releaseCursorOnUIThread();
     if(InterlockedExchange(&needCursorRestore,0) && h)restoreCursorOnUIThread();
@@ -372,9 +413,17 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
     if(!inWorld)return 0;
     {
         LONG reqOpen=InterlockedExchange(&pendingOpenPanel,0);
-        if((reqOpen==PANEL_STASH || reqOpen==PANEL_ADVENTURE) && !retouch && active && seenFrame && seenMouse && !broken){
+        if((reqOpen==PANEL_STASH || reqOpen==PANEL_ADVENTURE || reqOpen==PANEL_JOURNAL) && !retouch && active && seenFrame && seenMouse && !broken){
             openPanelMode(h,(int)reqOpen);
         }
+    }
+    if(opened==PANEL_JOURNAL && (msg==WM_CHAR || msg==WM_KEYDOWN || msg==WM_KEYUP)){
+        AcquireSRWLockExclusive(&panelLock);
+        int editing=ui.journal.editing;
+        if(editing && msg==WM_CHAR)journalChar(&ui,(wchar_t)key);
+        if(editing && msg==WM_KEYDOWN && key==VK_ESCAPE)ui.journal.editing=0;
+        ReleaseSRWLockExclusive(&panelLock);
+        if(editing)return 1;
     }
     if(InterlockedCompareExchange64(&wildMovie,0,0)){
         if(msg==WM_KEYDOWN && key==VK_F6){InterlockedExchange64(&wildMovie,0);return 1;}
@@ -404,6 +453,31 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
         }
     }
 
+    if(!opened && !chatActive && (msg==WM_KEYDOWN || msg==WM_SYSKEYDOWN) && !retouch && inWorld && g_isGameExe){
+        int ctrl=(GetKeyState(VK_CONTROL)&0x8000)!=0;
+        if(msg==WM_KEYDOWN && key=='B' && ctrl && (GetKeyState(VK_SHIFT)&0x8000)){
+            if(!(lp&(1L<<30))){
+                int ok=borderlessToggle(&borderless,h);
+                report("borderless",ok ? !!borderless.target : -1);
+                if(!ok)queueChat(L"[หน้าจอ] สลับโหมดไม่ได้ กรุณาใช้โหมดหน้าต่าง",1.f,.8f,.4f);
+            }
+            return 1;
+        }
+        if(key==VK_F10){
+            if(!(lp&(1L<<30))){if(ctrl)miniCycleAlpha(); else miniToggleVisible();}
+            return 1;
+        }
+        if(msg==WM_KEYDOWN && key==VK_F11){
+            if(!(lp&(1L<<30))){if(ctrl)miniClearWaypoint(); else miniSetWaypointHere();}
+            return 1;
+        }
+        if(msg==WM_KEYDOWN && !ctrl && !(GetKeyState(VK_MENU)&0x8000)){
+            if(key==VK_OEM_6 || key==VK_ADD){if(!(lp&(1L<<30)))miniCycleZoom(1);return 1;}
+            if(key==VK_SUBTRACT){if(!(lp&(1L<<30)))miniCycleZoom(-1);return 1;}
+            if(key==VK_OEM_4){if(!(lp&(1L<<30)))miniToggleShape();return 1;}
+            if(key==VK_OEM_5){if(!(lp&(1L<<30)))miniToggleRotate();return 1;}
+        }
+    }
     if(!opened && !chatActive && msg==WM_KEYDOWN){
         if(key==modernKey(1) && !retouch && !(GetKeyState(VK_CONTROL)&0x8000) && !(GetKeyState(VK_MENU)&0x8000)){
             if(!(lp&(1L<<30)))InterlockedExchange(&pendingNova,1);
@@ -444,7 +518,10 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
     }
 
     int curMode=(int)opened;
-    int pw=W,ph=H;panelDims(curMode,&pw,&ph);
+    int pw=W,ph=H;
+    AcquireSRWLockShared(&panelLock);
+    panelDims(curMode,&pw,&ph);
+    ReleaseSRWLockShared(&panelLock);
 
     if(msg==WM_KILLFOCUS || (msg==WM_ACTIVATEAPP && !key)){
         AcquireSRWLockExclusive(&panelLock);opened=PANEL_NONE;ReleaseSRWLockExclusive(&panelLock);
@@ -481,14 +558,16 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
                 opened=PANEL_NONE;closedNow=1;
             }else{
                 ui.mx=px;ui.my=py;ui.hover=panelHit((int)opened,px,py);
-                if(msg==WM_LBUTTONDOWN && (ui.hover==CMD_TAB_STATUS || ui.hover==CMD_TAB_QUESTS || ui.hover==CMD_TAB_FORGE || ui.hover==CMD_TAB_STASH || ui.hover==CMD_TAB_ADVENTURE || ui.hover==CMD_TAB_SETTINGS)){
-                    if(opened==PANEL_STATUS && panelDirty(&ui))commitPanel(&ui);
+                if(msg==WM_LBUTTONDOWN && (ui.hover==CMD_TAB_STATUS || ui.hover==CMD_TAB_QUESTS || ui.hover==CMD_TAB_FORGE || ui.hover==CMD_TAB_STASH || ui.hover==CMD_TAB_ADVENTURE || ui.hover==CMD_TAB_SETTINGS || ui.hover==CMD_TAB_JOURNAL)){
+                    if(ui.hover==CMD_TAB_JOURNAL && !retouch)switchTo=PANEL_JOURNAL;
                     if(ui.hover==CMD_TAB_STATUS)switchTo=PANEL_STATUS;
                     else if(ui.hover==CMD_TAB_QUESTS)switchTo=PANEL_QUESTS;
-                    else if(ui.hover==CMD_TAB_FORGE)switchTo=PANEL_FORGE;
+                    else if(ui.hover==CMD_TAB_FORGE && ui.draft.nearSmith)switchTo=PANEL_FORGE;
                     else if(ui.hover==CMD_TAB_STASH && !retouch)switchTo=PANEL_STASH;
                     else if(ui.hover==CMD_TAB_ADVENTURE && !retouch)switchTo=PANEL_ADVENTURE;
                     else if(ui.hover==CMD_TAB_SETTINGS)switchTo=PANEL_SETTINGS;
+                    if(switchTo==opened)switchTo=0;
+                    if(switchTo && opened==PANEL_STATUS && panelDirty(&ui))commitPanel(&ui);
                 }else{
                     int modStep=(GetKeyState(VK_CONTROL)&0x8000)?10:(GetKeyState(VK_SHIFT)&0x8000)?5:0;
                     int effStep=modStep?modStep:(ui.step>0?ui.step:1);
@@ -512,13 +591,15 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
         return 1;
     }
     if(msg==WM_MOUSEWHEEL){
-        if(curMode==PANEL_STATUS || curMode==PANEL_SETTINGS){
+        if(curMode==PANEL_STATUS || curMode==PANEL_SETTINGS || curMode==PANEL_STASH || curMode==PANEL_QUESTS){
             POINT pt={(short)LOWORD(lp),(short)HIWORD(lp)};
             int px=0,py=0;
             if(h && ScreenToClient(h,&pt) && clientToPanel(h,pt.x,pt.y,pw,ph,&px,&py)){
                 AcquireSRWLockExclusive(&panelLock);
                 int delta=(short)HIWORD(key);
-                if(opened==PANEL_STATUS){
+                if(opened==PANEL_STASH || opened==PANEL_QUESTS){
+                    scrollPanelList((int)opened,px,py,delta);
+                }else if(opened==PANEL_STATUS){
                     ui.mx=px;ui.my=py;ui.hover=panelHit(PANEL_STATUS,px,py);
                     if((ui.hover>=1&&ui.hover<=STAT_COUNT)||(ui.hover>=20&&ui.hover<20+SKILL_COUNT)){
                         int effStep=(ui.step>0)?ui.step:1;
@@ -554,7 +635,7 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
             else if(key=='P')switchTo=PANEL_STATUS;
             else if(key==(WPARAM)questKey)switchTo=PANEL_QUESTS;
             else if(key=='O')switchTo=PANEL_SETTINGS;
-        }else if(curMode==PANEL_STASH || curMode==PANEL_ADVENTURE){
+        }else if(curMode==PANEL_STASH || curMode==PANEL_ADVENTURE || curMode==PANEL_JOURNAL){
             if(key==VK_ESCAPE)cmd=CMD_CANCEL;
             else if(key=='P')switchTo=PANEL_STATUS;
             else if(key==(WPARAM)questKey)switchTo=PANEL_QUESTS;

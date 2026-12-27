@@ -30,6 +30,7 @@ static int inventoryGiveItem(BYTE *player, const BYTE *item){
 typedef struct {
     unsigned rarTier, rarCount, matGroup, matCount, temperTier;
     unsigned bonusH[7];
+    unsigned rarPieces[7],matPieces[6],temperRank;
 } SetBonusSummary;
 
 typedef struct {
