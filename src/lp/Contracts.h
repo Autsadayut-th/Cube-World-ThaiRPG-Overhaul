@@ -31,6 +31,8 @@ static const HuntContract contracts[]={
 };
 enum { CONTRACT_COUNT=sizeof contracts/sizeof contracts[0] };
 typedef struct { BYTE done[CONTRACT_COUNT]; } ContractProgress;
+// Preserve the 24-byte v4.2 save. Bit 7 means completed but still unpaid.
+enum { CT_PENDING=128, CT_GOLD_LIMIT=2000000000 };
 static ContractProgress contractBook;
 static wchar_t contractCharacter[80],contractKey[96];
 static int contractSync(const State *s){
@@ -54,17 +56,32 @@ static void contractKill(State *s,BYTE *player,int elite,int boss,int pet,unsign
         (tier==MOB_CHAMPION?CT_CHAMP:0)|(tier==MOB_MYTHIC?CT_MYTHIC:0);
     ContractProgress next=contractBook;
     unsigned reward=0;
+    int *wallet=(int*)(player+0xAAC);
+    int before=*wallet;
     for(unsigned i=0;i<CONTRACT_COUNT;i++){
         const HuntContract *c=contracts+i;
-        if(next.done[i]>=c->count || (flags&c->flags)!=c->flags || s->zoneRing<c->ring)continue;
-        if(++next.done[i]==c->count)reward+=c->gold;
+        if(next.done[i]<c->count && (flags&c->flags)==c->flags && s->zoneRing>=c->ring){
+            if(++next.done[i]==c->count)next.done[i]|=CT_PENDING;
+        }
+        if(next.done[i]==(CT_PENDING|c->count) && before>=0 &&
+           (uint64_t)before+reward+c->gold<=CT_GOLD_LIMIT){
+            reward+=c->gold;
+            next.done[i]=(BYTE)c->count;
+        }
     }
     if(!memcmp(&next,&contractBook,sizeof next))return;
+    // Only commit a payout if the wallet still has the expected balance.
+    if(reward && InterlockedCompareExchange((volatile LONG*)wallet,before+(int)reward,before)!=before)return;
     if(!WritePrivateProfileStructW(s->key,contractKey,&next,sizeof next,file)){
-        report("contract progress write failed",GetLastError());return;
+        DWORD error=GetLastError();
+        if(reward)InterlockedExchangeAdd((volatile LONG*)wallet,-(LONG)reward);
+        report("contract progress write failed",error);return;
+    }
+    for(unsigned i=0;i<CONTRACT_COUNT;i++)if(next.done[i]!=contractBook.done[i] && (next.done[i]&CT_PENDING)){
+        queueChat(L"[สัญญา] ทองเต็ม • ใช้ทองแล้วล่าอีกครั้งเพื่อรับรางวัลค้าง",1.f,.86f,.4f);
+        break;
     }
     if(reward){
-        addPlayerGold(player,reward);
         for(unsigned i=0;i<CONTRACT_COUNT;i++)if(next.done[i]!=contractBook.done[i] && next.done[i]==contracts[i].count){
             wchar_t msg[128];swprintf(msg,128,L"[สัญญาสำเร็จ] %ls • +%u ทอง",contracts[i].title,contracts[i].gold);
             queueChat(msg,1.f,.86f,.4f);

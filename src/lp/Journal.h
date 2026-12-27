@@ -188,7 +188,7 @@ static void renderJournal(HDC d,const Panel *p){
         for(unsigned i=0;i<CONTRACT_COUNT;i++)complete+=j->contracts.done[i]>=contracts[i].count;
         for(int i=0;i<6;i++){
             int n=j->chapter*6+i,y=114+i*48;
-            unsigned progress=j->contracts.done[n];
+            unsigned progress=j->contracts.done[n]&~CT_PENDING;
             int done=progress>=contracts[n].count;
             insetTray(d,16,y,342,44,p->hover==J_ROW+i?GOLD:i==j->contract?MINT:EDGE);
             label(d,26,y+6,229,31,contracts[n].title,done?MINT:WHITE,DT_LEFT|DT_END_ELLIPSIS);
@@ -200,7 +200,8 @@ static void renderJournal(HDC d,const Panel *p){
         label(d,18,496,330,30,b,MINT,DT_CENTER);
         int n=j->chapter*6+j->contract;
         const HuntContract *c=contracts+n;
-        unsigned done=j->contracts.done[n];
+        unsigned done=j->contracts.done[n]&~CT_PENDING;
+        int pending=j->contracts.done[n]&CT_PENDING;
         SelectObject(d,getFont(FONT_TITLE));
         label(d,398,114,348,38,c->title,GOLD,DT_LEFT);
         SelectObject(d,getFont(FONT_SMALL));
@@ -209,9 +210,9 @@ static void renderJournal(HDC d,const Panel *p){
         else wcscpy(b,L"ทำได้ทุกโซน");
         label(d,398,245,348,30,b,CYAN,DT_LEFT);
         journalBar(d,398,294,348,done,c->count,MINT);
-        swprintf(b,160,L"%ls %u ทอง",done>=c->count?L"รับแล้ว":L"รางวัล",c->gold);
+        swprintf(b,160,L"%ls %u ทอง",pending?L"รอรับ":done>=c->count?L"รับแล้ว":L"รางวัล",c->gold);
         label(d,398,324,348,34,b,GOLD,DT_LEFT);
-        label(d,398,410,348,28,j->contractsReady?L"นับทุกสัญญาพร้อมกันโดยไม่ต้องกดรับ":L"อ่านข้อมูลไม่ได้ • ตรวจไฟล์ INI",CYAN,DT_LEFT);
+        label(d,398,410,348,28,pending?L"ใช้ทองแล้วล่าอีกครั้งเพื่อรับรางวัล":j->contractsReady?L"นับทุกสัญญาพร้อมกันโดยไม่ต้องกดรับ":L"อ่านข้อมูลไม่ได้ • ตรวจไฟล์ INI",CYAN,DT_LEFT);
         label(d,398,445,348,28,L"รับรางวัลอัตโนมัติครั้งเดียวต่อโลกและตัวละคร",MUTE,DT_LEFT);
     }else{
         const SetBonusSummary *s=&p->draft.setBonus;

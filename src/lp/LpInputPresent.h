@@ -43,8 +43,40 @@ static void drawPanelSurface(HDC d,Panel *p,int height){
     }
     if(saved)RestoreDC(d,saved);
 }
+#include <psapi.h>
+static int perfEnabled;
+static ULONGLONG perfStart,perfLast;
+static unsigned perfFrames;
+static unsigned perfSample(ULONGLONG now){
+    if(!perfFrames || now-perfLast>2000){
+        perfStart=perfLast=now;perfFrames=1;return 0;
+    }
+    perfLast=now;
+    if(now-perfStart<5000){perfFrames++;return 0;}
+    unsigned fps10=(unsigned)(perfFrames*10000ULL/(now-perfStart));
+    perfStart=now;perfFrames=1;
+    return fps10;
+}
+static void perfTick(void){
+    unsigned fps10=perfSample(GetTickCount64());
+    if(!fps10)return;
+    PROCESS_MEMORY_COUNTERS_EX pm={0};
+    if(!GetProcessMemoryInfo(GetCurrentProcess(),(PROCESS_MEMORY_COUNTERS*)&pm,sizeof pm))return;
+    FILE *out=_wfopen(diagnostic,L"ab");
+    if(out){
+        fprintf(out,THAIRPG_LOG_PREFIX "perf fps=%u.%u workingMiB=%llu privateMiB=%llu panel=%d\n",
+            fps10/10,fps10%10,(unsigned long long)(pm.WorkingSetSize>>20),
+            (unsigned long long)(pm.PrivateUsage>>20),(int)opened);
+        fclose(out);
+    }
+}
+
 static void present(Mod *m,void *swap,UINT sync,UINT flags){
     if(!InterlockedExchange(&seenFrame,1))report("Direct3D present",1);
+    if(perfEnabled){
+        if(inWorld && (!owner || !IsIconic(owner)))perfTick();
+        else perfFrames=0;
+    }
     if(!inWorld && opened!=PANEL_WORLDS)return;
     if(owner && IsIconic(owner))return;
     int curMode=(int)opened;

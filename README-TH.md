@@ -1,6 +1,10 @@
-# Cube World — Thai Language Mod & ThaiRPG Overhaul v4.2.0.0 Astral Expansion
+# Cube World — Thai Language Mod & ThaiRPG Overhaul v4.2.1.0 Stability & Quality of Life
 
 ชุดม็อดภาษาไทยและระบบ RPG เต็มรูปแบบสำหรับ **Cube World (Steam 1.0.0-1)** บน **CubeModLoader 7.3** (รองรับโหมดใช้งานร่วมกับ Cube World Retouch ด้วย)
+
+เปิด **ดูแลเกม** ที่แถบล่างของตัวติดตั้งเพื่อสำรองและกู้คืน ตรวจรุ่น GitHub ตรวจไฟล์ ดูประวัติ บันทึกรายงาน ZIP หรือเปิดการวัด FPS และ RAM
+
+**ก่อนกู้คืน** การย้อนรุ่นจะย้อน LevelPoints.ini ซึ่งมีความคืบหน้าของม็อดด้วย ส่วนเซฟตัวละครและโลกจะคงเดิม เว้นแต่เลือกย้อนเซฟด้วย โมเดลจัดการแยกผ่านตัวติดตั้ง
 
 สถานะเวอร์ชันปัจจุบันอยู่ที่ [`docs/VERSION-th.md`](docs/VERSION-th.md)
 
@@ -33,7 +37,7 @@
   - `dict_en.xml` — คำศัพท์ ชื่อไอเทม บทพูด NPC เควส และคำอธิบายสกิล-สายอาชีพ **1,876 รายการ**
   - `ui_th.txt` (**231 รายการ**) และ `retouch_th.txt` (**680+ รายการ**) — แปล UI, แชทแจ้งเตือน และข้อความไดนามิกภาษาไทย
   - ฟอนต์ไทย `Chakra Petch Bold` ปรับระดับสระ/วรรณยุกต์เรียบร้อย (ติดตั้งอัตโนมัติ)
-- **ThaiRPG Overhaul v4.2.0.0 Astral Expansion (`scripts/LevelPoints/LevelPoints.dll` + `ThaiRPG-Swap.exe` + Silent `CubeModLoader.fip`)**
+- **ThaiRPG Overhaul v4.2.1.0 Stability & Quality of Life (`scripts/LevelPoints/LevelPoints.dll` + `ThaiRPG-Swap.exe` + Silent `CubeModLoader.fip`)**
   - **เลือก/สลับโลกในเกม (`/world`):** ขึ้นอัตโนมัติหลังกด Continue / เลือกตัวละคร / สร้างตัวละครใหม่ และเปิดกลางเกมได้ผ่าน `/world` หรือปุ่มใน `[O]` — แต่ละโลกแยกไฟล์ `Save\ThaiRPG_Worlds\<id>.db` จริง และสลับในโปรเซสได้โดยไม่ต้องรีเกม (พร้อมระบบพัก worker สร้างโซนป้องกันแครชขณะสลับโลก และ `ThaiRPG-Swap.exe` เป็นตัวสำรอง)
   - ระบบกันทับไฟล์โลก: สำรองก่อนสลับ/ลบ และไม่เขียนทับไฟล์ `.db` ที่มีอยู่แล้ว
   - **Opt-In WorldGen รายฟีเจอร์:** โลกวานิลลา (`EnableWorldGen=0`) จะไม่ติดตั้ง Hook ไบโอม/ความสูง/จุดเกิด และไม่แตะ `seeded_rand_buf` เลย • คงค่า Terrain Noise วานิลลา 163 ค่าไว้ตามเดิม (รวม `VirtualProtect` รายหน้า 4KB)

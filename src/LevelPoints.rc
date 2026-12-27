@@ -19,7 +19,7 @@ BEGIN
             VALUE "FileVersion", THAIRPG_VERSION
             VALUE "InternalName", "LevelPoints"
             VALUE "OriginalFilename", "LevelPoints.dll"
-            VALUE "ProductName", "Cube World ThaiRPG Overhaul - Astral Expansion"
+            VALUE "ProductName", "Cube World ThaiRPG Overhaul - Stability & Quality of Life"
             VALUE "ProductVersion", THAIRPG_VERSION
         END
     END

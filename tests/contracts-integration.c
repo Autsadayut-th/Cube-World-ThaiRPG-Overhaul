@@ -32,6 +32,36 @@ int main(void){
     command(panelHit(opened,700,40));assert(ui.journal.page==4);
     command(panelHit(opened,288,460));command(panelHit(opened,55,370));
     assert(ui.journal.chapter==3 && ui.journal.contract==5);
+    state.zoneRing=state.combo=state.hasPetActive=0;
+    memset(&state.setBonus,0,sizeof state.setBonus);
+    for(int offset=0;offset<2;offset++){
+        wcscpy(state.key,offset?L"almostFull":L"full");
+        state.isNight=0;*gold=CT_GOLD_LIMIT-offset;
+        for(int k=0;k<15;k++)contractKill(&state,player,0,0,0,0);
+        assert(*gold==CT_GOLD_LIMIT-offset);
+        contractCharacter[0]=0;assert(contractSync(&state));
+        assert(contractBook.done[0]==(10|CT_PENDING) && contractBook.done[1]==(15|CT_PENDING));
+        *gold=CT_GOLD_LIMIT-35;
+        contractKill(&state,player,0,0,0,0);
+        assert(*gold==CT_GOLD_LIMIT && contractBook.done[0]==10 && (contractBook.done[1]&CT_PENDING));
+        *gold=0;contractCharacter[0]=0;
+        contractKill(&state,player,0,0,0,0);
+        contractCharacter[0]=0;contractKill(&state,player,0,0,0,0);
+        assert(*gold==55 && contractBook.done[1]==15);
+    }
+    wcscpy(state.key,L"sameKill");
+    state.level=MAX_LEVEL;
+    *gold=CT_GOLD_LIMIT;
+    assert(contractSync(&state));
+    contractBook.done[0]=9;contractBook.done[1]=14;
+    contractKill(&state,player,0,0,0,0);
+    assert(contractBook.done[0]==(10|CT_PENDING) && contractBook.done[1]==(15|CT_PENDING));
+    *gold=0;contractCharacter[0]=0;
+    contractKill(&state,player,0,0,0,0);
+    assert(*gold==90);
+    contractCharacter[0]=0;
+    contractKill(&state,player,0,0,0,0);
+    assert(*gold==90);
     assert(DeleteFileW(file));
     printf("PASS 24 contracts, %u gold once, reload, world and character isolation, board controls\n",total);
 }

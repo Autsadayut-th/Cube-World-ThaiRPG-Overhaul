@@ -2,20 +2,20 @@
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root=Split-Path -Parent $PSScriptRoot
-$release='v4.2.0.0 Astral Expansion'
+$release='v4.2.1.0 Stability & Quality of Life'
 $info=(Get-Item -LiteralPath "$root\scripts\LevelPoints\LevelPoints.dll").VersionInfo
-if ($info.FileVersion -ne '4.2.0.0' -or $info.ProductVersion -ne $info.FileVersion -or !$info.FileDescription.EndsWith($release)) {
+if ($info.FileVersion -ne '4.2.1.0' -or $info.ProductVersion -ne $info.FileVersion -or !$info.FileDescription.EndsWith($release)) {
     throw "Build LevelPoints.dll for $release before packaging"
 }
-$zip=Join-Path $root 'dist\CubeWorld-ThaiRPG-v4.2.0.0-Astral-Expansion.zip'
+$zip=Join-Path $root 'dist\CubeWorld-ThaiRPG-v4.2.1.0-Stability-Quality-of-Life.zip'
 [void][IO.Directory]::CreateDirectory((Split-Path $zip))
 $stage=Join-Path ([IO.Path]::GetTempPath()) ("ThaiRPG-package-"+[guid]::NewGuid())
 [void][IO.Directory]::CreateDirectory("$stage\scripts\LevelPoints")
-foreach ($rel in 'Setup-ThaiRPG.bat','README-TH.md','mod','itemdata','scripts\SetupGUI.ps1','scripts\ThaiModels.ps1','scripts\LevelPoints\LevelPoints.dll','scripts\LevelPoints\ThaiRPG-Swap.exe','scripts\LevelPoints\ModernControls.ps1','scripts\LevelPoints\CubeModLoader.fip') {
+foreach ($rel in 'Setup-ThaiRPG.bat','README-TH.md','mod','itemdata','scripts\SetupGUI.ps1','scripts\SupportTools.ps1','scripts\LevelPoints\Maintenance.ps1','scripts\ThaiModels.ps1','scripts\LevelPoints\LevelPoints.dll','scripts\LevelPoints\ThaiRPG-Swap.exe','scripts\LevelPoints\ModernControls.ps1','scripts\LevelPoints\CubeModLoader.fip') {
     Copy-Item -LiteralPath (Join-Path $root $rel) -Destination (Join-Path $stage $rel) -Recurse
 }
 [void][IO.Directory]::CreateDirectory("$stage\docs")
-foreach ($doc in 'VERSION-th.md','ui-phase1-th.md','ui-phase2-th.md','chat-guide-th.md'){
+foreach ($doc in 'CHANGELOG-th.txt','VERSION-th.md','ui-phase1-th.md','ui-phase2-th.md','chat-guide-th.md'){
     Copy-Item -LiteralPath "$root\docs\$doc" -Destination "$stage\docs"
 }
 $rows=Import-Csv -LiteralPath "$stage\mod\models\manifest.csv"
@@ -48,4 +48,5 @@ try {
 if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
 [IO.Compression.ZipFile]::CreateFromDirectory($stage,$zip)
 Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
+"$((Get-FileHash -LiteralPath $zip).Hash)  $([IO.Path]::GetFileName($zip))" | Set-Content -LiteralPath "$zip.sha256" -Encoding ASCII
 Get-Item -LiteralPath $zip
