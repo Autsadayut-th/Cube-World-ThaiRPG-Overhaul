@@ -43,6 +43,8 @@ static const wchar_t *panelHint(const Panel *p,int mode){
     if(c==CMD_CFG_HUD)return L"เปลี่ยนลำดับปุ่มสกิล • กด Enter เพื่อบันทึก";
     if(c==CMD_CFG_TRACKER)return L"เปิดหรือซ่อนตัวติดตามเควสต์บน HUD";
     if(c==CMD_CFG_OPEN_WORLDS)return L"เปิดหน้าจัดการโลก • บันทึกการตั้งค่าก่อนออก";
+    if(c==CMD_CFG_NATIVE_UI)return L"สลับหน้าตาเมนูระหว่าง Native UI 4.2.2 กับแบบเดิม 4.2.1";
+    if(c==CMD_CFG_DIFFICULTY)return L"เปลี่ยนระดับความยาก (ปกติ / ยาก / โหดมาก / นรก) • พิมพ์ /diff ได้ทันที";
     if(c==CMD_BAG_NEXT || c==CMD_BAG_PREV)return L"เลื่อนหน้ากระเป๋าโดยไม่ย้ายไอเทม";
     if(c==CMD_STASH_PAGE_0 || c==CMD_STASH_PAGE_1)return L"เลือกหน้าคลังกลาง • หน้าละ 12 ช่อง";
     if(c==CMD_RECIPE_SCAN)return L"ค้นหาสูตรคราฟต์ในกระเป๋าเพื่อเก็บไว้ใช้ข้ามโลก";
@@ -66,27 +68,34 @@ static const wchar_t *panelHint(const Panel *p,int mode){
     return L"";
 }
 static void drawNavigation(HDC d,const Panel *p,int height){
+    int nat=uiIsNative();
     box(d,0,0,NAV_WIDTH,height,VOID_BG);
     alphaFrame(d,0,0,156,height,EDGE,CW_GLASS);
-    vGrad(d,6,6,144,54,RGB(36,72,103),RGB(16,30,45));
+    vGrad(d,nat?5:6,nat?5:6,144+(nat?2:0),54,nat?NAT_HDR_TOP:RGB(36,72,103),nat?NAT_HDR_BOT:RGB(16,30,45));
+    if(nat)box(d,5,59,146,1,NAT_SUB_DIV);
     SelectObject(d,getFont(FONT_TITLE));
     label(d,12,10,132,24,L"ThaiRPG",GOLD,DT_CENTER);
     SelectObject(d,getFont(FONT_TINY));
-    label(d,12,34,132,20,L"เมนูหลัก",CYAN,DT_CENTER);
+    label(d,12,34,132,20,nat?(L"v" THAIRPG_VERSION_W):L"เมนูหลัก",CYAN,DT_CENTER);
     for(int i=0;i<NAV_ROWS;i++){
         const NavEntry *n=navItems+i;
-        int y=68+i*54,on=p->mode==n->mode,hot=p->hover==n->cmd;
+        int y=68+i*54,on=p->mode==n->mode,hot=p->hover==n->cmd,down=(hot && p->pressed==n->cmd);
         int off=!on && ((n->mode==PANEL_FORGE && !p->draft.nearSmith) ||
                        (retouch && (n->mode==PANEL_STASH || n->mode==PANEL_ADVENTURE || n->mode==PANEL_JOURNAL)));
         COLORREF accent=off?MUTE:hot?GOLD:on?MINT:EDGE;
         insetTray(d,8,y,140,48,accent);
+        if(nat && !off){
+            if(down)vGrad(d,10,y+2,136,44,NAT_BTN_DOWN_T,NAT_BTN_DOWN_B);
+            else if(on)vGrad(d,10,y+2,136,44,RGB(26,54,88),RGB(16,34,60));
+            else if(hot)vGrad(d,10,y+2,136,44,RGB(48,54,64),RGB(32,36,44));
+        }
         if(on)box(d,8,y+3,4,42,MINT);
-        alphaTile(d,16,y+8,32,n->icon,on?RGB(41,178,144):RGB(66,123,178),RGB(26,52,81),hot,off,0,0,NULL,NULL);
+        alphaTile(d,16,y+8+(down?1:0),32,n->icon,on?RGB(224,140,28):RGB(54,116,184),on?RGB(134,74,12):RGB(24,52,86),hot,off,0,0,NULL,NULL);
         SelectObject(d,getFont(FONT_SMALL));
-        label(d,54,y+10,91,28,n->name,off?MUTE:hot?GOLD:on?MINT:WHITE,DT_LEFT);
+        label(d,54,y+10+(down?1:0),91,28,n->name,off?(nat?NAT_TEXT_DIS:MUTE):hot?GOLD:on?MINT:WHITE,DT_LEFT);
     }
     SelectObject(d,getFont(FONT_TINY));
-    box(d,14,height-78,128,1,EDGE);
+    box(d,14,height-78,128,1,uiChromeEdge(EDGE));
     label(d,8,height-68,140,22,L"/help  คู่มือเกม",CYAN,DT_CENTER);
     label(d,8,height-40,140,22,L"Esc  ปิดหน้าต่าง",MUTE,DT_CENTER);
 }

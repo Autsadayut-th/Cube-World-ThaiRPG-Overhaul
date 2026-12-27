@@ -1,6 +1,6 @@
 #define _CRT_RAND_S
 #include <stdlib.h>
-// Cube World 1.0.0-1 — ThaiRPG Overhaul v4.2.1.0 Stability & Quality of Life (North-Up Minimap, Bottom-Center HUD, Package B RPG, Opt-In WorldGen, Hot-Swap)
+// Cube World 1.0.0-1 — ThaiRPG Overhaul v4.2.2.0 Native UI Overhaul (North-Up Minimap, Bottom-Center HUD, Package B RPG, Opt-In WorldGen, Hot-Swap)
 // Features: RegionUnlock + 8 Real Races + 8 Real Synced Class Specializations (+0x14D) +
 //           Real HP Regen + Bulk/Auto Point Allocation + Class Active Skill (Native 3D Aura) +
 //           Town Blacksmith NPC Forge (U) + Quest & Boss Board (L) + Pet Scaling +
@@ -24,6 +24,7 @@
 #include "lp/LpUiPanels.h"
 #include "lp/LpHudActions.h"
 #include "lp/LpWorldTravel.h"
+#include "lp/NativePlasmaHost.h"
 #include "lp/LpInputPresent.h"
 
 static int stub(void *m,...){return 0;}
@@ -63,6 +64,7 @@ static void init(Mod *m){
     showHud=1;
     WritePrivateProfileStringW(L"Settings",L"ShowHud",L"1",file);
     showTracker=GetPrivateProfileIntW(L"Settings",L"ShowTracker",1,file)?1:0;
+    nativeUi=GetPrivateProfileIntW(L"Settings",L"NativeUi",1,file)?1:0;
     // Load Mouse 3 / 4 / 5 binds ([Controls] section)
     GetPrivateProfileStringW(L"Controls",L"Mouse3",L"NONE",mBindName3,16,file);   mBind3=parseBindName(mBindName3);
     GetPrivateProfileStringW(L"Controls",L"Mouse4",L"1",mBindName4,16,file); mBind4=parseBindName(mBindName4);

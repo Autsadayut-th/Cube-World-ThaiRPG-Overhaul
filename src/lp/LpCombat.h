@@ -637,6 +637,43 @@ static int onChat(Mod *m,MsvcWStr *msg){
     wmemcpy(cmd,s,len);cmd[len]=0;
 
     if(miniHandleChat(cmd))return 1;
+    if(!_wcsicmp(cmd,L"/diff") || !_wcsnicmp(cmd,L"/diff ",6) || !_wcsicmp(cmd,L"/difficulty") || !_wcsnicmp(cmd,L"/difficulty ",12)){
+        if(retouch){queueChat(L"[ความยาก] ใช้ได้เฉพาะโหมด ThaiRPG ปกติ",1.f,.75f,.35f);return 1;}
+        const wchar_t *arg=(cmd[2]==L'i' && cmd[3]==L'f' && cmd[4]==L'f' && cmd[5]==L'i')?(cmd+11):(cmd+5);
+        while(*arg==L' ')arg++;
+        if(!*arg){
+            unsigned d=mCfg.difficulty%DIFF_COUNT;
+            wchar_t line[180];
+            swprintf(line,180,L"[ความยาก] ปัจจุบัน: %ls (HP x%.2f • โจมตี x%.2f • เกราะ x%.2f • EXP x%.2f • ทอง x%.2f)",
+                     difficultyLabel(d),difficultyHpPct(d)/100.0,difficultyAtkPct(d)/100.0,
+                     difficultyArmPct(d)/100.0,difficultyExpPct(d)/100.0,difficultyGoldPct(d)/100.0);
+            queueChat(line,1.f,.82f,.42f);
+            queueChat(L"[ความยาก] เปลี่ยนทันที: /diff normal (0) | hard (1) | nightmare (2) | hell (3) หรือเมนู [O]",.75f,.88f,.95f);
+            return 1;
+        }
+        int next=-1;
+        if(!_wcsicmp(arg,L"0")||!_wcsicmp(arg,L"normal")||!_wcsicmp(arg,L"ปกติ"))next=DIFF_NORMAL;
+        else if(!_wcsicmp(arg,L"1")||!_wcsicmp(arg,L"hard")||!_wcsicmp(arg,L"ยาก"))next=DIFF_HARD;
+        else if(!_wcsicmp(arg,L"2")||!_wcsicmp(arg,L"nightmare")||!_wcsicmp(arg,L"โหด")||!_wcsicmp(arg,L"โหดมาก"))next=DIFF_NIGHTMARE;
+        else if(!_wcsicmp(arg,L"3")||!_wcsicmp(arg,L"hell")||!_wcsicmp(arg,L"นรก"))next=DIFF_HELL;
+        if(next<0){
+            queueChat(L"[ความยาก] ใช้: /diff normal | hard | nightmare | hell (หรือ 0–3)",1.f,.72f,.35f);
+            return 1;
+        }
+        AcquireSRWLockExclusive(&lock);
+        mCfg.difficulty=(unsigned)next;
+        if(file[0]){
+            wchar_t v[8];swprintf(v,8,L"%u",(unsigned)next);
+            WritePrivateProfileStringW(L"Monsters",L"Difficulty",v,file);
+        }
+        ReleaseSRWLockExclusive(&lock);
+        wchar_t msg[180];
+        swprintf(msg,180,L"[ความยาก] เปลี่ยนเป็น %ls แล้ว! (HP x%.2f • โจมตี x%.2f • EXP x%.2f • มีผลทันทีกับมอนทุกตัว)",
+                 difficultyLabel((unsigned)next),difficultyHpPct((unsigned)next)/100.0,
+                 difficultyAtkPct((unsigned)next)/100.0,difficultyExpPct((unsigned)next)/100.0);
+        queueChat(msg,(next>=DIFF_NIGHTMARE)?1.f:0.45f,(next>=DIFF_NIGHTMARE)?0.52f:0.95f,(next>=DIFF_NIGHTMARE)?0.42f:0.75f);
+        return 1;
+    }
     if(nqTrackCommand(cmd))return 1;
     if(huntCommand(cmd))return 1;
     if(advPlanCommand(cmd))return 1;

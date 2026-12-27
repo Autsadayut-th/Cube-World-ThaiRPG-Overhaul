@@ -23,7 +23,7 @@ static int sprintPoseStep(SprintPose *q,unsigned char *p,uint64_t now,int run,in
     }
     // Ability IDs and timers can stay nonzero in locomotion. Gate on controls instead.
     if(action){
-        q->pauseUntil=now+(action==5?550:350);
+        q->pauseUntil=now+(action==5?420:220);
         q->pauseReason=action;
     }
     if(!run || now<q->pauseUntil){
@@ -34,7 +34,7 @@ static int sprintPoseStep(SprintPose *q,unsigned char *p,uint64_t now,int run,in
         if(!isfinite(f) || fabsf(f)>360.f)return 4;
         q->original[i]=f;
     }
-    q->blend=fminf(1.f,q->blend+dt*7.f);
+    q->blend=fminf(1.f,q->blend+dt*9.f);
         // One complete left/right cycle per phase. Filter small changes in ground speed.
     float hz=fminf(3.45f,fmaxf(.5f,1.9f*speedRatio));
     q->hz=q->hz>0 ? q->hz+(hz-q->hz)*fminf(1.f,dt*12.f) : hz;
@@ -58,7 +58,7 @@ static int sprintPoseStep(SprintPose *q,unsigned char *p,uint64_t now,int run,in
         float start=q->original[i];
         float end=targets[i];
         if(i>=3 && i<=6){
-            if(run==2 || q->blend<=dt*7.f)q->anchor[i-3]=start;
+            if(run==2 || q->blend<=dt*9.f)q->anchor[i-3]=start;
             end+=q->anchor[i-3];
         }
         q->written[i]=start+(end-start)*q->blend;

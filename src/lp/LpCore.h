@@ -10,6 +10,9 @@ static int retouch;
 static int regionUnlock=1;
 static int showHud=1; // HUD stays on for the whole play session
 static int showTracker=1;
+static int nativeUi=1; // 1 = v4.2.2 Native UI Overhaul, 0 = Legacy v4.2.1 UI
+static volatile LONG g_titleScreenVisible;
+static volatile LONG g_plasmaHostActive;
 static BYTE *g_gameBase;
 static BYTE *g_selfBase;
 static int g_isGameExe;
@@ -142,6 +145,8 @@ enum {
     CMD_WG_AUTOSEED     = 130,
     CMD_WG_SPAWN        = 131,
     CMD_CFG_OPEN_WORLDS = 132,
+    CMD_CFG_NATIVE_UI   = 133,
+    CMD_CFG_DIFFICULTY  = 134,
     // In-Game World Selection & Creation (PANEL_WORLDS)
     CMD_WS_ROW_BASE     = 200, // 200..204 (5 rows per page)
     CMD_WS_PAGE_PREV    = 210,
@@ -493,6 +498,38 @@ static void addNativeBuff(BYTE *p,int buffType,float durationMs){
         for(size_t i=0;i<bl->size && cur && cur!=bl->head;i++,cur=cur->next){
             if(cur->type==buffType){
                 cur->timeRemaining=durationMs;
+                return;
+            }
+        }
+        BuffListNode *node=(BuffListNode*)gameNew(sizeof(BuffListNode));
+        if(!node)return;
+        memset(node,0,sizeof *node);
+        node->type=buffType;
+        node->power=1.0f;
+        node->timeRemaining=durationMs;
+        BuffListNode *tail=bl->head->prev;
+        node->next=bl->head;
+        node->prev=tail;
+        tail->next=node;
+        bl->head->prev=node;
+        bl->size++;
+    }__except(EXCEPTION_EXECUTE_HANDLER){}
+}
+
+#define THAIRPG_NATIVE_BUFF_AVAILABLE 1
+// Pulse a short-lived native buff (e.g. Sprint AuraSwiftness) without ever shortening
+// an existing longer buff (such as Ranger Scout's Swiftness skill).
+static void pulseNativeBuff(BYTE *p,int buffType,float durationMs){
+    if(!g_isGameExe || !g_gameBase || !p)return;
+    typedef void* (*GameNewFn)(size_t);
+    GameNewFn gameNew=(GameNewFn)(g_gameBase+0x392BAC);
+    __try {
+        MsvcList *bl=(MsvcList*)(p+0x980);
+        if((uintptr_t)bl->head<0x10000ULL || bl->size>64 || (uintptr_t)bl->head->prev<0x10000ULL)return;
+        BuffListNode *cur=bl->head->next;
+        for(size_t i=0;i<bl->size && cur && cur!=bl->head;i++,cur=cur->next){
+            if(cur->type==buffType){
+                if(cur->timeRemaining<durationMs)cur->timeRemaining=durationMs;
                 return;
             }
         }

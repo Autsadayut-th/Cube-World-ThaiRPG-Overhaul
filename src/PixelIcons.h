@@ -87,6 +87,19 @@ static void glassGrad(HDC dc, int x, int y, int w, int h){
     }
 }
 
+// 16-step translucent Cube World Plasma cobalt-navy glass gradient using RGB(1, 2, 32..47)
+static void nativeGlassGrad(HDC dc, int x, int y, int w, int h){
+    if(w<=0||h<=0)return;
+    for(int i=0;i<16;i++){
+        int y0 = y + (i * h) / 16;
+        int y1 = y + ((i + 1) * h) / 16;
+        if(y1<=y0)y1=y0+1;
+        RECT r = {x, y0, x + w, min(y + h, y1)};
+        SetDCBrushColor(dc, RGB(1, 2, 32 + i));
+        FillRect(dc, &r, GetStockObject(DC_BRUSH));
+    }
+}
+
 static void icon16(HDC d, int cx, int cy, int id, int unit, int silhouette){
     static const char *sprites[IC_COUNT] = {
         // 0: IC_HEART — Ruby Heart with crisp outline & specular shine

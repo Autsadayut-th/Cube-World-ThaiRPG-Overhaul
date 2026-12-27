@@ -12,8 +12,8 @@ int main(){
  for(int ms=1;ms<=400;ms++){
     assert(!shiftEvent(&gesture,0,1,1));
     assert(!shiftEvent(&gesture,ms,1,1));
-    assert(gesture.sprint==(ms>=180));
-    assert(shiftEvent(&gesture,ms,0,1)==(ms<180));
+    assert(gesture.sprint==(ms>=(int)shiftHoldMs));
+    assert(shiftEvent(&gesture,ms,0,1)==(ms<(int)shiftHoldMs));
     assert(!shiftEvent(&gesture,ms+10,0,1) && !gesture.sprint);
     shiftEvent(&gesture,0,1,1);shiftEvent(&gesture,ms/2,1,0);
     assert(!shiftEvent(&gesture,ms,0,1));

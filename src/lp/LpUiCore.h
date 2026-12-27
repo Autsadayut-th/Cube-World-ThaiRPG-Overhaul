@@ -84,9 +84,9 @@ static void restoreCursorOnUIThread(void){
 // Cube World Native Voxel-Style UI Panels (P / L / U) + HUD
 // ============================================================
 typedef struct {
-    int regionUnlock, enableZones, enableAffixes, enableBossEnrage, showHud, showTracker;
+    int regionUnlock, enableZones, enableAffixes, enableBossEnrage, showHud, showTracker, nativeUi;
     unsigned killMult;
-    unsigned eliteChance, champChance, mythicChance, bossEnrageHpPct;
+    unsigned eliteChance, champChance, mythicChance, bossEnrageHpPct, difficulty;
     int bind3Idx, bind4Idx, bind5Idx;
     unsigned skillOrder;
     WorldGenConfig wg;
@@ -127,7 +127,7 @@ typedef struct {
     BagEquipEntry bagItems[8];
     int bagCount,bagPage,bagTotal;
     int rail,jobPage,wheelRemainder,wheelList;
-    int hover, mx, my, showMouse, failed, mode, step;
+    int hover, pressed, mx, my, showMouse, failed, mode, step;
 } Panel;
 
 static int bagPageCount(int total){return total>0?(total+7)/8:1;}
@@ -168,7 +168,7 @@ typedef struct {
     int hasPetActive;
     SetBonusSummary setBonus;
     Pillar4State p4;
-    int hover,failed;
+    int hover,pressed,nativeUi,plasmaBacked,failed;
 } VisualKey;
 
 static unsigned hashWideStr(unsigned h, const wchar_t *s){
@@ -233,7 +233,10 @@ static VisualKey makeVisualKey(const Panel *p){
     k.hasPetActive=p->draft.hasPetActive;
     k.setBonus=p->draft.setBonus;
     k.p4=p->draft.p4;
-    k.hover=p->hover;k.failed=p->failed;
+    k.hover=p->hover;k.pressed=p->pressed;
+    k.nativeUi=(p->mode==PANEL_SETTINGS)?p->cfg.nativeUi:nativeUi;
+    k.plasmaBacked=(p->mode==PANEL_STATUS && g_plasmaHostActive!=0)?1:0;
+    k.failed=p->failed;
     return k;
 }
 
@@ -256,8 +259,8 @@ static VisualKey makeVisualKey(const Panel *p){
 #define OLIVE    RGB(224,202,110)
 #define WHITE    RGB(248,252,255)
 #define MUTE     RGB(168,192,214)
-#define MINT     RGB(105,235,193)
-#define CYAN     RGB(134,210,253)
+#define MINT     RGB(116,204,255)
+#define CYAN     RGB(180,224,255)
 #define CORAL    RGB(255,126,132)
 
 #define VOID_BG  RGB(2,1,3)
@@ -278,11 +281,24 @@ static unsigned resolveAlphaPixel(unsigned c){
             unsigned b=36u - (t*20u)/15u;
             return (a<<24)|(r<<16)|(g<<8)|b;
         }
+        if(lo>=32u && lo<=47u){
+            unsigned t=lo-32u;
+            unsigned a=0xD8u + (t*12u)/15u;
+            unsigned r=16u - (t*5u)/15u;
+            unsigned g=18u - (t*5u)/15u;
+            unsigned b=22u - (t*6u)/15u;
+            return (a<<24)|(r<<16)|(g<<8)|b;
+        }
         if(lo==3u)return 0xD60A101Au;
+        if(lo==4u)return 0xDC0E1014u;
+        if(lo==5u)return 0x380A1018u;
     }
     if(c==0x010302)return 0xF0142234u;
+    if(c==0x010304)return 0xCC080A0Du;
     if(c==0x030201)return 0xEE162232u;
+    if(c==0x030204)return 0xD412151Au;
     if(c==0x030102)return 0xEC18263Au;
+    if(c==0x030104)return 0xEC16191Fu;
     return c|0xFF000000u;
 }
 
@@ -291,7 +307,9 @@ static void box(HDC dc,int x,int y,int w,int h,COLORREF c){
     RECT r={x,y,x+w,y+h};SetDCBrushColor(dc,c);FillRect(dc,&r,GetStockObject(DC_BRUSH));
 }
 static void label(HDC dc,int x,int y,int w,int h,const wchar_t *text,COLORREF color,UINT align){
-    RECT r={x,y,x+w,y+h};UINT f=align|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX;
+    // Expand tight vertical clip rects symmetrically so Thai upper tone marks & lower vowels never clip.
+    int pad=(h>0 && h<22)?2:0;
+    RECT r={x,y-pad,x+w,y+h+pad};UINT f=align|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX;
     static const int off[4][2]={{-1,0},{1,0},{0,-1},{0,1}};
     SetTextColor(dc,INK);
     for(int i=0;i<4;i++){
@@ -300,7 +318,7 @@ static void label(HDC dc,int x,int y,int w,int h,const wchar_t *text,COLORREF co
     SetTextColor(dc,color);DrawTextW(dc,text,-1,&r,f);
 }
 static void labelWrap(HDC dc,int x,int y,int w,int h,const wchar_t *text,COLORREF color){
-    RECT r={x,y,x+w,y+h};UINT f=DT_LEFT|DT_TOP|DT_WORDBREAK|DT_NOPREFIX;
+    RECT r={x,y,x+w,y+h+4};UINT f=DT_LEFT|DT_TOP|DT_WORDBREAK|DT_NOPREFIX;
     static const int off[4][2]={{-1,0},{1,0},{0,-1},{0,1}};
     SetTextColor(dc,INK);
     for(int i=0;i<4;i++){
@@ -317,8 +335,10 @@ static void stepBox(HDC d,int x,int y,int w,int h,int cut,COLORREF color){
     box(d,x+cut,y,w-2*cut,h,color);
     box(d,x,y+cut,w,h-2*cut,color);
 }
-// Polished Cube World Voxel Window: stepped black -> beveled silver-white -> black -> translucent navy glass gradient
+#include "NativeUiTheme.h"
+// Polished Cube World Voxel Window: Native Plasma 4.2.2 or Legacy 4.2.1 fallback
 static void alphaFrame(HDC d,int x,int y,int w,int h,COLORREF edge,COLORREF fill){
+    if(uiIsNative()){drawNativeFrame(d,x,y,w,h,edge,fill);return;}
     stepBox(d,x,y,w,h,5,INK);
     stepBox(d,x+1,y+1,w-2,h-2,4,edge);
     stepBox(d,x+2,y+2,w-4,h-4,3,RGB(18,30,47));
@@ -334,6 +354,7 @@ static void cwFrame(HDC d,int x,int y,int w,int h,COLORREF edge,COLORREF fill){
     alphaFrame(d,x,y,w,h,edge,fill);
 }
 static void insetTray(HDC d,int x,int y,int w,int h,COLORREF border){
+    if(uiIsNative()){drawNativeTray(d,x,y,w,h,border);return;}
     box(d,x,y,w,h,INK);
     box(d,x+1,y+1,w-2,h-2,border);
     box(d,x+2,y+2,w-4,h-4,CW_INSET);
@@ -446,9 +467,13 @@ static void alphaArrow(HDC d,int x,int y,int unlocked){
 
 // Glossy Beveled Cube World Voxel Tile with 16x16 outlined sprite & readable corner badge
 static void alphaTile(HDC d,int x,int y,int sz,int iconId,COLORREF bgTop,COLORREF bgBot,int hot,int locked,int activeSpec,int silhouette,const wchar_t *numText,const wchar_t *topBadge){
-    COLORREF edge=hot?GOLD:activeSpec?CYAN:locked?EDGE_DK:EDGE;
+    COLORREF edge=hot?GOLD:activeSpec?CYAN:locked?uiChromeEdge(EDGE_DK):uiChromeEdge(EDGE);
     stepBox(d,x,y,sz,sz,2,INK);
     stepBox(d,x+2,y+2,sz-4,sz-4,1,edge);
+    if(uiIsNative() && !locked && !silhouette){
+        box(d,x+3,y+2,sz-6,1,lerpRGB(edge,WHITE,4,10));
+        box(d,x+3,y+sz-3,sz-6,1,lerpRGB(edge,INK,3,10));
+    }
     box(d,x+4,y+4,sz-8,sz-8,INK);
     int ix=x+5, iy=y+5, isz=sz-10;
     if(silhouette){
@@ -493,7 +518,7 @@ static const COLORREF statTop[STAT_COUNT]={
     RGB(154,78,232), // 2 Spell
     RGB(118,140,174),// 3 Armor
     RGB(52,152,238), // 4 Resist
-    RGB(54,186,102), // 5 Regen
+    RGB(72,158,214), // 5 Regen
     RGB(48,136,232)  // 6 Mana
 };
 static const COLORREF statBot[STAT_COUNT]={
@@ -502,7 +527,7 @@ static const COLORREF statBot[STAT_COUNT]={
     RGB(76,30,136),
     RGB(56,68,90),
     RGB(22,74,142),
-    RGB(22,94,48),
+    RGB(28,74,126),
     RGB(20,64,134)
 };
 // Skills: Row 3 (y=418): Crit(0)->Leech(1) | Mastery(4) + Ult(col3); Row 4 (y=493): Agility(2)->Luck(3) | Pet(col2) + Race(col3)
@@ -682,7 +707,8 @@ static int hitSettings(int x,int y){
         if(x>=224 && x<284) return CMD_CFG_EXP3;
         if(x>=290 && x<350) return CMD_CFG_EXP5;
     }
-    // Left Tray 2: Monster chances & Boss Enrage steppers
+    // Left Tray 2: Difficulty selector + Monster chances & Boss Enrage steppers
+    if(y>=259 && y<281 && x>=214 && x<350)return CMD_CFG_DIFFICULTY;
     static const int monCmds[4][2]={
         {CMD_CFG_ELITE_DEC,CMD_CFG_ELITE_INC},
         {CMD_CFG_CHAMP_DEC,CMD_CFG_CHAMP_INC},
@@ -717,25 +743,40 @@ static int hitSettings(int x,int y){
         if(x>=128 && x<238) return CMD_CANCEL;
         if(x>=246 && x<356) return CMD_CFG_SAVE;
     }
-    // Right Floating Panel: Read-only World Info (WorldGen is managed in World Manager)
-    if(y>=526 && y<560 && x>=406 && x<740)return CMD_CFG_OPEN_WORLDS;
+    // Right Floating Panel: Read-only World Info + Native UI 4.2.2 Toggle
+    if(y>=520 && y<554 && x>=406 && x<740)return CMD_CFG_OPEN_WORLDS;
+    if(y>=574 && y<604 && x>=382 && x<764)return CMD_CFG_NATIVE_UI;
     return 0;
 }
 
-static void alphaBtn(HDC d,int x,int y,int w,int h,const wchar_t *s,int hot,int activeOn,int primary,int disabled){
-    COLORREF edge=disabled?RGB(49,65,82):hot?GOLD:activeOn?CYAN:primary?MINT:RGB(68,93,119);
-    COLORREF top=disabled?RGB(29,40,54):hot?RGB(93,67,37):activeOn?RGB(34,82,118):primary?RGB(22,100,87):RGB(40,59,82);
+static void alphaBtnEx(HDC d,int x,int y,int w,int h,const wchar_t *s,int hot,int down,int activeOn,int primary,int disabled){
+    if(uiIsNative()){drawNativeBtn(d,x,y,w,h,s,hot,down,activeOn,primary,disabled);return;}
+    COLORREF edge=disabled?RGB(49,65,82):hot?GOLD:activeOn?MINT:primary?GOLD:RGB(68,93,119);
+    COLORREF top=disabled?RGB(29,40,54):down?RGB(26,40,58):hot?RGB(93,67,37):activeOn?RGB(34,82,118):primary?RGB(168,96,18):RGB(40,59,82);
     stepBox(d,x,y,w,h,3,edge);
     stepBox(d,x+1,y+1,w-2,h-2,2,top);
     vGrad(d,x+2,y+2,w-4,h-4,top,lerpRGB(top,INK,3,10));
     if(activeOn || hot)box(d,x+5,y+h-3,w-10,2,edge);
-    label(d,x,y-1,w,h,s,disabled?MUTE:hot?GOLD:WHITE,DT_CENTER);
+    label(d,x,y+(down?0:-1),w,h,s,disabled?MUTE:hot?GOLD:WHITE,DT_CENTER);
+}
+static void alphaBtn(HDC d,int x,int y,int w,int h,const wchar_t *s,int hot,int activeOn,int primary,int disabled){
+    int down=(hot && g_uiRenderPressed!=0 && g_uiRenderPressed==g_uiRenderHover);
+    alphaBtnEx(d,x,y,w,h,s,hot,down,activeOn,primary,disabled);
+}
+static void uiBtn(HDC d,const Panel *p,int x,int y,int w,int h,const wchar_t *s,int cmd,int activeOn,int primary,int disabled){
+    int hot=(p && cmd && p->hover==cmd);
+    int down=(p && cmd && p->pressed==cmd && hot);
+    alphaBtnEx(d,x,y,w,h,s,hot,down,activeOn,primary,disabled);
 }
 
 static void drawPanelHeader(HDC d,int w,int iconId,COLORREF accTop,COLORREF accBot,const wchar_t *titleTxt,const wchar_t *subTxt,const wchar_t *rLine1,COLORREF rCol1,const wchar_t *rLine2,COLORREF rCol2){
-    vGrad(d,6,6,w-12,52,RGB(30,51,74),RGB(17,30,47));
-    box(d,6,6,w-12,2,accTop);
-    box(d,6,57,w-12,2,RGB(44,68,100));
+    int nat=uiIsNative();
+    COLORREF ht=nat?NAT_HDR_TOP:RGB(30,51,74);
+    COLORREF hb=nat?NAT_HDR_BOT:RGB(17,30,47);
+    COLORREF line=nat?NAT_SUB_DIV:RGB(44,68,100);
+    vGrad(d,nat?5:6,nat?5:6,w-(nat?10:12),52,ht,hb);
+    if(!nat)box(d,6,6,w-12,2,accTop);
+    box(d,nat?5:6,57,w-(nat?10:12),nat?1:2,line);
     alphaTile(d,12,11,42,iconId,accTop,accBot,0,0,0,0,NULL,NULL);
     SelectObject(d,getFont(FONT_TITLE));
     label(d,60,11,rLine1?178:(w-74),22,titleTxt,WHITE,DT_LEFT);
@@ -755,14 +796,14 @@ static void drawPanelHeader(HDC d,int w,int iconId,COLORREF accTop,COLORREF accB
 static void drawTopTabs(HDC d,const Panel *p,int curMode){
     SelectObject(d,getFont(FONT_TINY));
     if(p->rail){
-        insetTray(d,12,64,344,26,RGB(53,84,108));
+        insetTray(d,12,64,344,26,uiIsNative()?NAT_TRAY_BD:RGB(53,84,108));
         label(d,21,66,326,22,panelHint(p,curMode),CYAN,DT_LEFT|DT_END_ELLIPSIS);
         return;
     }
     static const wchar_t *shortName[]={L"สกิล",L"เควส",L"ช่าง",L"คลัง",L"ผจญภัย",L"ตั้งค่า",L"บันทึก"};
     for(int i=0;i<NAV_ROWS;i++){
         const NavEntry *n=navItems+i;
-        alphaBtn(d,12+50*i,64,48,26,shortName[i],p->hover==n->cmd,curMode==n->mode,0,
+        uiBtn(d,p,12+50*i,64,48,26,shortName[i],n->cmd,curMode==n->mode,0,
             (i==2 && !p->draft.nearSmith && curMode!=PANEL_FORGE) || (retouch && (i==3 || i==4 || i==6)));
     }
 }
@@ -825,8 +866,8 @@ static void drawTotalSummary(HDC d,const Panel *p,int x,int y,int w){
     int ix=x+16, iw=w-32;
 
     // Header band
-    vGrad(d,x+6,y+6,w-12,50,RGB(26,42,68),RGB(12,20,34));
-    box(d,x+6,y+56,w-12,2,RGB(44,68,100));
+    vGrad(d,x+5,y+5,w-10,50,uiIsNative()?NAT_HDR_TOP:RGB(26,42,68),uiIsNative()?NAT_HDR_BOT:RGB(12,20,34));
+    box(d,x+5,y+55,w-10,uiIsNative()?1:2,uiIsNative()?NAT_SUB_DIV:RGB(44,68,100));
     alphaTile(d,x+12,y+11,40,specIconId(s->cls,s->spec),RGB(54,148,228),RGB(24,72,138),0,0,1,0,NULL,NULL);
     SelectObject(d,getFont(FONT_TITLE));
     label(d,x+58,y+11,iw-118,22,L"สรุปค่าพลังรวม",CYAN,DT_LEFT);
@@ -872,7 +913,7 @@ static void drawTotalSummary(HDC d,const Panel *p,int x,int y,int w){
     SelectObject(d,getFont(FONT_SMALL));
     for(int i=0;i<6;i++){
         int ry=y+98+i*36;
-        if((i&1)==0)box(d,ix-4,ry-2,iw+8,30,RGB(16,24,36));
+        if((i&1)==0)box(d,ix-4,ry-2,iw+8,30,uiIsNative()?NAT_ROW_ALT:RGB(16,24,36));
         label(d,ix+2,ry,colW-64,24,Lnames[i],MUTE,DT_LEFT);
         swprintf(buf,160,L"+%.1f%%",rowH[Lidx[i]]/100.0);
         label(d,ix+colW-64,ry,64,24,buf,MINT,DT_RIGHT);
@@ -903,8 +944,7 @@ static void drawSkillRuneCard(HDC d,const Panel *p,int x,int y,int w){
     const SpecSkillDef *vDef=getVSkillDef(s->cls,s->spec);
     int h=154;
     alphaFrame(d,x,y,w,h,EDGE,CW_GLASS);
-    vGrad(d,x+6,y+6,w-12,24,RGB(26,42,68),RGB(14,22,36));
-    box(d,x+6,y+30,w-12,2,RGB(44,68,100));
+    drawSubHeader(d,x+5,y+5,w-10,25);
 
     wchar_t buf[160];
     int ix=x+14, iw=w-28;
@@ -931,7 +971,7 @@ static void drawSkillRuneCard(HDC d,const Panel *p,int x,int y,int w){
     swprintf(buf,160,L"รูน%ls: %ls",skillRuneName(rune),skillRuneShortDesc(rune));
     label(d,ix,y+97,iw,18,buf,WHITE,DT_LEFT|DT_END_ELLIPSIS);
 
-    alphaBtn(d,x+12, y+118,116,28,L"สมดุล",        p->hover==CMD_RUNE_0,rune==SKILL_RUNE_BALANCED,  0,0);
-    alphaBtn(d,x+134,y+118,116,28,L"พายุ (+4นัด)", p->hover==CMD_RUNE_1,rune==SKILL_RUNE_TEMPEST,   0,0);
-    alphaBtn(d,x+256,y+118,114,28,L"อัดแน่น +28%", p->hover==CMD_RUNE_2,rune==SKILL_RUNE_OVERCHARGE,0,0);
+    uiBtn(d,p,x+12, y+118,116,28,L"สมดุล",        CMD_RUNE_0,rune==SKILL_RUNE_BALANCED,  0,0);
+    uiBtn(d,p,x+134,y+118,116,28,L"พายุ (+4นัด)", CMD_RUNE_1,rune==SKILL_RUNE_TEMPEST,   0,0);
+    uiBtn(d,p,x+256,y+118,114,28,L"อัดแน่น +28%", CMD_RUNE_2,rune==SKILL_RUNE_OVERCHARGE,0,0);
 }

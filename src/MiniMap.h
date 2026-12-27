@@ -8,7 +8,18 @@ enum {
     MINI_W    = 360,
     MINI_H    = 388,
     MINI_VIEW = 340,
-    MINI_MAX_DOTS = 160
+    MINI_MAX_DOTS = 160,
+    COMPASS_W = 440,
+    COMPASS_H = 48
+};
+
+enum {
+    NAV_NONE  = 0,
+    NAV_FIXED = 1,
+    NAV_BOSS  = 2,
+    NAV_SMITH = 3,
+    NAV_NPC   = 4,
+    NAV_WILD  = 5
 };
 
 enum {
@@ -34,13 +45,14 @@ typedef struct {
     float yaw;
     int hasHome,homeX,homeY;
     int hasDeath,deathX,deathY;
-    int hasWp,wpX,wpY;
+    int hasWp,wpX,wpY,navKind;
+    wchar_t wpLabel[32];
     MiniDot dots[MINI_MAX_DOTS];
 } MiniSnapshot;
 
 static MiniSnapshot mini;
 static SRWLOCK miniLock=SRWLOCK_INIT;
-static int fixedMiniMap=1,miniMapFrame=1,hideNativeMiniMap=1;
+static int fixedMiniMap=1,miniMapFrame=1,hideNativeMiniMap=1,miniCompassBar=1;
 static int miniMapZoom=1;    // 0=ใกล้ (step 1), 1=ปกติ (step 2), 2=กว้าง (step 3)
 static int miniMapShape=0;   // 0=ขอบเรียบ (สี่เหลี่ยม), 1=วงกลม
 static int miniMapRotate=0;  // 0=ล็อกทิศเหนือ, 1=หมุนตามตัวละคร
@@ -50,7 +62,7 @@ static volatile LONG miniForceDirty;
 static unsigned miniSerial;
 
 static int g_nativeMapHidden,g_hasSavedMapPos;
-static float g_savedMapPosX,g_savedMapPosY;
+static float g_savedMapPosX,g_savedMapPosY,g_savedMapScale;
 
 static int nodeSetVisible(BYTE *node,int vis){
     if(!node)return 0;
@@ -65,7 +77,8 @@ static int nodeSetVisible(BYTE *node,int vis){
     }__except(EXCEPTION_EXECUTE_HANDLER){return 0;}
 }
 
-// Hide Cube World's native top-right minimap (MapOverlayWidget) during gameplay
+// Hide Cube World's native top-right minimap (MapOverlayWidget) and its redundant
+// top-right info/location text (info_node_0..2, location_node) during gameplay
 // while preserving the full-screen world map [M] (game+0x668) intact.
 static void syncNativeMiniMap(BYTE *game,int inWorldNow){
     if(!g_isGameExe || retouch || !game)return;
@@ -73,20 +86,30 @@ static void syncNativeMiniMap(BYTE *game,int inWorldNow){
     __try { mapOpen=game[0x668]?1:0; } __except(EXCEPTION_EXECUTE_HANDLER){return;}
     int wantHide=(hideNativeMiniMap && inWorldNow && !mapOpen);
     __try {
-        BYTE *mapW=*(BYTE**)(game+0x118+0x268);
+        BYTE *gui=game+0x118;
+        BYTE *mapW=*(BYTE**)(gui+0x268);
         BYTE *mapNode=mapW?*(BYTE**)(mapW+0x178):NULL;
-        float *posPtr=(float*)(game+0x1E48);
+        BYTE *hudNodes[4]={
+            *(BYTE**)(gui+0x1B0), // info_node_0 (coords/time/temp/humidity/zoom)
+            *(BYTE**)(gui+0x1B8), // info_node_1
+            *(BYTE**)(gui+0x1C0), // info_node_2
+            *(BYTE**)(gui+0x1C8)  // location_node (region title above minimap)
+        };
+        float *posPtr=(float*)(game+0x1E48); // map_overlay_position (x,y) + map_overlay_scale (+8)
         if(wantHide){
             if(!g_hasSavedMapPos && posPtr[0]>-5000.f && posPtr[0]<5000.f && posPtr[1]>-5000.f && posPtr[1]<5000.f){
                 g_savedMapPosX=posPtr[0];
                 g_savedMapPosY=posPtr[1];
+                g_savedMapScale=posPtr[2];
                 g_hasSavedMapPos=1;
             }
             if(mapNode && nodeVisible(mapNode))nodeSetVisible(mapNode,0);
+            for(int i=0;i<4;i++)if(hudNodes[i] && nodeVisible(hudNodes[i]))nodeSetVisible(hudNodes[i],0);
             if(posPtr[0]>-5000.f || posPtr[1]>-5000.f){
                 posPtr[0]=-10000.f;
                 posPtr[1]=-10000.f;
             }
+            if(posPtr[2]>0.f)posPtr[2]=0.f;
             if(!g_nativeMapHidden){
                 g_nativeMapHidden=1;
                 static int loggedHide;
@@ -94,9 +117,11 @@ static void syncNativeMiniMap(BYTE *game,int inWorldNow){
             }
         }else if(g_nativeMapHidden){
             if(mapNode)nodeSetVisible(mapNode,1);
+            for(int i=0;i<4;i++)if(hudNodes[i])nodeSetVisible(hudNodes[i],1);
             if(g_hasSavedMapPos && posPtr[0]<=-5000.f && posPtr[1]<=-5000.f){
                 posPtr[0]=g_savedMapPosX;
                 posPtr[1]=g_savedMapPosY;
+                if(g_savedMapScale>0.f)posPtr[2]=g_savedMapScale;
             }
             g_nativeMapHidden=0;
         }
@@ -107,7 +132,9 @@ static void syncNativeMiniMap(BYTE *game,int inWorldNow){
 static int miniDeathValid,miniDeathX,miniDeathY;
 #include "lp/WaypointBook.h"
 static wchar_t miniWpScope[WP_SCOPE_SIZE];
-static int miniWpValid,miniWpX,miniWpY;
+static int miniWpValid,miniWpX,miniWpY,miniNavKind,miniNavArmed,miniQuickNavIdx;
+static wchar_t miniWpLabel[32];
+static volatile LONG g_bossBarShown;
 static int miniHomeBlkValid,miniHomeBlkX,miniHomeBlkY;
 static wchar_t miniHomeCharKey[80];
 
@@ -120,10 +147,12 @@ static void miniSaveConfig(void){
     swprintf(v,16,L"%d",miniMapShape);  WritePrivateProfileStringW(L"MiniMap",L"Shape",v,file);
     swprintf(v,16,L"%d",miniMapRotate); WritePrivateProfileStringW(L"MiniMap",L"Rotate",v,file);
     swprintf(v,16,L"%d",miniMapAlpha);  WritePrivateProfileStringW(L"MiniMap",L"Alpha",v,file);
+    WritePrivateProfileStringW(L"MiniMap",L"CompassBar",miniCompassBar?L"1":L"0",file);
 }
 static void miniLoadConfig(void){
     if(!file[0])return;
     hideNativeMiniMap=GetPrivateProfileIntW(L"MiniMap",L"HideNative",1,file)?1:0;
+    miniCompassBar=GetPrivateProfileIntW(L"MiniMap",L"CompassBar",1,file)?1:0;
     int z=(int)GetPrivateProfileIntW(L"MiniMap",L"Zoom",1,file);
     int sh=(int)GetPrivateProfileIntW(L"MiniMap",L"Shape",0,file);
     int rot=(int)GetPrivateProfileIntW(L"MiniMap",L"Rotate",0,file);
@@ -191,25 +220,120 @@ static void miniSetWaypointHere(void){
     ReleaseSRWLockShared(&miniLock);
     if(!ok){queueChat(L"[มินิแมพ] รอให้โหลดแผนที่ก่อนแล้วค่อยปักหมุด",1.f,.75f,.4f);return;}
     AcquireSRWLockExclusive(&miniLock);
-    miniWpValid=1;miniWpX=px;miniWpY=py;
-    mini.hasWp=1;mini.wpX=px;mini.wpY=py;miniSerial++;
+    miniWpValid=1;miniWpX=px;miniWpY=py;miniNavKind=NAV_FIXED;miniNavArmed=0;
+    wcscpy(miniWpLabel,L"หมุดที่ปักไว้");
+    mini.hasWp=1;mini.wpX=px;mini.wpY=py;mini.navKind=NAV_FIXED;
+    wcscpy(mini.wpLabel,miniWpLabel);
+    miniSerial++;
     ReleaseSRWLockExclusive(&miniLock);
-    wchar_t msg[120];swprintf(msg,120,L"[มินิแมพ] ปักหมุด Waypoint ที่ (%d, %d) แล้ว (กด Ctrl+F11 หรือ /wp clear เพื่อล้าง)",px,py);
+    wchar_t msg[120];swprintf(msg,120,L"[นำทาง] ปักหมุด Waypoint ที่ (%d, %d) แล้ว (Shift+F11 นำทางด่วน • Ctrl+F11 ล้าง)",px,py);
     queueChat(msg,.45f,1.f,.92f);
 }
 static void miniSetWaypointTarget(int x,int y,const wchar_t *label){
     AcquireSRWLockExclusive(&miniLock);
-    miniWpValid=1;miniWpX=x;miniWpY=y;
-    mini.hasWp=1;mini.wpX=x;mini.wpY=y;miniSerial++;
+    int dx=x-mini.playerX, dy=y-mini.playerY;
+    int dist=(int)roundf(sqrtf((float)dx*(float)dx+(float)dy*(float)dy));
+    miniWpValid=1;miniWpX=x;miniWpY=y;miniNavKind=NAV_FIXED;miniNavArmed=(dist>18);
+    if(label && label[0]){ wcsncpy(miniWpLabel,label,31); miniWpLabel[31]=0; }
+    else wcscpy(miniWpLabel,L"หมุดปลายทาง");
+    mini.hasWp=1;mini.wpX=x;mini.wpY=y;mini.navKind=NAV_FIXED;
+    wcscpy(mini.wpLabel,miniWpLabel);
+    miniSerial++;
     ReleaseSRWLockExclusive(&miniLock);
-    wchar_t msg[120];swprintf(msg,120,L"[มินิแมพ] ปักหมุด Waypoint ไปที่%ls (%d, %d) แล้ว",label,x,y);
+    wchar_t msg[140];swprintf(msg,140,L"[นำทาง] กำลังนำทางไปยัง \"%ls\" (ห่าง %d บล็อก)",miniWpLabel,dist);
     queueChat(msg,.45f,1.f,.92f);
 }
 static void miniClearWaypoint(void){
     AcquireSRWLockExclusive(&miniLock);
-    miniWpValid=0;mini.hasWp=0;miniSerial++;
+    miniWpValid=0;miniNavKind=NAV_NONE;miniNavArmed=0;miniWpLabel[0]=0;
+    mini.hasWp=0;mini.navKind=NAV_NONE;mini.wpLabel[0]=0;miniSerial++;
     ReleaseSRWLockExclusive(&miniLock);
-    queueChat(L"[มินิแมพ] ล้างหมุด Waypoint แล้ว",.75f,.88f,.95f);
+    queueChat(L"[นำทาง] ยกเลิกการนำทางและล้างหมุดแล้ว",.75f,.88f,.95f);
+}
+static int miniDotForNavKind(int navKind){
+    if(navKind==NAV_BOSS)return MDOT_BOSS;
+    if(navKind==NAV_SMITH)return MDOT_SMITH;
+    if(navKind==NAV_NPC)return MDOT_NPC;
+    if(navKind==NAV_WILD)return MDOT_WILD_TAME;
+    return 0;
+}
+static const wchar_t *miniNavKindLabel(int navKind){
+    if(navKind==NAV_BOSS)return L"บอสใกล้สุด";
+    if(navKind==NAV_SMITH)return L"ช่างตีเหล็ก";
+    if(navKind==NAV_NPC)return L"ชาวบ้าน / NPC";
+    if(navKind==NAV_WILD)return L"สัตว์หายาก";
+    return L"หมุดปลายทาง";
+}
+static int miniFindNearestDot(const MiniSnapshot *s,int dotKind,int *outX,int *outY,int *outDist){
+    if(!s || !dotKind)return 0;
+    int bestD2=0x7fffffff, found=0, bx=0, by=0;
+    for(int i=0;i<s->n;i++){
+        int k=s->dots[i].kind;
+        int match=(k==dotKind) || (dotKind==MDOT_BOSS && k==MDOT_MYTHIC) ||
+                  (dotKind==MDOT_WILD_TAME && k==MDOT_WILD_HOSTILE);
+        if(!match)continue;
+        int dx=s->dots[i].x, dy=s->dots[i].y;
+        int d2=dx*dx+dy*dy;
+        if(d2<bestD2){ bestD2=d2; bx=s->playerX+dx; by=s->playerY-dy; found=1; }
+    }
+    if(!found)return 0;
+    if(outX)*outX=bx;
+    if(outY)*outY=by;
+    if(outDist)*outDist=(int)roundf(sqrtf((float)bestD2));
+    return 1;
+}
+static int miniStartNavTrack(int navKind,int silentIfMissing){
+    int dotKind=miniDotForNavKind(navKind);
+    int tx=0,ty=0,dist=0,ok=0;
+    AcquireSRWLockShared(&miniLock);
+    if(miniVisible)ok=miniFindNearestDot(&mini,dotKind,&tx,&ty,&dist);
+    ReleaseSRWLockShared(&miniLock);
+    if(!ok){
+        if(!silentIfMissing){
+            wchar_t msg[120];
+            swprintf(msg,120,L"[นำทาง] ยังไม่พบ%lsในระยะแผนที่รอบตัว",miniNavKindLabel(navKind));
+            queueChat(msg,1.f,.75f,.4f);
+        }
+        return 0;
+    }
+    const wchar_t *lbl=miniNavKindLabel(navKind);
+    AcquireSRWLockExclusive(&miniLock);
+    miniWpValid=1;miniWpX=tx;miniWpY=ty;miniNavKind=navKind;miniNavArmed=(dist>18);
+    wcsncpy(miniWpLabel,lbl,31);miniWpLabel[31]=0;
+    mini.hasWp=1;mini.wpX=tx;mini.wpY=ty;mini.navKind=navKind;
+    wcscpy(mini.wpLabel,miniWpLabel);
+    miniSerial++;
+    ReleaseSRWLockExclusive(&miniLock);
+    wchar_t msg[140];
+    swprintf(msg,140,L"[นำทาง] ล็อกติดตาม \"%ls\" (ห่าง %d บล็อก) — กด Ctrl+F11 เพื่อยกเลิก",lbl,dist);
+    queueChat(msg,.45f,1.f,.92f);
+    return 1;
+}
+static void miniCycleQuickNav(void){
+    if(!miniVisible){queueChat(L"[นำทาง] รอให้โหลดแผนที่ก่อน",1.f,.75f,.4f);return;}
+    static const int order[4]={NAV_SMITH,NAV_BOSS,NAV_WILD,NAV_NPC};
+    for(int tries=0;tries<5;tries++){
+        int step=(miniQuickNavIdx++)%5;
+        if(step<4){
+            if(miniStartNavTrack(order[step],1))return;
+        }else{
+            AcquireSRWLockShared(&miniLock);
+            int hasH=mini.hasHome,hx=mini.homeX,hy=mini.homeY,hadWp=miniWpValid;
+            ReleaseSRWLockShared(&miniLock);
+            if(hasH && (!hadWp || miniNavKind!=NAV_FIXED)){
+                miniSetWaypointTarget(hx,hy,L"จุดเกิดบ้าน");
+                return;
+            }
+            if(hadWp){miniClearWaypoint();return;}
+        }
+    }
+    queueChat(L"[นำทาง] ไม่พบเป้าหมายใกล้ตัว (ใช้ /nav home | death | 1-9 | x y)",1.f,.82f,.42f);
+}
+static void miniToggleCompass(void){
+    miniCompassBar=!miniCompassBar;
+    miniSaveConfig();
+    miniTouchVisual();
+    queueChat(miniCompassBar?L"[นำทาง] เปิดแถบเข็มทิศนำทางด้านบนจอแล้ว":L"[นำทาง] ซ่อนแถบเข็มทิศนำทางแล้ว",.55f,.95f,.85f);
 }
 static void miniRecordDeath(const BYTE *player){
     if(!player)return;
@@ -355,20 +479,34 @@ static void updateMiniMap(BYTE *game,BYTE *world,BYTE *player){
     static MiniSnapshot work;
     static BYTE *priorWorld;
     static int priorStep;
-    static ULONGLONG next,nextTerrain;
+    static ULONGLONG next,nextTerrain,nextYaw;
+    static float lastCamYaw;
     static int ready;
     if(!fixedMiniMap || !game || !world || !player || !g_isGameExe || retouch || game[0x668]){
-        miniVisible=0;ready=0;next=nextTerrain=0;return;
+        miniVisible=0;ready=0;next=nextTerrain=nextYaw=0;return;
     }
     ULONGLONG now=GetTickCount64();
     if(world!=priorWorld){
-        ready=0;next=nextTerrain=0;priorWorld=world;miniVisible=0;
+        ready=0;next=nextTerrain=nextYaw=0;priorWorld=world;miniVisible=0;
         miniDeathValid=0;
     }
+    // Live mouse camera yaw: cube::Game::camera_angle.z (game+0x1D90) points player->camera,
+    // so forward look direction is camera_angle.z + 180 deg (verified via CWSDK73 Game.cpp raycast).
+    double camZ=*(double*)(game+0x1D90);
+    float camYaw=(camZ>=-36000.0 && camZ<=36000.0)?(float)(camZ+180.0):*(float*)(player+0x30);
+    if(!(camYaw>=-36000.f && camYaw<=36000.f))camYaw=0.f;
     int step=(miniMapZoom<=0)?1:(miniMapZoom==1?2:3);
     int force=(InterlockedExchange(&miniForceDirty,0)!=0) || (step!=priorStep);
-    if(!force && now<next)return;
-    next=now+50;
+    if(!force && now<next){
+        if(ready && miniVisible && now>=nextYaw && fabsf(camYaw-lastCamYaw)>=0.35f){
+            nextYaw=now+16; lastCamYaw=camYaw;
+            AcquireSRWLockExclusive(&miniLock);
+            mini.yaw=camYaw; miniSerial++;
+            ReleaseSRWLockExclusive(&miniLock);
+        }
+        return;
+    }
+    next=now+50; nextYaw=now+16; lastCamYaw=camYaw;
     __try{
         int px=wsFloorDivI64(*(int64_t*)(player+16),65536),py=wsFloorDivI64(*(int64_t*)(player+24),65536);
         // Track per-character home block coordinate for Home marker & /wp home
@@ -413,8 +551,7 @@ static void updateMiniMap(BYTE *game,BYTE *world,BYTE *player){
         work.playerX=px;work.playerY=py;work.step=step;
         float time=*(float*)(world+12);
         work.minutes=time>=0 && time<86400000?(int)(time/60000):-1;
-        work.yaw=*(float*)(player+0x30);
-        if(!(work.yaw>=-36000 && work.yaw<=36000))work.yaw=0;
+        work.yaw=camYaw;
         work.biome=state.curBiome;
         work.zoneRing=(int)state.zoneRing;
         if(miniHomeBlkValid){work.hasHome=1;work.homeX=miniHomeBlkX;work.homeY=miniHomeBlkY;}
@@ -474,14 +611,42 @@ static void updateMiniMap(BYTE *game,BYTE *world,BYTE *player){
         }
         wchar_t scope[WP_SCOPE_SIZE];
         if(state.player!=player || !wpScope(scope,state.key,g_activeWorldId))scope[0]=0;
+        int arrivedNow=0;
+        wchar_t arrivedLbl[32]={0};
         AcquireSRWLockExclusive(&miniLock);
         if(wcscmp(scope,miniWpScope)){
             wcscpy(miniWpScope,scope);
-            miniWpValid=0;
+            miniWpValid=0;miniNavKind=NAV_NONE;miniNavArmed=0;miniWpLabel[0]=0;
         }
-        work.hasWp=miniWpValid;work.wpX=miniWpX;work.wpY=miniWpY;
+        // Live tracking refresh for dynamic targets (boss/smith/npc/wild)
+        if(miniWpValid && miniNavKind>=NAV_BOSS && miniNavKind<=NAV_WILD){
+            int nx=0,ny=0,nd=0;
+            if(miniFindNearestDot(&work,miniDotForNavKind(miniNavKind),&nx,&ny,&nd)){
+                miniWpX=nx;miniWpY=ny;
+            }
+        }
+        // Auto-arrival check (arms once distance > 18 blocks, triggers at <= 12 blocks)
+        if(miniWpValid){
+            int adx=miniWpX-work.playerX, ady=miniWpY-work.playerY;
+            int ad2=adx*adx+ady*ady;
+            if(ad2>18*18)miniNavArmed=1;
+            else if(miniNavArmed && ad2<=12*12){
+                arrivedNow=1;
+                wcsncpy(arrivedLbl,miniWpLabel[0]?miniWpLabel:L"ปลายทาง",31);
+                arrivedLbl[31]=0;
+                miniWpValid=0;miniNavKind=NAV_NONE;miniNavArmed=0;miniWpLabel[0]=0;
+            }
+        }
+        work.hasWp=miniWpValid;work.wpX=miniWpX;work.wpY=miniWpY;work.navKind=miniNavKind;
+        wcsncpy(work.wpLabel,miniWpLabel,31);work.wpLabel[31]=0;
         mini=work;miniSerial++;
         ReleaseSRWLockExclusive(&miniLock);
+        if(arrivedNow){
+            queueSound(SFX_SKILL_UP);
+            wchar_t amsg[128];
+            swprintf(amsg,128,L"[นำทาง] ถึงเป้าหมาย \"%ls\" แล้ว!",arrivedLbl);
+            queueChat(amsg,.45f,1.f,.75f);
+        }
         miniVisible=1;
     }__except(EXCEPTION_EXECUTE_HANDLER){miniVisible=0;ready=0;nextTerrain=now+1000;}
 }
@@ -570,6 +735,72 @@ static int miniHandleChat(const wchar_t *cmd){
             return 1;
         }
         queueChat(L"[มินิแมพ] คำสั่ง: /map toggle | zoom [1-3] | shape | rotate | alpha <40-100>",1.f,.82f,.42f);
+        return 1;
+    }
+    if(!_wcsicmp(cmd,L"/nav") || !_wcsnicmp(cmd,L"/nav ",5) || !_wcsicmp(cmd,L"/go") || !_wcsnicmp(cmd,L"/go ",4)){
+        if(retouch){queueChat(L"[นำทาง] ใช้ได้เฉพาะโหมด ThaiRPG ปกติ",1.f,.75f,.35f);return 1;}
+        const wchar_t *arg=(cmd[1]==L'g'||cmd[1]==L'G')?(cmd+3):(cmd+4);
+        while(*arg==L' ')arg++;
+        if(!*arg){
+            AcquireSRWLockShared(&miniLock);
+            int has=miniWpValid,wx=miniWpX,wy=miniWpY,px=mini.playerX,py=mini.playerY;
+            wchar_t lbl[32];wcsncpy(lbl,miniWpLabel,31);lbl[31]=0;
+            ReleaseSRWLockShared(&miniLock);
+            if(has){
+                int dist=(int)roundf(sqrtf((float)(wx-px)*(wx-px)+(float)(wy-py)*(wy-py)));
+                wchar_t msg[160];
+                swprintf(msg,160,L"[นำทาง] เป้าหมาย: \"%ls\" • ห่าง %d บล็อก (เข็มทิศบนจอ: %ls)",lbl[0]?lbl:L"หมุด",dist,miniCompassBar?L"เปิด":L"ปิด");
+                queueChat(msg,.45f,1.f,.92f);
+            }
+            queueChat(L"[นำทาง] /nav boss | smith | npc | wild | home | death | 1–9 | x y | compass | off • Shift+F11 วนเป้าหมาย",.75f,.88f,.95f);
+            return 1;
+        }
+        if(!_wcsicmp(arg,L"off") || !_wcsicmp(arg,L"clear") || !_wcsicmp(arg,L"stop")){miniClearWaypoint();return 1;}
+        if(!_wcsicmp(arg,L"compass")){miniToggleCompass();return 1;}
+        if(!_wcsicmp(arg,L"boss")){miniStartNavTrack(NAV_BOSS,0);return 1;}
+        if(!_wcsicmp(arg,L"smith") || !_wcsicmp(arg,L"town")){miniStartNavTrack(NAV_SMITH,0);return 1;}
+        if(!_wcsicmp(arg,L"npc") || !_wcsicmp(arg,L"quest")){miniStartNavTrack(NAV_NPC,0);return 1;}
+        if(!_wcsicmp(arg,L"wild") || !_wcsicmp(arg,L"pet")){miniStartNavTrack(NAV_WILD,0);return 1;}
+        if(!_wcsicmp(arg,L"home")){
+            AcquireSRWLockShared(&miniLock);
+            int ok=mini.hasHome,hx=mini.homeX,hy=mini.homeY;
+            ReleaseSRWLockShared(&miniLock);
+            if(ok)miniSetWaypointTarget(hx,hy,L"จุดเกิดบ้าน");
+            else queueChat(L"[นำทาง] ยังไม่มีพิกัดจุดเกิดบ้าน",1.f,.75f,.4f);
+            return 1;
+        }
+        if(!_wcsicmp(arg,L"death")){
+            AcquireSRWLockShared(&miniLock);
+            int ok=mini.hasDeath,dx=mini.deathX,dy=mini.deathY;
+            ReleaseSRWLockShared(&miniLock);
+            if(ok)miniSetWaypointTarget(dx,dy,L"จุดตายล่าสุด");
+            else queueChat(L"[นำทาง] ยังไม่มีพิกัดจุดตายล่าสุด",1.f,.75f,.4f);
+            return 1;
+        }
+        if(arg[0]>=L'1' && arg[0]<=L'9' && !arg[1]){
+            int slot=arg[0]-L'0', sx=0, sy=0;
+            wchar_t scope[WP_SCOPE_SIZE], key[24], nm[25]={0};
+            AcquireSRWLockShared(&miniLock);
+            wcscpy(scope,miniWpScope);
+            ReleaseSRWLockShared(&miniLock);
+            if(scope[0] && wpEntry(file,scope,WP_SHOW,slot,&sx,&sy)){
+                swprintf(key,24,L"Name%d",slot);
+                GetPrivateProfileStructW(scope,key,nm,sizeof nm,file);nm[24]=0;
+                if(!nm[0])swprintf(nm,25,L"หมุดช่อง %d",slot);
+                miniSetWaypointTarget(sx,sy,nm);
+            }else{
+                wchar_t msg[96];swprintf(msg,96,L"[นำทาง] หมุดช่อง %d ยังว่างอยู่ (ตั้งค่าได้ใน /journal)",slot);
+                queueChat(msg,1.f,.75f,.4f);
+            }
+            return 1;
+        }
+        int cx=0,cy=0;
+        if(swscanf(arg,L"%d %d",&cx,&cy)==2 || swscanf(arg,L"%d,%d",&cx,&cy)==2){
+            wchar_t lbl[32];swprintf(lbl,32,L"พิกัด %d,%d",cx,cy);
+            miniSetWaypointTarget(cx,cy,lbl);
+            return 1;
+        }
+        queueChat(L"[นำทาง] ใช้: /nav boss | smith | npc | wild | home | death | 1–9 | x y | compass | off",1.f,.82f,.42f);
         return 1;
     }
     if(!_wcsicmp(cmd,L"/wp") || !_wcsnicmp(cmd,L"/wp ",4)){

@@ -18,6 +18,12 @@ static void drawSprintDust(void *swap){
 }
 static void drawPanelSurface(HDC d,Panel *p,int height){
     int saved=SaveDC(d);
+    int prevNative=g_uiRenderNative, prevMode=g_uiRenderMode, prevHover=g_uiRenderHover, prevPressed=g_uiRenderPressed, prevPlasma=g_uiPlasmaBacked;
+    g_uiRenderNative=(p->mode==PANEL_SETTINGS)?p->cfg.nativeUi:nativeUi;
+    g_uiRenderMode=p->mode;
+    g_uiRenderHover=p->hover;
+    g_uiRenderPressed=p->pressed;
+    g_uiPlasmaBacked=(g_uiRenderNative && p->mode==PANEL_STATUS && g_plasmaHostActive!=0)?1:0;
     // A fresh GDI memory DC draws opaque text unless the whole pass opts out.
     SetBkMode(d,TRANSPARENT);
     int rail=p->mode==PANEL_WORLDS?0:p->rail;
@@ -41,7 +47,31 @@ static void drawPanelSurface(HDC d,Panel *p,int height){
         SelectObject(d,getFont(FONT_SMALL));
         label(d,12,top+4,W-24,22,panelHint(p,p->mode),CYAN,DT_LEFT|DT_END_ELLIPSIS);
     }
+    g_uiRenderNative=prevNative;
+    g_uiRenderMode=prevMode;
+    g_uiRenderHover=prevHover;
+    g_uiRenderPressed=prevPressed;
+    g_uiPlasmaBacked=prevPlasma;
     if(saved)RestoreDC(d,saved);
+}
+static void drawTitleBadge(void *swap){
+    if(broken || !nativeUi || inWorld || opened!=PANEL_NONE || !g_titleScreenVisible)return;
+    static HDC td;static HBITMAP tbmp;static unsigned *tpix;static int drawnOnce;
+    if(!td){
+        td=CreateCompatibleDC(NULL);BITMAPINFO bi={0};
+        bi.bmiHeader=(BITMAPINFOHEADER){sizeof(BITMAPINFOHEADER),TITLE_BADGE_W,-TITLE_BADGE_H,1,32,BI_RGB};
+        tbmp=td?CreateDIBSection(td,&bi,DIB_RGB_COLORS,(void**)&tpix,NULL,0):NULL;
+        if(!tbmp||!td){if(td){DeleteDC(td);td=NULL;}return;}
+        SelectObject(td,tbmp);drawnOnce=0;
+    }
+    int dirty=!drawnOnce;
+    if(dirty){
+        drawTitleBadgeSurface(td,TITLE_BADGE_W,TITLE_BADGE_H);
+        GdiFlush();
+        for(int i=0;i<TITLE_BADGE_W*TITLE_BADGE_H;i++)tpix[i]=resolveAlphaPixel(tpix[i]&0xffffff);
+        drawnOnce=1;
+    }
+    paintOverlay(swap,tpix,TITLE_BADGE_W,TITLE_BADGE_H,8,dirty,0,0,0,NULL);
 }
 #include <psapi.h>
 static int perfEnabled;
@@ -77,12 +107,16 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
         if(inWorld && (!owner || !IsIconic(owner)))perfTick();
         else perfFrames=0;
     }
-    if(!inWorld && opened!=PANEL_WORLDS)return;
+    if(!inWorld && opened!=PANEL_WORLDS){
+        if(owner && IsIconic(owner))return;
+        if(opened==PANEL_NONE)drawTitleBadge(swap);
+        return;
+    }
     if(owner && IsIconic(owner))return;
     int curMode=(int)opened;
     if(!inWorld)InterlockedExchange64(&wildMovie,0);
     if((curMode==PANEL_NONE || curMode==PANEL_QUESTS || curMode==PANEL_FORGE) && showWildMovie(swap))return;
-    if(curMode==PANEL_NONE){drawSprintDust(swap);drawSkillFx(swap);drawLevelBar(swap);drawBossBar(swap);if(!inventoryCoversMap)drawMiniFrame(swap);return;}
+    if(curMode==PANEL_NONE){drawSprintDust(swap);drawSkillFx(swap);drawLevelBar(swap);drawBossBar(swap);if(!inventoryCoversMap){drawCompassBar(swap);drawMiniFrame(swap);}return;}
     if(broken)return;
 
     int pw=W,ph=H;
@@ -101,7 +135,7 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
     AcquireSRWLockExclusive(&panelLock);
     curMode=(int)opened;
     if(curMode==PANEL_NONE || (curMode!=PANEL_WORLDS && !focused)){
-        if(curMode!=PANEL_NONE){opened=PANEL_NONE;InterlockedExchange(&needCursorRestore,1);}
+        if(curMode!=PANEL_NONE){ui.pressed=0;opened=PANEL_NONE;InterlockedExchange(&needCursorRestore,1);}
         ReleaseSRWLockExclusive(&panelLock);
         return;
     }
@@ -154,10 +188,11 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
         }
     }
     if(owner && focused){
+        if(!(GetAsyncKeyState(VK_LBUTTON)&0x8000))ui.pressed=0;
         if(insidePanel){ui.mx=px;ui.my=py;ui.hover=panelHit(curMode,px,py);ui.showMouse=1;}
-        else{ui.hover=0;ui.showMouse=0;}
+        else{ui.hover=0;ui.pressed=0;ui.showMouse=0;}
     }else if(!focused){
-        ui.hover=0;ui.showMouse=0;
+        ui.hover=0;ui.pressed=0;ui.showMouse=0;
     }
     Panel copy=ui;
     ReleaseSRWLockExclusive(&panelLock);
@@ -343,6 +378,7 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
     // Dedicated modal input handling for In-Game World Selection (PANEL_WORLDS)
     if(opened==PANEL_WORLDS){
         if(msg==WM_KILLFOCUS || (msg==WM_ACTIVATEAPP && !key)){
+            AcquireSRWLockExclusive(&panelLock);ui.pressed=0;ReleaseSRWLockExclusive(&panelLock);
             InterlockedExchange(&mHeld3,0);InterlockedExchange(&mHeld4,0);InterlockedExchange(&mHeld5,0);
             return 0; // Keep PANEL_WORLDS open across Alt-Tab!
         }
@@ -365,9 +401,16 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
             int inside=clientToPanel(h,(short)LOWORD(lp),(short)HIWORD(lp),WW,WH,&px,&py);
             AcquireSRWLockExclusive(&panelLock);
             if(opened==PANEL_WORLDS){
+                if(!(GetAsyncKeyState(VK_LBUTTON)&0x8000))ui.pressed=0;
                 if(inside){ui.mx=px;ui.my=py;ui.hover=hitWorldSelect(px,py,&ui.ws);ui.showMouse=1;}
-                else{ui.hover=0;ui.showMouse=0;}
+                else{ui.hover=0;ui.pressed=0;ui.showMouse=0;}
             }
+            ReleaseSRWLockExclusive(&panelLock);
+            return 1;
+        }
+        if(msg==WM_LBUTTONUP){
+            AcquireSRWLockExclusive(&panelLock);
+            if(opened==PANEL_WORLDS)ui.pressed=0;
             ReleaseSRWLockExclusive(&panelLock);
             return 1;
         }
@@ -378,6 +421,7 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
             AcquireSRWLockExclusive(&panelLock);
             if(opened==PANEL_WORLDS){
                 if(!inside){
+                    ui.pressed=0;
                     ui.ws.focusField=0;
                     ui.ws.deleteConfirmIdx=-1;
                     ui.ws.lastClickIdx=-1;
@@ -385,6 +429,7 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
                     ui.mx=px;ui.my=py;
                     int hit=hitWorldSelect(px,py,&ui.ws);
                     ui.hover=hit;
+                    ui.pressed=hit;
                     ULONGLONG now=GetTickCount64();
                     if(hit>=CMD_WS_ROW_BASE && hit<CMD_WS_ROW_BASE+WS_PER_PAGE){
                         int absIdx=ui.ws.page*WS_PER_PAGE+(hit-CMD_WS_ROW_BASE);
@@ -402,7 +447,14 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
             if(act!=WS_ACT_NONE)InterlockedExchange(&g_wsPendingAction,act);
             return 1;
         }
-        if(msg==WM_LBUTTONUP || msg==WM_RBUTTONUP)return 1;
+        if(msg==WM_LBUTTONUP || msg==WM_RBUTTONUP){
+        if(msg==WM_LBUTTONUP){
+            AcquireSRWLockExclusive(&panelLock);
+            ui.pressed=0;
+            ReleaseSRWLockExclusive(&panelLock);
+        }
+        return 1;
+    }
         if(msg==WM_MOUSEWHEEL){
             POINT pt={(short)LOWORD(lp),(short)HIWORD(lp)};
             int px=0,py=0;
@@ -500,7 +552,11 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
             return 1;
         }
         if(msg==WM_KEYDOWN && key==VK_F11){
-            if(!(lp&(1L<<30))){if(ctrl)miniClearWaypoint(); else miniSetWaypointHere();}
+            if(!(lp&(1L<<30))){
+                if(ctrl)miniClearWaypoint();
+                else if(GetKeyState(VK_SHIFT)&0x8000)miniCycleQuickNav();
+                else miniSetWaypointHere();
+            }
             return 1;
         }
         if(msg==WM_KEYDOWN && !ctrl && !(GetKeyState(VK_MENU)&0x8000)){
@@ -556,7 +612,7 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
     ReleaseSRWLockShared(&panelLock);
 
     if(msg==WM_KILLFOCUS || (msg==WM_ACTIVATEAPP && !key)){
-        AcquireSRWLockExclusive(&panelLock);opened=PANEL_NONE;ReleaseSRWLockExclusive(&panelLock);
+        AcquireSRWLockExclusive(&panelLock);ui.pressed=0;opened=PANEL_NONE;ReleaseSRWLockExclusive(&panelLock);
         if(h)restoreCursorOnUIThread();
         return 0;
     }
@@ -573,8 +629,9 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
         int inside=clientToPanel(h,(short)LOWORD(lp),(short)HIWORD(lp),pw,ph,&px,&py);
         AcquireSRWLockExclusive(&panelLock);
         if(opened){
+            if(!(GetAsyncKeyState(VK_LBUTTON)&0x8000))ui.pressed=0;
             if(inside){ui.mx=px;ui.my=py;ui.hover=panelHit((int)opened,px,py);ui.showMouse=1;}
-            else{ui.hover=0;ui.showMouse=0;}
+            else{ui.hover=0;ui.pressed=0;ui.showMouse=0;}
         }
         ReleaseSRWLockExclusive(&panelLock);
         return 1;
@@ -586,10 +643,12 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
         AcquireSRWLockExclusive(&panelLock);
         if(opened){
             if(!inside){
+                ui.pressed=0;
                 if(opened==PANEL_STATUS && panelDirty(&ui))commitPanel(&ui);
                 opened=PANEL_NONE;closedNow=1;
             }else{
                 ui.mx=px;ui.my=py;ui.hover=panelHit((int)opened,px,py);
+                if(msg==WM_LBUTTONDOWN)ui.pressed=ui.hover;
                 if(msg==WM_LBUTTONDOWN && (ui.hover==CMD_TAB_STATUS || ui.hover==CMD_TAB_QUESTS || ui.hover==CMD_TAB_FORGE || ui.hover==CMD_TAB_STASH || ui.hover==CMD_TAB_ADVENTURE || ui.hover==CMD_TAB_SETTINGS || ui.hover==CMD_TAB_JOURNAL)){
                     if(ui.hover==CMD_TAB_JOURNAL && !retouch)switchTo=PANEL_JOURNAL;
                     if(ui.hover==CMD_TAB_STATUS)switchTo=PANEL_STATUS;
@@ -653,7 +712,14 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
         }
         return 1;
     }
-    if(msg==WM_LBUTTONUP || msg==WM_RBUTTONUP)return 1;
+    if(msg==WM_LBUTTONUP || msg==WM_RBUTTONUP){
+        if(msg==WM_LBUTTONUP){
+            AcquireSRWLockExclusive(&panelLock);
+            ui.pressed=0;
+            ReleaseSRWLockExclusive(&panelLock);
+        }
+        return 1;
+    }
     if(msg==WM_KEYDOWN||msg==WM_SYSKEYDOWN){
         if(lp&(1L<<30))return 1;
         int cmd=0, switchTo=0;

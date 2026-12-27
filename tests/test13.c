@@ -21,6 +21,8 @@ int main(){
  loadSprint();shiftEvent(&gesture,0,1,1);shiftEvent(&gesture,180,1,1);
  for(fakeTime=1000;fakeTime<2000;fakeTime+=16){*(int64_t*)(p+0x10)+=4194; *(float*)(p+0x34)=4; tickSprint(&s,p,g);}
  assert(s.sprint.running && *(float*)(p+0x34)==4 && *(int64_t*)(p+0x10)>300000 && *(float*)(p+0x9a0)<1);
+ // Verify native IsRunning bit (0x128 & 0x40) and native sprint_time (0x13C) are synced
+ assert((*(uint16_t*)(p+CW_OFF_TOGGLES) & CW_FLAG_IS_RUNNING)!=0 && *(float*)(p+CW_OFF_SPRINT_TIME)>0.2f);
  *(void**)(p+0xc38)=p;
  int64_t *pos=(int64_t*)(p+0x10);
  for(int sign=-1;sign<=1;sign+=2){
@@ -36,6 +38,28 @@ int main(){
    assert(s.sprint.running && !s.sprint.air);
  }
  assert(s.sprint.graceExtended==2);
+ // Verify native Roll-to-Sprint Momentum Handoff (p+0x12C roll_time > 0 yields, then resumes on first frame)
+ *(float*)(p+CW_OFF_ROLL_TIME)=0.35f; fakeTime+=17; pos[0]+=4194; tickSprint(&s,p,g);
+ assert(!s.sprint.running && (*(uint16_t*)(p+CW_OFF_TOGGLES) & CW_FLAG_IS_RUNNING)==0);
+ *(float*)(p+CW_OFF_ROLL_TIME)=0.0f; fakeTime+=17; pos[0]+=4194; tickSprint(&s,p,g);
+ assert(s.sprint.running && (*(uint16_t*)(p+CW_OFF_TOGGLES) & CW_FLAG_IS_RUNNING)!=0);
+ // Verify native Swiftness hybrid speed compensation (1.30x native velocity -> ~1.80x total, not 2.34x)
+ {
+   *(float*)(p+0x34)=5.2f; // 1.30x of base 4.0
+   int64_t beforeX=pos[0];
+   fakeTime+=17; pos[0]+=5452; // 1.30x native step
+   tickSprint(&s,p,g);
+   int64_t gained=pos[0]-beforeX;
+   // Target 1.80x of 4194 = ~7549 (not 1.80x of 5452 = 9814!)
+   assert(s.sprint.running && gained>7200 && gained<7900);
+   *(float*)(p+0x34)=4.0f;
+ }
+ // Verify native stun_time (p+0x130) blocks sprint cleanly
+ *(float*)(p+CW_OFF_STUN_TIME)=0.5f; fakeTime+=17; pos[0]+=4194; tickSprint(&s,p,g);
+ assert(!s.sprint.running);
+ *(float*)(p+CW_OFF_STUN_TIME)=0.0f;
+ for(int k=0;k<12;k++){fakeTime+=17;pos[0]+=4194;tickSprint(&s,p,g);}
+ assert(s.sprint.running);
  jump=1;p[0x5c]=0;fakeTime+=17;pos[0]+=4194;tickSprint(&s,p,g);assert(s.sprint.running && s.sprint.jumping);
  jump=0;p[0x5c]=1;
  for(int k=0;k<27;k++){fakeTime+=17;pos[0]+=4194;tickSprint(&s,p,g);}
@@ -45,5 +69,6 @@ int main(){
  puts("PASS 255ms ascent/descent, unboosted ledges, jump and timeout");
  menu=1; tickSprint(&s,p,g);assert(!s.sprint.running);
  menu=0;alt=0;shiftEvent(&gesture,fakeTime,0,1);tickSprint(&s,p,g);assert(!s.sprint.running);
- puts("PASS Shift+W with map overlay, blocking menu, release");
+ assert((*(uint16_t*)(p+CW_OFF_TOGGLES) & CW_FLAG_IS_RUNNING)==0 && *(float*)(p+CW_OFF_SPRINT_TIME)==0.f);
+ puts("PASS Shift+W with map overlay, blocking menu, release + native sprint sync");
 }

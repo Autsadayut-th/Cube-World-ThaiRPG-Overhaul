@@ -2,12 +2,12 @@
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root=Split-Path -Parent $PSScriptRoot
-$release='v4.2.1.0 Stability & Quality of Life'
+$release='v4.2.2.0 Native UI Overhaul'
 $info=(Get-Item -LiteralPath "$root\scripts\LevelPoints\LevelPoints.dll").VersionInfo
-if ($info.FileVersion -ne '4.2.1.0' -or $info.ProductVersion -ne $info.FileVersion -or !$info.FileDescription.EndsWith($release)) {
+if ($info.FileVersion -ne '4.2.2.0' -or $info.ProductVersion -ne $info.FileVersion -or !$info.FileDescription.EndsWith($release)) {
     throw "Build LevelPoints.dll for $release before packaging"
 }
-$zip=Join-Path $root 'dist\CubeWorld-ThaiRPG-v4.2.1.0-Stability-Quality-of-Life.zip'
+$zip=Join-Path $root 'dist\CubeWorld-ThaiRPG-v4.2.2.0-Native-UI-Overhaul.zip'
 [void][IO.Directory]::CreateDirectory((Split-Path $zip))
 $stage=Join-Path ([IO.Path]::GetTempPath()) ("ThaiRPG-package-"+[guid]::NewGuid())
 [void][IO.Directory]::CreateDirectory("$stage\scripts\LevelPoints")

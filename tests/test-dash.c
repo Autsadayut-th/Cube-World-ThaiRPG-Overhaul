@@ -82,7 +82,7 @@ int main(){
     assert(steps>0 && !dashRun.active && pos[2]==0);
     assert(fabs((pos[0]-5000000-normal)/65536.-(moving?3:0))<.001);
     assert(fabs((pos[1]-5000000)/65536.-(moving?0:3))<.001);
-    assert(fabs(*st-(moving?.548:.75))<.01);
+    assert(fabs(*st-(moving?.526:.75))<.01);
     gkey=0;tickDash(&s,p,g,0);
     menu=1;dashRequest=1;tickDash(&s,p,g,0);menu=0;assert(!dashRun.active);
     chatActive=1;dashRequest=1;tickDash(&s,p,g,0);chatActive=0;assert(!dashRun.active);

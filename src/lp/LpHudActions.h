@@ -6,11 +6,13 @@ static void resetSettingsDraft(SettingsDraft *c){
     c->enableBossEnrage = 1;
     c->showHud          = 1;
     c->showTracker      = 1;
+    c->nativeUi         = 1;
     c->killMult         = 2;
     c->eliteChance      = 14;
     c->champChance      = 6;
     c->mythicChance     = 2;
     c->bossEnrageHpPct  = 40;
+    c->difficulty       = DIFF_NORMAL;
     c->bind3Idx         = bindIndexFromCode(L"NONE");
     c->bind4Idx         = bindIndexFromCode(L"1");
     c->skillOrder=0;
@@ -24,6 +26,8 @@ static void applySettingsCmd(SettingsDraft *c,int cmd){
     if(cmd==CMD_CFG_ENRAGE)      { c->enableBossEnrage=!c->enableBossEnrage; return; }
     if(cmd==CMD_CFG_HUD)         { c->skillOrder=(c->skillOrder+1)%6; return; }
     if(cmd==CMD_CFG_TRACKER)     { c->showTracker=!c->showTracker; return; }
+    if(cmd==CMD_CFG_NATIVE_UI)   { c->nativeUi=!c->nativeUi; return; }
+    if(cmd==CMD_CFG_DIFFICULTY)  { c->difficulty=(c->difficulty+1u)%DIFF_COUNT; return; }
     if(cmd==CMD_CFG_EXP1)        { c->killMult=1; return; }
     if(cmd==CMD_CFG_EXP2)        { c->killMult=2; return; }
     if(cmd==CMD_CFG_EXP3)        { c->killMult=3; return; }
@@ -71,6 +75,7 @@ static int commitSettings(const SettingsDraft *c){
     ok &= WritePrivateProfileStringW(L"Settings",L"RegionUnlock",c->regionUnlock?L"1":L"0",file)!=0;
     ok &= WritePrivateProfileStringW(L"Settings",L"ShowHud",L"1",file)!=0;
     ok &= WritePrivateProfileStringW(L"Settings",L"ShowTracker",c->showTracker?L"1":L"0",file)!=0;
+    ok &= WritePrivateProfileStringW(L"Settings",L"NativeUi",c->nativeUi?L"1":L"0",file)!=0;
     swprintf(b,32,L"%u",(c->killMult==1||c->killMult==3||c->killMult==5)?c->killMult:2u);
     ok &= WritePrivateProfileStringW(L"Settings",L"KillMultiplier",b,file)!=0;
 
@@ -85,6 +90,8 @@ static int commitSettings(const SettingsDraft *c){
     ok &= WritePrivateProfileStringW(L"Monsters",L"MythicChance",b,file)!=0;
     swprintf(b,32,L"%u",max(10u,min(90u,c->bossEnrageHpPct)));
     ok &= WritePrivateProfileStringW(L"Monsters",L"BossEnrageHpPct",b,file)!=0;
+    swprintf(b,32,L"%u",c->difficulty%DIFF_COUNT);
+    ok &= WritePrivateProfileStringW(L"Monsters",L"Difficulty",b,file)!=0;
 
     swprintf(b,32,L"%u",c->skillOrder%6);
     ok &= WritePrivateProfileStringW(L"Controls",L"SkillOrder",b,file)!=0;
@@ -99,6 +106,7 @@ static int commitSettings(const SettingsDraft *c){
         regionUnlock          = c->regionUnlock?1:0;
         showHud               = 1;
         showTracker           = c->showTracker?1:0;
+        nativeUi              = c->nativeUi?1:0;
         multiplier            = (c->killMult==1||c->killMult==3||c->killMult==5)?c->killMult:2u;
         mCfg.enableZones      = c->enableZones?1u:0u;
         mCfg.enableAffixes    = c->enableAffixes?1u:0u;
@@ -107,6 +115,7 @@ static int commitSettings(const SettingsDraft *c){
         mCfg.championChance   = min(50u,c->champChance);
         mCfg.mythicChance     = min(30u,c->mythicChance);
         mCfg.bossEnrageHpPct  = max(10u,min(90u,c->bossEnrageHpPct));
+        mCfg.difficulty       = c->difficulty%DIFF_COUNT;
         wcsncpy(mBindName3,kBindChoices[i3].code,15); mBindName3[15]=0;
         wcsncpy(mBindName4,kBindChoices[i4].code,15); mBindName4[15]=0;
         wcsncpy(mBindName5,kBindChoices[i5].code,15); mBindName5[15]=0;
@@ -898,7 +907,8 @@ static void drawBossBar(void *swap){
     RadarState r=state.radar;
     r.castleBoss=state.castle==5;
     ReleaseSRWLockShared(&lock);
-    if(!r.hasBoss && !r.hasMythic)return;
+    if(!r.hasBoss && !r.hasMythic){InterlockedExchange(&g_bossBarShown,0);return;}
+    InterlockedExchange(&g_bossBarShown,1);
 
     if(!d){
         BITMAPINFO info={0};

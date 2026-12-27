@@ -52,6 +52,22 @@ static int gameWindowOpenExceptMapOverlay(BYTE *game,int skipOverlay){
     return 0;
 }
 
+static int titleScreenVisible(BYTE *game){
+    if(!game)return 0;
+    __try {
+        BYTE *startNode  =*(BYTE**)(game+0x118+0x00);
+        BYTE *startBtns  =*(BYTE**)(game+0x118+0x08);
+        BYTE *charNode   =*(BYTE**)(game+0x118+0x18);
+        BYTE *createNode =*(BYTE**)(game+0x118+0x58);
+        BYTE *worldNode  =*(BYTE**)(game+0x118+0x80);
+        BYTE *wCreateNode=*(BYTE**)(game+0x118+0xE8);
+        if(!nodeVisible(startNode) || !nodeVisible(startBtns))return 0;
+        if(nodeVisible(charNode) || nodeVisible(createNode) ||
+           nodeVisible(worldNode) || nodeVisible(wCreateNode))return 0;
+    }__except(EXCEPTION_EXECUTE_HANDLER){return 0;}
+    return !gameWindowOpenExceptMapOverlay(game,1);
+}
+
 static void cycleSpeed(void){
     AcquireSRWLockExclusive(&lock);
     unsigned next=multiplier==1?2:multiplier==2?3:multiplier==3?5:1;
@@ -438,6 +454,8 @@ static int p4GiveTravelItemDirect(BYTE *player, unsigned idx, BYTE *outCat, int 
     return rc == -2 ? -3 : rc;
 }
 
+static void syncNativePlasmaHost(BYTE *game,int inWorldNow);
+
 static void tick(Mod *m,BYTE *game){
     BYTE *chat=active && game ? *(BYTE**)(game+0x118+0x280) : NULL;
     LONG isChat=(chat && chat[0x1D8])?1:0;
@@ -449,8 +467,10 @@ static void tick(Mod *m,BYTE *game){
     BYTE *world=!inMenu?*(BYTE**)(game+8):NULL;
     BYTE *p=world?*(BYTE**)(world+0x448):NULL;
     unsigned level=p&&p[0x958]?(retouch?retouchLevelOnly(p):*(unsigned*)(p+0x144)):0;
+    InterlockedExchange(&g_titleScreenVisible,(!p && inMenu && titleScreenVisible(game))?1:0);
     InterlockedExchange(&inventoryCoversMap,inventoryOpen(game));
     syncNativeMiniMap(game,(!inMenu && p && level && level<=MAX_LEVEL)?1:0);
+    syncNativePlasmaHost(game,(!inMenu && p && level && level<=MAX_LEVEL)?1:0);
     updateMiniMap(game,world,level && level<=MAX_LEVEL?p:NULL);
     unsigned night=0;
     if(world){
@@ -892,6 +912,7 @@ static void onDeath(Mod *m,BYTE *game,BYTE *target,BYTE *attacker){
         unsigned r=state.zoneRing;
         MobInfo mi=classifyMonster(target,r);
         uint64_t exp64=(uint64_t)amount*multiplier*zoneExpPct(r)/100u;
+        exp64=exp64*difficultyExpPct(mCfg.difficulty)/100u;
         unsigned gemExtra=zoneGemBonus(r);
         int isEliteOrHigher=mCfg.enableAffixes?(mi.tier>=MOB_ELITE):eliteMob(target);
         if(mi.tier==MOB_ELITE){
@@ -910,13 +931,13 @@ static void onDeath(Mod *m,BYTE *game,BYTE *target,BYTE *attacker){
         huntRecord(&huntSession,finalExp,isEliteOrHigher,mi.isBoss,byPet);
         contractKill(&state,local,isEliteOrHigher,mi.isBoss,byPet,mi.tier);
         if(mi.tier==MOB_CHAMPION){
-            unsigned gBonus=(unsigned)min(1000000ULL,(uint64_t)mCfg.champGoldBonus*zoneGoldPct(r)/100u);
+            unsigned gBonus=(unsigned)min(1000000ULL,(uint64_t)mCfg.champGoldBonus*zoneGoldPct(r)/100u*difficultyGoldPct(mCfg.difficulty)/100u);
             addPlayerGold(local,gBonus);
             wchar_t msg[180];
             swprintf(msg,180,L"[ล่าแชมเปี้ยน!] กำจัดมอนฉายา [%ls] สำเร็จ! (+%u EXP, +%u ทอง)",affixName(mi.affix),finalExp?finalExp:expAmt,gBonus);
             queueChat(msg,0.55f,0.92f,1.0f);
         }else if(mi.tier==MOB_MYTHIC){
-            unsigned gBonus=(unsigned)min(1000000ULL,(uint64_t)mCfg.mythicGoldBonus*zoneGoldPct(r)/100u);
+            unsigned gBonus=(unsigned)min(1000000ULL,(uint64_t)mCfg.mythicGoldBonus*zoneGoldPct(r)/100u*difficultyGoldPct(mCfg.difficulty)/100u);
             addPlayerGold(local,gBonus);
             wchar_t msg[180];
             swprintf(msg,180,L"[ระดับตำนาน!] กำจัดมอน Mythic สำเร็จ! (+%u EXP, +%u ทอง)",finalExp?finalExp:expAmt,gBonus);
@@ -950,7 +971,8 @@ static void playerDeath(Mod *m,BYTE *game,BYTE *player,int cause){
         huntSync(&huntSession,state.key,g_activeWorldId,now);
         huntSession.deaths++;
         miniRecordDeath(player);
-        unsigned loss=state.xp/20;
+        unsigned lossPct=(mCfg.difficulty==DIFF_HELL)?15u:(mCfg.difficulty==DIFF_NIGHTMARE)?10u:5u;
+        unsigned loss=(unsigned)((uint64_t)state.xp*lossPct/100u);
         if(loss && saveProgress(&state,state.level,state.xp-loss,state.gems)){
             state.xp-=loss;state.lost=loss;state.award=0;state.until=now+3000;
             state.levelUntil=0;state.rare=state.elite=0;report("death EXP lost",loss);

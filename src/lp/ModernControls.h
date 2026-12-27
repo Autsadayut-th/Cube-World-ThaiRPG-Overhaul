@@ -3,7 +3,7 @@
 #include <wchar.h>
 static const wchar_t *const skillOrders[]={L"ZXC",L"ZCX",L"XZC",L"XCZ",L"CZX",L"CXZ"};
 static volatile unsigned skillOrder;
-static unsigned shiftHoldMs=180;
+static unsigned shiftHoldMs=140;
 static wchar_t modernKey(int slot){return skillOrders[skillOrder%6][slot];}
 static const wchar_t *modernTag(int slot){
     wchar_t key=modernKey(slot);

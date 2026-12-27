@@ -2,6 +2,12 @@
 #pragma once
 
 enum {
+    DIFF_NORMAL    = 0,
+    DIFF_HARD      = 1,
+    DIFF_NIGHTMARE = 2,
+    DIFF_HELL      = 3,
+    DIFF_COUNT     = 4,
+
     MOB_NORMAL   = 0,
     MOB_ELITE    = 1,
     MOB_CHAMPION = 2,
@@ -20,8 +26,8 @@ enum {
 };
 
 typedef struct {
-    // Master toggles
-    unsigned enableZones, enableAffixes, enableBossEnrage;
+    // Master toggles & Global Difficulty (0=Normal, 1=Hard, 2=Nightmare, 3=Hell)
+    unsigned enableZones, enableAffixes, enableBossEnrage, difficulty;
     // Zone Danger Rings (Ring 0..4 explicit, Ring 5+ adds per-ring step)
     unsigned ringHpPct[5],    ring5HpStep;
     unsigned ringAtkPct[5],   ring5AtkStep;
@@ -53,7 +59,7 @@ static MonsterConfig mCfg;
 
 static void initMonsterConfigDefaults(MonsterConfig *c){
     memset(c,0,sizeof *c);
-    c->enableZones=1; c->enableAffixes=1; c->enableBossEnrage=1;
+    c->enableZones=1; c->enableAffixes=1; c->enableBossEnrage=1; c->difficulty=DIFF_NORMAL;
 
     static const unsigned dHp[5]    ={  0, 40, 85,140,200};
     static const unsigned dAtk[5]   ={  0, 22, 48, 78,110};
@@ -131,6 +137,7 @@ static void loadMonsterConfig(const wchar_t *ini){
     c->ring5GemStep  =cfgReadOrWrite(ini,L"Zones",L"Ring5PlusGemStep",c->ring5GemStep,20);
 
     // [Monsters]
+    c->difficulty      =cfgReadOrWrite(ini,L"Monsters",L"Difficulty",c->difficulty,DIFF_COUNT-1);
     c->enableAffixes   =cfgReadOrWrite(ini,L"Monsters",L"EnableAffixes",c->enableAffixes,1);
     c->enableBossEnrage=cfgReadOrWrite(ini,L"Monsters",L"EnableBossEnrage",c->enableBossEnrage,1);
     c->eliteChance     =cfgReadOrWrite(ini,L"Monsters",L"EliteChance",c->eliteChance,80);
@@ -169,6 +176,50 @@ static void loadMonsterConfig(const wchar_t *ini){
     c->bossEnrageAtkPct  =cfgReadOrWrite(ini,L"Monsters",L"BossEnrageAtkPct",c->bossEnrageAtkPct,1000);
     c->bossEnrageHastePct=cfgReadOrWrite(ini,L"Monsters",L"BossEnrageHastePct",c->bossEnrageHastePct,300);
     c->bossEnrageCritPct =cfgReadOrWrite(ini,L"Monsters",L"BossEnrageCritPct",c->bossEnrageCritPct,100);
+}
+
+// ============================================================
+// Global Difficulty Tier Helpers (0=Normal, 1=Hard, 2=Nightmare, 3=Hell)
+// ============================================================
+static const wchar_t *difficultyLabel(unsigned d){
+    static const wchar_t *lbl[DIFF_COUNT]={L"ปกติ (Normal)",L"ยาก (Hard)",L"โหดมาก (Nightmare)",L"นรก (Hell)"};
+    return lbl[d%DIFF_COUNT];
+}
+static const wchar_t *difficultyShort(unsigned d){
+    static const wchar_t *lbl[DIFF_COUNT]={L"ปกติ",L"ยาก",L"โหดมาก",L"นรก"};
+    return lbl[d%DIFF_COUNT];
+}
+static unsigned difficultyHpPct(unsigned d){
+    static const unsigned v[DIFF_COUNT]={100,145,210,320};
+    return v[d%DIFF_COUNT];
+}
+static unsigned difficultyAtkPct(unsigned d){
+    static const unsigned v[DIFF_COUNT]={100,135,175,235};
+    return v[d%DIFF_COUNT];
+}
+static unsigned difficultyArmPct(unsigned d){
+    static const unsigned v[DIFF_COUNT]={100,125,150,185};
+    return v[d%DIFF_COUNT];
+}
+static unsigned difficultyHastePct(unsigned d){
+    static const unsigned v[DIFF_COUNT]={100,110,120,135};
+    return v[d%DIFF_COUNT];
+}
+static unsigned difficultyCritAddPct(unsigned d){
+    static const unsigned v[DIFF_COUNT]={0,5,10,18};
+    return v[d%DIFF_COUNT];
+}
+static unsigned difficultyExpPct(unsigned d){
+    static const unsigned v[DIFF_COUNT]={100,125,160,220};
+    return v[d%DIFF_COUNT];
+}
+static unsigned difficultyGoldPct(unsigned d){
+    static const unsigned v[DIFF_COUNT]={100,120,150,200};
+    return v[d%DIFF_COUNT];
+}
+static unsigned difficultyTierBonus(unsigned d){
+    static const unsigned v[DIFF_COUNT]={0,5,12,20};
+    return v[d%DIFF_COUNT];
 }
 
 // ============================================================
@@ -240,10 +291,10 @@ static MobInfo classifyMonster(const BYTE *c,unsigned ring){
     if(!mCfg.enableAffixes || !id || id==UINT64_MAX)return mi;
     unsigned h=(unsigned)((id^(id>>32))*2654435761u);
     unsigned roll100=h%100;
-    unsigned bonus=mCfg.enableZones?min(10u,ring*mCfg.ringAffixBonus):0;
-    unsigned mythC =mCfg.mythicChance   ? min(25u,mCfg.mythicChance   + bonus/2) : 0;
-    unsigned champC=mCfg.championChance ? min(35u,mCfg.championChance + bonus)   : 0;
-    unsigned eliteC=mCfg.eliteChance    ? min(50u,mCfg.eliteChance    + bonus)   : 0;
+    unsigned bonus=(mCfg.enableZones?min(10u,ring*mCfg.ringAffixBonus):0)+difficultyTierBonus(mCfg.difficulty);
+    unsigned mythC =mCfg.mythicChance   ? min(30u,mCfg.mythicChance   + bonus/2) : 0;
+    unsigned champC=mCfg.championChance ? min(40u,mCfg.championChance + bonus)   : 0;
+    unsigned eliteC=mCfg.eliteChance    ? min(60u,mCfg.eliteChance    + bonus)   : 0;
     if(roll100<mythC){
         mi.tier=MOB_MYTHIC;
     }else if(roll100<mythC+champC){
@@ -361,6 +412,19 @@ static void applyMonsterStatBonus(const BYTE *c,float *value,int statIdx,unsigne
     if(!c || c[0x60]!=HOSTILE || !value)return;
     clampMonsterStatInPlace(value,statIdx);
     MobInfo mi=classifyMonster(c,ring);
+
+    // 0. Global Difficulty Scaling (applies to ALL hostile mobs & bosses including Ring 0)
+    if(mCfg.difficulty>DIFF_NORMAL){
+        unsigned d=mCfg.difficulty;
+        if(statIdx==0)*value*=difficultyHpPct(d)*0.01f;
+        else if(statIdx==1||statIdx==2)*value*=difficultyAtkPct(d)*0.01f;
+        else if(statIdx==3||statIdx==4)*value*=difficultyArmPct(d)*0.01f;
+        else if(statIdx==6)*value*=difficultyHastePct(d)*0.01f;
+        else if(statIdx==5){
+            float add=difficultyCritAddPct(d)*0.01f;
+            if(add>0 && *value<0.90f)*value=min(0.90f,*value+add);
+        }
+    }
 
     // 1. Zone Danger Ring scaling (fixed per zone, never scales with player level!)
     if(mCfg.enableZones && ring>0){

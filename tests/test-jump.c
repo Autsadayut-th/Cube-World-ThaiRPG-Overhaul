@@ -23,6 +23,16 @@ int main(void){
     assert(!sprintTravel(&copy,1136,1,3,.8f,.12f,v,&st,pos));
     pos[0]+=10486;
     assert(sprintTravel(&s,1136,1,1,.8f,.12f,v,&st,pos) && !s.jumping);
+    // Regression: high-speed jump launch (0.65 blk = 42598) + 1.45x AuraSwiftness must NOT drop sprint mid-air
+    {
+        s.jumpUntil=2600;
+        float vSwift[]={14.5f,0}; // 1.45x of base 10.0
+        pos[0]+=42598; pos[2]+=15728;
+        assert(sprintTravel(&s,1152,1,3,.24f,.12f,vSwift,&st,pos) && s.running && s.jumping);
+        int64_t xBefore=pos[0];
+        pos[0]+=15204; pos[2]+=10000;
+        assert(sprintTravel(&s,1168,1,3,.24f,.12f,vSwift,&st,pos) && s.running && s.jumping && pos[0]>xBefore+15204);
+    }
     _Alignas(8) unsigned char p[0x1600]={0}; SprintPose q={0};
     *(void**)(p+0xc38)=p;
     float *body=(float*)(p+0xc38+0x68);
