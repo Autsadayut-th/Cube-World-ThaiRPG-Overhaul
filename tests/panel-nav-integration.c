@@ -57,9 +57,9 @@ int main(int argc,char **argv){
                 ui.draft.setBonus.rarPieces[1]=5;ui.draft.setBonus.rarTier=1;
                 ui.draft.setBonus.matPieces[1]=3;ui.draft.setBonus.matGroup=1;ui.draft.setBonus.temperRank=7;
                 ui.journal.contractsReady=1;
-                for(int page=0;page<5;page++){
+                for(int page=0;page<6;page++){
                     ui.journal.page=page;ui.hover=0;
-                    assert(panelHit(PANEL_JOURNAL,ui.rail+395+76*page,40)==J_TAB+page);
+                    assert(panelHit(PANEL_JOURNAL,ui.rail+395+63*page,40)==J_TAB+page);
                     drawPanelSurface(dc,&ui,ph);GdiFlush();
                     assert(GetBkMode(dc)==OPAQUE);
                     unsigned filled=0;

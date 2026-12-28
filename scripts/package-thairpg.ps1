@@ -2,12 +2,12 @@
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root=Split-Path -Parent $PSScriptRoot
-$release='v4.2.2.0 Native UI Overhaul'
+$release='v4.3.1.0 Awakened Engine'
 $info=(Get-Item -LiteralPath "$root\scripts\LevelPoints\LevelPoints.dll").VersionInfo
-if ($info.FileVersion -ne '4.2.2.0' -or $info.ProductVersion -ne $info.FileVersion -or !$info.FileDescription.EndsWith($release)) {
+if ($info.FileVersion -ne '4.3.1.0' -or $info.ProductVersion -ne $info.FileVersion -or !$info.FileDescription.EndsWith($release)) {
     throw "Build LevelPoints.dll for $release before packaging"
 }
-$zip=Join-Path $root 'dist\CubeWorld-ThaiRPG-v4.2.2.0-Native-UI-Overhaul.zip'
+$zip=Join-Path $root 'dist\CubeWorld-ThaiRPG-v4.3.1.0-Awakened-Engine.zip'
 [void][IO.Directory]::CreateDirectory((Split-Path $zip))
 $stage=Join-Path ([IO.Path]::GetTempPath()) ("ThaiRPG-package-"+[guid]::NewGuid())
 [void][IO.Directory]::CreateDirectory("$stage\scripts\LevelPoints")
@@ -15,7 +15,7 @@ foreach ($rel in 'Setup-ThaiRPG.bat','README-TH.md','mod','itemdata','scripts\Se
     Copy-Item -LiteralPath (Join-Path $root $rel) -Destination (Join-Path $stage $rel) -Recurse
 }
 [void][IO.Directory]::CreateDirectory("$stage\docs")
-foreach ($doc in 'CHANGELOG-th.txt','VERSION-th.md','ui-phase1-th.md','ui-phase2-th.md','chat-guide-th.md'){
+foreach ($doc in 'BUGS-v4.3.1.0-th.md','v43-effects-th.md','v43-phase34-th.md','v43-phase56-th.md','CHANGELOG-th.txt','VERSION-th.md','ui-phase1-th.md','ui-phase2-th.md','chat-guide-th.md'){
     Copy-Item -LiteralPath "$root\docs\$doc" -Destination "$stage\docs"
 }
 $rows=Import-Csv -LiteralPath "$stage\mod\models\manifest.csv"

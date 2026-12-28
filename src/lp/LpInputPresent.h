@@ -101,6 +101,7 @@ static void perfTick(void){
     }
 }
 
+#include "FloatDraw.h"
 static void present(Mod *m,void *swap,UINT sync,UINT flags){
     if(!InterlockedExchange(&seenFrame,1))report("Direct3D present",1);
     if(perfEnabled){
@@ -116,7 +117,7 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
     int curMode=(int)opened;
     if(!inWorld)InterlockedExchange64(&wildMovie,0);
     if((curMode==PANEL_NONE || curMode==PANEL_QUESTS || curMode==PANEL_FORGE) && showWildMovie(swap))return;
-    if(curMode==PANEL_NONE){drawSprintDust(swap);drawSkillFx(swap);drawLevelBar(swap);drawBossBar(swap);if(!inventoryCoversMap){drawCompassBar(swap);drawMiniFrame(swap);}return;}
+    if(curMode==PANEL_NONE){drawSprintDust(swap);drawSkillFx(swap);drawFloatingText(swap);drawLevelBar(swap);drawBossBar(swap);if(!inventoryCoversMap){drawCompassBar(swap);drawMiniFrame(swap);}return;}
     if(broken)return;
 
     int pw=W,ph=H;
@@ -144,6 +145,7 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
         AcquireSRWLockShared(&lock);
         if(curMode==PANEL_JOURNAL){
             ui.draft=state;
+            if(ui.journal.page==5)ui.journal.guild=lwView(GetTickCount64());
             if(ui.journal.page==4 && ui.journal.contractsReady)ui.journal.contracts=contractBook;
             if(ui.journal.job>=(int)state.npcQuestCount)ui.journal.job=0;
             if(ui.journal.page==2){
@@ -600,7 +602,12 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
         if((msg!=WM_KEYDOWN&&msg!=WM_SYSKEYDOWN)||(lp&(1L<<30)))return 0;
         if(key=='P')return openPanelMode(h,PANEL_STATUS);
         if(key==(WPARAM)questKey)return openPanelMode(h,PANEL_QUESTS);
-        if(key=='U')return openPanelMode(h,PANEL_FORGE);
+        if(key=='U'){
+            AcquireSRWLockShared(&lock);
+            int adventure=!retouch && !state.nearSmith;
+            ReleaseSRWLockShared(&lock);
+            return openPanelMode(h,adventure?PANEL_ADVENTURE:PANEL_FORGE);
+        }
         if(key=='O')return openPanelMode(h,PANEL_SETTINGS);
         return 0;
     }
@@ -734,7 +741,7 @@ static int window(Mod *m,HWND h,UINT msg,WPARAM key,LPARAM lp){
             else if(key==(WPARAM)questKey)switchTo=PANEL_QUESTS;
             else if(key=='O')switchTo=PANEL_SETTINGS;
         }else if(curMode==PANEL_STASH || curMode==PANEL_ADVENTURE || curMode==PANEL_JOURNAL){
-            if(key==VK_ESCAPE)cmd=CMD_CANCEL;
+            if(key==VK_ESCAPE || (curMode==PANEL_ADVENTURE && key=='U'))cmd=CMD_CANCEL;
             else if(key=='P')switchTo=PANEL_STATUS;
             else if(key==(WPARAM)questKey)switchTo=PANEL_QUESTS;
             else if(key=='U')switchTo=PANEL_FORGE;

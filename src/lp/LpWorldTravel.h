@@ -329,6 +329,7 @@ static void wsBuildCharKeyFromPlayer(BYTE *game,BYTE *p,wchar_t *outKey,size_t c
 static void wsGoToStartMenu(BYTE *game);
 static int wsEnterWorldWithSlot(BYTE *game,int slot);
 #include "../WorldHotSwap.h"
+#include "../WaveActors.h"
 
 static int wsRequestWorldDbSwapRestart(BYTE *game,const WorldProfile *target,int slot){
     if(retouch || !game || !target || !wsIsValidId(target->id) || !g_wsGameDir[0])return 0;
@@ -717,6 +718,16 @@ static int wsBeginTravel(BYTE *game,const WorldProfile *target,int slot,int midg
         wsSaveCharWorldPos(file,key,g_activeWorldId,x,y,z);
         int64_t a,b,c;
         if(!wsLoadCharWorldPos(file,key,g_activeWorldId,&a,&b,&c) || a!=x || b!=y || c!=z)return 0;
+        // Still on the game thread with a validated live player. Never write via a cached old player after travel.
+        AcquireSRWLockExclusive(&lock);
+        hitReset();lwReset();sneakReset(p);
+        ancientReset();
+        awakenVisualsRestore(&g_awakenVis,p);
+        state.activeUntil=0;
+        InterlockedExchange(&pendingSpiritCmd,0);
+        InterlockedExchange(&pendingP4Cmd,0);
+        ReleaseSRWLockExclusive(&lock);
+        waveTick(game,NULL);
     }
     travel.target=*target;
     travel.slot=slot;

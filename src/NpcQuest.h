@@ -760,7 +760,8 @@ static void nqPollSounds(State *s, BYTE *player){
 static void hookPlaySfx(void *game, unsigned sfx, void *pos, float vol, float speed, char unk){
     typedef void (*Fn)(void*, unsigned, void*, float, float, char);
     if(!InterlockedCompareExchange(&g_nqSelfSfx, 0, 0)){
-        if(sfx == 0x21) InterlockedExchange(&g_nqSoundNew, 1);
+        if(sfx == 0x0A)hitArrowCue(pos,GetTickCount64());
+        else if(sfx == 0x21) InterlockedExchange(&g_nqSoundNew, 1);
         else if(sfx == 0x1F) InterlockedExchange(&g_nqSoundDone, 1);
     }
     if(g_origPlaySfx) ((Fn)g_origPlaySfx)(game, sfx, pos, vol, speed, unk);

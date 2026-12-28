@@ -232,6 +232,7 @@ static void scanNearbyMonsters(BYTE *world,BYTE *p,unsigned ring,RadarState *out
             float *hpPtr=(float*)(c+0x180);
             if(!(*hpPtr>0.0f))continue;
 
+            if(!lw.camp){lw.camp=1;lw.cx=lwBlock(c,0x10);lw.cy=lwBlock(c,0x18);}
             if(wsCheckMob && InterlockedExchange(&wsCheckMob,0))
                 report("world travel nearby living hostile",1);
             MobInfo mi=classifyMonster(c,ring);
@@ -241,8 +242,11 @@ static void scanNearbyMonsters(BYTE *world,BYTE *p,unsigned ring,RadarState *out
                 if(mCfg.enableBossEnrage && dx<=55LL*65536LL && dy<=55LL*65536LL){
                     if(maxHP>0.0f && *hpPtr >= maxHP*0.95f && isBossEnraged(mi.id)){
                         clearBossEnraged(mi.id);
+                        titanScaleRestore(c,mi.id);
                     }else if(maxHP>0.0f && *hpPtr < maxHP*(mCfg.bossEnrageHpPct*0.01f)){
+                        titanScaleApply(c,mi.id,TITAN_STAGE_ENRAGE);
                         if(markBossEnraged(mi.id)){
+                            floatLabel(c,RGB(255,113,76),L"บอสคลั่ง!");
                             addNativeBuff(c,BUFF_WAR_FRENZY,30000.0f);
                             queueSound(SFX_BOSS_ROAR);
                             wchar_t msg[190];
@@ -275,6 +279,7 @@ static void scanNearbyMonsters(BYTE *world,BYTE *p,unsigned ring,RadarState *out
             }else if(mCfg.enableAffixes && mi.tier==MOB_MYTHIC){
                 if(dx<=55LL*65536LL && dy<=55LL*65536LL){
                     addNativeBuff(c,BUFF_FLAME_RUSH,15000.0f);
+                    titanScaleApply(c,mi.id,TITAN_STAGE_MYTHIC);
                     if(markMythicAnnounced(mi.id)){
                         wchar_t msg[190];
                         swprintf(msg,190,L"[ศัตรูระดับตำนาน!] พบมอนสเตอร์ Mythic ห่าง %d บล็อก ทิศ %ls! (EXP x%.1f • +%u ทอง)",
@@ -341,6 +346,8 @@ static unsigned findNearbyBlacksmith(BYTE *world,BYTE *p,BYTE *game){
 
 static void scanNearbyQuestNpcs(State *s, BYTE *world, BYTE *p){
     if(!s) return;
+    lw.nearTown=0;
+    int townDistance=129;
     s->npcFindKind = 0;
     s->npcFindClass = 0;
     s->npcFindDist = 0;
@@ -367,6 +374,9 @@ static void scanNearbyQuestNpcs(State *s, BYTE *world, BYTE *p){
             int64_t dx=sdx<0?-sdx:sdx, dy=sdy<0?-sdy:sdy, dz=sdz<0?-sdz:sdz;
             if(dx>maxXY || dy>maxXY || dz>maxZ) continue;
             int distBlk=isqrt64((uint64_t)(dx>>16)*(uint64_t)(dx>>16)+(uint64_t)(dy>>16)*(uint64_t)(dy>>16));
+            if(findKind==2 && distBlk<townDistance){
+                townDistance=distBlk;lw.nearTown=1;lw.tx=lwBlock(c,0x10);lw.ty=lwBlock(c,0x18);
+            }
             if(distBlk<bestDist || (distBlk==bestDist && findKind==1 && bestKind!=1)){
                 bestDist=distBlk;
                 bestKind=(int)findKind;
@@ -483,6 +493,7 @@ static void triggerActiveSkill(State *s,BYTE *p){
     }__except(EXCEPTION_EXECUTE_HANDLER){}
     addNativeBuff(p,buffId,(float)durMs);
     addNativeBuff(p,auraId,(float)durMs);
+    if(awakenVisualsEnabled)pulseNativeBuff(p,BUFF_ANCIENT_POWER,(float)durMs);
     queueSound(sfx);
     wchar_t msg[160];
     swprintf(msg,160,L"[%lc] เปิดใช้สกิลปลุกพลัง: %ls! (%u วินาที • CD %u วิ)",modernKey(2),ultName,durMs/1000u,cdMs/1000u);
@@ -636,7 +647,7 @@ static int onChat(Mod *m,MsvcWStr *msg){
     if(!len)return 0;
     wmemcpy(cmd,s,len);cmd[len]=0;
 
-    if(miniHandleChat(cmd))return 1;
+    if(lwChat(cmd) || ancientChat(cmd) || miniHandleChat(cmd))return 1;
     if(!_wcsicmp(cmd,L"/diff") || !_wcsnicmp(cmd,L"/diff ",6) || !_wcsicmp(cmd,L"/difficulty") || !_wcsnicmp(cmd,L"/difficulty ",12)){
         if(retouch){queueChat(L"[ความยาก] ใช้ได้เฉพาะโหมด ThaiRPG ปกติ",1.f,.75f,.35f);return 1;}
         const wchar_t *arg=(cmd[2]==L'i' && cmd[3]==L'f' && cmd[4]==L'f' && cmd[5]==L'i')?(cmd+11):(cmd+5);
@@ -766,6 +777,52 @@ static int onChat(Mod *m,MsvcWStr *msg){
         queueChat(line3,0.55f,0.92f,0.75f);
         return 1;
     }
+    if(!_wcsicmp(cmd,L"/spirit") || !_wcsnicmp(cmd,L"/spirit ",8)){
+        if(retouch){
+            queueChat(L"[วิญญาณธาตุ] ใช้ได้เฉพาะโหมด ThaiRPG ปกติ",1.0f,0.75f,0.35f);
+            return 1;
+        }
+        const wchar_t *arg=(cmd[7]==L' ')?(cmd+8):L"";
+        while(*arg==L' ')arg++;
+        if(!*arg || !_wcsicmp(arg,L"status")){
+            AcquireSRWLockShared(&lock); State snap=state; ReleaseSRWLockShared(&lock);
+            wchar_t m1[200],m2[200];
+            swprintf(m1,200,L"[วิญญาณอาวุธ] รวม %u ก้อน (อัคคี %u • เหมันต์ %u • วายุ %u • ทมิฬ %u) | ขวา %u/32 • ซ้าย %u/32",
+                     snap.spiritTotal,snap.spiritFire,snap.spiritIce,snap.spiritWind,snap.spiritUnholy,
+                     snap.forge[6].spiritCount,snap.forge[5].spiritCount);
+            swprintf(m2,200,L"[วิธีฝัง] /spirit fire|ice|wind|unholy [left] หรือ /spirit clear [left] (หรือฝังในหน้าช่าง [U])");
+            queueChat(m1,0.45f,0.92f,1.0f);
+            queueChat(m2,0.78f,0.88f,0.98f);
+            return 1;
+        }
+        int slot=6; // default Right Weapon (FORGE_SLOTS index 6)
+        if(wcsstr(arg,L"left") || wcsstr(arg,L"ซ้าย"))slot=5;
+        int op=0;
+        if(!_wcsnicmp(arg,L"fire",4)||!_wcsnicmp(arg,L"อัคคี",5)||!_wcsnicmp(arg,L"ไฟ",2))op=1;
+        else if(!_wcsnicmp(arg,L"ice",3)||!_wcsnicmp(arg,L"เหมันต์",7)||!_wcsnicmp(arg,L"น้ำแข็ง",7))op=2;
+        else if(!_wcsnicmp(arg,L"wind",4)||!_wcsnicmp(arg,L"วายุ",4)||!_wcsnicmp(arg,L"ลม",2))op=3;
+        else if(!_wcsnicmp(arg,L"unholy",6)||!_wcsnicmp(arg,L"ทมิฬ",4)||!_wcsnicmp(arg,L"มืด",3))op=4;
+        else if(!_wcsnicmp(arg,L"clear",5)||!_wcsnicmp(arg,L"ล้าง",4))op=9;
+        if(!op){
+            queueChat(L"[วิญญาณอาวุธ] ใช้: /spirit fire|ice|wind|unholy|clear [right|left]",1.0f,0.82f,0.42f);
+            return 1;
+        }
+        InterlockedExchange(&pendingSpiritCmd,(LONG)((slot<<8)|op));
+        return 1;
+    }
+    if(!_wcsicmp(cmd,L"/awaken") || !_wcsnicmp(cmd,L"/awaken ",8)){
+        const wchar_t *arg=(cmd[7]==L' ')?(cmd+8):L"";
+        while(*arg==L' ')arg++;
+        if(!_wcsicmp(arg,L"on") || !_wcsicmp(arg,L"1") || !_wcsicmp(arg,L"เปิด"))awakenVisualsEnabled=1;
+        else if(!_wcsicmp(arg,L"off") || !_wcsicmp(arg,L"0") || !_wcsicmp(arg,L"ปิด"))awakenVisualsEnabled=0;
+        else if(*arg)awakenVisualsEnabled=!awakenVisualsEnabled;
+        if(file[0])WritePrivateProfileStringW(L"Awakening",L"ScaleVisuals",awakenVisualsEnabled?L"1":L"0",file);
+        wchar_t msg[160];
+        swprintf(msg,160,L"[ปลุกพลัง v4.3] เอฟเฟกต์ขยายร่างปลุกพลัง [C] & บอสยักษ์ Titan: %ls (พิมพ์ /awaken on|off)",
+                 awakenVisualsEnabled?L"เปิดใช้งาน":L"ปิดอยู่");
+        queueChat(msg,0.52f,0.92f,1.0f);
+        return 1;
+    }
     if(!_wcsicmp(cmd,L"/world") || !_wcsicmp(cmd,L"/worlds")){
         if(retouch){
             queueChat(L"[ThaiRPG] โหมด Retouch ใช้ระบบเลือกโลกของ Retouch แทน",1.0f,0.75f,0.35f);
@@ -786,7 +843,7 @@ static int onChat(Mod *m,MsvcWStr *msg){
     }
     if(!_wcsnicmp(cmd,L"/help ",6)){guideSearch(cmd+6);return 1;}
     if(!_wcsicmp(cmd,L"/help")){
-        queueChat(L"[คู่มือ] /help 1 แผนที่และโลก • /help 2 ต่อสู้และเควสต์ • /help 3 อุปกรณ์ • /help 4 สัตว์ • /journal บันทึก",1.f,.86f,.42f);
+        queueChat(L"[คู่มือ] /help 1 แผนที่และโลก • /help 2 ต่อสู้และเควสต์ • /help 3 อุปกรณ์ • /help 4 สัตว์ • /help 5 พรและย่อง • /journal บันทึก",1.f,.86f,.42f);
         queueChat(L"ค้นด้วย /help หมุด หรือ /help wp • Ctrl+Shift+B สลับหน้าต่างไร้ขอบ",.55f,.95f,.85f);
         queueChat(L"[ThaiRPG ปุ่มลัด] [P] สเตตัส • [L] เควส • [U] โรงตีเหล็ก • [O] ตั้งค่า & สร้างโลก • [Shift] แตะพุ่ง ค้างวิ่ง",0.65f,0.92f,1.0f);
         queueChat(L"[ThaiRPG คำสั่ง] [F7] คูณ EXP • [F10] ซ่อน/แสดงมินิแมพ • [F11] ปักหมุด • แชท: /map /wp /wild /world /stats /hunt /quests /track /sets /adv /ready /zone /help",0.75f,0.88f,0.95f);

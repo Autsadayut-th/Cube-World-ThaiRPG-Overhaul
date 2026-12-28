@@ -297,11 +297,14 @@ int main(int argc,char **argv){
         SetBkMode(dc,TRANSPARENT); nativeUi=1;
         compassRenderBitmap(dc,bits,&nv); GdiFlush();
         unsigned hCmpNav=hashRect(bits,COMPASS_W,0,0,COMPASS_W,COMPASS_H);
+        nv.eventKind=LW_PORTAL;nv.eventX=9960;nv.eventY=20060;
+        compassRenderBitmap(dc,bits,&nv);GdiFlush();
+        assert(hCmpNav!=hashRect(bits,COMPASS_W,0,0,COMPASS_W,COMPASS_H));
         if(argc>1){
             char p[260];snprintf(p,sizeof p,"%s/compass_nav.bmp",argv[1]);
             saveBmp(p,COMPASS_W,COMPASS_H,bits);
         }
-        nv.hasWp=0;
+        nv.eventKind=0;nv.hasWp=0;
         compassRenderBitmap(dc,bits,&nv); GdiFlush();
         unsigned hCmpIdle=hashRect(bits,COMPASS_W,0,0,COMPASS_W,COMPASS_H);
         assert(hCmpNav!=hCmpIdle);
@@ -314,6 +317,11 @@ int main(int argc,char **argv){
         assert(bmp && bits); old=SelectObject(dc,bmp);
         SetBkMode(dc,TRANSPARENT);
         miniRenderBitmap(dc,bits,&nv,0,0,88); GdiFlush();
+        unsigned beforeEvent=hashRect(bits,MINI_W,0,0,MINI_W,MINI_H);
+        nv.eventKind=LW_RAID;
+        miniRenderBitmap(dc,bits,&nv,0,0,88);GdiFlush();
+        assert(beforeEvent!=hashRect(bits,MINI_W,0,0,MINI_W,MINI_H));
+        assert(nv.hasWp && nv.wpX==10045 && nv.wpY==20035);
         if(argc>1){
             char p[260];snprintf(p,sizeof p,"%s/minimap_nav.bmp",argv[1]);
             saveBmp(p,MINI_W,MINI_H,bits);

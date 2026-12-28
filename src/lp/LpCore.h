@@ -145,6 +145,7 @@ enum {
     CMD_WG_AUTOSEED     = 130,
     CMD_WG_SPAWN        = 131,
     CMD_CFG_OPEN_WORLDS = 132,
+    CMD_CFG_FLOAT_TEXT  = 135,
     CMD_CFG_NATIVE_UI   = 133,
     CMD_CFG_DIFFICULTY  = 134,
     // In-Game World Selection & Creation (PANEL_WORLDS)
@@ -183,13 +184,19 @@ enum {
     CMD_JOB_PREV             = 266,
     CMD_JOB_NEXT             = 267,
     // Pillar 4 (Adventure Skills + Travel Shop + Pet RPG + Lantern)
-    CMD_ADV_UP_BASE          = 270, // 270..274 -> 5 adventure skills
-    CMD_TRAVEL_BUY_BASE      = 275, // 275..278 -> 4 travel passes
+    CMD_ADV_UP_BASE          = 270, // 270..275 -> 6 adventure skills
+    CMD_TRAVEL_BUY_BASE      = 295, // 295..298 -> 4 travel passes
     CMD_PET_SPEC_BASE        = 279, // 279..281 -> Guardian/Striker/Gale
     CMD_LANTERN_UPGRADE      = 282,
     CMD_LANTERN_TOGGLE       = 283,
+    // v4.3.0.0 Phase 1: Native Spirit Cubes Elemental Weapon Infusion
+    CMD_SPIRIT_FIRE          = 284,
+    CMD_SPIRIT_ICE           = 285,
+    CMD_SPIRIT_WIND          = 286,
+    CMD_SPIRIT_UNHOLY        = 287,
+    CMD_SPIRIT_CLEAR         = 288,
     CMD_TAB_JOURNAL=290, J_TAB=300, J_ROW=310, J_SAVE=320, J_SHOW, J_NAME, J_DELETE, J_CLEAR, J_TRACK, J_HUD, J_RESET,
-    J_CHAPTER=330
+    J_CHAPTER=330, J_GUILD=340
 };
 
 enum {
@@ -311,6 +318,7 @@ typedef struct {
     int isPlus;   // 0 or 1
     int step;     // 0..9 (9 = max Gold+)
     unsigned cost;
+    unsigned spiritCount; // v4.3.0.0: 0..32 native Spirit Cubes on weapon
 } ForgeItemInfo;
 
 typedef struct {
@@ -339,7 +347,7 @@ typedef struct {
 } SetBonusSummary;
 
 typedef struct {
-    unsigned advRank[5];
+    unsigned advRank[6];
     unsigned travelOwnedMask;
     unsigned petLevel;
     unsigned petXp;
@@ -387,6 +395,8 @@ typedef struct {
     Pillar4State p4;
     unsigned recipeCount, stashCount;
     int hasPetActive;
+    // v4.3.0.0 Phase 1: Equipped weapon Spirit Cubes summary
+    unsigned spiritTotal, spiritFire, spiritIce, spiritWind, spiritUnholy;
 } State;
 static State state;
 
@@ -405,6 +415,7 @@ static volatile LONG pendingSkillZ = 0;
 static volatile LONG pendingSpecSync = 0; // 1 -> spec 0, 2 -> spec 1
 static volatile LONG pendingP3Cmd = 0;
 static volatile LONG pendingP4Cmd = 0;
+static volatile LONG pendingSpiritCmd = 0; // (slot<<8) | (1..4 elem, 9=clear)
 static volatile LONG pendingOpenPanel = 0;
 
 static void queueSound(unsigned sfx){

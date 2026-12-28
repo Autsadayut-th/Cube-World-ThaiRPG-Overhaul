@@ -431,6 +431,9 @@ static int executeSpecSkill(State *s,BYTE *world,BYTE *p,ULONGLONG now,NovaAlloc
 
     int shots=skillEffectiveShotCount(def,rune);
     float dmg=skillEffectiveDamage(def,s);
+    // v4.3.0.0 Phase 1: Spirit Cubes combat procs on [Z]/[X] skills
+    // Calculate damage before allocation; never heal or buff a failed cast.
+    if(shots>0 && s->spiritFire)dmg*=1.f+min(.35f,.025f*s->spiritFire);
     if(shots>0){
         if(!world || !alloc){
             swprintf(msg,128,L"%ls %ls ไม่พร้อมใช้งานตอนนี้",keyTag,def->name);
@@ -451,6 +454,12 @@ static int executeSpecSkill(State *s,BYTE *world,BYTE *p,ULONGLONG now,NovaAlloc
         }
     }
 
+    if(s->spiritTotal){
+        SpiritSummary cast={s->spiritTotal,0,0,s->spiritWind,s->spiritUnholy};
+        unsigned mask=spiritTriggerProcs(p,NULL,&cast,s->maxHP,0,NULL);
+        if(shots>0 && s->spiritFire)mask|=1;
+        floatSpirit(p,mask);
+    }
     // Consume resource & apply utility effects (heal / MP / stamina / dash / stealth / buffs)
     float healFrac=skillEffectiveHealFrac(def,s);
     float buffMs=def->buffMs*(rune==SKILL_RUNE_OVERCHARGE?1.20f:1.0f);

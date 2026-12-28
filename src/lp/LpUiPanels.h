@@ -474,6 +474,12 @@ static void renderForge(HDC d,Panel *p){
         label(d,x,y+70,104,22,forgeSlotNames[i],i==sel?GOLD:a->present?WHITE:MUTE,DT_CENTER);
     }
     alphaBtn(d,12,476,344,32,L"ปิดหน้าช่าง  [U]",hover==CMD_FCLOSE,0,0,0);
+    insetTray(d,12,516,344,68,RGB(48,68,96));
+    SelectObject(d,getFont(FONT_TINY));
+    swprintf(buf,180,L"วิญญาณธาตุอาวุธรวม: %u ก้อน (ไฟ %u • น้ำแข็ง %u • ลม %u • มืด %u)",
+             s->spiritTotal,s->spiritFire,s->spiritIce,s->spiritWind,s->spiritUnholy);
+    label(d,20,524,328,20,buf,MINT,DT_LEFT|DT_END_ELLIPSIS);
+    label(d,20,548,328,26,L"เลือกอาวุธซ้าย/ขวา เพื่อฝังก้อนวิญญาณ 3D • พิมพ์ /spirit ได้ทุกที่",CYAN,DT_LEFT|DT_END_ELLIPSIS);
     int hand=forgeHand(sel),repair=f->cracked,full=f->present && !f->cost;
     COLORREF col=f->present?rarityColors[f->rarity]:MUTE;
     vGrad(d,384,6,374,76,lerpRGB(col,RGB(18,31,46),8,10),RGB(18,31,46));
@@ -508,9 +514,8 @@ static void renderForge(HDC d,Panel *p){
     insetTray(d,394,166,352,158,slate);
     if(full){
         label(d,402,217,336,24,L"อุปกรณ์ชิ้นนี้ถึงขั้นสูงสุดแล้ว",GOLD,DT_CENTER);
-        label(d,402,247,336,24,L"เลือกชิ้นอื่นจากด้านซ้าย",MUTE,DT_CENTER);
-        SelectObject(d,old);return;
-    }
+        label(d,402,247,336,24,L"เลือกชิ้นอื่น หรือฝังวิญญาณธาตุด้านล่าง",MUTE,DT_CENTER);
+    }else{
     TemperRate r=hand&&!repair?temperRates[level]:(TemperRate){100,0,0,0};
     unsigned rates[]={r.win,100-r.win-r.down-r.crack,r.down,r.crack};
     COLORREF colors[]={MINT,CYAN,GOLD,coral};
@@ -550,6 +555,26 @@ static void renderForge(HDC d,Panel *p){
     SelectObject(d,getFont(FONT_NORMAL));
     alphaBtn(d,394,462,172,44,repair?L"ซ่อมอาวุธ":L"ตีบวก",hover==CMD_TEMPER,0,1,!forgeReady(p,0));
     alphaBtn(d,574,462,172,44,L"ตีด้วยหินป้องกัน",hover==CMD_GUARD,0,0,!forgeReady(p,1));
+    }
+    // v4.3.0.0 Phase 1: Native 3D Spirit Cubes Elemental Weapon Infusion Tray (y=514..584)
+    insetTray(d,394,514,352,70,hand?RGB(52,86,126):slate);
+    SelectObject(d,getFont(FONT_TINY));
+    if(hand){
+        unsigned spN=f->spiritCount<=SPIRIT_MAX_CUBES?f->spiritCount:SPIRIT_MAX_CUBES;
+        unsigned spCost=spiritInfuseCost(spN);
+        int canInfuse=(spN<SPIRIT_MAX_CUBES && s->gold>=(int)spCost);
+        if(spN>=SPIRIT_MAX_CUBES)swprintf(buf,180,L"วิญญาณธาตุบนอาวุธ (%u/32) • เต็มสูงสุดแล้ว",spN);
+        else swprintf(buf,180,L"วิญญาณธาตุบนอาวุธ (%u/32) • ฝัง %u ทอง/ก้อน",spN,spCost);
+        label(d,402,520,336,20,buf,spN>0?MINT:GOLD,DT_LEFT);
+        uiBtn(d,p,394,546,70,30,L"อัคคี", CMD_SPIRIT_FIRE,  0,0,!canInfuse);
+        uiBtn(d,p,468,546,70,30,L"เหมันต์",CMD_SPIRIT_ICE,   0,0,!canInfuse);
+        uiBtn(d,p,542,546,70,30,L"วายุ",  CMD_SPIRIT_WIND,  0,0,!canInfuse);
+        uiBtn(d,p,616,546,70,30,L"ทมิฬ",  CMD_SPIRIT_UNHOLY,0,0,!canInfuse);
+        uiBtn(d,p,690,546,56,30,L"ล้าง",  CMD_SPIRIT_CLEAR, 0,0,spN==0);
+    }else{
+        label(d,402,526,336,20,L"วิญญาณธาตุ 3D (Spirit Cubes) • ใช้ได้กับอาวุธซ้าย/ขวาเท่านั้น",MUTE,DT_CENTER);
+        label(d,402,550,336,20,L"เลือกช่องอาวุธด้านซ้ายเพื่อฝังธาตุ อัคคี / เหมันต์ / วายุ / ทมิฬ",CYAN,DT_CENTER);
+    }
     SelectObject(d,old);
 }
 
@@ -754,10 +779,8 @@ static void renderSettings(HDC d,Panel *p){
     uiBtn(d,p,rx+24,520,rw-48,34,L"เลือก / สลับ / สร้างโลกใหม่ (หรือพิมพ์ /world)",CMD_CFG_OPEN_WORLDS,0,1,retouch);
 
     // Native UI Overhaul / 4.2.1 Fallback Toggle Bar (aligned with bottom actions y=574..604)
-    drawToggleRow(d,rx,574,rw,30,
-        c->nativeUi?L"หน้าตาเมนู: Native UI 4.2.2 (คลิกสลับกลับแบบเดิม 4.2.1)"
-                   :L"หน้าตาเมนู: แบบเดิม 4.2.1 (คลิกเปิด Native UI 4.2.2)",
-        c->nativeUi,hover==CMD_CFG_NATIVE_UI);
+    drawToggleRow(d,rx,574,186,30,L"หน้าตา Native UI",c->nativeUi,hover==CMD_CFG_NATIVE_UI);
+    drawToggleRow(d,574,574,190,30,L"ตัวเลขลอย 3D",c->floatText,hover==CMD_CFG_FLOAT_TEXT);
 
     SelectObject(d,old);
 }
@@ -1146,6 +1169,7 @@ static SettingsDraft snapshotSettings(void){
     c.showHud          = 1;
     c.showTracker      = showTracker;
     c.nativeUi         = nativeUi;
+    c.floatText        = floatingText;
     c.killMult         = multiplier;
     c.eliteChance      = mCfg.eliteChance;
     c.champChance      = mCfg.championChance;
@@ -1300,27 +1324,29 @@ static void renderAdventure(HDC d,const Panel *p){
         L"ผจญภัย & สัตว์เลี้ยง",L"/adv ดูงบอัปทักษะ",r1,GOLD,r2,CYAN);
     drawTopTabs(d,p,PANEL_ADVENTURE);
 
-    // 5 Passive Adventure Skills
+    // 6 Passive Adventure Skills
     for(int i=0;i<ADV_COUNT;i++){
-        int ry=102+i*66;
+        int ry=102+i*55;
         int eff=advSkillEffectiveValue((unsigned)i,s->level,p4->advRank[i],p4->travelOwnedMask);
         unsigned cost=advUpgradeCost(p4->advRank[i]);
         int maxed=(p4->advRank[i]>=ADV_MAX_RANK);
         int hot=(p->hover==CMD_ADV_UP_BASE+i);
-        insetTray(d,12,ry,344,60,hot?GOLD:RGB(56,82,108));
+        insetTray(d,12,ry,344,52,hot?GOLD:RGB(56,82,108));
         SelectObject(d,getFont(FONT_SMALL));
         swprintf(buf,120,L"%ls  (Lv.%u+ • ระดับ %u/10)",advSkillNames[i],advUnlockLevels[i],p4->advRank[i]);
-        label(d,22,ry+8,228,20,buf,WHITE,DT_LEFT);
+        label(d,22,ry+4,228,20,buf,WHITE,DT_LEFT);
         SelectObject(d,getFont(FONT_TINY));
         if(hot && !maxed){
             AdventurePlan plan=advPlan(p4,i,p4->advRank[i]+1,s->level,s->gold>0?(unsigned)s->gold:0);
             int balance=max(0,s->gold)-(int)plan.cost;
             swprintf(buf,120,L"+%d → +%d • %ls %d ทอง",eff,plan.after,balance<0?L"ขาด":L"เหลือ",abs(balance));
         }else swprintf(buf,120,L"ค่าทักษะ +%d • %ls",eff,maxed?L"เต็มแล้ว":L"ชี้ปุ่มเพื่อดูขั้นถัดไป");
-        label(d,22,ry+32,228,18,buf,eff>0?MINT:MUTE,DT_LEFT);
-        if(maxed) wcscpy(buf,L"เต็มแล้ว");
+        label(d,22,ry+28,228,18,buf,eff>0?MINT:MUTE,DT_LEFT);
+        int lockedDive=i==ADV_DIVE && s->level<advUnlockLevels[ADV_DIVE];
+        if(lockedDive)wcscpy(buf,L"รอ Lv.5");
+        else if(maxed) wcscpy(buf,L"เต็มแล้ว");
         else swprintf(buf,64,L"อัป %u G",cost);
-        alphaBtn(d,254,ry+14,98,30,buf,hot,0,!maxed && s->gold>=(int)cost,maxed || s->gold<(int)cost);
+        alphaBtn(d,254,ry+14,98,30,buf,hot,0,!maxed && s->gold>=(int)cost,lockedDive || maxed || s->gold<(int)cost);
     }
 
     // Lantern Slot Card

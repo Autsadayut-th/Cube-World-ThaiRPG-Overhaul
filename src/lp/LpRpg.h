@@ -382,7 +382,8 @@ static void readHand(State *s,BYTE *p,int slot){
     BYTE *it=p+0x278+(slot+1)*0xA0;
     if(!it[0] || it[20]>6){*f=(ForgeItemInfo){0};return;}
     wchar_t k[48];weaponKey(k,it);
-    if(!wcscmp(k,f->weaponKey))return;
+    unsigned spN=it[ITEM_OFF_NUM_SPIRITS]<=SPIRIT_MAX_CUBES?(unsigned)it[ITEM_OFF_NUM_SPIRITS]:SPIRIT_MAX_CUBES;
+    if(!wcscmp(k,f->weaponKey)){f->spiritCount=spN;return;}
     *f=(ForgeItemInfo){0};
     wcscpy(f->weaponKey,k);
     unsigned code=GetPrivateProfileIntW(s->key,k,0,file);
@@ -390,6 +391,7 @@ static void readHand(State *s,BYTE *p,int slot){
     f->rank=code%16<=10?code%16:0;
     f->cracked=code>=16 && f->rank>=6 && f->rank<10;
     f->cost=temperPrice(f->rank,f->rarity,f->cracked);
+    f->spiritCount=spN;
 }
 static int storeCount(State *s,const wchar_t *key,unsigned n){
     wchar_t val[24];swprintf(val,24,L"%u",n);
@@ -809,6 +811,8 @@ static unsigned awardKillFull(State *s,unsigned amount,int elite,int forceGem,un
         swprintf(msg,160,L"[ThaiRPG] ได้รับอัญมณีหายาก! (%u/25 — พลังโจมตี/เวท +%u%%)",s->gems,s->gems);
         queueChat(msg,0.48f,0.96f,0.65f);
     }
+    floatNumber(s->player,RGB(116,204,255),L"+%u EXP",amount);
+    if(level>s->level)floatNumber(s->player,RGB(255,203,92),L"เลเวล %u!",level);
     s->xp=xp;s->level=level;s->extra=level-s->base;
     report("kill EXP awarded",amount);
     s->bonusLevels=prize;

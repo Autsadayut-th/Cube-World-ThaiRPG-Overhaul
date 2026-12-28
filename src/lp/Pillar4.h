@@ -18,7 +18,8 @@ enum {
     ADV_RIDE    = 2,
     ADV_GLIDE   = 3,
     ADV_SAIL    = 4,
-    ADV_COUNT   = 5,
+    ADV_DIVE    = 5,
+    ADV_COUNT   = 6,
     ADV_MAX_RANK = 10,
 
     TRAVEL_GLIDER = 0,
@@ -62,9 +63,9 @@ typedef struct {
 // ------------------------------------------------------------
 // 1. Passive Adventure Skills (Alpha-style, region-free)
 // ------------------------------------------------------------
-static const unsigned advUnlockLevels[ADV_COUNT] = { 3, 4, 6, 8, 10 };
+static const unsigned advUnlockLevels[ADV_COUNT] = { 3, 4, 6, 8, 10, 5 };
 static const wchar_t *advSkillNames[ADV_COUNT] = {
-    L"ปีนเขา", L"ว่ายน้ำ/ดำน้ำ", L"ขี่สัตว์", L"ร่อนเวหา", L"ล่องเรือ"
+    L"ปีนเขา", L"ว่ายน้ำ", L"ขี่สัตว์", L"ร่อนเวหา", L"ล่องเรือ", L"ดำน้ำ"
 };
 
 static unsigned advUpgradeCost(unsigned rank){
@@ -75,6 +76,7 @@ static unsigned advUpgradeCost(unsigned rank){
 static int advSkillEffectiveValue(unsigned skillIdx, unsigned playerLevel, unsigned rank, unsigned travelOwnedMask){
     if(skillIdx >= ADV_COUNT) return 0;
     if(rank > ADV_MAX_RANK) rank = ADV_MAX_RANK;
+    if(skillIdx==ADV_DIVE)return playerLevel>=advUnlockLevels[ADV_DIVE]?(int)rank*6:0;
     unsigned unlock = advUnlockLevels[skillIdx];
     int passive = 0;
     if(playerLevel >= unlock){
@@ -96,18 +98,17 @@ static int advSkillEffectiveValue(unsigned skillIdx, unsigned playerLevel, unsig
 static void applyAdventureSkillsToCreature(BYTE *p, unsigned playerLevel, const Pillar4State *p4){
     if(!p || !p4) return;
     static const int offsets[ADV_COUNT] = {
-        OFF_CLIMB_SPEED, OFF_SWIM_SPEED, OFF_RIDE_SPEED, OFF_GLIDE_SPEED, OFF_SAIL_SPEED
+        OFF_CLIMB_SPEED, OFF_SWIM_SPEED, OFF_RIDE_SPEED, OFF_GLIDE_SPEED, OFF_SAIL_SPEED, OFF_DIVE_SKILL
     };
     __try {
         for(unsigned i = 0; i < ADV_COUNT; i++){
             int target = advSkillEffectiveValue(i, playerLevel, p4->advRank[i], p4->travelOwnedMask);
+            // Keep the swim baseline from v4.2 saves and add the purchased dive bonus once.
+            if(i==ADV_DIVE)target+=advSkillEffectiveValue(ADV_SWIM,playerLevel,p4->advRank[ADV_SWIM],p4->travelOwnedMask);
             if(target <= 0) continue;
             int *field = (int*)(p + offsets[i]);
             if(*field < target) *field = target;
-            if(i == ADV_SWIM){
-                int *dive = (int*)(p + OFF_DIVE_SKILL);
-                if(*dive < target) *dive = target;
-            }
+
         }
     } __except(EXCEPTION_EXECUTE_HANDLER) {}
 }

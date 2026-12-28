@@ -84,7 +84,7 @@ static void restoreCursorOnUIThread(void){
 // Cube World Native Voxel-Style UI Panels (P / L / U) + HUD
 // ============================================================
 typedef struct {
-    int regionUnlock, enableZones, enableAffixes, enableBossEnrage, showHud, showTracker, nativeUi;
+    int regionUnlock, enableZones, enableAffixes, enableBossEnrage, showHud, showTracker, nativeUi, floatText;
     unsigned killMult;
     unsigned eliteChance, champChance, mythicChance, bossEnrageHpPct, difficulty;
     int bind3Idx, bind4Idx, bind5Idx;
@@ -112,6 +112,7 @@ typedef struct {
 typedef struct {
     State initial, draft;
     struct JournalView {
+        GuildView guild;
         int page,slot,job,confirm,editing,ready,hud;
         wchar_t scope[WP_SCOPE_SIZE],names[9][25],edit[25],note[96];
         int used[9],x[9],y[9];
@@ -245,7 +246,7 @@ static VisualKey makeVisualKey(const Panel *p){
 #define QW 764
 #define QH 700
 #define FW 764
-#define FH 524
+#define FH 596
 #define SW 764
 #define SH 614
 #define WW 764
@@ -589,7 +590,7 @@ static int hitAdventure(int x,int y){
     if(x<0||x>=W||y<0||y>=H)return 0;
     int t=hitTabs(x,y); if(t)return t;
     for(int i=0;i<ADV_COUNT;i++){
-        int ry=102+i*66;
+        int ry=102+i*55;
         if(x>=254 && x<352 && y>=ry+14 && y<ry+44)return CMD_ADV_UP_BASE+i;
     }
     if(y>=522 && y<552){
@@ -690,6 +691,13 @@ static int hitForge(int x,int y){
         if(x>=394 && x<566)return CMD_TEMPER;
         if(x>=574 && x<746)return CMD_GUARD;
     }
+    if(y>=546 && y<576){
+        if(x>=394 && x<464)return CMD_SPIRIT_FIRE;
+        if(x>=468 && x<538)return CMD_SPIRIT_ICE;
+        if(x>=542 && x<612)return CMD_SPIRIT_WIND;
+        if(x>=616 && x<686)return CMD_SPIRIT_UNHOLY;
+        if(x>=690 && x<746)return CMD_SPIRIT_CLEAR;
+    }
     return 0;
 }
 
@@ -745,7 +753,8 @@ static int hitSettings(int x,int y){
     }
     // Right Floating Panel: Read-only World Info + Native UI 4.2.2 Toggle
     if(y>=520 && y<554 && x>=406 && x<740)return CMD_CFG_OPEN_WORLDS;
-    if(y>=574 && y<604 && x>=382 && x<764)return CMD_CFG_NATIVE_UI;
+    if(y>=574 && y<604 && x>=382 && x<568)return CMD_CFG_NATIVE_UI;
+    if(y>=574 && y<604 && x>=574 && x<764)return CMD_CFG_FLOAT_TEXT;
     return 0;
 }
 

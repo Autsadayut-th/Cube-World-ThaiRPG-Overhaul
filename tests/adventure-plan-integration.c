@@ -33,7 +33,7 @@ int main(void){
     assert(advPlanCommand(L"/adv 3 11") && wcsstr(chatQueue[2].text,L"1–10"));
     assert(advPlanCommand(L"/adv 3 1") && wcsstr(chatQueue[4].text,L"เหลือ 0"));
     chatHead=chatTail=0;
-    assert(advPlanCommand(L"/adv") && chatTail==6);
+    assert(advPlanCommand(L"/adv") && chatTail==ADV_COUNT+1);
     assert(state.gold==180 && !state.p4.advRank[ADV_RIDE] && !pendingP4Cmd);
     printf("PASS %u plans, exact budget, one gold short, chat and no purchases\n",cases);
 }

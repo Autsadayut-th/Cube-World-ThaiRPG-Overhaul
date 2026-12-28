@@ -456,6 +456,7 @@ static int p4GiveTravelItemDirect(BYTE *player, unsigned idx, BYTE *outCat, int 
 
 static void syncNativePlasmaHost(BYTE *game,int inWorldNow);
 
+static void waveTick(BYTE *game,BYTE *p);
 static void tick(Mod *m,BYTE *game){
     BYTE *chat=active && game ? *(BYTE**)(game+0x118+0x280) : NULL;
     LONG isChat=(chat && chat[0x1D8])?1:0;
@@ -495,6 +496,13 @@ static void tick(Mod *m,BYTE *game){
         g_xWasDown=0;
     }
     int charChanged=(next.player!=state.player || next.cls!=state.cls || wcscmp(next.key,state.key));
+    if(charChanged || !next.player){
+        floatsReset();
+        hitReset();lwReset();ancientReset();sneakReset(next.player);
+        InterlockedExchange(&pendingSpiritCmd,0);
+        InterlockedExchange(&pendingP4Cmd,0);
+    }
+    if(next.player && floatingText && !retouch && !g_wgMpClientBypass)floatsCamera(game);
     huntSync(&huntSession,next.player && !retouch?next.key:NULL,g_activeWorldId,GetTickCount64());
     int shiftDown=(GetAsyncKeyState(VK_LSHIFT)&0x8000)!=0;
     int canShift=shiftDown || gesture.down;
@@ -547,9 +555,13 @@ static void tick(Mod *m,BYTE *game){
             state.stashCount=stashUsedCount(&g_stash);
             state.recipeCount=g_recipes.count;
             state.hasPetActive=playerHasActivePet(p);
+            SpiritSummary sp={0}; spiritInspectHands(p,&sp);
+            state.spiritTotal=sp.total; state.spiritFire=sp.fire; state.spiritIce=sp.ice; state.spiritWind=sp.wind; state.spiritUnholy=sp.unholy;
             applyAdventureSkillsToCreature(p,state.level,&state.p4);
             applyLanternToCreature(p,&state.p4);
         }
+        awakenVisualsRestore(&g_awakenVis,next.player);
+        memset(&g_awakenVis,0,sizeof g_awakenVis);
         if(state.player && world){
             __try { state.worldSeed=*(int*)(world+0x220); } __except(EXCEPTION_EXECUTE_HANDLER){}
             state.curBiome=queryCurrentBiome(world,state.regX,state.regY);
@@ -584,6 +596,11 @@ static void tick(Mod *m,BYTE *game){
                 WritePrivateProfileStringW(state.key,L"spec",curGameSp?L"1":L"0",file);
             }
         }
+        lwSync(&state,p,GetTickCount64());
+        int sneakBlocked=opened || chatActive || inventoryCoversMap || game[0x668] ||
+            !owner || GetForegroundWindow()!=owner || gameWindowOpenExceptMapOverlay(game,1);
+        hitObserve(&state,world,p,GetTickCount64());
+        sneakTick(&state,world,p,GetTickCount64(),(GetAsyncKeyState('G')&0x8000)!=0,sneakBlocked);
         playerTick(&state,p);
         static SprintPose dashPose;
         uint64_t dashTime=GetTickCount64();
@@ -615,7 +632,9 @@ static void tick(Mod *m,BYTE *game){
         }
         if(now>=state.lastMobScan){
             state.lastMobScan=now+250;
+            lw.camp=0;
             scanNearbyMonsters(world,p,state.zoneRing,&state.radar);
+            if(!opened && !chatActive && !game[0x668])lwAuto(now);
             trackWildNpc(&state);
             if(g_isGameExe && wsTravelProbe && now>=wsTravelProbe){
                 wsTravelProbe=0;
@@ -627,6 +646,61 @@ static void tick(Mod *m,BYTE *game){
         nqPollSpeech(&state,game,p);
         nqPollSounds(&state,p);
         if(!retouch){readHand(&state,p,5);readHand(&state,p,6);}
+        if(!retouch){
+            ULONGLONG nowAw=GetTickCount64();
+            if(strcmp(ancient.world,g_activeWorldId)){
+                state.activeUntil=0;
+                awakenVisualsRestore(&g_awakenVis,p);
+            }
+            ancientTick(&state,p,nowAw,mCfg.difficulty,opened || chatActive || inventoryCoversMap || game[0x668],ancientPulse);
+            if(!wingProbed && awakenVisualsEnabled && nowAw<state.activeUntil && !g_wgMpClientBypass && g_gameBase && g_isGameExe){
+                wingProbed=1;
+                awakeningWing=wingFromFactory((WingFactory)(g_gameBase+0x53E80));
+                report("awakening native wing model",awakeningWing);
+            }
+            awakenVisualsStep(&g_awakenVis,p,nowAw,nowAw<state.activeUntil && !g_wgMpClientBypass);
+            LONG spReq=InterlockedExchange(&pendingSpiritCmd,0);
+            if(spReq>0){
+                int slot=(int)((spReq>>8)&0xFF);
+                int op=(int)(spReq&0xFF);
+                if(slot==5 || slot==6){
+                    BYTE *it=p+0x278+(slot+1)*0xA0;
+                    if(op==9){
+                        unsigned removed=spiritClearItem(it);
+                        wchar_t sm[160];
+                        swprintf(sm,160,L"[วิญญาณอาวุธ] ล้างก้อนวิญญาณ %u ก้อนออกจาก%lsแล้ว",removed,forgeSlotNames[slot]);
+                        queueChat(sm,0.75f,0.90f,1.0f);
+                        if(removed)queueSound(SFX_PICKUP);
+                    }else if(op>=1 && op<=4){
+                        int elem=op-1;
+                        unsigned beforeN=(unsigned)it[ITEM_OFF_NUM_SPIRITS];
+                        unsigned cost=spiritInfuseCost(beforeN);
+                        unsigned afterN=0;
+                        int rc=spiritInfuseItem(it,elem,playerWallet(p),&afterN);
+                        wchar_t sm[180];
+                        if(rc==1){
+                            state.gold=*playerWallet(p);
+                            swprintf(sm,180,L"[วิญญาณอาวุธ] ฝัง %ls ลง%ls สำเร็จ! (%u/32 ก้อน • ใช้ %u ทอง)",
+                                     spiritElemName(elem),forgeSlotNames[slot],afterN,cost);
+                            queueChat(sm,0.45f,0.95f,1.0f);
+                            queueSound(SFX_UPGRADE);
+                            report("spirit infused",(unsigned)((elem<<8)|afterN));
+                        }else if(rc==-1){
+                            queueChat(L"[วิญญาณอาวุธ] อาวุธชิ้นนี้ฝังครบสูงสุด 32/32 ก้อนแล้ว",1.0f,0.82f,0.40f);
+                        }else if(rc==-2){
+                            swprintf(sm,180,L"[วิญญาณอาวุธ] ทองไม่พอ (ต้องการ %u ทองสำหรับก้อนที่ %u)",cost,beforeN+1u);
+                            queueChat(sm,1.0f,0.48f,0.42f);
+                        }else{
+                            swprintf(sm,180,L"[วิญญาณอาวุธ] ไม่พบอาวุธในช่อง%ls กรุณาสวมใส่ก่อนฝัง",forgeSlotNames[slot]);
+                            queueChat(sm,1.0f,0.65f,0.40f);
+                        }
+                    }
+                    readHand(&state,p,5); readHand(&state,p,6);
+                    SpiritSummary sp={0}; spiritInspectHands(p,&sp);
+                    state.spiritTotal=sp.total; state.spiritFire=sp.fire; state.spiritIce=sp.ice; state.spiritWind=sp.wind; state.spiritUnholy=sp.unholy;
+                }
+            }
+        }
         if(opened==PANEL_FORGE){
             castleAdvance(&state,1,0);
             refreshForgeSnapshot(&state,p);
@@ -660,6 +734,10 @@ static void tick(Mod *m,BYTE *game){
                     queueChat(rmsg,0.45f,0.95f,0.85f);
                 }
                 refreshSetBonuses(&state,p);
+                {
+                    SpiritSummary sp={0}; spiritInspectHands(p,&sp);
+                    state.spiritTotal=sp.total; state.spiritFire=sp.fire; state.spiritIce=sp.ice; state.spiritWind=sp.wind; state.spiritUnholy=sp.unholy;
+                }
                 state.stashCount=stashUsedCount(&g_stash);
                 state.recipeCount=g_recipes.count;
                 state.hasPetActive=playerHasActivePet(p);
@@ -718,7 +796,9 @@ static void tick(Mod *m,BYTE *game){
                 if(p4>=1 && p4<=ADV_COUNT){
                     unsigned idx=(unsigned)(p4-1);
                     unsigned cost=advUpgradeCost(state.p4.advRank[idx]);
-                    if(state.p4.advRank[idx]>=ADV_MAX_RANK){
+                    if(idx==ADV_DIVE && state.level<advUnlockLevels[ADV_DIVE]){
+                        queueChat(L"[ดำน้ำ] ปลดล็อกที่เลเวล 5",1.f,.8f,.4f);
+                    }else if(state.p4.advRank[idx]>=ADV_MAX_RANK){
                         queueChat(L"[ผจญภัย] ทักษะนี้ถึงระดับสูงสุดแล้ว (10/10)",1.0f,0.85f,0.40f);
                     }else if(curGold<(int)cost){
                         wchar_t m2[140]; swprintf(m2,140,L"[ผจญภัย] ทองไม่พอสำหรับอัป %ls (ต้องการ %u ทอง)",advSkillNames[idx],cost);
@@ -855,6 +935,7 @@ static void tick(Mod *m,BYTE *game){
     InterlockedExchange(&inWorld,next.player!=NULL);
     ReleaseSRWLockExclusive(&lock);
 
+    waveTick(game,next.player);
     if(next.player)flushGameEvents(game);
 }
 
@@ -878,9 +959,11 @@ static void onDeath(Mod *m,BYTE *game,BYTE *target,BYTE *attacker){
     BYTE *local=world?*(BYTE**)(world+0x448):NULL;
     if(!local){skipped("death before local player",0);return;}
     if(target==attacker||isLocalPlayer(target,local)){skipped("self death",0);return;}
-    // Always clear boss enrage cache when any hostile boss dies (even from NPC / environmental damage)
+    // Always clear boss enrage & Titan scale cache when any hostile boss dies (even from NPC / environmental damage)
     if(target[0x60]==HOSTILE && (*(const unsigned*)(target+0x80)&(NAMED_BOSS|BOSS|MINI_BOSS))){
-        clearBossEnraged(*(const uint64_t*)(target+8));
+        uint64_t tid=*(const uint64_t*)(target+8);
+        clearBossEnraged(tid);
+        titanScaleRestore(target,tid);
     }
     if(target[0x60]==PET){skipped("pet target",target[0x60]);return;}
     int byPlayer=isLocalPlayer(attacker,local);
@@ -896,6 +979,7 @@ static void onDeath(Mod *m,BYTE *game,BYTE *target,BYTE *attacker){
     unsigned amount=killReward(target);
     if(!amount){skipped("excluded target type",target[0x60]);return;}
     AcquireSRWLockExclusive(&lock);
+    int goldBefore=*playerWallet(local);
     if(state.player!=local)skipped("player not initialized",0);
     else if(state.level>=MAX_LEVEL){
         skipped("level cap",state.level);
@@ -905,6 +989,8 @@ static void onDeath(Mod *m,BYTE *game,BYTE *target,BYTE *attacker){
         huntRecord(&huntSession,0,mCfg.enableAffixes?(mi.tier>=MOB_ELITE):eliteMob(target),mi.isBoss,byPet);
         contractKill(&state,local,mCfg.enableAffixes?(mi.tier>=MOB_ELITE):eliteMob(target),mi.isBoss,byPet,mi.tier);
         villageKill(&state,target[0x60],mi.isBoss);
+        lwKill(target,mCfg.enableAffixes?(mi.tier>=MOB_ELITE):eliteMob(target),mi.isBoss,GetTickCount64());
+        ancientBoss(mi.isBoss);
         bossStone(&state,mi.isBoss);
         tryAwardRarityDrop(local, mi.tier==MOB_MYTHIC, mi.isBoss, r);
     }
@@ -927,6 +1013,10 @@ static void onDeath(Mod *m,BYTE *game,BYTE *target,BYTE *attacker){
         exp64=exp64*(isEliteOrHigher||mi.isBoss?NQ_KILL_ELITE_EXP_PCT:NQ_KILL_EXP_PCT)/100u;
         unsigned expAmt=(unsigned)min(10000000ULL,exp64);
         unsigned finalExp=awardKillFull(&state,expAmt,isEliteOrHigher,0,gemExtra);
+        if(state.spiritTotal>0){
+            SpiritSummary sp={state.spiritTotal,state.spiritFire,state.spiritIce,state.spiritWind,state.spiritUnholy};
+            floatSpirit(local,spiritTriggerProcs(local,NULL,&sp,state.maxHP,0.f,NULL));
+        }
         huntSync(&huntSession,state.key,g_activeWorldId,GetTickCount64());
         huntRecord(&huntSession,finalExp,isEliteOrHigher,mi.isBoss,byPet);
         contractKill(&state,local,isEliteOrHigher,mi.isBoss,byPet,mi.tier);
@@ -945,6 +1035,8 @@ static void onDeath(Mod *m,BYTE *game,BYTE *target,BYTE *attacker){
         }
         advanceQuestKill(&state,local,isEliteOrHigher,mi.isBoss);
         villageKill(&state,target[0x60],mi.isBoss);
+        lwKill(target,mCfg.enableAffixes?(mi.tier>=MOB_ELITE):eliteMob(target),mi.isBoss,GetTickCount64());
+        ancientBoss(mi.isBoss);
         bossStone(&state,mi.isBoss);
         tryAwardRarityDrop(local, mi.tier==MOB_MYTHIC, mi.isBoss, r);
         if(state.hasPetActive || byPet){
@@ -960,6 +1052,8 @@ static void onDeath(Mod *m,BYTE *game,BYTE *target,BYTE *attacker){
             }
         }
     }
+    if(state.player==local && goldBefore>=0 && *playerWallet(local)>goldBefore)
+        floatNumber(local,RGB(255,194,83),L"+%u ทอง",*playerWallet(local)-goldBefore);
     ReleaseSRWLockExclusive(&lock);
 }
 static void playerDeath(Mod *m,BYTE *game,BYTE *player,int cause){
@@ -967,6 +1061,9 @@ static void playerDeath(Mod *m,BYTE *game,BYTE *player,int cause){
     AcquireSRWLockExclusive(&lock);
     ULONGLONG now=GetTickCount64();
     if(state.player && isLocalPlayer(player,state.player) && now-state.deathTime>2000){
+        hitReset();lw.alive=0;lwStop(GetTickCount64());floatsReset();ancientReset();sneakReset(state.player);
+        state.activeUntil=0;
+        awakenVisualsRestore(&g_awakenVis,state.player);
         state.deathTime=now;
         huntSync(&huntSession,state.key,g_activeWorldId,now);
         huntSession.deaths++;
@@ -1013,6 +1110,7 @@ static void bonus(void *who,float *value,int i){
     float stored=0.0f;
     AcquireSRWLockShared(&lock);
     if(state.player==who){
+        *value*=lwStat(i,GetTickCount64());
         static LONG seen[9];
         if(!InterlockedExchange(&seen[i],1))report("stat callback (0-4 base, 5 crit, 6 haste, 7 regen, 8 mana)",i);
         if(i<5 && state.points[i]){
@@ -1036,17 +1134,21 @@ static void bonus(void *who,float *value,int i){
         unsigned actH=activeSkillStatHundredths(state.cls,activeNow,i);
         unsigned setH=retouch?0u:setBonusStatHundredths(&state.setBonus,i);
         unsigned bndH=retouch?0u:petBondOwnerHundredths(&state.p4,state.hasPetActive,i);
+        SpiritSummary spSnap={state.spiritTotal,state.spiritFire,state.spiritIce,state.spiritWind,state.spiritUnholy};
+        unsigned sprH=retouch?0u:spiritStatHundredths(&spSnap,i);
         if(i==5){
-            float add=0.0002f*effective(state.skills[0])+0.0001f*(clsH+spcH+racH+actH+setH+bndH);
+            float add=0.0002f*effective(state.skills[0])+0.0001f*(clsH+spcH+racH+actH+setH+bndH+sprH);
             if(add>0 && *value<1.0f)*value=min(1.0f,*value+add);
+            if(!retouch && sneak.player==who && sneakReady(GetTickCount64()))*value=1.f;
+            else InterlockedExchange(&guaranteedCritAt,*value>=1.f?(LONG)GetTickCount():0);
         }else if(i==6){
-            *value*=(1.0f+0.0004f*effective(state.skills[2]))*(1.0f+0.0001f*clsH)*(1.0f+0.0001f*spcH)*(1.0f+0.0001f*racH)*(1.0f+0.0001f*actH)*(1.0f+0.0001f*(setH+bndH));
+            *value*=(1.0f+0.0004f*effective(state.skills[2]))*(1.0f+0.0001f*clsH)*(1.0f+0.0001f*spcH)*(1.0f+0.0001f*racH)*(1.0f+0.0001f*actH)*(1.0f+0.0001f*(setH+bndH+sprH));
         }else{
             if(clsH)*value*=1.0f+0.0001f*clsH;
             if(spcH)*value*=1.0f+0.0001f*spcH;
             if(racH)*value*=1.0f+0.0001f*racH;
             if(actH)*value*=1.0f+0.0001f*actH;
-            if(setH+bndH)*value*=1.0f+0.0001f*(setH+bndH);
+            if(setH+bndH+sprH)*value*=1.0f+0.0001f*(setH+bndH+sprH);
         }
         if((i==0 && state.maxHP!=*value)||(i==1 && state.power!=*value)||(i==2 && state.magic!=*value)){
             needStore=1;stored=*value;
@@ -1063,6 +1165,8 @@ static void bonus(void *who,float *value,int i){
         }
     }else if(inWorld && ((const BYTE*)who)[0x60]==HOSTILE){
         applyMonsterStatBonus((const BYTE*)who,value,i,state.zoneRing);
+        if((i==1 || i==2) && lwAvailable() && lw.trial.kind && GetTickCount64()<lw.trial.end && lwInZone(who))
+            *value*=1.f+.05f*lw.trial.wave;
     }
     if(inWorld && !retouch && !g_wgMpClientBypass && state.player!=who)wildStat((const BYTE*)who,value,i);
     ReleaseSRWLockShared(&lock);

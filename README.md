@@ -2,13 +2,13 @@
 
 # Cube World • ThaiRPG Overhaul
 
-**v4.2.1.0 · Stability & Quality of Life** · รุ่นทดสอบในโปรเจกต์
+**v4.3.1.0 · Awakened Engine**
 
 ออกล่าตามสัญญา ฝึกสัตว์คู่ใจ และสร้างโลกของคุณเองใน Cube World ภาษาไทย
 
 <a href="https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/latest"><img src="docs/previews/download-th.svg" width="320" alt="ดาวน์โหลดเวอร์ชันล่าสุดจาก GitHub Releases"></a>
 
-[ดาวน์โหลดรุ่นเผยแพร่ v4.2.0.0](https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/download/v4.2.0.0/CubeWorld-ThaiRPG-v4.2.0.0-Astral-Expansion.zip) · [ไฟล์ตรวจสอบ SHA-256](https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/download/v4.2.0.0/CubeWorld-ThaiRPG-v4.2.0.0-Astral-Expansion.zip.sha256) · [ดูทุกรุ่น](https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases)
+[ดาวน์โหลดรุ่นเผยแพร่ v4.3.1.0](https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/download/v4.3.1.0/CubeWorld-ThaiRPG-v4.3.1.0-Awakened-Engine.zip) · [ไฟล์ตรวจสอบ SHA-256](https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/download/v4.3.1.0/CubeWorld-ThaiRPG-v4.3.1.0-Awakened-Engine.zip.sha256) · [ดูทุกรุ่น](https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases)
 
 **Windows** · Cube World บน Steam รุ่น 1.0.0-1 · CubeModLoader 7.3 · เล่นคนเดียว
 
@@ -29,6 +29,12 @@
 
 > [!WARNING]
 > **ผู้เล่นที่มีหลายโลกจาก v3.6** ถ้า `Save\ThaiRPG_Worlds\worlds.json` มีโลกที่ `cellId` มากกว่า 0 และใช้ `world.db` ร่วมกัน ให้แยกโลกเป็นไฟล์ `.db` ก่อนสลับโลก รุ่นนี้สลับไฟล์ทั้งก้อน
+
+## v4.3.1.0 · Awakened Engine
+
+เพิ่มธาตุอาวุธ ปีกปลุกพลังและไททัน พรโบราณและภัยไบโอม ลอบเร้นและดำน้ำ ตัวเลขต่อสู้ลอย และกิจกรรมกิลด์ พร้อมแก้แถบสกิลบังช่องแชท
+
+**ปัญหาที่ทราบ** Arena และ Portal อาจไม่สร้างศัตรู ปุ่มความยากและตัวเลขลอยยังเปลี่ยนค่าไม่ได้ อ่าน [รายงานบั๊ก](docs/BUGS-v4.3.1.0-th.md) ก่อนเล่น
 
 ## v4.2.1.0 · Stability & Quality of Life
 

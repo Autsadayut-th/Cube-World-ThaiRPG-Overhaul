@@ -17,7 +17,8 @@ static void journalLoad(Journal *j){
 }
 static int journalHit(const Panel *p,int x,int y){
     const Journal *j=&p->journal;
-    if(x>=382 && x<762 && y>=20 && y<64 && (x-382)%76<72)return J_TAB+(x-382)/76;
+    if(x>=382 && x<760 && y>=20 && y<64 && (x-382)%63<60)return J_TAB+(x-382)/63;
+    if(j->page==5 && x>=398 && x<746 && y>=94 && y<526 && (y-94)%48<40)return J_GUILD+(y-94)/48;
     if(j->page==4 && x>=16 && x<356 && y>=440 && y<482 && (x-16)%85<81)return J_CHAPTER+(x-16)/85;
     if(x>=16 && x<358 && y>=114 && (y-114)%48<44){
         int i=(y-114)/48;
@@ -43,7 +44,10 @@ static void journalAction(Panel *p,int cmd){
     if(cmd>=J_CHAPTER && cmd<J_CHAPTER+4 && j->page==4){
         j->chapter=cmd-J_CHAPTER;j->contract=0;return;
     }
-    if(cmd>=J_TAB && cmd<J_TAB+5){
+    if(j->page==5 && cmd>=J_GUILD && cmd<J_GUILD+9){
+        lwChat(lwCommands[cmd-J_GUILD]);return;
+    }
+    if(cmd>=J_TAB && cmd<J_TAB+6){
         j->page=cmd-J_TAB;j->editing=0;
         if(!j->page)journalLoad(j);
         if(j->page==4){
@@ -115,9 +119,9 @@ static void journalBar(HDC d,int x,int y,int w,unsigned have,unsigned goal,COLOR
 }
 static void renderJournal(HDC d,const Panel *p){
     const Journal *j=&p->journal;
-    static const wchar_t *tabs[]={L"หมุด",L"เควสต์",L"รอบล่า",L"เซ็ต",L"สัญญา"};
-    static const wchar_t *titles[]={L"หมุดประจำโลก",L"สมุดเควสต์ NPC",L"สรุปรอบล่า",L"ความคืบหน้าเซ็ต",L"กระดานสัญญาล่า"};
-    static const int icons[]={IC_AGILITY,IC_CROWN,IC_SWORD,IC_SHIELD,IC_CRIT};
+    static const wchar_t *tabs[]={L"หมุด",L"เควสต์",L"รอบล่า",L"เซ็ต",L"สัญญา",L"กิลด์"};
+    static const wchar_t *titles[]={L"หมุดประจำโลก",L"สมุดเควสต์ NPC",L"สรุปรอบล่า",L"ความคืบหน้าเซ็ต",L"กระดานสัญญาล่า",L"กิลด์นักผจญภัย"};
+    static const int icons[]={IC_AGILITY,IC_CROWN,IC_SWORD,IC_SHIELD,IC_CRIT,IC_CROWN};
     wchar_t b[160];int page=j->page;
     box(d,0,0,W,H,VOID_BG);
     alphaFrame(d,0,0,370,H,EDGE,CW_GLASS);
@@ -125,7 +129,7 @@ static void renderJournal(HDC d,const Panel *p){
     drawPanelHeader(d,368,icons[page],RGB(46,156,178),RGB(22,66,98),titles[page],L"บันทึกการเดินทาง",NULL,0,NULL,0);
     drawTopTabs(d,p,PANEL_JOURNAL);
     SelectObject(d,getFont(FONT_SMALL));
-    for(int k=0;k<5;k++)alphaBtn(d,382+k*76,20,72,44,tabs[k],p->hover==J_TAB+k,page==k,0,0);
+    for(int k=0;k<6;k++)alphaBtn(d,382+k*63,20,60,44,tabs[k],p->hover==J_TAB+k,page==k,0,0);
     if(page<=1){
         int sel=page?j->job:j->slot;
         int count=page?(int)min(6u,p->draft.npcQuestCount):9;
@@ -182,6 +186,41 @@ static void renderJournal(HDC d,const Panel *p){
         SelectObject(d,getFont(FONT_SMALL));
         alphaBtn(d,398,392,348,40,j->hud?L"ซ่อนสรุปบน HUD":L"แสดงสรุปบน HUD",p->hover==J_HUD,j->hud,0,0);
         alphaBtn(d,398,440,348,40,j->confirm==J_RESET?L"คลิกซ้ำเพื่อเริ่มรอบใหม่":L"เริ่มรอบล่าใหม่",p->hover==J_RESET,0,0,0);
+    }else if(page==5){
+        const GuildView *v=&j->guild;
+        Trial43 t=v->trial;
+        static const wchar_t *actions[]={L"เปิดอารีนา • 3 เวฟ",L"ปิดประตูปีศาจ",L"ป้องกันเมืองจากโจร",L"ยกเลิกกิจกรรม",
+            L"ค่าหัว • อีลิตขึ้นไป 3 ตัว",L"ค่าหัว • บอส 1 ตัว",L"นักพรตหมัดวายุ",L"เนโครแมนเซอร์",L"ปิดสายปลุกพลัง"};
+        for(int i=0;i<9;i++){
+            int selected=i<3?t.kind==i+1:i==3?0:i<6?v->bounty==i-3:v->stance==(i==8?0:i-5);
+            int cost=(i==6 || i==7) && !(v->unlocked&(1u<<(i-6)));
+            swprintf(b,160,L"%ls%ls",actions[i],cost?L" • ใช้หิน 2":L"");
+            alphaBtn(d,398,94+i*48,348,40,b,p->hover==J_GUILD+i,selected,0,0);
+        }
+        swprintf(b,160,L"%ls   •   เกียรติยศ %u   •   หิน %u",lwRank(v->honor),v->honor,v->stones);
+        label(d,20,106,330,30,v->ready?b:L"กิลด์ยังไม่พร้อม",GOLD,DT_LEFT);
+        journalBar(d,20,141,326,min(100u,v->honor),100,CYAN);
+        swprintf(b,160,L"ชื่อเสียง %u   •   ลดราคาซื้อ %u%%",v->rep,lwDiscount(v->rep));
+        label(d,20,164,330,28,v->nearTown?b:L"นอกเขตหมู่บ้าน",WHITE,DT_LEFT);
+        swprintf(b,160,L"สายปลุกพลัง • %ls",lwPaths[v->stance]);
+        label(d,20,198,330,28,b,CYAN,DT_LEFT);
+        if(t.kind)swprintf(b,160,L"%ls   เวฟ %d   •   %u:%02u",lwNames[t.kind],t.wave,v->seconds/60,v->seconds%60);
+        else wcscpy(b,L"ยังไม่มีกิจกรรม");
+        label(d,20,246,330,28,b,GOLD,DT_LEFT);
+        if(t.kind)swprintf(b,160,L"%ls %d/%d • เขต 256 บล็อก",lwTarget(t),t.count,lwGoal(t));
+        else wcscpy(b,L"เลือกกิจกรรมทางขวา");
+        label(d,20,278,330,28,b,WHITE,DT_LEFT);
+        if(v->bounty)swprintf(b,160,L"ค่าหัว • %ls %u/%u",v->bounty==1?L"อีลิต+":L"บอส",v->progress,v->bounty==1?3:1);
+        else wcscpy(b,L"ยังไม่ได้รับค่าหัว");
+        label(d,20,310,330,28,b,CYAN,DT_LEFT);
+        swprintf(b,160,L"สารานุกรม • %u สายพันธุ์",v->species);
+        label(d,20,362,330,28,b,GOLD,DT_LEFT);
+        for(int i=0;i<4 && i<v->species;i++){
+            swprintf(b,160,L"มอนสเตอร์ #%u   •   ปราบ %u ตัว",v->ids[i],v->kills[i]);
+            label(d,20,393+i*29,330,28,b,WHITE,DT_LEFT);
+        }
+        label(d,20,517,330,26,L"/guild book ตามด้วยเลขหน้า",MUTE,DT_LEFT);
+        label(d,398,532,348,26,L"วีรบุรุษ 30 • ตำนาน 100 เกียรติยศ",CYAN,DT_CENTER);
     }else if(page==4){
         static const wchar_t *groups[]={L"หมู่บ้าน",L"คู่หู",L"ชายแดน",L"ตำนาน"};
         unsigned complete=0;

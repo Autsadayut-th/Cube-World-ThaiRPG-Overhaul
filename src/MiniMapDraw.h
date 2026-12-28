@@ -369,6 +369,14 @@ static void miniRenderBitmap(HDC d,unsigned *pixels,const MiniSnapshot *view,int
         else deathOff=1;
     }
 
+    float ex=0,ey=0;
+    int eventOff=0;
+    if(view->eventKind){
+        miniTransformPoint(((float)view->eventX-view->playerX)*pxPerBlock,((float)view->playerY-view->eventY)*pxPerBlock,rotate,cs,sn,&ex,&ey);
+        if(miniPointInside(ex,ey,shape,clipR))
+            miniDrawDiamond(pixels,CX+(int)roundf(ex),CY+(int)roundf(ey),8,0xce7814u,0x081018u,0xffffffu);
+        else eventOff=1;
+    }
     // 5. Waypoint marker (dashed guidance path + diamond inside map OR glowing rim arrow)
     int wpOff=0;float wpOx=0,wpOy=0;
     int wpDist=0;
@@ -404,6 +412,7 @@ static void miniRenderBitmap(HDC d,unsigned *pixels,const MiniSnapshot *view,int
 
     // 7. GDI vector overlays: rim arrows, player arrow, compass badges, Thai info text
     GdiFlush();
+    if(eventOff)miniDrawRimArrow(d,CX,CY,ex,ey,shape,shape?(float)(RAD-14):(float)(MAP_S/2-16),RGB(206,120,20),INK);
     if(deathOff)miniDrawRimArrow(d,CX,CY,deathOx,deathOy,shape,shape?(float)(RAD-6):(float)(MAP_S/2-8),RGB(255,58,76),INK);
     if(wpOff)miniDrawRimArrow(d,CX,CY,wpOx,wpOy,shape,shape?(float)(RAD-6):(float)(MAP_S/2-8),RGB(56,240,255),INK);
     miniArrow(d,CX,CY,rotate?0.0f:view->yaw);
@@ -685,6 +694,11 @@ static void compassRenderBitmap(HDC d,unsigned *pixels,const MiniSnapshot *view)
             int sx=cx+(int)roundf((rel/fovRad)*(float)halfW);
             cmpDeathX(pixels,sx,my);
         }
+    }
+    if(view->eventKind){
+        float rel=compassRelAngle((float)view->eventX-view->playerX,(float)view->playerY-view->eventY,fx,fy,rx,ry);
+        int sx=cx+(int)roundf(fminf(1.f,fmaxf(-1.f,rel/fovRad))*halfW);
+        cmpDiamond(pixels,sx,my,8,0xce7814u,0x081018u,0xffffffu);
     }
     int wpEdge=0; // -1=left, +1=right when target is behind FOV
     if(hasWp){

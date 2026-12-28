@@ -17,8 +17,15 @@
 #include "lp/ModernControls.h"
 #include "lp/Sprint.h"
 #include "lp/LpCore.h"
+#include "CombatText.h"
+#include "SpiritInfusion.h"
+#include "AwakeningVisuals.h"
 #include "lp/LpRpg.h"
+#include "AncientBlessings.h"
+#include "LivingWorld.h"
 #include "lp/LpCombat.h"
+#include "NativeSneak.h"
+#include "HitEffects.h"
 #include "lp/LpRuntime.h"
 #include "lp/LpUiCore.h"
 #include "lp/LpUiPanels.h"
@@ -49,9 +56,11 @@ static void init(Mod *m){
     report("Retouch",retouch);
     wcscpy(slash,L"\\Mods\\LevelPoints.ini");
     skillOrder=GetPrivateProfileIntW(L"Controls",L"SkillOrder",0,file)%6;
-    unsigned hold=GetPrivateProfileIntW(L"Controls",L"ShiftHoldMs",180,file);
-    shiftHoldMs=hold>=100 && hold<=400?hold:180;
+    unsigned hold=GetPrivateProfileIntW(L"Controls",L"ShiftHoldMs",140,file);
+    shiftHoldMs=hold>=100 && hold<=400?hold:140;
     report("Modern Controls Shift ms",shiftHoldMs);
+    awakenVisualsEnabled=GetPrivateProfileIntW(L"Awakening",L"ScaleVisuals",1,file)!=0;
+    waveSpawns=GetPrivateProfileIntW(L"LivingWorld",L"WaveSpawns",1,file)!=0;
     loadSprint();
     loadDash();
     unsigned speed=GetPrivateProfileIntW(L"Settings",L"KillMultiplier",2,file);
@@ -64,6 +73,9 @@ static void init(Mod *m){
     showHud=1;
     WritePrivateProfileStringW(L"Settings",L"ShowHud",L"1",file);
     showTracker=GetPrivateProfileIntW(L"Settings",L"ShowTracker",1,file)?1:0;
+    floatingText=!!GetPrivateProfileIntW(L"Settings",L"FloatingText",1,file);
+    int cameraFov=GetPrivateProfileIntW(L"Settings",L"FloatingFov",60,file);
+    if(cameraFov>=30 && cameraFov<=120)floatFov=cameraFov;
     nativeUi=GetPrivateProfileIntW(L"Settings",L"NativeUi",1,file)?1:0;
     // Load Mouse 3 / 4 / 5 binds ([Controls] section)
     GetPrivateProfileStringW(L"Controls",L"Mouse3",L"NONE",mBindName3,16,file);   mBind3=parseBindName(mBindName3);
@@ -137,6 +149,6 @@ __declspec(dllexport) void *MakeMod(void){
     vt[11]=armor;vt[12]=crit;vt[13]=attack;vt[14]=spell;vt[15]=haste;vt[16]=hp;vt[17]=resist;
     vt[18]=regen;vt[19]=manaGen;
     vt[22]=playerDeath;vt[23]=onDeath;
-    vt[26]=onSellPrice;vt[28]=onGoldBag;
+    vt[25]=onBuyPrice;vt[26]=onSellPrice;vt[28]=onGoldBag;
     return &mod;
 }

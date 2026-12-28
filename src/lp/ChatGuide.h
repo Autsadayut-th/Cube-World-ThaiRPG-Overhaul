@@ -21,13 +21,18 @@ static const GuideTopic guideTopics[]={
     {3,L"stash",L"เปิดคลังกลาง • ปุ่ม < > ฝั่งกระเป๋าใช้เปลี่ยนหน้าฝากของ",NULL},
     {3,L"recipes",L"เปิดหน้าคลังกลางเพื่อจัดการสูตรคราฟต์ถาวร",NULL},
     {3,L"sets",L"ดูโบนัสเซ็ตอุปกรณ์และจำนวนที่ยังขาด",L"ระดับสี 4/6/8 ชิ้น • วัสดุ 2/4 ชิ้น • ตีบวก +5/+8/+10 • [U] โรงตีเหล็ก"},
-    {3,L"adv",L"คำนวณทองอัปทักษะผจญภัย",L"/adv 3 5 ดูงบขี่สัตว์ถึงขั้น 5 โดยไม่หักทอง"},
+    {3,L"adv",L"คำนวณทองอัปทักษะผจญภัย",L"/adv 6 5 ดูงบดำน้ำขั้น 5 • กด U นอกระยะช่างเพื่ออัปทักษะ"},
     {3,L"lantern",L"เปิดหน้าผจญภัยเพื่อจัดการตะเกียง",NULL},
     {4,L"pet",L"ดูเลเวลสัตว์เลี้ยงและโบนัสสายใย",L"ชี้ปุ่มพิทักษ์ จู่โจม หรือวายุเพื่อเทียบโบนัสก่อนเปลี่ยนสาย"},
     {4,L"journal",L"เปิดบันทึกการเดินทาง",L"จัดการพิกัด ติดตามงาน ดูรอบล่า ตรวจโบนัสเซ็ต และสัญญาล่า 24 งาน"},
     {4,L"wild",L"ตรวจหาสัตว์ป่าสายพันธุ์พิเศษในระยะ 85 บล็อก",NULL},
     {4,L"mooncat",L"คืนโมเดลแมวเงาจันทร์ให้แมวที่เรียกอยู่",L"เรียกแมวที่ต้องการก่อน รอสักครู่แล้วใช้ /mooncat"},
-    {4,L"help",L"ค้นคู่มือด้วยชื่อคำสั่งหรือคำไทย",L"/help หมุด • /help /wp • /help 1 ถึง /help 4"},
+    {4,L"help",L"ค้นคู่มือด้วยชื่อคำสั่งหรือคำไทย",L"/help หมุด • /help /wp • /help 1 ถึง /help 5"},
+    {5,L"spirit",L"ฝังวิญญาณธาตุลงอาวุธ",L"/spirit fire หรือ /spirit ice left"},
+    {5,L"awaken",L"ปรับเอฟเฟกต์ปลุกพลัง",L"/awaken on หรือ /awaken off"},
+    {5,L"elixir",L"ซื้อน้ำยา 50 ทองใกล้ช่าง",L"/elixir heat | cold | plague | power | mana | spirit"},
+    {5,L"shrine",L"ใช้พรจากการปราบบอส",L"/shrine cold • เก็บได้ 3 ครั้งในชีวิตและโลกปัจจุบัน"},
+    {5,L"diff",L"ดูความยาก • กด G ค้างเพื่อย่องและซุ่มโจมตี",L"ระดับยากขึ้นไปมีภัยร้อน หนาว และพิษ ใช้ /elixir หรือ /shrine"},
 };
 
 static int guideContains(const wchar_t *text,const wchar_t *query){
@@ -40,7 +45,7 @@ static void guideSearch(const wchar_t *query){
     while(*query==L' ')query++;
     if(*query==L'/')query++;
     if(!_wcsicmp(query,L"worlds"))query=L"world";
-    unsigned page=(*query>=L'1' && *query<=L'4' && !query[1])?*query-L'0':0;
+    unsigned page=(*query>=L'1' && *query<=L'5' && !query[1])?*query-L'0':0;
     wchar_t line[198],names[160]={0};
     const GuideTopic *one=NULL;
     unsigned count=0;

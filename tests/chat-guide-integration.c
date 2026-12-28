@@ -14,7 +14,7 @@ int main(void){
     active=inWorld=1;
     assert(!ask(L"/helper"));
     assert(ask(L"/help") && chatTail==6);
-    for(int i=1;i<=4;i++){
+    for(int i=1;i<=5;i++){
         wchar_t cmd[32];
         swprintf(cmd,32,L"/help %d",i);
         assert(ask(cmd) && chatTail==6);
@@ -32,5 +32,5 @@ int main(void){
     assert(ask(L"/help สัตว์") && wcsstr(chatQueue[0].text,L"/pet") && wcsstr(chatQueue[0].text,L"/wild"));
     assert(ask(L"/help ไม่พบแน่นอน") && wcsstr(chatQueue[0].text,L"ไม่พบ"));
     assert(!pendingOpenPanel && !g_wsPendingMidGameOpen && !pendingP4Cmd);
-    puts("PASS 20 topics, 4 pages, Thai search, aliases, short and long chat strings");
+    puts("PASS 25 topics, 5 pages, Thai search, aliases, short and long chat strings");
 }

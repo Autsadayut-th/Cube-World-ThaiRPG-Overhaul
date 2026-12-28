@@ -45,7 +45,7 @@ static int advPlanCommand(const wchar_t *cmd){
         queueChat(line,1.f,.86f,.42f);
         return 1;
     }
-    if(*arg>=L'1' && *arg<=L'5' && arg[1]==L' '){
+    if(*arg>=L'1' && *arg<=L'6' && arg[1]==L' '){
         unsigned i=*arg-L'1';
         arg++;
         while(*arg==L' ')arg++;
@@ -65,6 +65,6 @@ static int advPlanCommand(const wchar_t *cmd){
             return 1;
         }
     }
-    queueChat(L"[ผจญภัย] /adv ดูรายการ • /adv <ทักษะ 1–5> <ขั้น 1–10>",1.f,.8f,.4f);
+    queueChat(L"[ผจญภัย] /adv ดูรายการ • /adv <ทักษะ 1–6> <ขั้น 1–10>",1.f,.8f,.4f);
     return 1;
 }

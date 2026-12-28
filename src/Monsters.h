@@ -278,6 +278,15 @@ static int affixAuraBuff(int affix){
     return buffs[affix&3];
 }
 
+// Only the two live elite slots of the current wave bypass the random roll.
+static volatile LONG64 waveEliteIds[2];
+static void waveEliteSet(int index,uint64_t id){
+    if((unsigned)index<2)InterlockedExchange64(&waveEliteIds[index],(LONG64)id);
+}
+static int waveElite(uint64_t id){
+    return id && (id==(uint64_t)InterlockedCompareExchange64(&waveEliteIds[0],0,0) ||
+                  id==(uint64_t)InterlockedCompareExchange64(&waveEliteIds[1],0,0));
+}
 static MobInfo classifyMonster(const BYTE *c,unsigned ring){
     MobInfo mi={0,0,MOB_NORMAL,0};
     if(!c || c[0x60]!=HOSTILE)return mi;
@@ -288,6 +297,7 @@ static MobInfo classifyMonster(const BYTE *c,unsigned ring){
         mi.isBoss=1;
         return mi;
     }
+    if(waveElite(id)){mi.tier=MOB_ELITE;return mi;}
     if(!mCfg.enableAffixes || !id || id==UINT64_MAX)return mi;
     unsigned h=(unsigned)((id^(id>>32))*2654435761u);
     unsigned roll100=h%100;

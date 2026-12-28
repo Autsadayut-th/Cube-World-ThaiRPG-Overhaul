@@ -39,10 +39,16 @@ static const wchar_t *panelHint(const Panel *p,int mode){
     if(retouch && (c==CMD_TAB_ADVENTURE || c==CMD_TAB_STASH))return L"เปิดใช้ได้ในโหมด ThaiRPG ปกติ";
     if(c==CMD_GUARD)return L"ใช้หินเฉพาะเมื่อป้องกันการลดขั้นหรือแตกร้าว";
     if(c==CMD_TEMPER)return L"คลิกเพื่อยืนยันการตีหรือซ่อมหนึ่งครั้ง";
+    if(c==CMD_SPIRIT_FIRE)return L"ฝังวิญญาณอัคคี (Fire): โจมตี/เวท +1.2% ต่อก้อน + เสริมพลังระเบิดสกิล";
+    if(c==CMD_SPIRIT_ICE)return L"ฝังวิญญาณเหมันต์ (Ice): เลือด/เกราะ/ต้านทานเพิ่ม + แช่แข็ง/สโลว์ศัตรู";
+    if(c==CMD_SPIRIT_WIND)return L"ฝังวิญญาณวายุ (Wind): คริ/เร็วตีเพิ่ม + เร่งความเร็ว Swiftness";
+    if(c==CMD_SPIRIT_UNHOLY)return L"ฝังวิญญาณทมิฬ (Unholy): โจมตี/ฟื้นเลือดเพิ่ม + ดูดเลือดเมื่อสังหาร";
+    if(c==CMD_SPIRIT_CLEAR)return L"ล้างก้อนวิญญาณธาตุทั้งหมดออกจากอาวุธชิ้นนี้ (ฟรี)";
     if(c==CMD_CFG_SAVE)return L"บันทึกค่าที่เปลี่ยนแล้วปิดหน้าต่าง";
     if(c==CMD_CFG_HUD)return L"เปลี่ยนลำดับปุ่มสกิล • กด Enter เพื่อบันทึก";
     if(c==CMD_CFG_TRACKER)return L"เปิดหรือซ่อนตัวติดตามเควสต์บน HUD";
     if(c==CMD_CFG_OPEN_WORLDS)return L"เปิดหน้าจัดการโลก • บันทึกการตั้งค่าก่อนออก";
+    if(c==CMD_CFG_FLOAT_TEXT)return L"แสดงคริซุ่มโจมตี ธาตุ EXP ทอง และบอสคลั่งเหนือเป้าหมาย";
     if(c==CMD_CFG_NATIVE_UI)return L"สลับหน้าตาเมนูระหว่าง Native UI 4.2.2 กับแบบเดิม 4.2.1";
     if(c==CMD_CFG_DIFFICULTY)return L"เปลี่ยนระดับความยาก (ปกติ / ยาก / โหดมาก / นรก) • พิมพ์ /diff ได้ทันที";
     if(c==CMD_BAG_NEXT || c==CMD_BAG_PREV)return L"เลื่อนหน้ากระเป๋าโดยไม่ย้ายไอเทม";
@@ -61,7 +67,7 @@ static const wchar_t *panelHint(const Panel *p,int mode){
     if(c>=CMD_STASH_DEPOSIT_BASE && c<CMD_STASH_DEPOSIT_BASE+p->bagCount)return L"คลิกเพื่อย้ายอุปกรณ์ชิ้นนี้เข้าคลังกลาง";
     if(c>=CMD_STASH_WITHDRAW_BASE && c<CMD_STASH_WITHDRAW_BASE+12)return L"คลิกช่องที่มีของเพื่อถอนเข้ากระเป๋า";
     if(c>=CMD_PET_SPEC_BASE && c<CMD_PET_SPEC_BASE+3)return L"ชี้เพื่อเทียบโบนัส • คลิกเพื่อเปลี่ยนสาย";
-    if(c>=CMD_ADV_UP_BASE && c<CMD_ADV_UP_BASE+5)return L"คลิกเพื่อใช้ทองอัปหนึ่งขั้น • /adv ดูงบทั้งหมด";
+    if(c>=CMD_ADV_UP_BASE && c<CMD_ADV_UP_BASE+ADV_COUNT)return L"คลิกเพื่อใช้ทองอัปหนึ่งขั้น • /adv ดูงบทั้งหมด";
     if(mode==PANEL_STATUS && c>=1 && c<=STAT_COUNT)return L"คลิกซ้ายเพิ่มแต้ม • คลิกขวาลดแต้ม";
     for(int i=0;i<NAV_ROWS;i++)if(c==navItems[i].cmd)return navItems[i].hint;
     for(int i=0;i<NAV_ROWS;i++)if(mode==navItems[i].mode)return navItems[i].hint;

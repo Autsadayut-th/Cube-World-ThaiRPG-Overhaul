@@ -45,6 +45,7 @@ typedef struct {
     float yaw;
     int hasHome,homeX,homeY;
     int hasDeath,deathX,deathY;
+    int eventKind,eventX,eventY;
     int hasWp,wpX,wpY,navKind;
     wchar_t wpLabel[32];
     MiniDot dots[MINI_MAX_DOTS];
@@ -548,6 +549,10 @@ static void updateMiniMap(BYTE *game,BYTE *world,BYTE *player){
             ready=1;
         }
         if(!ready)return;
+        AcquireSRWLockShared(&lock);
+        work.eventKind=lwAvailable() && GetTickCount64()<lw.trial.end?lw.trial.kind:0;
+        work.eventX=lw.trial.x;work.eventY=lw.trial.y;
+        ReleaseSRWLockShared(&lock);
         work.playerX=px;work.playerY=py;work.step=step;
         float time=*(float*)(world+12);
         work.minutes=time>=0 && time<86400000?(int)(time/60000):-1;

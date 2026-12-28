@@ -29,7 +29,7 @@ int main(void){
     assert(contractSync(&state) && !contractBook.done[0]);
     strcpy(g_activeWorldId,"world_default");assert(contractSync(&state) && contractBook.done[0]==10);
     opened=ui.mode=PANEL_JOURNAL;
-    command(panelHit(opened,700,40));assert(ui.journal.page==4);
+    command(panelHit(opened,650,40));assert(ui.journal.page==4);
     command(panelHit(opened,288,460));command(panelHit(opened,55,370));
     assert(ui.journal.chapter==3 && ui.journal.contract==5);
     state.zoneRing=state.combo=state.hasPetActive=0;

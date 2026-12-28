@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include "HudLayout.h"
 #include "PanelScale.h"
+#include "FloatLayout.h"
 
 template<class T> static void drop(T*& p){if(p){p->Release();p=nullptr;}}
 
@@ -31,6 +32,7 @@ struct SharedGpu {
  ID3D11VertexShader* vs=nullptr;
  ID3D11PixelShader* ps=nullptr;
  ID3D11PixelShader* fxPs=nullptr;
+ ID3D11PixelShader* floatPs=nullptr;
  ID3D11Buffer* fxCB=nullptr;
  ID3D11BlendState* blend=nullptr;
  ID3D11RasterizerState* raster=nullptr;
@@ -39,7 +41,7 @@ struct SharedGpu {
  ID3D11ShaderResourceView* cursorView=nullptr;
  bool ready=false;
  void clear(){
-    drop(cursorView);drop(cursorTex);drop(depth);drop(raster);drop(ctx);drop(blend);drop(fxCB);drop(fxPs);drop(vs);drop(ps);drop(dev);
+    drop(cursorView);drop(cursorTex);drop(depth);drop(raster);drop(ctx);drop(blend);drop(fxCB);drop(fxPs);drop(floatPs);drop(vs);drop(ps);drop(dev);
     ready=false;
  }
  bool init(ID3D11Device *d){
@@ -56,6 +58,16 @@ struct SharedGpu {
     ok=dev->CreatePixelShader(code->GetBufferPointer(),code->GetBufferSize(),nullptr,&ps);drop(code);
     if(FAILED(ok))return false;
 
+    const char labelSrc[]=
+    "cbuffer Row:register(b0){float4 args;}"
+    "Texture2D atlas:register(t0);"
+    "float4 labelPixel(float4 pos:SV_Position,float2 uv:TEXCOORD):SV_Target{"
+    "int2 pixel=int2(uv*args.xy);pixel.y+=(int)args.z;"
+    "float4 c=atlas.Load(int3(pixel,0));c.a*=args.w;return c;}";
+    if(SUCCEEDED(D3DCompile(labelSrc,sizeof(labelSrc)-1,nullptr,nullptr,nullptr,"labelPixel","ps_4_0",0,0,&code,nullptr))){
+        dev->CreatePixelShader(code->GetBufferPointer(),code->GetBufferSize(),nullptr,&floatPs);
+        drop(code);
+    }
     const char fxSrc[]=
     "cbuffer Fx:register(b0){float4 col;float4 p;}"
     "struct V{float4 pos:SV_Position;float2 uv:TEXCOORD;};"
@@ -124,7 +136,7 @@ struct SharedGpu {
 };
 
 static SharedGpu gpu;
-static Surface movieSurf,panelSurf, hudSurf, bossSurf, mapSurf, dustSurf, titleSurf, compassSurf;
+static Surface movieSurf,panelSurf, hudSurf, bossSurf, mapSurf, dustSurf, titleSurf, compassSurf, textSurf;
 
 static void drawQuad(ID3D11DeviceContext *dc,ID3D11ShaderResourceView *view,float x,float y,float w,float h){
  D3D11_VIEWPORT vp={x,y,w,h,0,1};
@@ -133,26 +145,27 @@ static void drawQuad(ID3D11DeviceContext *dc,ID3D11ShaderResourceView *view,floa
  dc->Draw(3,0);
 }
 
-extern "C" bool paintOverlay(IDXGISwapChain *swap,const void *pixels,int w,int h,int hud,int dirty,int showCursor,int cx,int cy,float *outRect){
+static bool paintLayer(IDXGISwapChain *swap,const void *pixels,int w,int h,int hud,int dirty,int showCursor,int cx,int cy,float *outRect,const FloatQuad *labels,int count){
  ID3D11Device *d=nullptr;
  if(!swap||FAILED(swap->GetDevice(__uuidof(ID3D11Device),(void**)&d)))return false;
  if(gpu.dev!=d||!gpu.ready){
-    movieSurf.clear();panelSurf.clear();hudSurf.clear();bossSurf.clear();mapSurf.clear();dustSurf.clear();titleSurf.clear();compassSurf.clear();
+    movieSurf.clear();panelSurf.clear();hudSurf.clear();bossSurf.clear();mapSurf.clear();dustSurf.clear();titleSurf.clear();compassSurf.clear();textSurf.clear();
     gpu.init(d);
  }
  drop(d);
  if(!gpu.ready)return false;
 
- Surface &surf=(hud==-2)?movieSurf:(hud==9)?compassSurf:(hud==8)?titleSurf:(hud==7)?dustSurf:(hud==6)?mapSurf:(hud>=3)?bossSurf:((hud>0)?hudSurf:panelSurf);
+ if(labels && (!gpu.floatPs || !gpu.fxCB))return false;
+ Surface &surf=labels?textSurf:(hud==-2)?movieSurf:(hud==9)?compassSurf:(hud==8)?titleSurf:(hud==7)?dustSurf:(hud==6)?mapSurf:(hud>=3)?bossSurf:((hud>0)?hudSurf:panelSurf);
  if(!surf.ensure(gpu.dev,w,h))return false;
 
  ID3D11Texture2D *back=nullptr;
- if(FAILED(swap->GetBuffer(0,__uuidof(ID3D11Texture2D),(void**)&back))){movieSurf.clear();panelSurf.clear();hudSurf.clear();bossSurf.clear();mapSurf.clear();dustSurf.clear();titleSurf.clear();compassSurf.clear();gpu.clear();return false;}
+ if(FAILED(swap->GetBuffer(0,__uuidof(ID3D11Texture2D),(void**)&back))){movieSurf.clear();panelSurf.clear();hudSurf.clear();bossSurf.clear();mapSurf.clear();dustSurf.clear();titleSurf.clear();compassSurf.clear();textSurf.clear();gpu.clear();return false;}
  D3D11_TEXTURE2D_DESC desc;back->GetDesc(&desc);
  if(desc.Width<32||desc.Height<32){drop(back);return true;}
  ID3D11RenderTargetView *target=nullptr;
  HRESULT hr=gpu.dev->CreateRenderTargetView(back,nullptr,&target);drop(back);
- if(FAILED(hr)){movieSurf.clear();panelSurf.clear();hudSurf.clear();bossSurf.clear();mapSurf.clear();dustSurf.clear();titleSurf.clear();compassSurf.clear();gpu.clear();return false;}
+ if(FAILED(hr)){movieSurf.clear();panelSurf.clear();hudSurf.clear();bossSurf.clear();mapSurf.clear();dustSurf.clear();titleSurf.clear();compassSurf.clear();textSurf.clear();gpu.clear();return false;}
 
  float scale=panelScale((float)desc.Width,(float)desc.Height,w,h,hud!=0);
  if(scale<=0.f){drop(target);return false;}
@@ -239,7 +252,27 @@ extern "C" bool paintOverlay(IDXGISwapChain *swap,const void *pixels,int w,int h
  main->VSSetShader(gpu.vs,nullptr,0);
  main->PSSetShader(gpu.ps,nullptr,0);
  main->GSSetShader(nullptr,nullptr,0);
- drawQuad(main,surf.view,x,y,w*scale,h*scale);
+ if(labels){
+    ID3D11Buffer *previous=nullptr;
+    main->PSGetConstantBuffers(0,1,&previous);
+    main->PSSetShader(gpu.floatPs,nullptr,0);
+    main->PSSetConstantBuffers(0,1,&gpu.fxCB);
+    float zoom=fmaxf(.85f,fminf(2.f,desc.Height/900.f));
+    float tw=FT_WIDTH*zoom,th=FT_HEIGHT*zoom;
+    for(int i=0;i<count;i++){
+        const FloatQuad &q=labels[i];
+        float left=floorf((desc.Width+desc.Height*q.x-tw)*.5f);
+        float top=floorf((desc.Height*(1.f+q.y)-th)*.5f);
+        if(left+tw<0 || top+th<0 || left>=desc.Width || top>=desc.Height)continue;
+        D3D11_MAPPED_SUBRESOURCE data={};
+        if(FAILED(main->Map(gpu.fxCB,0,D3D11_MAP_WRITE_DISCARD,0,&data)))continue;
+        float args[4]={FT_WIDTH,FT_HEIGHT,q.row*FT_HEIGHT,q.alpha};
+        memcpy(data.pData,args,sizeof args);
+        main->Unmap(gpu.fxCB,0);
+        drawQuad(main,surf.view,left,top,tw,th);
+    }
+    main->PSSetConstantBuffers(0,1,&previous);drop(previous);
+ }else drawQuad(main,surf.view,x,y,w*scale,h*scale);
 
  if(hud<=0 && showCursor && gpu.cursorView){
     drawQuad(main,gpu.cursorView,x+cx*scale,y+cy*scale,20.f*scale,28.f*scale);
@@ -265,12 +298,19 @@ extern "C" bool paintOverlay(IDXGISwapChain *swap,const void *pixels,int w,int h
  return true;
 }
 
+extern "C" bool paintOverlay(IDXGISwapChain *swap,const void *pixels,int w,int h,int hud,int dirty,int showCursor,int cx,int cy,float *outRect){
+ return paintLayer(swap,pixels,w,h,hud,dirty,showCursor,cx,cy,outRect,nullptr,0);
+}
+extern "C" int paintFloatAtlas(void *swap,const unsigned *pixels,int dirty,const FloatQuad *quads,int count){
+ if(!quads || count<1 || count>FT_SLOTS)return 0;
+ return paintLayer((IDXGISwapChain*)swap,pixels,FT_WIDTH,FT_HEIGHT*FT_SLOTS,10,dirty,0,0,0,nullptr,quads,count);
+}
 extern "C" bool paintSkillFx(IDXGISwapChain *swap,float r,float g,float b,float flashAlpha,float edgeAlpha,float burstProgress,float pulsePhase){
  if(!swap || (flashAlpha<=0.001f && edgeAlpha<=0.001f))return false;
  ID3D11Device *d=nullptr;
  if(FAILED(swap->GetDevice(__uuidof(ID3D11Device),(void**)&d)))return false;
  if(gpu.dev!=d||!gpu.ready){
-    movieSurf.clear();panelSurf.clear();hudSurf.clear();bossSurf.clear();mapSurf.clear();dustSurf.clear();titleSurf.clear();compassSurf.clear();
+    movieSurf.clear();panelSurf.clear();hudSurf.clear();bossSurf.clear();mapSurf.clear();dustSurf.clear();titleSurf.clear();compassSurf.clear();textSurf.clear();
     gpu.init(d);
  }
  drop(d);

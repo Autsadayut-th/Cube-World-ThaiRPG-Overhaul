@@ -7,6 +7,7 @@ static void resetSettingsDraft(SettingsDraft *c){
     c->showHud          = 1;
     c->showTracker      = 1;
     c->nativeUi         = 1;
+    c->floatText        = 1;
     c->killMult         = 2;
     c->eliteChance      = 14;
     c->champChance      = 6;
@@ -26,6 +27,7 @@ static void applySettingsCmd(SettingsDraft *c,int cmd){
     if(cmd==CMD_CFG_ENRAGE)      { c->enableBossEnrage=!c->enableBossEnrage; return; }
     if(cmd==CMD_CFG_HUD)         { c->skillOrder=(c->skillOrder+1)%6; return; }
     if(cmd==CMD_CFG_TRACKER)     { c->showTracker=!c->showTracker; return; }
+    if(cmd==CMD_CFG_FLOAT_TEXT){c->floatText=!c->floatText;return;}
     if(cmd==CMD_CFG_NATIVE_UI)   { c->nativeUi=!c->nativeUi; return; }
     if(cmd==CMD_CFG_DIFFICULTY)  { c->difficulty=(c->difficulty+1u)%DIFF_COUNT; return; }
     if(cmd==CMD_CFG_EXP1)        { c->killMult=1; return; }
@@ -75,6 +77,7 @@ static int commitSettings(const SettingsDraft *c){
     ok &= WritePrivateProfileStringW(L"Settings",L"RegionUnlock",c->regionUnlock?L"1":L"0",file)!=0;
     ok &= WritePrivateProfileStringW(L"Settings",L"ShowHud",L"1",file)!=0;
     ok &= WritePrivateProfileStringW(L"Settings",L"ShowTracker",c->showTracker?L"1":L"0",file)!=0;
+    ok &= WritePrivateProfileStringW(L"Settings",L"FloatingText",c->floatText?L"1":L"0",file)!=0;
     ok &= WritePrivateProfileStringW(L"Settings",L"NativeUi",c->nativeUi?L"1":L"0",file)!=0;
     swprintf(b,32,L"%u",(c->killMult==1||c->killMult==3||c->killMult==5)?c->killMult:2u);
     ok &= WritePrivateProfileStringW(L"Settings",L"KillMultiplier",b,file)!=0;
@@ -107,6 +110,7 @@ static int commitSettings(const SettingsDraft *c){
         showHud               = 1;
         showTracker           = c->showTracker?1:0;
         nativeUi              = c->nativeUi?1:0;
+        if(InterlockedExchange(&floatingText,!!c->floatText)!=!!c->floatText)floatsReset();
         multiplier            = (c->killMult==1||c->killMult==3||c->killMult==5)?c->killMult:2u;
         mCfg.enableZones      = c->enableZones?1u:0u;
         mCfg.enableAffixes    = c->enableAffixes?1u:0u;
@@ -453,6 +457,14 @@ static void command(int cmd){
             InterlockedCompareExchange(&pendingForgeSlot,slot+(cmd==CMD_GUARD?FORGE_SLOTS:0),-1);
         return;
     }
+    if(cmd>=CMD_SPIRIT_FIRE && cmd<=CMD_SPIRIT_CLEAR && opened==PANEL_FORGE){
+        int slot=ui.forgeIndex;
+        if(forgeHand(slot) && ui.draft.forge[slot].present){
+            int op=(cmd==CMD_SPIRIT_CLEAR)?9:(cmd-CMD_SPIRIT_FIRE+1);
+            InterlockedExchange(&pendingSpiritCmd,(LONG)((slot<<8)|op));
+        }
+        return;
+    }
     if(cmd==CMD_NQ_ACCEPT){
         AcquireSRWLockExclusive(&lock);
         nqAccept(&state);
@@ -563,7 +575,7 @@ static int clientToPanel(HWND h,int cx,int cy,int pw,int ph,int *outPx,int *outP
 }
 
 // Symmetric 760x136 canvas: center 464px (x=148..612) matches native HP+MP width;
-// right wing (x=622..758, y=82..134) docks the [Z][V][X] Action Bar directly beside MP.
+// right wing (x=622..758, y=82..134) docks the [Z][X][C] Action Bar directly beside MP.
 enum { HUD_CX=148, HUD_CORE_W=464, HUD_W=760, HUD_H=136 };
 #include "CooldownCue.h"
 static void drawCooldownCue(HDC d,int x,int y,unsigned cue){
@@ -619,6 +631,10 @@ static void drawLevelBar(void *swap){
         uint64_t secs=(now-huntSession.start)/1000;
         swprintf(npcFindHud,96,L"%llu:%02llu • %u ตัว • %.0f XP/น.",secs/60,secs%60,huntSession.kills,huntRate(&huntSession,secs*1000));
     }
+    if(lwAvailable() && lw.trial.kind && now<lw.trial.end)
+        swprintf(npcFindHud,96,L"%ls %d/%d • %llus",lwTarget(lw.trial),lw.trial.count,lwGoal(lw.trial),(lw.trial.end-now+999)/1000);
+    unsigned sneakPct=(unsigned)(sneak.charge*100.f);
+    if(sneakPct)swprintf(npcFindHud,96,L"ย่อง %u%% • %ls",sneakPct,sneakPct==100?L"พร้อมซุ่มโจมตี":L"กด G ค้าง");
     unsigned npcHudKey=state.npcOfferPending*100u+state.npcQuestCount*10u+state.npcQuestsDone;
     unsigned actState=0, actSec=0; // 0=locked, 1=ready, 2=active, 3=cooldown
     if(level>=ACTIVE_UNLOCK_LEVEL){
@@ -663,8 +679,12 @@ static void drawLevelBar(void *swap){
     static wchar_t lastNpcHud[96];
     static wchar_t lastNpcFindHud[96];
     static unsigned lastOrder;
-    int dirty=lastOrder!=skillOrder || !hasDrawn || level!=lastLevel||freePoints!=lastFree||xp!=lastXP||award!=lastAward||speed!=lastSpeed||prize!=lastPrize||effect!=lastEffect||lost!=lastLost||gained!=lastGained||cls!=lastCls||spec!=lastSpec||q0Key!=lastQ0||q2Key!=lastQ2||trk!=lastTrk||actKey!=lastActKey||vKey!=lastVKey||zKey!=lastZKey||rune!=lastRune||smith!=lastSmith||ring!=lastRing||toastKind!=lastToastKind||wcscmp(toast,lastToast)||npcHudKey!=lastNpcHudKey||wcscmp(npcHud,lastNpcHud)||wcscmp(npcFindHud,lastNpcFindHud);
+    // Chat shares the bottom-right corner. Refresh even with idle cooldowns.
+    static int lastTyping;
+    int typing=chatActive!=0;
+    int dirty=typing!=lastTyping || lastOrder!=skillOrder || !hasDrawn || level!=lastLevel||freePoints!=lastFree||xp!=lastXP||award!=lastAward||speed!=lastSpeed||prize!=lastPrize||effect!=lastEffect||lost!=lastLost||gained!=lastGained||cls!=lastCls||spec!=lastSpec||q0Key!=lastQ0||q2Key!=lastQ2||trk!=lastTrk||actKey!=lastActKey||vKey!=lastVKey||zKey!=lastZKey||rune!=lastRune||smith!=lastSmith||ring!=lastRing||toastKind!=lastToastKind||wcscmp(toast,lastToast)||npcHudKey!=lastNpcHudKey||wcscmp(npcHud,lastNpcHud)||wcscmp(npcFindHud,lastNpcFindHud);
     if(dirty){
+        lastTyping=typing;
         lastOrder=skillOrder;
         unsigned total=needed(level);
         wchar_t buf[96], corner[16];
@@ -757,36 +777,39 @@ static void drawLevelBar(void *swap){
         }else if(npcFindHud[0]){
             alphaFrame(d,HUD_CX+280,25,178,22,CYAN,CW_GLASS);
             SelectObject(d,getFont(FONT_TINY));
+            if(sneakPct)box(d,HUD_CX+282,44,(int)(174*sneakPct/100),2,sneakPct==100?GOLD:CYAN);
             label(d,HUD_CX+282,26,174,20,npcFindHud,CYAN,DT_CENTER|DT_END_ELLIPSIS);
         }
 
-        // 3-Slot Action Bar Dock directly beside the native MP bar (x=622..758, y=82..134)
-        int sx=HUD_CX+HUD_CORE_W+10, sy=82;
-        alphaFrame(d,sx,sy,136,52,EDGE,CW_GLASS);
-        int zIcon=(cls==CLS_WARRIOR)?(spec?IC_SHIELD:IC_SWORD):(cls==CLS_RANGER)?IC_AGILITY:(cls==CLS_MAGE)?(spec?IC_WARD:IC_ORB):IC_CRIT;
-        if(zState==0)wcscpy(corner,L"5");
-        else if(zState==1 || zState==2)swprintf(corner,16,L"%lc",modernKey(0));
-        else swprintf(corner,16,L"%u",zSec);
-        COLORREF zTop=(zState==2)?RGB(238,176,42):(zState==1)?RGB(46,158,214):RGB(54,64,78);
-        COLORREF zBot=(zState==2)?RGB(132,78,14):(zState==1)?RGB(20,76,126):RGB(28,34,44);
-        alphaTile(d,sx+7,sy+7,38,zIcon,zTop,zBot,zState==2,zState==0||zState==3,zState==1,0,corner,NULL);
+        if(!typing){
+            // 3-Slot Action Bar Dock directly beside the native MP bar (x=622..758, y=82..134)
+            int sx=HUD_CX+HUD_CORE_W+10, sy=82;
+            alphaFrame(d,sx,sy,136,52,EDGE,CW_GLASS);
+            int zIcon=(cls==CLS_WARRIOR)?(spec?IC_SHIELD:IC_SWORD):(cls==CLS_RANGER)?IC_AGILITY:(cls==CLS_MAGE)?(spec?IC_WARD:IC_ORB):IC_CRIT;
+            if(zState==0)wcscpy(corner,L"5");
+            else if(zState==1 || zState==2)swprintf(corner,16,L"%lc",modernKey(0));
+            else swprintf(corner,16,L"%u",zSec);
+            COLORREF zTop=(zState==2)?RGB(238,176,42):(zState==1)?RGB(46,158,214):RGB(54,64,78);
+            COLORREF zBot=(zState==2)?RGB(132,78,14):(zState==1)?RGB(20,76,126):RGB(28,34,44);
+            alphaTile(d,sx+7,sy+7,38,zIcon,zTop,zBot,zState==2,zState==0||zState==3,zState==1,0,corner,NULL);
 
-        if(vState==0)wcscpy(corner,L"10");
-        else if(vState==1 || vState==2)swprintf(corner,16,L"%lc",modernKey(1));
-        else swprintf(corner,16,L"%u",vSec);
-        COLORREF vTop=(vState==2)?RGB(246,188,52):(vState==1)?((cls==CLS_MAGE&&!spec)?RGB(228,88,44):(cls==CLS_RANGER)?RGB(52,182,102):(cls==CLS_ROGUE)?RGB(198,58,118):RGB(222,116,46)):RGB(54,64,78);
-        COLORREF vBot=(vState==2)?RGB(138,84,16):(vState==1)?((cls==CLS_MAGE&&!spec)?RGB(120,34,14):(cls==CLS_RANGER)?RGB(20,92,48):(cls==CLS_ROGUE)?RGB(102,22,58):RGB(116,48,16)):RGB(28,34,44);
-        alphaTile(d,sx+49,sy+7,38,specIconId(cls,spec),vTop,vBot,vState==2,vState==0||vState==3,vState==1,0,corner,vState==1?skillRuneBadge(rune):NULL);
+            if(vState==0)wcscpy(corner,L"10");
+            else if(vState==1 || vState==2)swprintf(corner,16,L"%lc",modernKey(1));
+            else swprintf(corner,16,L"%u",vSec);
+            COLORREF vTop=(vState==2)?RGB(246,188,52):(vState==1)?((cls==CLS_MAGE&&!spec)?RGB(228,88,44):(cls==CLS_RANGER)?RGB(52,182,102):(cls==CLS_ROGUE)?RGB(198,58,118):RGB(222,116,46)):RGB(54,64,78);
+            COLORREF vBot=(vState==2)?RGB(138,84,16):(vState==1)?((cls==CLS_MAGE&&!spec)?RGB(120,34,14):(cls==CLS_RANGER)?RGB(20,92,48):(cls==CLS_ROGUE)?RGB(102,22,58):RGB(116,48,16)):RGB(28,34,44);
+            alphaTile(d,sx+49,sy+7,38,specIconId(cls,spec),vTop,vBot,vState==2,vState==0||vState==3,vState==1,0,corner,vState==1?skillRuneBadge(rune):NULL);
 
-        if(actState==0)wcscpy(corner,L"10");
-        else if(actState==1)swprintf(corner,16,L"%lc",modernKey(2));
-        else swprintf(corner,16,L"%u",actSec);
-        COLORREF uTop=(actState==2)?RGB(238,176,42):(actState==1)?RGB(162,72,234):RGB(54,64,78);
-        COLORREF uBot=(actState==2)?RGB(132,78,14):(actState==1)?RGB(76,24,132):RGB(28,34,44);
-        alphaTile(d,sx+91,sy+7,38,IC_ULT,uTop,uBot,actState==2,actState==0||actState==3,actState==1,0,corner,NULL);
-        drawCooldownCue(d,sx+7,sy+7,zCue);
-        drawCooldownCue(d,sx+49,sy+7,vCue);
-        drawCooldownCue(d,sx+91,sy+7,actCue);
+            if(actState==0)wcscpy(corner,L"10");
+            else if(actState==1)swprintf(corner,16,L"%lc",modernKey(2));
+            else swprintf(corner,16,L"%u",actSec);
+            COLORREF uTop=(actState==2)?RGB(238,176,42):(actState==1)?RGB(162,72,234):RGB(54,64,78);
+            COLORREF uBot=(actState==2)?RGB(132,78,14):(actState==1)?RGB(76,24,132):RGB(28,34,44);
+            alphaTile(d,sx+91,sy+7,38,IC_ULT,uTop,uBot,actState==2,actState==0||actState==3,actState==1,0,corner,NULL);
+            drawCooldownCue(d,sx+7,sy+7,zCue);
+            drawCooldownCue(d,sx+49,sy+7,vCue);
+            drawCooldownCue(d,sx+91,sy+7,actCue);
+        }
 
         SelectObject(d,old);GdiFlush();
         for(int i=0;i<HUD_W*HUD_H;i++)pixels[i]=resolveAlphaPixel(pixels[i]&0xffffff);
