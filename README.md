@@ -2,15 +2,18 @@
 
 # Cube World • ThaiRPG Overhaul
 
-**v4.3.1.0 · Awakened Engine**
+**ม็อดภาษาไทยสำหรับ Cube World บน Steam**
 
-ออกล่าตามสัญญา ฝึกสัตว์คู่ใจ และสร้างโลกของคุณเองใน Cube World ภาษาไทย
+ออกล่ากับแมวเงาจันทร์ ปลุกพลังประจำอาชีพ และตีบวกอาวุธคู่ใจ
 
-<a href="https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/latest"><img src="docs/previews/download-th.svg" width="320" alt="ดาวน์โหลดเวอร์ชันล่าสุดจาก GitHub Releases"></a>
+**Windows** · Steam 1.0.0-1 · CubeModLoader 7.3 · เล่นคนเดียว
 
-[ดาวน์โหลดรุ่นเผยแพร่ v4.3.1.0](https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/download/v4.3.1.0/CubeWorld-ThaiRPG-v4.3.1.0-Awakened-Engine.zip) · [ไฟล์ตรวจสอบ SHA-256](https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/download/v4.3.1.0/CubeWorld-ThaiRPG-v4.3.1.0-Awakened-Engine.zip.sha256) · [ดูทุกรุ่น](https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases)
+| รุ่นเสถียร · Awakened Engine | รุ่นทดลอง · Legendary Forge & Beast Evolution |
+| :---: | :---: |
+| **[⬇ ดาวน์โหลด ZIP v4.3.1.0][stable-zip]** | **[⬇ ดาวน์โหลด ZIP v4.5.0.0-preview.1][preview-zip]** |
+| [รายละเอียดรุ่น][stable] · [SHA-256][stable-sha] | [รายละเอียดรุ่น][preview] · [SHA-256][preview-sha] |
 
-**Windows** · Cube World บน Steam รุ่น 1.0.0-1 · CubeModLoader 7.3 · เล่นคนเดียว
+[วิธีติดตั้ง](#install) · [เปิดระบบทดลอง](#preview) · [ภาพในเกม](#ภาพตัวอย่างในเกม) · [ตัวติดตั้ง](#ตัวติดตั้งภาษาไทย) · [ดูทุกรุ่น](https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases)
 
 <img src="docs/previews/wild-companions.png" width="100%" alt="สัตว์เลี้ยงจากซ้ายไปขวา ลูกหมาป่ากะโหลก แมวตาอำพัน และเต่าแกนเหมันต์">
 
@@ -18,23 +21,51 @@
 
 </div>
 
-[ดูภาพเมนูในเกม](#ภาพตัวอย่างในเกม) · [ดูหน้าตัวติดตั้ง](#ตัวติดตั้งภาษาไทย)
+> [!TIP]
+> ถ้าอยากฝังอัญมณีหรือวิวัฒนาการแมว ให้เลือก **รุ่นทดลอง** และใช้สำเนาเซฟ ไฟล์เดียวรวมทั้งสองระบบและตัวแก้บั๊ก 6 จุดจากรุ่น 4.3
+
+<a id="install"></a>
 
 ## ติดตั้งหรืออัปเดต
 
 1. **ปิดเกม** แล้วสำรองโฟลเดอร์ `Save` รวมถึง `Mods\LevelPoints.ini` และ `Mods\LevelPoints.dll` หากมีอยู่แล้ว
-2. เปิด [Releases รุ่นล่าสุด](https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/latest) เลื่อนลงไปที่ **Assets** แล้วเลือกไฟล์ ZIP ที่ขึ้นต้นด้วย `CubeWorld-ThaiRPG-` ส่วนไฟล์ **Source code** ใช้สำหรับพัฒนาม็อด
+2. เลือกดาวน์โหลด ZIP เพียงรุ่นเดียวจากตารางด้านบน หากเปิดหน้า Releases ให้เลือกไฟล์ `CubeWorld-ThaiRPG-…zip` ใน **Assets** ส่วน **Source code** ใช้สำหรับพัฒนาม็อด
 3. **แตกไฟล์ทั้งหมด** แล้วดับเบิลคลิก `Setup-ThaiRPG.bat` เลือกโฟลเดอร์เกมและส่วนที่ต้องการใช้ จากนั้นกด **ติดตั้ง / อัปเดตม็อด**
 4. เปิดเกมผ่าน Steam เลือกตัวละครและโลก พิมพ์ `/help` เพื่อดูคำสั่ง หรือ `/journal` เพื่อเลือกงานแรก
 
 > [!WARNING]
 > **ผู้เล่นที่มีหลายโลกจาก v3.6** ถ้า `Save\ThaiRPG_Worlds\worlds.json` มีโลกที่ `cellId` มากกว่า 0 และใช้ `world.db` ร่วมกัน ให้แยกโลกเป็นไฟล์ `.db` ก่อนสลับโลก รุ่นนี้สลับไฟล์ทั้งก้อน
 
+<a id="preview"></a>
+
+## เปิดระบบทดลอง 4.4 และ 4.5
+
+ทั้งสองระบบปิดไว้โดยค่าเริ่มต้น หลังติดตั้ง [รุ่นทดลอง][preview] ให้ปิดเกมแล้วเปิด `Mods\LevelPoints.ini` ในโฟลเดอร์ Cube World เพิ่มค่าด้านล่าง หรือแก้ค่าในหัวข้อเดิมหากมีอยู่แล้ว
+
+```ini
+[BeastEvolution]
+Enabled=1
+
+[LegendaryForge]
+Enabled=1
+```
+
+| ระบบ | เริ่มเล่น | สิ่งที่ควรรู้ก่อนยืนยัน |
+| --- | --- | --- |
+| 🐈 [แมวเงาจันทร์](docs/roadmap/4.4.md) | เปิด Wild Breeds เรียกแมว แล้วพิมพ์ `/pet` เพื่อดูความผูกพัน | ล่าครบ 20 แต้ม เลือกเพิ่มโจมตีและเวท 3% หรือเกราะ 5% **เลือกแล้วเปลี่ยนสายไม่ได้** |
+| 💎 [โรงตีเหล็กตำนาน](docs/roadmap/4.5.md) | เข้าใกล้ช่าง กด <kbd>U</kbd> เลือกอาวุธแล้วกดปุ่มอัญมณี | ฝังครั้งแรก 300 ทอง สุ่มแทนเม็ดเดิม 150 ทอง ดูผลก่อนจ่ายได้ หากฝังทั้งสองมือจะใช้โบนัสมือขวาก่อน |
+| 🌙 คู่จันทรา | สวมอาวุธ +10 สองมือ ฝังอัญมณีต่างชนิด เคยปราบบอสและมีหินวิญญาณอย่างน้อย 2 ก้อน | เพิ่มต้านเวท 2% โดยไม่หักหิน |
+
+ปิดระบบใดระบบหนึ่งได้โดยตั้ง `Enabled=0` ในหัวข้อนั้นแล้วเปิดเกมใหม่ ข้อมูลที่บันทึกไว้จะยังอยู่
+
+> [!IMPORTANT]
+> ตัวติดตั้งและ DLL ของรุ่นทดลองยังแสดง **4.3.1.0** ให้ตรวจชื่อ ZIP และ [SHA-256 ของรุ่นทดลอง][preview-sha] ก่อนติดตั้ง เมื่อพบสัตว์หรืออาวุธที่ข้อมูลเหมือนกัน ระบบจะพักโบนัสไว้ การแยกชิ้นหลังย้ายของและการเกิดศัตรูใน Arena กับ Portal ยังรอยืนยันในเกมจริง
+
 ## v4.3.1.0 · Awakened Engine
 
 เพิ่มธาตุอาวุธ ปีกปลุกพลังและไททัน พรโบราณและภัยไบโอม ลอบเร้นและดำน้ำ ตัวเลขต่อสู้ลอย และกิจกรรมกิลด์ พร้อมแก้แถบสกิลบังช่องแชท
 
-**ปัญหาที่ทราบ** Arena และ Portal อาจไม่สร้างศัตรู ปุ่มความยากและตัวเลขลอยยังเปลี่ยนค่าไม่ได้ อ่าน [รายงานบั๊ก](docs/BUGS-v4.3.1.0-th.md) ก่อนเล่น
+**ปัญหาในรุ่นเสถียร** Arena และ Portal อาจไม่สร้างศัตรู ปุ่มความยากและตัวเลขลอยอาจเปลี่ยนค่าไม่ได้ [ดูบั๊กทั้ง 6 ข้อและวิธีตรวจในรุ่นทดลอง](docs/BUGS-v4.3.1.0-th.md)
 
 ## v4.2.1.0 · Stability & Quality of Life
 
@@ -104,6 +135,8 @@
 
 | ปุ่มหรือคำสั่ง | การใช้งาน |
 | --- | --- |
+| `/pet` · `/wild` | เปิดหน้าสัตว์เลี้ยง · ดูสายพันธุ์พิเศษที่พบใกล้ตัว |
+| `/arena` · `/guild portal` · `/guild cancel` | เริ่มอารีนา · เปิดกิจกรรมประตูปีศาจ · ยกเลิกกิจกรรม |
 | `P` · `O` · `K` | ดูสเตตัสและสกิล · ตั้งค่า ThaiRPG และปุ่มเมาส์ · เปิดเมนูระบบ |
 | `L` · `Y` / `N` | เปิดกระดานเควส (Retouch ใช้ `J`) · รับหรือปฏิเสธงาน |
 | `U` · `V` · `F2` | โรงตีเหล็ก · คราฟต์ · คู่มือไอเทมภาษาไทย 291 รายการ |
@@ -129,3 +162,10 @@
 ## คู่มือภาษาไทย
 
 [คู่มือฉบับเต็มและการคืนโมเดลแมวเงาจันทร์](README-TH.md) · [รายละเอียดเวอร์ชัน](docs/VERSION-th.md) · [คำสั่งแชท](docs/chat-guide-th.md) · [ติดตามเควส](docs/quest-tracker-th.md) · [วางแผนโบนัสเซ็ต](docs/set-planner-th.md)
+
+[stable]: https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/tag/v4.3.1.0
+[stable-zip]: https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/download/v4.3.1.0/CubeWorld-ThaiRPG-v4.3.1.0-Awakened-Engine.zip
+[stable-sha]: https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/download/v4.3.1.0/CubeWorld-ThaiRPG-v4.3.1.0-Awakened-Engine.zip.sha256
+[preview]: https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/tag/v4.5.0.0-preview.1
+[preview-zip]: https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/download/v4.5.0.0-preview.1/CubeWorld-ThaiRPG-v4.5.0.0-preview.1-Legendary-Forge.zip
+[preview-sha]: https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/download/v4.5.0.0-preview.1/CubeWorld-ThaiRPG-v4.5.0.0-preview.1-Legendary-Forge.zip.sha256
