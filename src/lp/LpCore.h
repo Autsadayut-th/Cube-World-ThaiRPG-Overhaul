@@ -196,7 +196,9 @@ enum {
     CMD_SPIRIT_UNHOLY        = 287,
     CMD_SPIRIT_CLEAR         = 288,
     CMD_TAB_JOURNAL=290, J_TAB=300, J_ROW=310, J_SAVE=320, J_SHOW, J_NAME, J_DELETE, J_CLEAR, J_TRACK, J_HUD, J_RESET,
-    J_CHAPTER=330, J_GUILD=340
+    J_CHAPTER=330, J_GUILD=340,
+    CMD_BEAST_ATTACK=360,CMD_BEAST_GUARD,CMD_BEAST_CONFIRM,CMD_BEAST_CANCEL,
+    CMD_LEGEND_PREVIEW=370,CMD_LEGEND_BUY,CMD_LEGEND_BACK
 };
 
 enum {
@@ -311,6 +313,7 @@ typedef struct {
 } HuntStats;
 
 typedef struct {
+    struct LegendView { unsigned token,gem,next,price,blocked,setReady; } legend;
     wchar_t weaponKey[48];
     unsigned rank,cracked;
     int present;

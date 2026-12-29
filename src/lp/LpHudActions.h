@@ -416,15 +416,42 @@ static int panelHit(int mode,int x,int y){
     }
     if(mode==PANEL_QUESTS && !ui.draft.npcOfferPending && y>=98 && y<132)return 0;
     if(mode==PANEL_QUESTS)return hitQuest(x,y);
-    if(mode==PANEL_FORGE)return hitForge(x,y);
+    if(mode==PANEL_FORGE){
+        int hit=hitForge(x,y);
+        if(ui.legendPreview){
+            // Confirmation must not overlap temper or spirit buttons on a double click.
+            if(y>=414 && y<456 && x>=394 && x<566)return CMD_LEGEND_BUY;
+            if(y>=414 && y<456 && x>=574 && x<746)return CMD_LEGEND_BACK;
+            if(x>=378)return 0;
+        }else if(forgeHand(ui.forgeIndex) && ui.draft.forge[ui.forgeIndex].legend.token &&
+                 x>=18 && x<350 && y>=546 && y<580)return CMD_LEGEND_PREVIEW;
+        return hit;
+    }
     if(mode==PANEL_SETTINGS)return hitSettings(x,y);
     if(mode==PANEL_WORLDS)return hitWorldSelect(x,y,&ui.ws);
     if(mode==PANEL_STASH)return hitStash(x,y);
-    if(mode==PANEL_ADVENTURE)return hitAdventure(x,y);
+    if(mode==PANEL_ADVENTURE){
+        if(ui.beast.session && !ui.beast.path && ui.beast.bond==BEAST_GOAL && y>=552 && y<586){
+            if(x>=405 && x<566)return beastButton(ui.beastChoice,0);
+            if(x>=578 && x<741)return beastButton(ui.beastChoice,1);
+        }
+        return hitAdventure(x,y);
+    }
     return hitStatus(x,y);
 }
 
 static void command(int cmd){
+    if(opened==PANEL_ADVENTURE && cmd>=CMD_BEAST_ATTACK && cmd<=CMD_BEAST_CANCEL){
+        if(!ui.beast.session || ui.beast.path || ui.beast.bond!=BEAST_GOAL)return;
+        if(cmd==CMD_BEAST_ATTACK || cmd==CMD_BEAST_GUARD)
+            ui.beastChoice=cmd==CMD_BEAST_ATTACK?BEAST_ATTACK:BEAST_GUARD;
+        else{
+            if(cmd==CMD_BEAST_CONFIRM && ui.beastChoice)
+                InterlockedCompareExchange64(&beastPending,((uint64_t)ui.beast.session<<32)|ui.beastChoice,0);
+            ui.beastChoice=0;
+        }
+        return;
+    }
     if(opened==PANEL_JOURNAL && cmd>=J_TAB){journalAction(&ui,cmd);return;}
     if(cmd==CMD_JOB_PREV || cmd==CMD_JOB_NEXT){
         ui.jobPage=cmd==CMD_JOB_NEXT && ui.draft.npcQuestCount>3;
@@ -443,12 +470,25 @@ static void command(int cmd){
         }
         return;
     }
-    if(cmd>=CMD_CFG_REGION && cmd<=CMD_CFG_RESET){
+    if((cmd>=CMD_CFG_REGION && cmd<=CMD_CFG_RESET) ||
+       cmd==CMD_CFG_NATIVE_UI || cmd==CMD_CFG_DIFFICULTY || cmd==CMD_CFG_FLOAT_TEXT){
         applySettingsCmd(&ui.cfg,cmd);
         return;
     }
     if(cmd>=CMD_FORGE_BASE && cmd<CMD_FORGE_BASE+FORGE_SLOTS){
+        ui.legendPreview=0;
         ui.forgeIndex=cmd-CMD_FORGE_BASE;
+        return;
+    }
+    if(opened==PANEL_FORGE && cmd>=CMD_LEGEND_PREVIEW && cmd<=CMD_LEGEND_BACK){
+        int slot=ui.forgeIndex;
+        if(!forgeHand(slot))return;
+        LegendView v=ui.draft.forge[slot].legend;
+        if(cmd==CMD_LEGEND_PREVIEW){ui.legendPreview=v.token;return;}
+        if(cmd==CMD_LEGEND_BUY && v.token && ui.legendPreview==v.token &&
+           ui.draft.nearSmith && ui.draft.gold>=(int)v.price)
+            InterlockedCompareExchange64(&legendPending,((uint64_t)v.token<<32)|slot,0);
+        ui.legendPreview=0;
         return;
     }
     if((cmd==CMD_TEMPER || cmd==CMD_GUARD) && opened==PANEL_FORGE){
@@ -631,7 +671,9 @@ static void drawLevelBar(void *swap){
         uint64_t secs=(now-huntSession.start)/1000;
         swprintf(npcFindHud,96,L"%llu:%02llu • %u ตัว • %.0f XP/น.",secs/60,secs%60,huntSession.kills,huntRate(&huntSession,secs*1000));
     }
-    if(lwAvailable() && lw.trial.kind && now<lw.trial.end)
+    if(lwAvailable() && lw.trial.kind && !lw.trial.end)
+        swprintf(npcFindHud,96,L"เตรียมเวฟ %d",lw.trial.wave);
+    else if(lwAvailable() && lw.trial.kind && now<lw.trial.end)
         swprintf(npcFindHud,96,L"%ls %d/%d • %llus",lwTarget(lw.trial),lw.trial.count,lwGoal(lw.trial),(lw.trial.end-now+999)/1000);
     unsigned sneakPct=(unsigned)(sneak.charge*100.f);
     if(sneakPct)swprintf(npcFindHud,96,L"ย่อง %u%% • %ls",sneakPct,sneakPct==100?L"พร้อมซุ่มโจมตี":L"กด G ค้าง");

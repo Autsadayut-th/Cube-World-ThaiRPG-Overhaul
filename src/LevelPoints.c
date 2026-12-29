@@ -123,6 +123,8 @@ static void init(Mod *m){
     }
     wildEnabled=!retouch && GetPrivateProfileIntW(L"WildBreeds",L"Enabled",1,file)!=0;
     report("wild breeds build",wildEnabled);
+    beastEnabled=wildEnabled && GetPrivateProfileIntW(L"BeastEvolution",L"Enabled",0,file)==1;
+    legendEnabled=!retouch && GetPrivateProfileIntW(L"LegendaryForge",L"Enabled",0,file)==1;
     if(wildEnabled)report("wild native slots 2469-2504",36);
     installWorldGenHooks();
     installRarityHooks();

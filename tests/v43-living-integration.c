@@ -3,10 +3,12 @@
 static BYTE p[0x1600],mob[0x1600];
 static ULONGLONG clock43;
 static void defeat(int elite,int boss){
+    lwReadyNatural(clock43,0);
     ++*(uint64_t*)(mob+8);
     lwKill(mob,elite,boss,++clock43);
 }
 int main(void){
+    waveSpawns=0; // Natural enemies only. Native wave readiness is tested in v43-effects.
     wchar_t tmp[MAX_PATH];assert(GetTempPathW(MAX_PATH,tmp) && GetTempFileNameW(tmp,L"g43",0,file));
     active=inWorld=1;state.player=p;wcscpy(state.key,L"hero");
     assert(WritePrivateProfileStringW(state.key,L"xp",L"456",file));
@@ -45,6 +47,9 @@ int main(void){
     assert(lw.ready && lw.book.honor==100 && lw.book.stance==2);
     opened=ui.mode=PANEL_JOURNAL;command(panelHit(opened,722,40));assert(ui.journal.page==5);
     command(panelHit(opened,500,110));assert(lw.trial.kind==LW_ARENA);
+    lwReadyNatural(clock43,1);lwSync(&state,p,clock43+310000);
+    assert(lw.trial.kind==LW_ARENA && !lw.trial.end);
+    lwReadyNatural(clock43+310001,0);assert(lw.trial.end==clock43+610001);
     lwSync(&state,p,lw.trial.end);assert(!lw.trial.kind);
     lwChat(L"/arena");*(float*)(p+0x180)=0;lwSync(&state,p,clock43);assert(!lwAvailable() && !lw.trial.kind);
     *(float*)(p+0x180)=100;wcscpy(state.key,L"second");lwSync(&state,p,clock43);assert(!lw.book.honor);

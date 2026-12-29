@@ -121,9 +121,12 @@ typedef struct {
         int chapter,contract,contractsReady;
         uint64_t seconds;
     } journal;
+    BeastView beast;
+    unsigned beastChoice;
     SettingsDraft cfg;
     WorldSelectUI ws;
     int forgeIndex;
+    unsigned legendPreview;
     int stashPage;
     BagEquipEntry bagItems[8];
     int bagCount,bagPage,bagTotal;
@@ -162,8 +165,11 @@ typedef struct {
     WorldGenConfig wsNewWg;
     unsigned castle,stones,wildQuest,jobProgress;
     int forgeIndex, stashPage, bagCount, bagPage, bagTotal;
+    unsigned legendPreview;
     int rail,jobPage;
     struct JournalView journal;
+    BeastView beast;
+    unsigned beastChoice;
     BagEquipEntry bagItems[8];
     unsigned stashCount, recipeCount;
     int hasPetActive;
@@ -202,6 +208,7 @@ static VisualKey makeVisualKey(const Panel *p){
     memcpy(k.npcQuestType,p->draft.npcQuestType,sizeof k.npcQuestType);
     k.stats=p->draft.stats;
     memcpy(k.forge,p->draft.forge,sizeof k.forge);
+    k.legendPreview=p->legendPreview;
     k.cfg=p->cfg;
     if(p->mode==PANEL_WORLDS){
         const WorldSelectUI *ws=&p->ws;
@@ -232,6 +239,7 @@ static VisualKey makeVisualKey(const Panel *p){
     }
     k.stashCount=p->draft.stashCount;k.recipeCount=p->draft.recipeCount;
     k.hasPetActive=p->draft.hasPetActive;
+    if(p->mode==PANEL_ADVENTURE){k.beast=p->beast;k.beastChoice=p->beastChoice;}
     k.setBonus=p->draft.setBonus;
     k.p4=p->draft.p4;
     k.hover=p->hover;k.pressed=p->pressed;

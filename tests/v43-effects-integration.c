@@ -1,9 +1,9 @@
 #include "../src/LevelPoints.c"
 #include <assert.h>
 
-static BYTE p[0x1600],host[0x600],zone[0x600],actors[5][0x1600];
+static BYTE p[0x1600],host[0x600],zone[0x518+4096*0x58],actors[5][0x1600];
 static CreatureListNode root,local,nodes[5];
-static int made,removed,low,failAt=9;
+static int made,removed,failAt=9;
 static void *reserveActor(size_t size){
     assert(size==0x15F8 && made<5);
     if(made==failAt)return NULL;
@@ -34,12 +34,18 @@ static void removeActor(void *w,void *actor){
     }
     assert(0);
 }
-static LongVec3 *position(void *z,LongVec3 *out,int x,int y){
-    assert(z==zone);
-    *out=(LongVec3){x*65536LL,y*65536LL,(low?1:30)*65536LL};return out;
+static void terrain(int height,int water){
+    static BYTE block[6]={32,64,128,0,1,0};
+    block[4]=water?2:1;
+    for(int i=0;i<4096;i++){
+        BYTE *field=zone+0x518+i*0x58;
+        *(int*)(field+0x3c)=height;
+        *(MsvcVec*)(field+0x40)=(MsvcVec){block,block+6,block+6};
+    }
 }
 static void waveTests(void){
-    WaveApi api={reserveActor,buildActor,appearance,maxActorHp,addActor,removeActor,position};
+    WaveApi api={reserveActor,buildActor,appearance,maxActorHp,addActor,removeActor};
+    terrain(29,0);
     WaveRoster r={0};
     root.next=root.prev=&local;local.next=local.prev=&root;local.val=p;
     *(CreatureList*)(host+0x40)=(CreatureList){&root,1};
@@ -66,9 +72,41 @@ static void waveTests(void){
         assert(!waveElite(*(uint64_t*)(actors[0]+8)));
     }
     Trial43 t={LW_PORTAL,32,32,1};
-    made=removed=0;low=1;assert(!waveSpawn(host,&r,t,30*65536,&api) && !made);
-    low=0;failAt=2;assert(!waveSpawn(host,&r,t,30*65536,&api));
+    made=removed=0;terrain(1,0);assert(!waveSpawn(host,&r,t,30*65536,&api) && !made);
+    terrain(29,1);assert(!waveSpawn(host,&r,t,30*65536,&api) && !made);
+    terrain(29,0);failAt=2;assert(!waveSpawn(host,&r,t,30*65536,&api));
     assert(!r.n && removed==2 && waveSolo(host,123));
+    // Simulate a camp outside loaded terrain, then recover at high world coordinates.
+    node.x=6500000;node.y=-6400000;
+    *(int*)(zone+16)=node.x;*(int*)(zone+20)=node.y;
+    lw.ready=lw.alive=lw.camp=1;
+    lw.px=node.x*64+32;lw.py=node.y*64+32;
+    lwStart(LW_PORTAL,100);
+    t=lw.trial;
+    waveRetryCenter(&t,lw.px,lw.py);assert(!t.x && !t.y);
+    assert(!t.end && waveWaiting(t,400000,1) && !waveWaiting(t,400000,0));
+    assert(!waveSpawn(host,&r,t,30*65536,&api) && waveFailure==WAVE_NO_ZONE);
+    assert(!waveFinish(t,0,400000) && !lw.trial.end);
+    t=lw.trial;
+    assert(waveWaiting(t,401499,0) && !waveWaiting(t,401500,0));
+    waveRetryCenter(&t,lw.px,lw.py);assert(t.x==lw.px && t.y==lw.py);
+    // Block first choices with steep cliffs. The other candidates must suffice.
+    for(int i=0;i<4096;i++)if(i/64>39)*(int*)(zone+0x518+i*0x58+0x3c)=99;
+    made=removed=0;failAt=9;
+    assert(waveSpawn(host,&r,t,30*65536,&api) && made==4);
+    for(int i=0;i<4;i++){
+        LongVec3 *v=(LongVec3*)(actors[i]+0x10);
+        assert((v->x>>22)==node.x && (v->y>>22)==node.y && v->z==30*65536);
+        for(int j=0;j<i;j++)assert(memcmp(v,actors[j]+0x10,sizeof *v));
+    }
+    assert(waveFinish(t,1,401500) && lw.trial.end==701500 && lw.trial.x==lw.px);
+    assert(waveWaiting(lw.trial,401501,0) && !waveFinish(t,1,401501));
+    waveClear(host,&r,&api);assert(removed==4);
+    lwStop(401502);lwStart(LW_ARENA,402000);
+    assert(!waveFinish(t,1,402001) && !lw.trial.end);
+    for(int i=0;i<4;i++)assert(!waveFinish(lw.trial,0,402000+i*1500));
+    assert(!lw.trial.kind);
+    lwReset();
 }
 static void wingTests(void){
     AwakenVisualState av={0};
@@ -92,6 +130,7 @@ static void wingTests(void){
 static NovaNode puddle;
 static void *trailAlloc(size_t n){assert(n==sizeof puddle);return &puddle;}
 static void impactTests(void){
+    memset(actors,0,sizeof actors); // Do not inherit distant positions from the terrain test.
     BYTE *c=actors[0],*d=actors[1];
     *(uint64_t*)(c+8)=101;*(uint64_t*)(d+8)=102;
     c[0x60]=d[0x60]=HOSTILE;

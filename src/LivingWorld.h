@@ -7,7 +7,14 @@ typedef struct {
     unsigned short kills[LW_BOOK];
     Village43 towns[64];
 } Guild43;
-typedef struct { int kind,x,y,wave,count; ULONGLONG end; unsigned serial; } Trial43;
+// A live trial with end == 0 is preparing. Only ready waves accept kills.
+typedef struct {
+    int kind,x,y,wave,count;
+    ULONGLONG end;
+    unsigned serial,attempts;
+    ULONGLONG retryAt;
+} Trial43;
+static int waveSpawns=1;
 static unsigned waveSerial;
 typedef struct {
     Guild43 book;
@@ -26,6 +33,10 @@ static int lwBlock(const BYTE *c,int axis){return (int)(*(const int64_t*)(c+axis
 static int lwAvailable(void){return lw.ready && lw.alive && !retouch && !g_wgMpClientBypass;}
 static void lwReset(void){memset(&lw,0,sizeof lw);}
 static void lwStop(ULONGLONG now){lw.trial=(Trial43){0};lw.next=now+300000;}
+static void lwReadyNatural(ULONGLONG now,int blocked){
+    if(!blocked && lwAvailable() && lw.trial.kind && !lw.trial.end &&
+       (!waveSpawns || lw.trial.kind==LW_RAID))lw.trial.end=now+300000;
+}
 static void lwSync(const State *s,const BYTE *p,ULONGLONG now){
     if(!p || !s->key[0] || !g_activeWorldId[0] || retouch || g_wgMpClientBypass){lwReset();return;}
     wchar_t world[80]=L"Guild43_";
@@ -46,7 +57,7 @@ static void lwSync(const State *s,const BYTE *p,ULONGLONG now){
     lw.px=lwBlock(p,0x10);lw.py=lwBlock(p,0x18);
     lw.alive=*(const float*)(p+0x180)>0;
     if(!lw.alive)lwStop(now);
-    if(lw.trial.kind && now>=lw.trial.end){lwStop(now);lwSay(L"หมดเวลาท้าทาย");}
+    if(lw.trial.end && now>=lw.trial.end){lwStop(now);lwSay(L"หมดเวลาท้าทาย");}
 }
 static int lwSave(Guild43 b){
     if(!lwAvailable() || !WritePrivateProfileStructW(lw.key,lw.world,&b,sizeof b,file)){
@@ -86,7 +97,8 @@ static void lwStart(int kind,ULONGLONG now){
     if(kind==LW_RAID && !lw.nearTown){lwSay(L"เข้าใกล้ NPC ร้านค้าก่อน");return;}
     int x=kind==LW_RAID?lw.tx:kind==LW_PORTAL && lw.camp?lw.cx:lw.px;
     int y=kind==LW_RAID?lw.ty:kind==LW_PORTAL && lw.camp?lw.cy:lw.py;
-    lw.trial=(Trial43){kind,x,y,1,0,now+300000,++waveSerial};
+    if(!++waveSerial)++waveSerial;
+    lw.trial=(Trial43){.kind=kind,.x=x,.y=y,.wave=1,.serial=waveSerial};
     lwSay(kind==LW_RAID?L"โจรบุก • ปราบศัตรู 6 ตัวใกล้เมืองใน 5 นาที":
           kind==LW_PORTAL?L"ปิดประตูปีศาจ • ปราบ 4 ตัว แล้วล่าอีลิตหรือบอส":
           L"อารีนา • ล่า 3 ตัว → อีลิต 2 ตัว → บอส 1 ตัว • เวฟละ 5 นาที");
@@ -123,7 +135,10 @@ static void lwKill(const BYTE *c,int elite,int boss,ULONGLONG now){
     if(t.kind && now<t.end && lwInZone(c) && (t.wave==1 || boss || (t.wave==2 && elite))){
         if(++t.count>=lwGoal(t)){
             won=t.kind==LW_RAID || t.wave==(t.kind==LW_ARENA?3:2);
-            if(!won){t.count=0;t.wave++;t.end=now+300000;advanced=1;}
+            if(!won){
+                t.count=0;t.wave++;t.end=0;
+                t.attempts=0;t.retryAt=0;advanced=1;
+            }
         }
     }
     int prize=won?(t.kind==LW_ARENA?30:15):0;

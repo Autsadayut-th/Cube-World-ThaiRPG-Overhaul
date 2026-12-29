@@ -23,11 +23,26 @@ int main(void){
     for(int i=0;i<40;i++)floatLabel(p,1,L"บอสคลั่ง!");
     assert(floatSerial==42 && floatEvents[2].serial==42);
     wchar_t tmp[MAX_PATH];assert(GetTempPathW(MAX_PATH,tmp) && GetTempFileNameW(tmp,L"flt",0,file));
-    SettingsDraft c=snapshotSettings();
+    opened=PANEL_SETTINGS;ui.cfg=snapshotSettings();
     assert(hitSettings(630,585)==CMD_CFG_FLOAT_TEXT && hitSettings(500,585)==CMD_CFG_NATIVE_UI);
-    applySettingsCmd(&c,CMD_CFG_FLOAT_TEXT);assert(commitSettings(&c));
+    int oldNative=ui.cfg.nativeUi;
+    command(panelHit(opened,500,585));assert(ui.cfg.nativeUi!=oldNative);
+    command(panelHit(opened,500,585));assert(ui.cfg.nativeUi==oldNative);
+    for(unsigned i=0;i<DIFF_COUNT;i++){
+        unsigned next=(ui.cfg.difficulty+1)%DIFF_COUNT;
+        command(panelHit(opened,265,270));assert(ui.cfg.difficulty==next);
+        command(panelHit(opened,288,585));assert(opened==PANEL_NONE);
+        assert(GetPrivateProfileIntW(L"Monsters",L"Difficulty",99,file)==next);
+        opened=PANEL_SETTINGS;ui.cfg=snapshotSettings();assert(ui.cfg.difficulty==next);
+    }
+    command(panelHit(opened,630,585));assert(!ui.cfg.floatText);
+    command(panelHit(opened,288,585));assert(opened==PANEL_NONE);
     floatLabel(p,1,L"off");assert(!floatingText && !floatEvents[2].serial && floatSerial==42);
     assert(GetPrivateProfileIntW(L"Settings",L"FloatingText",1,file)==0);
+    opened=PANEL_SETTINGS;ui.cfg=snapshotSettings();assert(!ui.cfg.floatText);
+    command(panelHit(opened,630,585));command(panelHit(opened,288,585));
+    floatLabel(p,1,L"on");assert(floatingText && floatSerial==43);
+    assert(GetPrivateProfileIntW(L"Settings",L"FloatingText",0,file)==1);
     assert(DeleteFileW(file));
     puts("PASS 3D camera, depth, lifetime, lanes, Thai labels, bounded queue and O toggle");
 }

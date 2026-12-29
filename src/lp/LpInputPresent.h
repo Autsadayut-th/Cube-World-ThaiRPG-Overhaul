@@ -155,6 +155,8 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
         }
         memcpy(ui.draft.quests,state.quests,sizeof state.quests);
         memcpy(ui.draft.forge,state.forge,sizeof state.forge);
+        if(curMode==PANEL_FORGE && ui.legendPreview!=state.forge[ui.forgeIndex].legend.token)
+            ui.legendPreview=0;
         ui.draft.stats=state.stats;
         ui.draft.zoneRing=state.zoneRing;
         ui.draft.questsDone=state.questsDone;
@@ -179,6 +181,11 @@ static void present(Mod *m,void *swap,UINT sync,UINT flags){
         ui.draft.stashCount=state.stashCount;
         ui.draft.recipeCount=state.recipeCount;
         ui.draft.hasPetActive=state.hasPetActive;
+        if(curMode==PANEL_ADVENTURE){
+            BeastView v=beastLive() || beast.view.blocked?beast.view:(BeastView){0};
+            if(v.session!=ui.beast.session || v.path || v.blocked)ui.beastChoice=0;
+            ui.beast=v;
+        }
         BYTE *pp=(BYTE*)state.player;
         ReleaseSRWLockShared(&lock);
         if(curMode==PANEL_STASH)refreshBagPage(&ui,pp);

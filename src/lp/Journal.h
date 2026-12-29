@@ -204,10 +204,12 @@ static void renderJournal(HDC d,const Panel *p){
         label(d,20,164,330,28,v->nearTown?b:L"นอกเขตหมู่บ้าน",WHITE,DT_LEFT);
         swprintf(b,160,L"สายปลุกพลัง • %ls",lwPaths[v->stance]);
         label(d,20,198,330,28,b,CYAN,DT_LEFT);
-        if(t.kind)swprintf(b,160,L"%ls   เวฟ %d   •   %u:%02u",lwNames[t.kind],t.wave,v->seconds/60,v->seconds%60);
+        if(t.kind && !t.end)swprintf(b,160,L"%ls • เตรียมเวฟ %d",lwNames[t.kind],t.wave);
+        else if(t.kind)swprintf(b,160,L"%ls   เวฟ %d   •   %u:%02u",lwNames[t.kind],t.wave,v->seconds/60,v->seconds%60);
         else wcscpy(b,L"ยังไม่มีกิจกรรม");
         label(d,20,246,330,28,b,GOLD,DT_LEFT);
-        if(t.kind)swprintf(b,160,L"%ls %d/%d • เขต 256 บล็อก",lwTarget(t),t.count,lwGoal(t));
+        if(t.kind && !t.end)wcscpy(b,L"ปิดเมนูเพื่อเริ่ม • ยังไม่จับเวลา");
+        else if(t.kind)swprintf(b,160,L"%ls %d/%d • เขต 256 บล็อก",lwTarget(t),t.count,lwGoal(t));
         else wcscpy(b,L"เลือกกิจกรรมทางขวา");
         label(d,20,278,330,28,b,WHITE,DT_LEFT);
         if(v->bounty)swprintf(b,160,L"ค่าหัว • %ls %u/%u",v->bounty==1?L"อีลิต+":L"บอส",v->progress,v->bounty==1?3:1);

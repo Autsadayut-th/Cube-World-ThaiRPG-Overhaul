@@ -522,10 +522,14 @@ static void tick(Mod *m,BYTE *game){
     zHeld=zDown;
     if(inventoryCoversMap){
         wildMarkInventoryOpen();
+        beastReset();
     }
     if(charChanged){
+        memset(legendHands,0,sizeof legendHands);
+        InterlockedExchange64(&legendPending,0);
         InterlockedExchange64(&wildMovie,0);
         wildResetPets();
+        beastReset();
     }
     if(charChanged || next.base!=state.base){
         if(next.player){
@@ -717,6 +721,7 @@ static void tick(Mod *m,BYTE *game){
             executeForgeUpgrade(&state,p,fSlot%FORGE_SLOTS,fSlot>=FORGE_SLOTS);
             if(state.stats.upgrades!=before)jobEvent(&state,NQ_SMITH);
         }
+        if(legendEnabled)legendTick(&state,p,charChanged || fSlot>=0 || inventoryCoversMap);
         if(!retouch){
             applyAdventureSkillsToCreature(p,state.level,&state.p4);
             applyLanternToCreature(p,&state.p4);
@@ -980,6 +985,7 @@ static void onDeath(Mod *m,BYTE *game,BYTE *target,BYTE *attacker){
     if(!amount){skipped("excluded target type",target[0x60]);return;}
     AcquireSRWLockExclusive(&lock);
     int goldBefore=*playerWallet(local);
+    if(beastEnabled)beastKill(local,target,attacker,byPlayer);
     if(state.player!=local)skipped("player not initialized",0);
     else if(state.level>=MAX_LEVEL){
         skipped("level cap",state.level);
@@ -1133,11 +1139,13 @@ static void bonus(void *who,float *value,int i){
         unsigned racH=raceStatHundredths(state.race,state.isNight,i);
         unsigned actH=activeSkillStatHundredths(state.cls,activeNow,i);
         unsigned setH=retouch?0u:setBonusStatHundredths(&state.setBonus,i);
+        unsigned jewelH=legendBonus(&state,who,i);
         unsigned bndH=retouch?0u:petBondOwnerHundredths(&state.p4,state.hasPetActive,i);
+        if(beastEnabled)bndH+=beastBonus(who,i);
         SpiritSummary spSnap={state.spiritTotal,state.spiritFire,state.spiritIce,state.spiritWind,state.spiritUnholy};
         unsigned sprH=retouch?0u:spiritStatHundredths(&spSnap,i);
         if(i==5){
-            float add=0.0002f*effective(state.skills[0])+0.0001f*(clsH+spcH+racH+actH+setH+bndH+sprH);
+            float add=0.0002f*effective(state.skills[0])+0.0001f*(clsH+spcH+racH+actH+setH+bndH+sprH+jewelH);
             if(add>0 && *value<1.0f)*value=min(1.0f,*value+add);
             if(!retouch && sneak.player==who && sneakReady(GetTickCount64()))*value=1.f;
             else InterlockedExchange(&guaranteedCritAt,*value>=1.f?(LONG)GetTickCount():0);
@@ -1150,6 +1158,7 @@ static void bonus(void *who,float *value,int i){
             if(actH)*value*=1.0f+0.0001f*actH;
             if(setH+bndH+sprH)*value*=1.0f+0.0001f*(setH+bndH+sprH);
         }
+        if(i!=5 && jewelH)*value*=1.f+.0001f*jewelH;
         if((i==0 && state.maxHP!=*value)||(i==1 && state.power!=*value)||(i==2 && state.magic!=*value)){
             needStore=1;stored=*value;
         }

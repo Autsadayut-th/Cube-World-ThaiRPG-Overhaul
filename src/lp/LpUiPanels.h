@@ -479,7 +479,12 @@ static void renderForge(HDC d,Panel *p){
     swprintf(buf,180,L"วิญญาณธาตุอาวุธรวม: %u ก้อน (ไฟ %u • น้ำแข็ง %u • ลม %u • มืด %u)",
              s->spiritTotal,s->spiritFire,s->spiritIce,s->spiritWind,s->spiritUnholy);
     label(d,20,524,328,20,buf,MINT,DT_LEFT|DT_END_ELLIPSIS);
-    label(d,20,548,328,26,L"เลือกอาวุธซ้าย/ขวา เพื่อฝังก้อนวิญญาณ 3D • พิมพ์ /spirit ได้ทุกที่",CYAN,DT_LEFT|DT_END_ELLIPSIS);
+    LegendView jewel=f->legend;
+    if(jewel.token || jewel.blocked){
+        const wchar_t *title=jewel.blocked==2?L"ข้อมูลอัญมณีเสียหาย":jewel.blocked?L"ของซ้ำหรืออ่านกระเป๋าไม่ได้":
+            jewel.gem?L"อัญมณี 1/1 • ดูผลสุ่มใหม่":L"อัญมณี 0/1 • ดูผลก่อนฝัง";
+        alphaBtn(d,18,546,332,34,title,hover==CMD_LEGEND_PREVIEW,0,0,!jewel.token || p->legendPreview);
+    }else label(d,20,548,328,26,L"เลือกอาวุธซ้าย/ขวา เพื่อฝังก้อนวิญญาณ 3D • พิมพ์ /spirit ได้ทุกที่",CYAN,DT_LEFT|DT_END_ELLIPSIS);
     int hand=forgeHand(sel),repair=f->cracked,full=f->present && !f->cost;
     COLORREF col=f->present?rarityColors[f->rarity]:MUTE;
     vGrad(d,384,6,374,76,lerpRGB(col,RGB(18,31,46),8,10),RGB(18,31,46));
@@ -498,6 +503,38 @@ static void renderForge(HDC d,Panel *p){
     swprintf(buf,180,L"%u / %u",level,limit);
     label(d,634,18,110,26,buf,GOLD,DT_RIGHT);
     if(full||repair)label(d,644,44,100,24,repair?L"แตกร้าว":L"ขั้นสูงสุด",repair?coral:MINT,DT_RIGHT);
+    if(jewel.token && p->legendPreview==jewel.token){
+        unsigned g=jewel.gem,to=jewel.next;
+        int enough=s->gold>=(int)jewel.price && s->nearSmith;
+        int inactive=sel==5 && s->forge[6].legend.gem;
+        SelectObject(d,getFont(FONT_SMALL));
+        label(d,396,99,348,26,L"อัญมณีตำนาน • หนึ่งช่อง",GOLD,DT_LEFT);
+        swprintf(buf,180,L"พื้นฐาน • ระดับ %d%ls   ธาตุ %u/32",f->rarity+1,f->isPlus?L"+":L"",f->spiritCount);
+        label(d,396,137,348,24,buf,WHITE,DT_LEFT);
+        swprintf(buf,180,L"ตีบวก +%u • โจมตีและเวท +%.1f%%",f->rank,repair?0.:1.5*f->rank);
+        label(d,396,166,348,24,buf,CYAN,DT_LEFT);
+        unsigned st=legendGems[to].stat;
+        const wchar_t *statNames[]={L"",L"โจมตี",L"เวท",L"เกราะ",L"",L"คริ",L"ความเร็ว"};
+        swprintf(buf,180,L"เซ็ตเดิม • %ls +%.1f%%",statNames[st],setBonusStatHundredths(&s->setBonus,st)*.01);
+        label(d,396,195,348,24,buf,MUTE,DT_LEFT);
+        insetTray(d,394,235,352,108,slate);
+        swprintf(buf,180,L"เดิม   %ls +%u%%",legendGems[g].name,legendGems[g].pct);
+        label(d,406,249,330,26,buf,WHITE,DT_LEFT);
+        swprintf(buf,180,L"ใหม่   %ls +%u%%",legendGems[to].name,legendGems[to].pct);
+        label(d,406,292,330,26,buf,MINT,DT_LEFT);
+        label(d,396,352,348,26,inactive?L"มือขวามีอัญมณี • มือซ้ายยังไม่ให้ผล":L"โบนัสมีผลทีละชิ้น • มือขวาก่อน",inactive?coral:CYAN,DT_LEFT);
+        swprintf(buf,180,L"%ls %u ทอง",g?L"สุ่มแทนเม็ดเดิม":L"ซื้อและฝัง",jewel.price);
+        label(d,396,382,348,26,buf,enough?GOLD:coral,DT_LEFT);
+        if(!enough)label(d,396,467,348,24,L"ต้องอยู่ใกล้ช่างและมีทองพอ",coral,DT_LEFT);
+        alphaBtn(d,394,414,172,42,L"ยืนยัน",hover==CMD_LEGEND_BUY,0,1,!enough);
+        alphaBtn(d,574,414,172,42,L"ยกเลิก",hover==CMD_LEGEND_BACK,0,0,0);
+        int pairNow=legendPair(s,-1),pairNext=legendPair(s,sel);
+        swprintf(buf,180,L"คู่จันทรา • ต้านเวท +%d%% → +%d%%",pairNow*2,pairNext*2);
+        label(d,396,497,348,24,buf,pairNext?MINT:pairNow?coral:GOLD,DT_CENTER);
+        label(d,396,526,348,22,L"สองมือ +10 • อัญมณีต่างชนิด",MUTE,DT_CENTER);
+        label(d,396,552,348,22,L"เคยปราบบอส • ถือหินวิญญาณ 2 ก้อน",MUTE,DT_CENTER);
+        SelectObject(d,old);return;
+    }
     int n=348/limit;
     for(unsigned j=0;j<limit;j++)
         box(d,396+j*n,92,n-3,7,j<level?(repair?coral:GOLD):slate);
@@ -510,7 +547,9 @@ static void renderForge(HDC d,Panel *p){
     }
     label(d,396,110,348,24,buf,WHITE,DT_LEFT);
     SelectObject(d,getFont(FONT_SMALL));
-    label(d,396,135,348,21,hand?L"โบนัสของชิ้นนี้ • ถือสองมือใช้ค่าเฉลี่ย":L"เกราะและเครื่องประดับเลื่อนสีได้",MUTE,DT_LEFT);
+    if(hand && legendPair(s,-1))
+        label(d,396,135,348,21,sel==5?L"จันทร์ดับ • คู่จันทรา ต้านเวท +2%":L"จันทร์เพ็ญ • คู่จันทรา ต้านเวท +2%",MINT,DT_LEFT);
+    else label(d,396,135,348,21,hand?L"โบนัสของชิ้นนี้ • ถือสองมือใช้ค่าเฉลี่ย":L"เกราะและเครื่องประดับเลื่อนสีได้",MUTE,DT_LEFT);
     insetTray(d,394,166,352,158,slate);
     if(full){
         label(d,402,217,336,24,L"อุปกรณ์ชิ้นนี้ถึงขั้นสูงสุดแล้ว",GOLD,DT_CENTER);
@@ -1428,6 +1467,26 @@ static void renderAdventure(HDC d,const Panel *p){
     SelectObject(d,getFont(FONT_TINY));
     int pick=p->hover-CMD_PET_SPEC_BASE;
     int preview=pick>=0 && pick<PET_SPEC_COUNT;
+    if(!preview && (p->beast.session || p->beast.blocked)){
+        if(p->beast.blocked){
+            label(d,406,509,334,24,L"พักวิวัฒนาการ • ตรวจข้อมูลสัตว์ไม่ได้",GOLD,DT_LEFT);
+            label(d,406,543,334,24,L"ตรวจสัตว์ซ้ำในกระเป๋าและข้อมูลเซฟ",MUTE,DT_LEFT);
+            return;
+        }
+        swprintf(buf,140,L"แมวเงาจันทร์ • ความผูกพัน %u/%u",p->beast.bond,BEAST_GOAL);
+        label(d,406,500,334,23,buf,GOLD,DT_LEFT);
+        unsigned branch=p->beast.path?p->beast.path:p->beastChoice;
+        const wchar_t *effect=branch==BEAST_ATTACK?L"กรงเล็บจันทร์ • โจมตีและเวท +3%":L"เกราะจันทร์ • เกราะผู้เล่น +5%";
+        label(d,406,525,334,22,branch?effect:L"ร่วมล่าศัตรู +1 ต่อครั้ง",MINT,DT_LEFT);
+        if(p->beast.path || p->beast.bond<BEAST_GOAL){
+            label(d,406,554,334,26,p->beast.path?L"โบนัสทำงานเมื่อเรียกแมวตัวนี้":L"ครบ 20 แต้มเพื่อเลือกสาย",CYAN,DT_LEFT);
+        }else{
+            int a=beastButton(branch,0),b=beastButton(branch,1);
+            alphaBtn(d,405,552,161,34,!branch?L"ดูสายโจมตี":a==CMD_BEAST_CONFIRM?L"ยืนยันถาวร":L"ยกเลิก",p->hover==a,0,0,0);
+            alphaBtn(d,578,552,163,34,!branch?L"ดูสายช่วยเหลือ":b==CMD_BEAST_CONFIRM?L"ยืนยันถาวร":L"ยกเลิก",p->hover==b,0,0,0);
+        }
+        return;
+    }
     unsigned spec=preview?(unsigned)pick:p4->petSpec%PET_SPEC_COUNT;
     wchar_t pet[96],bond[96];
     petPreview(p4,spec,pet,bond);

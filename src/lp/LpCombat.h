@@ -155,6 +155,8 @@ typedef struct {int seen,dist,dir,tamed;} WildSight;
 static WildSight wildNearby[WILD_COUNT];
 static volatile LONG inventoryCoversMap;
 #include "WildPets.h"
+#include "BeastEvolution.h"
+#include "LegendaryForge.h"
 static void wildScan(BYTE *p,BYTE *c,int64_t dx,int64_t dy,unsigned *ordinary,unsigned *special){
     if(!wildEnabled || g_wgMpClientBypass || retouch)return;
     int kind=c[0x60];
@@ -206,6 +208,7 @@ static void wildFinish(unsigned ordinary,unsigned special){
     }
 }
 static void scanNearbyMonsters(BYTE *world,BYTE *p,unsigned ring,RadarState *outRadar){
+    BYTE *moonPet=NULL;
     unsigned ordinary=0,special=0;
     wildScanSeq++;
     memset(wildNearby,0,sizeof wildNearby);
@@ -228,6 +231,8 @@ static void scanNearbyMonsters(BYTE *world,BYTE *p,unsigned ring,RadarState *out
             int64_t dx=sdx<0?-sdx:sdx, dy=sdy<0?-sdy:sdy;
             if(dx>maxScan || dy>maxScan)continue;
             if(dx*dx+dy*dy<=maxScan*maxScan)wildScan(p,c,sdx,sdy,&ordinary,&special);
+            if(beastEnabled && c[0x60]==PET && c==wildActive.entity &&
+               dx*dx+dy*dy<=maxScan*maxScan)moonPet=c;
             if(c[0x60]!=HOSTILE)continue;
             float *hpPtr=(float*)(c+0x180);
             if(!(*hpPtr>0.0f))continue;
@@ -309,6 +314,7 @@ static void scanNearbyMonsters(BYTE *world,BYTE *p,unsigned ring,RadarState *out
             }
         }
         wildScanPetsBag(p);
+        if(beastEnabled)beastObserve(p,moonPet);
         wildFinish(ordinary,special);
     }__except(EXCEPTION_EXECUTE_HANDLER){}
 }
