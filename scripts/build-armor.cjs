@@ -1,3 +1,4 @@
+const finishArmor = require('./armor-finish.cjs')
 /* Original voxel designs. Only the slot names and bounding dimensions are
    inputs. X across the body, Y depth, Z up. Shoulders share one paired slot. */
 const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict')
@@ -32,6 +33,7 @@ for(const line of fs.readFileSync(path.join(__dirname,'armor-slots.csv'),'utf8')
       if(k<0||k>9||r>3||a>4+(mage&&k<3?1:0))continue
       // Chamfered cuirass, waist and open collar.
       if(a+r>5+(metal&&k>=5?1:0)+(mage&&k<=2?1:0)||k===9&&(a<2||a===4||r>2))continue
+      if(t===1 && k===9)continue
       if(metal){
         if(k===5-a||k===8-a)c=dark
         if(k>=6&&a>=3)c=dye
@@ -57,6 +59,7 @@ for(const line of fs.readFileSync(path.join(__dirname,'armor-slots.csv'),'utf8')
       if(t===5&&k===1&&a===2)c=gem
     }else if(part==='shoulder'){
       const k=z-Math.max(0,Math.floor(d/2)-1),u=Math.abs(a-4)
+      if(t<=2 && (a>4+t || Y>2))continue
       if(a<2||a>(metal?7:6)||k<0||u+Y>4||Y>3)continue
       const cap=(metal?3:2)+(t>=4?1:0)-Math.floor((u+Y)/2)
       const crest=t>=3&&a===5&&Y<=1&&k<=Math.min(5,cap+t-2)
@@ -67,6 +70,7 @@ for(const line of fs.readFileSync(path.join(__dirname,'armor-slots.csv'),'utf8')
       if(crest&&k>=cap)c=mage||t===5?gem:trim
     }else if(part==='hand'){
       const k=Math.min(z,3-z)
+      if(t===1 && a+Y>2)continue
       if(a+Y>3||k===0&&a+Y>2)continue
       c=y===1?trim:y<3?dye:base
       if(t>=3&&a===0&&y===3)c=gem
@@ -74,6 +78,7 @@ for(const line of fs.readFileSync(path.join(__dirname,'armor-slots.csv'),'utf8')
       if(t===5&&y===0)c=gem
     }else{
       const j=y-(h-8)/2
+      if(t===1 && z===3)continue
       if(j<0||j>7||a===2&&(j===0||j===7)||z===3&&(j<3||a===2))continue
       c=z===0?dark:j<2?base:dye
       if(j===2||z===3)c=trim
@@ -84,6 +89,7 @@ for(const line of fs.readFileSync(path.join(__dirname,'armor-slots.csv'),'utf8')
     const light=Math.round(22*z/(d-1))-12-a
     b.writeUIntBE(tone(c,light),12+3*(x+w*(y+h*z)),3)
   }
+  finishArmor(b,part,t,base,v)
   fs.writeFileSync(path.join(out,name),b)
 }
 assert.equal(seen.size,400)

@@ -1,3 +1,4 @@
+const finishArmor = require('./armor-finish.cjs')
 // Original procedural voxel designs for 8 additional armor materials (tiers 1-5)
 // plus 10 special/artifact armor sets & helmets (201 models total).
 // No game artwork is read; dimensions come strictly from mod/models/armor-extra-slots.csv.
@@ -86,7 +87,7 @@ function buildChest(m, mat, tier, name) {
         const Y = y - cy
         const r = Math.floor(Math.abs(Y))
         const k = z - zOff
-        if (k < 0 || k > 9 || z > zMax) continue
+        if (k < 0 || (tier === 1 && k === 9) || k > 9 || z > zMax) continue
         const aLimit = maxA + (robe && k <= 2 ? 1 : 0) - (wide && k >= 8 ? 1 : 0)
         if (a > aLimit || r > maxR) continue
         // Sculpted chamfered torso & collar cutout
@@ -192,7 +193,7 @@ function buildShoulder(m, mat, tier, name) {
   const cy = (h - 1) / 2
   const zBase = Math.max(0, Math.floor(d / 2) - 2)
   const aMin = 2 // guarantees center neck gap x in [w/2 - 2 .. w/2 + 1] is 100% empty!
-  const aMax = Math.min(halfW - 1, heavy ? halfW - 1 : halfW - 2)
+  const aMax = Math.min(tier <= 2 ? 4 + tier : halfW - 1, heavy ? halfW - 1 : halfW - 2)
   const aMid = Math.floor((aMin + aMax) / 2)
 
   // Paint right half (a = aMin..aMax) and mirror identically to left half!
@@ -241,7 +242,7 @@ function buildHand(m, mat, tier, name) {
         const a = Math.floor(Math.abs(x - cx))
         const Y = Math.floor(Math.abs(y - cy))
         const k = Math.min(z, d - 1 - z)
-        if (a + Y > 3 || (k === 0 && a + Y > 2)) continue
+        if (a + Y > (tier === 1 ? 2 : 3) || (k === 0 && a + Y > 2)) continue
         let c = y === 1 ? trim : y < 3 ? mat.accent : mat.base
         if (mat.style === 'mail' && y >= 3) c = (x + y + z) % 2 === 0 ? mat.base : mat.dark
         else if (mat.style === 'rivet' && y === 3 && a === 1) c = mat.edge
@@ -269,7 +270,7 @@ function buildFoot(m, mat, tier, name) {
       for (let x = 0; x < w; x++) {
         const a = Math.floor(Math.abs(x - cx))
         const j = y - jOff
-        if (j < 0 || j > 7) continue
+        if (j < 0 || j > 7 || (tier === 1 && z === d - 1)) continue
         if (a === 2 && (j === 0 || j === 7)) continue
         if (z === d - 1 && (j < 3 || a === 2)) continue
         let c = z === 0 ? mat.dark : j < 2 ? mat.base : mat.accent
@@ -489,7 +490,7 @@ for (const row of rows) {
   const [, matName, part, lvl] = rx
   const mat = MATS[matName]
   assert(mat, `Missing material config for ${matName} (${name})`)
-  const tier = lvl ? +lvl : (matName === 'iron' ? 3 : 5)
+  const tier = lvl ? +lvl : 1
   const m = makeBuf(w, h, d)
   const paired = part === 'shoulder' || part === 'shoulders'
 
@@ -499,6 +500,7 @@ for (const row of rows) {
   else if (part === 'foot' || part === 'boot') buildFoot(m, mat, tier, name)
   else if (part === 'helmet') buildHelmet(m, mat, name)
 
+  finishArmor(m.buf, part, tier, mat.base)
   verifyMesh(name, m, paired)
   const sha = createHash('sha256').update(m.buf).digest('hex')
   assert(!hashes.has(sha), `Duplicate mesh hash: ${name}`)

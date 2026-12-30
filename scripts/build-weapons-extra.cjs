@@ -1,6 +1,4 @@
-// Original procedural voxel designs for all 426 remaining player weapons
-// (melee, ranged, magic, shields, and 17 special material weapons).
-// No game artwork is read; dimensions come strictly from mod/models/weapons-extra-slots.csv.
+// Generate the 426 extra slots by default, or all 911 via pack-weapon-tiers.py.
 const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
@@ -11,11 +9,11 @@ assert(out, 'Usage: node scripts/build-weapons-extra.cjs <outDir>')
 fs.mkdirSync(out, { recursive: true })
 
 const rows = fs
-  .readFileSync(path.join(__dirname, '../mod/models/weapons-extra-slots.csv'), 'utf8')
+  .readFileSync(process.argv[3] || path.join(__dirname, '../mod/models/weapons-extra-slots.csv'), 'utf8')
   .trim()
   .split(/\r?\n/)
   .slice(1)
-assert.equal(rows.length, 426)
+assert.equal(rows.length, process.argv[3] ? 911 : 426)
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 const rgb = (r, g, b) => ((clamp(r | 0, 1, 255) << 16) | (clamp(g | 0, 1, 255) << 8) | clamp(b | 0, 1, 255)) >>> 0
@@ -25,7 +23,7 @@ const tone = (c, n) => rgb(((c >> 16) & 255) + n, ((c >> 8) & 255) + n, (c & 255
 const ENAMELS = [0x2f5f8f, 0x8f2e3b, 0x2c7a5c, 0x673c8a, 0xa86428, 0x29758a, 0x7d3662, 0x496e2c, 0x993e2e, 0x3b4d8c]
 const GEMS = [0x59ecff, 0xff6b57, 0x6bff8c, 0xd17aff, 0xffd84d, 0x4d9eff, 0xff6eb8, 0x8cffd9, 0xffa640, 0x9ca8ff]
 
-function getPalette(name, tier, variant) {
+function materialPalette(name, tier, variant) {
   const enamel = ENAMELS[(variant + tier) % ENAMELS.length]
   const gem = GEMS[(variant * 3 + tier) % GEMS.length]
   const trim = [0x596270, 0x758396, 0xa7b7c9, 0xdfe8f2, 0xe8b548, 0xffe478][clamp(tier, 0, 5)]
@@ -61,6 +59,47 @@ function getPalette(name, tier, variant) {
   // Default iron / steel-tier melee & shield palette
   const metalBase = [0x788799, 0x8493a6, 0x6d7d91, 0x8f9db0, 0x7d89a3, 0x96a4b8][variant % 6]
   return { base: metalBase, dark: tone(metalBase, -44), edge: tone(metalBase, 52), wood: 0x7a4b2c, trim, enamel, gem }
+}
+
+// The game indexes five consecutive slots per style. Special materials
+// without a tier use a plain finish, including the fixed wood-greatmace02.
+function weaponTier(name) {
+  if (name === 'wood-greatmace02.cub') return 1
+  return Math.min(5, Number(name.match(/(\d+)(?:-random\d+)?\.cub$/)?.[1] || 1))
+}
+
+function getPalette(name, tier, v) {
+  const p = materialPalette(name, tier, v)
+  const shade = (v * 7 % 13 - 6) * 2
+  if (tier <= 2) {
+    const timber = /^(wood-|bow|druid|pitchfork)/.test(name)
+    const base = tone(timber ? 0x865737 : name.startsWith('bone-') ? 0xbbae93 :
+      name.startsWith('obsidian-') ? 0x504856 : 0x808487, shade + (tier-1)*14)
+    const dark = tone(base,-32), edge = tone(base,tier === 1 ? 25 : 45)
+    const trim = tier === 1 ? base : 0x93816b
+    return {base, dark, edge, wood:tone(0x71472d,shade), trim, enamel:dark, gem:trim}
+  }
+  p.base = tone(p.base, shade)
+  p.trim = tier === 3 ? 0xb69a70 : tier === 4 ? 0x95cde3 : 0xffcf56
+  if (tier === 5) p.edge = 0xfff1bb
+  return p
+}
+
+// Inlaid diamonds with a light centre on the two highest grades.
+// Paint existing voxels only, preserving the native grip and bounds.
+function inlay(m, p, tier, v) {
+  const {w,h,d,buf} = m
+  const period = tier === 5 ? 7 : 10
+  for (let z = Math.floor(d/3); z < d; z++)
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const i = 12 + 3*(x+w*(y+h*z))
+        if (!buf.readUIntBE(i,3)) continue
+        const a = Math.abs((z+v)%period-3)
+        const b = Math.abs((w>h?x:y)-Math.floor(Math.max(w,h)/2))
+        if (a+b === 2) buf.writeUIntBE(p.trim,i,3)
+        if (a+b < 2) buf.writeUIntBE(tier===5 && !a && !b ? 0xfffbe5 : p.gem,i,3)
+      }
 }
 
 function makeBuf(w, h, d) {
@@ -119,8 +158,8 @@ function buildBlade(m, pal, tier, v, cat) {
   if (w >= 5 && isLong) m.box(cx - 1, cy, 0, cx + 1, cy, 1, pal.trim)
 
   // Crossguard (distinct 6-connected curve/wing per variant)
-  const guardSpan = Math.min(cy, isDagger ? 3 : isGreat ? cy : Math.max(2, cy - (v % 2)))
-  const tipTilt = v % 3 === 1 ? Math.floor(guardSpan / 2) : v % 3 === 2 ? -Math.floor(guardSpan / 3) : 0
+  const guardSpan = Math.min(tier <= 2 ? tier+1 : cy, isDagger ? 3 : isGreat ? cy : Math.max(2, cy - (v % 2)))
+  const tipTilt = tier <= 2 ? 0 : v % 3 === 1 ? Math.floor(guardSpan / 2) : v % 3 === 2 ? -Math.floor(guardSpan / 3) : 0
   const tipZ = clamp(guardZ + tipTilt, 2, d - 4)
   for (const dir of [-1, 1]) {
     m.line6(cx, cy, guardZ, cx, cy + dir * guardSpan, tipZ, (x, y) =>
@@ -139,14 +178,14 @@ function buildBlade(m, pal, tier, v, cat) {
 
   // Sculpted blade (z=guardZ+1..d-1)
   const bladeLen = d - 1 - guardZ
-  const style = v % 5
+  const style = tier <= 2 ? 0 : v % 5
   for (let z = guardZ + 1; z < d; z++) {
     const u = (z - guardZ) / Math.max(1, bladeLen)
     const taper = Math.max(0, Math.floor((d - 1 - z) * 0.7))
     let maxHalf = Math.min(cy - 1, isLong ? 1 : isDagger ? 2 : isGreat ? cy - 1 : 3)
     if (style === 1 && !isLong) maxHalf = Math.max(1, Math.round(maxHalf * (0.75 + 0.35 * Math.sin(u * Math.PI))))
     else if (style === 2 && u > 0.55) maxHalf = Math.min(cy - 1, maxHalf + 1)
-    const half = Math.min(taper, maxHalf)
+    const half = Math.min(taper, maxHalf, tier <= 2 ? tier : 99)
     // Slight curved sabre offset on some longsword variants
     const curveY = (isLong && style === 3) ? Math.round(Math.sin(u * Math.PI) * 1.4) : 0
     for (let dy = -half; dy <= half; dy++) {
@@ -180,9 +219,9 @@ function buildAxe(m, pal, tier, v, isGreat) {
   })
   // Axe head centered near top zMid
   const zMid = d - (isGreat ? 8 : 6)
-  const doubleBit = isGreat ? (v % 3 !== 1) : (v % 2 === 0)
-  const style = v % 4
-  const yMaxSpan = Math.min(cy, isGreat ? cy : cy - 1)
+  const doubleBit = tier >= 3 && (isGreat ? v % 3 !== 1 : v % 2 === 0)
+  const style = tier <= 2 ? 0 : v % 4
+  const yMaxSpan = tier <= 2 ? Math.min(cy, 3 + tier) : isGreat ? cy : cy - 1
 
   for (let y = 0; y < h; y++) {
     const dy = y - cy
@@ -228,7 +267,7 @@ function buildMace(m, pal, tier, v, isGreat) {
   const ry = Math.max(2, Math.floor(h / 2) - 1)
   const zMid = Math.floor((headZ0 + d - 2) / 2)
   const rz = Math.max(2, Math.floor((d - 1 - headZ0) / 2))
-  const style = v % 4 // 0=flanged mace, 1=warhammer, 2=spiked morningstar, 3=octagonal maul
+  const style = tier <= 2 ? 1 : v % 4 // 0=flanged mace, 1=warhammer, 2=spiked morningstar, 3=octagonal maul
 
   for (let z = headZ0; z < d - 1; z++) {
     const zn = (z - zMid) / Math.max(1, rz)
@@ -275,6 +314,12 @@ function buildStaffOrWand(m, pal, tier, v, isWand) {
   const { w, h, d } = m
   const cx = Math.floor(w / 2), cy = Math.floor(h / 2)
   const headZ = d - (isWand ? 7 : 9)
+  if (tier <= 2) {
+    m.box(cx,cy,0,cx,cy,d-1,pal.wood)
+    m.box(cx-1,cy,d-4,cx+1,cy,d-2,pal.base)
+    if (tier === 2) m.box(cx-1,cy-1,d-5,cx+1,cy+1,d-5,pal.trim)
+    return
+  }
   // Carved shaft z=0..headZ+1
   for (let z = 0; z <= headZ + 1; z++) {
     const twist = (!isWand && v % 3 === 2 && z > 6 && z < headZ) ? Math.round(Math.sin(z * 0.45)) : 0
@@ -290,7 +335,7 @@ function buildStaffOrWand(m, pal, tier, v, isWand) {
   const ry = Math.max(2, Math.floor(h / 2) - 1)
   const zMid = Math.floor((headZ + d - 1) / 2)
   const rz = Math.max(2, Math.floor((d - 1 - headZ) / 2))
-  const style = v % 4 // 0=crystal orb cage, 1=crescent moon, 2=diamond prism, 3=ringed halo
+  const style = tier <= 2 ? 0 : v % 4 // 0=crystal orb cage, 1=crescent moon, 2=diamond prism, 3=ringed halo
 
   // Glowing core gem connected cleanly to shaft
   m.box(cx - 1, cy - 1, zMid - 1, cx + 1, cy + 1, zMid + 1, (x, y, z) =>
@@ -353,7 +398,7 @@ function buildBow(m, pal, tier, v) {
   const cx = Math.floor(w / 2)
   const stringY = 1
   const bellyY = h - 2
-  const style = v % 4 // 0=classic longbow, 1=recurve, 2=horned composite, 3=angular elven
+  const style = tier <= 2 ? 0 : v % 4 // 0=classic longbow, 1=recurve, 2=horned composite, 3=angular elven
 
   // Taut bowstring at y=1 from z=1 to z=d-2
   m.box(cx, stringY, 1, cx, stringY, d - 2, 0xe8e0cc)
@@ -427,7 +472,7 @@ function buildBoomerang(m, pal, tier, v) {
   const { w, h, d } = m
   const cx = Math.floor(w / 2)
   const cz = (d - 1) / 2
-  const style = v % 4 // 0=classic V-wing, 1=crescent moon, 2=triple-band serrated, 3=broad chakram-arc
+  const style = tier <= 2 ? 0 : v % 4 // 0=classic V-wing, 1=crescent moon, 2=triple-band serrated, 3=broad chakram-arc
 
   for (let z = 1; z <= d - 2; z++) {
     const zn = Math.abs(z - cz) / Math.max(1, cz - 1) // 0 at elbow, 1 at tips
@@ -454,7 +499,7 @@ function buildBracelet(m, pal, tier, v) {
   const cx = (w - 1) / 2, cz = (d - 1) / 2
   const rx = w / 2 - 0.5, rz = d / 2 - 0.5
   const inner = Math.min(rx, rz) - (w >= 12 ? 2.4 : 2.1)
-  const style = v % 4
+  const style = tier <= 2 ? 0 : v % 4
 
   for (let z = 0; z < d; z++) {
     for (let x = 0; x < w; x++) {
@@ -480,7 +525,7 @@ function buildBracelet(m, pal, tier, v) {
 function buildFist(m, pal, tier, v) {
   const { w, h, d } = m
   const cx = (w - 1) / 2, cz = (d - 1) / 2
-  const style = v % 4 // 0=knuckle duster, 1=twin-blade katar claw, 2=spiked cestus, 3=armored buckler-fist
+  const style = tier <= 2 ? 0 : v % 4 // 0=knuckle duster, 1=twin-blade katar claw, 2=spiked cestus, 3=armored buckler-fist
 
   // Armored wrist cuff wrapping around hand (y=2..h-3)
   m.box(1, 2, 1, w - 2, h - 3, d - 2, (x, y, z) => {
@@ -490,6 +535,7 @@ function buildFist(m, pal, tier, v) {
     if (y === h - 3) return pal.enamel // wrist cuff
     return (x + y + z) % 2 === 0 ? pal.base : pal.dark
   })
+  if (tier <= 2) return
   // Knuckle spikes / claw blades projecting forward to y=0..2
   const spikeXs = style === 1 ? [2, w - 3] : [2, Math.floor(cx), w - 3]
   for (const sx of spikeXs) {
@@ -505,8 +551,8 @@ function buildFist(m, pal, tier, v) {
 function buildShield(m, pal, tier, v) {
   const { w, h, d } = m
   const cx = (w - 1) / 2, cz = (d - 1) / 2
-  const shape = v % 4 // 0=heater, 1=round buckler, 2=kite tower, 3=notched knight shield
-  const heraldry = (v + tier) % 5 // 0=cross, 1=chevron, 2=quarters, 3=diamond, 4=stripe
+  const shape = tier <= 2 ? 1 : v % 4 // 0=heater, 1=round buckler, 2=kite tower, 3=notched knight shield
+  const heraldry = tier <= 2 ? -1 : (v + tier) % 5 // 0=cross, 1=chevron, 2=quarters, 3=diamond, 4=stripe
 
   for (let z = 0; z < d; z++) {
     const zn = z / Math.max(1, d - 1) // 0=bottom tip, 1=top
@@ -593,7 +639,7 @@ function verifyConnected(name, m) {
 }
 
 const hashes = new Set()
-let idx = 0
+
 for (const row of rows) {
   const [name, W, H, D] = row.split(',')
   const w = +W, h = +H, d = +D
@@ -601,9 +647,9 @@ for (const row of rows) {
   assert(catM, `Unknown weapon category: ${name}`)
   const cat = catM[1]
   const nums = name.match(/\d+/g) || []
-  const tier = nums.length ? clamp(+nums[0], 1, 5) : 4
+  const tier = weaponTier(name)
   // Derive deterministic unique variant seed per filename so even same-dimension slots stay distinct
-  const variant = nums.length >= 2 ? +nums[1] : (cat === 'shield' && nums.length ? +nums[0] : (idx % 10))
+  const variant = nums.length >= 2 ? +nums[1] : 0
   const pal = getPalette(name, tier, variant)
   const m = makeBuf(w, h, d)
 
@@ -619,6 +665,7 @@ for (const row of rows) {
   else if (cat === 'shield') buildShield(m, pal, tier, variant)
   else if (cat === 'pitchfork') buildPitchfork(m, pal)
 
+  if (tier >= 4) inlay(m, pal, tier, variant)
   // Guarantee unique visual accent per variant/tier in case two slots share dimensions & modulo indices
   const sha0 = createHash('sha256').update(m.buf).digest('hex')
   if (hashes.has(sha0)) {
@@ -626,7 +673,7 @@ for (const row of rows) {
     const n = w * h * d
     for (let i = 0; i < n; i++) {
       const c = m.buf.readUIntBE(12 + 3 * i, 3)
-      if (c) { m.buf.writeUIntBE(tone(c, ((idx % 7) + 1) * 3), 12 + 3 * i, 3); break }
+      if (c) { m.buf.writeUIntBE(tone(c, 1 + createHash('sha256').update(name).digest()[0] % 23), 12 + 3 * i, 3); break }
     }
   }
   verifyConnected(name, m)
@@ -634,7 +681,6 @@ for (const row of rows) {
   assert(!hashes.has(sha), `Duplicate weapon hash: ${name}`)
   hashes.add(sha)
   fs.writeFileSync(path.join(out, name), m.buf)
-  idx++
 }
-assert.equal(hashes.size, 426)
-console.log('Generated 426 unique, verified Extra Weapon CUB models in', out)
+assert.equal(hashes.size, rows.length)
+console.log(hashes.size, 'verified weapons in', out)
