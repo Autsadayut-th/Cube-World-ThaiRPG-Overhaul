@@ -8,9 +8,9 @@
 
 **Windows** · Steam 1.0.0-1 · CubeModLoader 7.3 · เล่นคนเดียว
 
-| รุ่นเสถียร · Awakened Engine | รุ่นทดลอง · Legendary Forge & Beast Evolution |
+| รุ่นล่าสุด · Model Polish | รุ่นทดลอง · Legendary Forge & Beast Evolution |
 | :---: | :---: |
-| **[⬇ ดาวน์โหลด ZIP v4.3.1.0][stable-zip]** | **[⬇ ดาวน์โหลด ZIP v4.5.0.0-preview.1][preview-zip]** |
+| **[⬇ ดาวน์โหลด ZIP v4.5.1.2][stable-zip]** | **[⬇ ดาวน์โหลด ZIP v4.5.0.0-preview.1][preview-zip]** |
 | [รายละเอียดรุ่น][stable] · [SHA-256][stable-sha] | [รายละเอียดรุ่น][preview] · [SHA-256][preview-sha] |
 
 [วิธีติดตั้ง](#install) · [เปิดระบบทดลอง](#preview) · [ภาพในเกม](#ภาพตัวอย่างในเกม) · [ตัวติดตั้ง](#ตัวติดตั้งภาษาไทย) · [ดูทุกรุ่น](https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases)
@@ -36,7 +36,24 @@
 > [!WARNING]
 > **ผู้เล่นที่มีหลายโลกจาก v3.6** ถ้า `Save\ThaiRPG_Worlds\worlds.json` มีโลกที่ `cellId` มากกว่า 0 และใช้ `world.db` ร่วมกัน ให้แยกโลกเป็นไฟล์ `.db` ก่อนสลับโลก รุ่นนี้สลับไฟล์ทั้งก้อน
 
+## รุ่นล่าสุด · v4.5.1.2 Model Polish
+
+ปรับใบหน้า ดวงตา และทรงผมของตัวละครทั้ง 8 เผ่า เพิ่มเครื่องประดับ 102 ไฟล์และไอเทม/ยา/อาหาร/กุญแจ 151 ไฟล์ เพิ่มอาวุธเพิ่มเติม 426 ไฟล์ (รวมอาวุธครบ 911 ไฟล์) เพิ่มชุดอุปกรณ์ผจญภัย ยานพาหนะ และเครื่องดนตรี 33 ชิ้น เพิ่มแสงอาวุธ รอยฟันดาบ หางลูกธนูและวงเตือนการร่ายของบอส ปรับแสงสกิล 4 อาชีพ เพิ่มเอฟเฟกต์ธาตุ คริ และเลเวลอัป เพิ่ม Village Life 8 ชุดและ Armor Remastered 601 ไฟล์ (ครบ 4 วัสดุหลัก + 8 วัสดุเพิ่มเติม + ชุดพิเศษและหมวก 8 แบบ) ปรับรายละเอียดอาวุธ 9 ชิ้นและเชื่อมชิ้นส่วนสัตว์กับมอนสเตอร์อีก 7 ชิ้น [ดูรายชื่อโมเดลและวิธีตรวจ](docs/roadmap/4.5.1.2.md)
+
 <a id="preview"></a>
+
+### วาร์ปในโลกเดียวกัน
+
+พิมพ์ `/warp save 1` ที่หน้าบ้าน แล้วพิมพ์ `/warp 1` เพื่อกลับมาที่พิกัดนั้น ใช้ `/warp back` เพื่อย้อนกลับไปยังตำแหน่งก่อนวาร์ปครั้งล่าสุด
+
+| คำสั่ง | จุดหมาย |
+|---|---|
+| `/warp 1` ถึง `/warp 9` | ช่องเดียวกับ `/wp` แยกตามตัวละครและโลก บันทึกซ้ำจะแทนที่ช่องเดิม ลบด้วย `/wp delete 1` |
+| `/warp home` · `/warp death` · `/warp wp` | บ้าน จุดตายล่าสุด หรือหมุดปัจจุบัน |
+| `/warp smith` · `/warp npc` · `/warp boss` · `/warp wild` | เป้าหมายใกล้ที่สุดที่มินิแมพตรวจพบ อาจลงใกล้ศัตรูทันที |
+| `/warp -120 350` | พิกัด X Y หน่วยบล็อกในโลกปัจจุบัน |
+
+ช่องบันทึกเก็บเฉพาะ X Y ระบบรอโหลดพื้นที่และหาพื้นแห้ง 3×3 บล็อกในระยะ 96 บล็อก หากไม่พบจะยกเลิกหรือกลับจุดเดิม โดยเว้นระยะจากเป้าหมายอย่างน้อย 18 บล็อกสำหรับบอส และ 12 บล็อกสำหรับ Wild Breeds พิมพ์ `/warp` เพื่อดูคำสั่งในเกม
 
 ## เปิดระบบทดลอง 4.4 และ 4.5
 
@@ -65,7 +82,7 @@ Enabled=1
 
 เพิ่มธาตุอาวุธ ปีกปลุกพลังและไททัน พรโบราณและภัยไบโอม ลอบเร้นและดำน้ำ ตัวเลขต่อสู้ลอย และกิจกรรมกิลด์ พร้อมแก้แถบสกิลบังช่องแชท
 
-**ปัญหาในรุ่นเสถียร** Arena และ Portal อาจไม่สร้างศัตรู ปุ่มความยากและตัวเลขลอยอาจเปลี่ยนค่าไม่ได้ [ดูบั๊กทั้ง 6 ข้อและวิธีตรวจในรุ่นทดลอง](docs/BUGS-v4.3.1.0-th.md)
+**ปัญหาใน v4.3.1.0** Arena และ Portal อาจไม่สร้างศัตรู ปุ่มความยากและตัวเลขลอยอาจเปลี่ยนค่าไม่ได้ [ดูบั๊กทั้ง 6 ข้อและวิธีตรวจในรุ่นทดลอง](docs/BUGS-v4.3.1.0-th.md)
 
 ## v4.2.1.0 · Stability & Quality of Life
 
@@ -81,7 +98,7 @@ Enabled=1
 | --- | --- |
 | 📖 สมุดบันทึก | เปิด `/journal` เพื่อติดตามงานชาวบ้าน ดูสถิติรอบล่า ตรวจโบนัสเซ็ต และจัดการหมุด 9 ช่อง |
 | 🎯 สัญญาล่า | ทำครบ 24 งาน รับรวม 3,595 ทอง แยกความคืบหน้าตามโลกและตัวละคร |
-| ⚔️ โมเดล 7 แพ็ก | เลือกติดตั้งโมเดล 725 ชิ้น ครอบคลุมอาวุธ 485 ชิ้น มอนสเตอร์และสัตว์ 204 ชิ้น และ Wild Breeds 36 ชิ้น |
+| ⚔️ โมเดล 15 แพ็ก | เลือกติดตั้งโมเดล 2,263 ชิ้น ครอบคลุมอาวุธ 911 ชิ้น เกราะ 601 ชิ้น ใบหน้าและทรงผม 185 ชิ้น ไอเทม/ยา/อาหาร 151 ชิ้น เครื่องประดับ 102 ชิ้น อุปกรณ์ผจญภัย 33 ชิ้น ชุดชาวบ้าน 40 ชิ้น มอนสเตอร์และสัตว์ 204 ชิ้น และ Wild Breeds 36 ชิ้น |
 | 🧭 แผนที่ย่อ | มองหาบอส สัตว์ที่จับได้ จุดเกิด และจุดตายล่าสุด เลือกล็อกทิศเหนือหรือหมุนตามตัวละคร |
 | 🐾 สัตว์คู่ใจ | เปิด Wild Breeds แล้วพิมพ์ `/wild` ในพื้นที่ที่เพิ่งสำรวจ มองหาป้าย **จับได้** แล้วใช้ขนมที่ตรงกับสายพันธุ์ |
 
@@ -163,9 +180,9 @@ Enabled=1
 
 [คู่มือฉบับเต็มและการคืนโมเดลแมวเงาจันทร์](README-TH.md) · [รายละเอียดเวอร์ชัน](docs/VERSION-th.md) · [คำสั่งแชท](docs/chat-guide-th.md) · [ติดตามเควส](docs/quest-tracker-th.md) · [วางแผนโบนัสเซ็ต](docs/set-planner-th.md)
 
-[stable]: https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/tag/v4.3.1.0
-[stable-zip]: https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/download/v4.3.1.0/CubeWorld-ThaiRPG-v4.3.1.0-Awakened-Engine.zip
-[stable-sha]: https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/download/v4.3.1.0/CubeWorld-ThaiRPG-v4.3.1.0-Awakened-Engine.zip.sha256
+[stable]: https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/tag/v4.5.1.2
+[stable-zip]: https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/download/v4.5.1.2/CubeWorld-ThaiRPG-v4.5.1.2-Model-Polish.zip
+[stable-sha]: https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/download/v4.5.1.2/CubeWorld-ThaiRPG-v4.5.1.2-Model-Polish.zip.sha256
 [preview]: https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/tag/v4.5.0.0-preview.1
 [preview-zip]: https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/download/v4.5.0.0-preview.1/CubeWorld-ThaiRPG-v4.5.0.0-preview.1-Legendary-Forge.zip
 [preview-sha]: https://github.com/Autsadayut-th/Cube-World-ThaiRPG-Overhaul/releases/download/v4.5.0.0-preview.1/CubeWorld-ThaiRPG-v4.5.0.0-preview.1-Legendary-Forge.zip.sha256

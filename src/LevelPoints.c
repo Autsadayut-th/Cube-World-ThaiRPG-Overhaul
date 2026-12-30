@@ -1,6 +1,6 @@
 #define _CRT_RAND_S
 #include <stdlib.h>
-// Cube World 1.0.0-1 — ThaiRPG Overhaul v4.2.2.0 Native UI Overhaul (North-Up Minimap, Bottom-Center HUD, Package B RPG, Opt-In WorldGen, Hot-Swap)
+// Cube World 1.0.0-1 — ThaiRPG Overhaul (North-Up Minimap, Bottom-Center HUD, Package B RPG, Opt-In WorldGen, Hot-Swap)
 // Features: RegionUnlock + 8 Real Races + 8 Real Synced Class Specializations (+0x14D) +
 //           Real HP Regen + Bulk/Auto Point Allocation + Class Active Skill (Native 3D Aura) +
 //           Town Blacksmith NPC Forge (U) + Quest & Boss Board (L) + Pet Scaling +
@@ -26,11 +26,13 @@
 #include "lp/LpCombat.h"
 #include "NativeSneak.h"
 #include "HitEffects.h"
+#include "CombatMotion.h"
 #include "lp/LpRuntime.h"
 #include "lp/LpUiCore.h"
 #include "lp/LpUiPanels.h"
 #include "lp/LpHudActions.h"
 #include "lp/LpWorldTravel.h"
+#include "lp/Warp.h"
 #include "lp/NativePlasmaHost.h"
 #include "lp/LpInputPresent.h"
 
@@ -73,6 +75,12 @@ static void init(Mod *m){
     showHud=1;
     WritePrivateProfileStringW(L"Settings",L"ShowHud",L"1",file);
     showTracker=GetPrivateProfileIntW(L"Settings",L"ShowTracker",1,file)?1:0;
+    combatFxDetail=GetPrivateProfileIntW(L"Effects",L"Detail",2,file);
+    if(combatFxDetail>2)combatFxDetail=2;
+    motionFlags=(GetPrivateProfileIntW(L"Effects",L"WeaponGlow",1,file)?1u:0u) |
+        (GetPrivateProfileIntW(L"Effects",L"SwordSlash",1,file)?2u:0u) |
+        (GetPrivateProfileIntW(L"Effects",L"ArrowTrail",1,file)?4u:0u) |
+        (GetPrivateProfileIntW(L"Effects",L"BossWarning",1,file)?8u:0u);
     floatingText=!!GetPrivateProfileIntW(L"Settings",L"FloatingText",1,file);
     int cameraFov=GetPrivateProfileIntW(L"Settings",L"FloatingFov",60,file);
     if(cameraFov>=30 && cameraFov<=120)floatFov=cameraFov;
@@ -123,6 +131,8 @@ static void init(Mod *m){
     }
     wildEnabled=!retouch && GetPrivateProfileIntW(L"WildBreeds",L"Enabled",1,file)!=0;
     report("wild breeds build",wildEnabled);
+    vlEnabled=vlStartup(file);
+    report("village life files ready",vlEnabled);
     beastEnabled=wildEnabled && GetPrivateProfileIntW(L"BeastEvolution",L"Enabled",0,file)==1;
     legendEnabled=!retouch && GetPrivateProfileIntW(L"LegendaryForge",L"Enabled",0,file)==1;
     if(wildEnabled)report("wild native slots 2469-2504",36);

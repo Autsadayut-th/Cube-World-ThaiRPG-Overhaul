@@ -56,7 +56,7 @@ static void ambushObserve(BYTE *world,BYTE *p,int hit){
     }
     sneak.count=n;
     if(changes!=1)return;
-    if(damage>0 && damage<1e9f)floatNumber(victim,RGB(255,178,55),L"คริซุ่มโจมตี ~%u",(unsigned)ceilf(damage));
+    if(damage>0 && damage<1e9f)floatCrit(victim,L"คริซุ่มโจมตี ~%u",(unsigned)ceilf(damage));
     float yaw=*(float*)(victim+0x30)*.01745329252f;
     int rear=-vx*sinf(yaw)+vy*cosf(yaw)>.5f;
     float *retreat=(float*)(victim+0x4C);

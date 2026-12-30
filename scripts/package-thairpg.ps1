@@ -2,12 +2,12 @@
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root=Split-Path -Parent $PSScriptRoot
-$release='v4.3.1.0 Awakened Engine'
+$release='v4.5.1.2 Model Polish'
 $info=(Get-Item -LiteralPath "$root\scripts\LevelPoints\LevelPoints.dll").VersionInfo
-if ($info.FileVersion -ne '4.3.1.0' -or $info.ProductVersion -ne $info.FileVersion -or !$info.FileDescription.EndsWith($release)) {
+if ($info.FileVersion -ne '4.5.1.2' -or $info.ProductVersion -ne $info.FileVersion -or !$info.FileDescription.EndsWith($release)) {
     throw "Build LevelPoints.dll for $release before packaging"
 }
-$zip=Join-Path $root 'dist\CubeWorld-ThaiRPG-v4.3.1.0-Awakened-Engine.zip'
+$zip=Join-Path $root 'dist\CubeWorld-ThaiRPG-v4.5.1.2-Model-Polish.zip'
 [void][IO.Directory]::CreateDirectory((Split-Path $zip))
 $stage=Join-Path ([IO.Path]::GetTempPath()) ("ThaiRPG-package-"+[guid]::NewGuid())
 [void][IO.Directory]::CreateDirectory("$stage\scripts\LevelPoints")
@@ -18,8 +18,9 @@ foreach ($rel in 'Setup-ThaiRPG.bat','README-TH.md','mod','itemdata','scripts\Se
 foreach ($doc in 'BUGS-v4.3.1.0-th.md','v43-effects-th.md','v43-phase34-th.md','v43-phase56-th.md','CHANGELOG-th.txt','VERSION-th.md','ui-phase1-th.md','ui-phase2-th.md','chat-guide-th.md'){
     Copy-Item -LiteralPath "$root\docs\$doc" -Destination "$stage\docs"
 }
+Copy-Item -LiteralPath "$root\docs\roadmap" -Destination "$stage\docs\roadmap" -Recurse
 $rows=Import-Csv -LiteralPath "$stage\mod\models\manifest.csv"
-if ($rows.Count -ne 725) { throw 'Model count mismatch' }
+if ($rows.Count -ne 2263) { throw 'Model count mismatch' }
 $sha=[Security.Cryptography.SHA256]::Create()
 $archives=@{}
 try {
@@ -40,7 +41,7 @@ try {
     }
     $packedTotal=0
     foreach ($z in $archives.Values) { $packedTotal+=$z.Entries.Count }
-    if ($archives.Count -and $packedTotal -ne 725) { throw 'Packed entry count mismatch' }
+    if ($archives.Count -ne 15 -or $packedTotal -ne 2263) { throw 'Packed entry count mismatch' }
 } finally {
     foreach ($z in $archives.Values) { $z.Dispose() }
     $sha.Dispose()

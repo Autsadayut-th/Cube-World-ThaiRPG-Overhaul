@@ -497,12 +497,12 @@ static void tick(Mod *m,BYTE *game){
     }
     int charChanged=(next.player!=state.player || next.cls!=state.cls || wcscmp(next.key,state.key));
     if(charChanged || !next.player){
-        floatsReset();
+        floatsReset();motionReset();
         hitReset();lwReset();ancientReset();sneakReset(next.player);
         InterlockedExchange(&pendingSpiritCmd,0);
         InterlockedExchange(&pendingP4Cmd,0);
     }
-    if(next.player && floatingText && !retouch && !g_wgMpClientBypass)floatsCamera(game);
+    if(next.player && (floatingText || (combatFxDetail&&motionFlags)) && !retouch && !g_wgMpClientBypass)floatsCamera(game);
     huntSync(&huntSession,next.player && !retouch?next.key:NULL,g_activeWorldId,GetTickCount64());
     int shiftDown=(GetAsyncKeyState(VK_LSHIFT)&0x8000)!=0;
     int canShift=shiftDown || gesture.down;
@@ -600,9 +600,11 @@ static void tick(Mod *m,BYTE *game){
                 WritePrivateProfileStringW(state.key,L"spec",curGameSp?L"1":L"0",file);
             }
         }
+        warpTick(game,world,p);
         lwSync(&state,p,GetTickCount64());
         int sneakBlocked=opened || chatActive || inventoryCoversMap || game[0x668] ||
             !owner || GetForegroundWindow()!=owner || gameWindowOpenExceptMapOverlay(game,1);
+        motionTick(world,p,&state.radar,GetTickCount64(),sneakBlocked);
         hitObserve(&state,world,p,GetTickCount64());
         sneakTick(&state,world,p,GetTickCount64(),(GetAsyncKeyState('G')&0x8000)!=0,sneakBlocked);
         playerTick(&state,p);
@@ -1067,7 +1069,7 @@ static void playerDeath(Mod *m,BYTE *game,BYTE *player,int cause){
     AcquireSRWLockExclusive(&lock);
     ULONGLONG now=GetTickCount64();
     if(state.player && isLocalPlayer(player,state.player) && now-state.deathTime>2000){
-        hitReset();lw.alive=0;lwStop(GetTickCount64());floatsReset();ancientReset();sneakReset(state.player);
+        hitReset();lw.alive=0;lwStop(GetTickCount64());floatsReset();motionReset();ancientReset();sneakReset(state.player);
         state.activeUntil=0;
         awakenVisualsRestore(&g_awakenVis,state.player);
         state.deathTime=now;

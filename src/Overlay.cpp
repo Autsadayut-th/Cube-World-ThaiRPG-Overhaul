@@ -7,6 +7,7 @@
 #include "HudLayout.h"
 #include "PanelScale.h"
 #include "FloatLayout.h"
+#include "CombatFxShader.h"
 
 template<class T> static void drop(T*& p){if(p){p->Release();p=nullptr;}}
 
@@ -32,6 +33,8 @@ struct SharedGpu {
  ID3D11VertexShader* vs=nullptr;
  ID3D11PixelShader* ps=nullptr;
  ID3D11PixelShader* fxPs=nullptr;
+ ID3D11PixelShader* impactPs=nullptr;
+ ID3D11PixelShader* motionPs=nullptr;
  ID3D11PixelShader* floatPs=nullptr;
  ID3D11Buffer* fxCB=nullptr;
  ID3D11BlendState* blend=nullptr;
@@ -41,7 +44,7 @@ struct SharedGpu {
  ID3D11ShaderResourceView* cursorView=nullptr;
  bool ready=false;
  void clear(){
-    drop(cursorView);drop(cursorTex);drop(depth);drop(raster);drop(ctx);drop(blend);drop(fxCB);drop(fxPs);drop(floatPs);drop(vs);drop(ps);drop(dev);
+    drop(cursorView);drop(cursorTex);drop(depth);drop(raster);drop(ctx);drop(blend);drop(fxCB);drop(fxPs);drop(impactPs);drop(motionPs);drop(floatPs);drop(vs);drop(ps);drop(dev);
     ready=false;
  }
  bool init(ID3D11Device *d){
@@ -68,21 +71,16 @@ struct SharedGpu {
         dev->CreatePixelShader(code->GetBufferPointer(),code->GetBufferSize(),nullptr,&floatPs);
         drop(code);
     }
-    const char fxSrc[]=
-    "cbuffer Fx:register(b0){float4 col;float4 p;}"
-    "struct V{float4 pos:SV_Position;float2 uv:TEXCOORD;};"
-    "float4 fxPixel(V v):SV_Target{"
-    "float2 uv=v.uv;"
-    "float edge=min(min(uv.x,1.0-uv.x),min(uv.y,1.0-uv.y));"
-    "float pulse=0.78+0.22*sin(p.w*6.28318);"
-    "float vign=pow(saturate(1.0-edge/0.24),2.2)*p.y*pulse;"
-    "float d=length((uv-0.5)*float2(1.45,1.0));"
-    "float ring=exp(-abs(d-p.z*0.95)*24.0)*(1.0-p.z)*p.x*0.85;"
-    "float flash=p.x*0.20;"
-    "float a=saturate(vign+ring+flash);"
-    "return float4(col.rgb,a);}";
-    if(SUCCEEDED(D3DCompile(fxSrc,sizeof(fxSrc)-1,nullptr,nullptr,nullptr,"fxPixel","ps_4_0",0,0,&code,nullptr))){
+    if(SUCCEEDED(D3DCompile(combatFxSource,sizeof(combatFxSource)-1,nullptr,nullptr,nullptr,"impactPixel","ps_4_0",0,0,&code,nullptr))){
+        dev->CreatePixelShader(code->GetBufferPointer(),code->GetBufferSize(),nullptr,&impactPs);
+        drop(code);
+    }
+    if(SUCCEEDED(D3DCompile(combatFxSource,sizeof(combatFxSource)-1,nullptr,nullptr,nullptr,"fxPixel","ps_4_0",0,0,&code,nullptr))){
         dev->CreatePixelShader(code->GetBufferPointer(),code->GetBufferSize(),nullptr,&fxPs);
+        drop(code);
+    }
+    if(SUCCEEDED(D3DCompile(combatFxSource,sizeof(combatFxSource)-1,nullptr,nullptr,nullptr,"motionPixel","ps_4_0",0,0,&code,nullptr))){
+        dev->CreatePixelShader(code->GetBufferPointer(),code->GetBufferSize(),nullptr,&motionPs);
         drop(code);
     }
     D3D11_BUFFER_DESC cbd={};
@@ -255,12 +253,50 @@ static bool paintLayer(IDXGISwapChain *swap,const void *pixels,int w,int h,int h
  if(labels){
     ID3D11Buffer *previous=nullptr;
     main->PSGetConstantBuffers(0,1,&previous);
-    main->PSSetShader(gpu.floatPs,nullptr,0);
+
     main->PSSetConstantBuffers(0,1,&gpu.fxCB);
     float zoom=fmaxf(.85f,fminf(2.f,desc.Height/900.f));
+    // Paint small effects first so even a combined proc cannot cover the text.
+    if(gpu.motionPs){
+        main->PSSetShader(gpu.motionPs,nullptr,0);
+        for(int i=0;i<count;i++){
+            const FloatQuad &q=labels[i];
+            if(q.row>=0)continue;
+            float side=q.side*desc.Height*.5f;
+            float x0=(desc.Width+desc.Height*q.x-side)*.5f;
+            float y0=(desc.Height*(1+q.y)-side)*.5f;
+            if(side<2||x0+side<0||y0+side<0||x0>=desc.Width||y0>=desc.Height)continue;
+            D3D11_MAPPED_SUBRESOURCE data={};
+            if(FAILED(main->Map(gpu.fxCB,0,D3D11_MAP_WRITE_DISCARD,0,&data)))continue;
+            float args[8]={((q.tint>>16)&255)/255.f,((q.tint>>8)&255)/255.f,(q.tint&255)/255.f,
+                q.fxStrength,(float)q.fxMask,q.fxAge,q.axisX,q.axisY};
+            memcpy(data.pData,args,sizeof args);
+            main->Unmap(gpu.fxCB,0);
+            drawQuad(main,surf.view,x0,y0,side,side);
+        }
+    }
+    if(gpu.impactPs){
+        main->PSSetShader(gpu.impactPs,nullptr,0);
+        for(int i=0;i<count;i++){
+            const FloatQuad &q=labels[i];
+            if(q.row<0||!q.fxMask)continue;
+            float side=(q.fxMask==16?142.f:116.f)*zoom;
+            float x0=(desc.Width+desc.Height*q.x-side)*.5f;
+            float y0=(desc.Height*(1.f+q.impactY)-side)*.5f;
+            if(x0+side<0||y0+side<0||x0>=desc.Width||y0>=desc.Height)continue;
+            D3D11_MAPPED_SUBRESOURCE data={};
+            if(FAILED(main->Map(gpu.fxCB,0,D3D11_MAP_WRITE_DISCARD,0,&data)))continue;
+            float args[8]={(float)q.fxMask,q.fxAge,q.fxStrength};
+            memcpy(data.pData,args,sizeof args);
+            main->Unmap(gpu.fxCB,0);
+            drawQuad(main,surf.view,x0,y0,side,side);
+        }
+    }
+    main->PSSetShader(gpu.floatPs,nullptr,0);
     float tw=FT_WIDTH*zoom,th=FT_HEIGHT*zoom;
     for(int i=0;i<count;i++){
         const FloatQuad &q=labels[i];
+        if(q.row<0)continue;
         float left=floorf((desc.Width+desc.Height*q.x-tw)*.5f);
         float top=floorf((desc.Height*(1.f+q.y)-th)*.5f);
         if(left+tw<0 || top+th<0 || left>=desc.Width || top>=desc.Height)continue;
@@ -302,7 +338,7 @@ extern "C" bool paintOverlay(IDXGISwapChain *swap,const void *pixels,int w,int h
  return paintLayer(swap,pixels,w,h,hud,dirty,showCursor,cx,cy,outRect,nullptr,0);
 }
 extern "C" int paintFloatAtlas(void *swap,const unsigned *pixels,int dirty,const FloatQuad *quads,int count){
- if(!quads || count<1 || count>FT_SLOTS)return 0;
+ if(!quads || count<1 || count>FT_SLOTS+FX_CAP)return 0;
  return paintLayer((IDXGISwapChain*)swap,pixels,FT_WIDTH,FT_HEIGHT*FT_SLOTS,10,dirty,0,0,0,nullptr,quads,count);
 }
 extern "C" bool paintSkillFx(IDXGISwapChain *swap,float r,float g,float b,float flashAlpha,float edgeAlpha,float burstProgress,float pulsePhase){
@@ -331,10 +367,10 @@ extern "C" bool paintSkillFx(IDXGISwapChain *swap,float r,float g,float b,float 
  D3D11_MAPPED_SUBRESOURCE mapped={};
  if(SUCCEEDED(main->Map(gpu.fxCB,0,D3D11_MAP_WRITE_DISCARD,0,&mapped))){
     float *vals=(float*)mapped.pData;
-    vals[0]=r; vals[1]=g; vals[2]=b; vals[3]=1.0f;
+    vals[0]=r; vals[1]=g; vals[2]=b; vals[3]=(float)desc.Width/desc.Height;
     vals[4]=flashAlpha; vals[5]=edgeAlpha; vals[6]=burstProgress; vals[7]=pulsePhase;
     main->Unmap(gpu.fxCB,0);
- }
+ }else{drop(main);drop(target);return false;}
 
  ID3D11RenderTargetView *prevRTV=nullptr;
  ID3D11DepthStencilView *prevDSV=nullptr;

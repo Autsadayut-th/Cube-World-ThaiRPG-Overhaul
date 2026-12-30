@@ -289,7 +289,7 @@ static void wsFindSafeSpawnInCell(BYTE *world,unsigned cellId,int64_t *outX,int6
     if(outZ)*outZ=(int64_t)(h+6.0f)*65536LL;
 }
 
-static void wsApplyTeleport(BYTE *game,BYTE *player,int64_t dx,int64_t dy,int64_t dz,int armFeatherFall){
+static void wsMovePosition(BYTE *game,BYTE *player,int64_t dx,int64_t dy,int64_t dz){
     if(!game || !player)return;
     __try {
         *(int64_t*)(player+0x10)=dx;
@@ -298,13 +298,20 @@ static void wsApplyTeleport(BYTE *game,BYTE *player,int64_t dx,int64_t dy,int64_
         *(float*)(player+0x34)=0.0f;
         *(float*)(player+0x38)=0.0f;
         *(float*)(player+0x3C)=0.0f;
-        const int64_t DOTS_PER_REGION=4096LL*65536LL;
-        *(int*)(player+0x150)=wsFloorDivI64(dx,DOTS_PER_REGION);
-        *(int*)(player+0x154)=wsFloorDivI64(dy,DOTS_PER_REGION);
         // Sync camera & map positions so map opens centered on the destination world
         *(int64_t*)(game+0x1DC0)=dx; *(int64_t*)(game+0x1DC8)=dy; *(int64_t*)(game+0x1DD0)=dz;
         *(int64_t*)(game+0x1DD8)=dx; *(int64_t*)(game+0x1DE0)=dy; *(int64_t*)(game+0x1DE8)=dz;
         *(int64_t*)(game+0x1E20)=dx; *(int64_t*)(game+0x1E28)=dy; *(int64_t*)(game+0x1E30)=dz;
+    }__except(EXCEPTION_EXECUTE_HANDLER){}
+}
+
+static void wsApplyTeleport(BYTE *game,BYTE *player,int64_t dx,int64_t dy,int64_t dz,int armFeatherFall){
+    if(!game || !player)return;
+    wsMovePosition(game,player,dx,dy,dz);
+    __try {
+        const int64_t DOTS_PER_REGION=4096LL*65536LL;
+        *(int*)(player+0x150)=wsFloorDivI64(dx,DOTS_PER_REGION);
+        *(int*)(player+0x154)=wsFloorDivI64(dy,DOTS_PER_REGION);
         if(armFeatherFall){
             float hpNow=*(float*)(player+0x180);
             g_wsSafeLandHp=(hpNow>1.0f)?hpNow:1.0f;
@@ -697,7 +704,9 @@ static void wsBuildCharSummary(BYTE *game,int slot,wchar_t *out,size_t cap){
 
 // A menu boundary keeps the previous player and zone pointers out of the
 // new session. Never quit the process or fall back to a file-only switch.
+static int warpLoading(void);
 static int wsBeginTravel(BYTE *game,const WorldProfile *target,int slot,int midgame){
+    if(midgame && warpLoading())return 0;
     if(!game || !target || travel.phase || retouch || !wsIsValidId(target->id) ||
        !strcmp(target->id,g_activeWorldId) || slot<0 || slot>256 ||
        (midgame && wsIsMultiplayerClient(game)))return 0;
@@ -1084,7 +1093,7 @@ static void processWorldSelectTick(BYTE *game){
     g_wsWasDead=0;
 
     // 5d. Track latest live position for flush on return-to-menu + periodic auto-save every 10s
-    if(!g_wsSafeLandUntil){
+    if(!g_wsSafeLandUntil && !warpLoading()){
         wchar_t ck[80]={0};
         wsBuildCharKeyFromPlayer(game,player,ck,80);
         if(ck[0] && wsIsValidId(g_activeWorldId) && wsPosInWorldCell(g_activeCellId,px,py)){

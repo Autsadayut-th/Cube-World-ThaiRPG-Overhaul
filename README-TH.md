@@ -1,6 +1,6 @@
-# Cube World — Thai Language Mod & ThaiRPG Overhaul v4.3.1.0 Awakened Engine
+# Cube World — Thai Language Mod & ThaiRPG Overhaul v4.5.1.2 Model Polish
 
-**ปัญหาที่ทราบ** Arena และ Portal อาจไม่สร้างศัตรู ปุ่มความยากและตัวเลขลอยยังเปลี่ยนค่าไม่ได้ อ่าน [รายงานบั๊ก](docs/BUGS-v4.3.1.0-th.md) ก่อนเล่น
+เลือกชุดโมเดลในตัวติดตั้งเพื่อรับอาวุธครบ 911 ไฟล์, เกราะครบ 601 ไฟล์, เครื่องประดับ 102 ไฟล์, ไอเทม/ยา/อาหาร/กุญแจ 151 ไฟล์, Character Remastered ทั้ง 8 เผ่า, Adventure Gear 33 ชิ้น, Village Life 8 ชุด และโมเดลที่แก้ไข 16 ชิ้น ดู [รายละเอียดรุ่น](docs/roadmap/4.5.1.2.md) และ [ข้อจำกัดที่รอทดสอบ](docs/BUGS-v4.3.1.0-th.md)
 
 ชุดม็อดภาษาไทยและระบบ RPG เต็มรูปแบบสำหรับ **Cube World (Steam 1.0.0-1)** บน **CubeModLoader 7.3** (รองรับโหมดใช้งานร่วมกับ Cube World Retouch ด้วย)
 
@@ -9,6 +9,14 @@
 **ก่อนกู้คืน** การย้อนรุ่นจะย้อน LevelPoints.ini ซึ่งมีความคืบหน้าของม็อดด้วย ส่วนเซฟตัวละครและโลกจะคงเดิม เว้นแต่เลือกย้อนเซฟด้วย โมเดลจัดการแยกผ่านตัวติดตั้ง
 
 สถานะเวอร์ชันปัจจุบันอยู่ที่ [`docs/VERSION-th.md`](docs/VERSION-th.md)
+
+## วาร์ปในโลกเดียวกัน
+
+- พิมพ์ `/warp save 1` บันทึกตำแหน่ง แล้วใช้ `/warp 1` เพื่อไปที่นั่น ช่อง 1–9 ใช้ร่วมกับ `/wp` แยกตามตัวละครและโลก บันทึกซ้ำจะแทนที่ช่องเดิม ลบด้วย `/wp delete 1`
+- `/warp back` กลับไปตำแหน่งก่อนวาร์ปครั้งล่าสุด
+- `/warp home` ไปบ้าน · `/warp death` ไปจุดตาย · `/warp wp` ไปหมุดปัจจุบัน
+- `/warp smith` หรือ `/warp town` ไปหาช่างตีเหล็ก · `/warp npc` ไปหาชาวบ้าน · `/warp boss` ไปหาบอส · `/warp wild` ไปหา Wild Breeds ใช้เป้าหมายใกล้ที่สุดที่มินิแมพตรวจพบ ระวังลงใกล้ศัตรู
+- `/warp -120 350` ไปพิกัด X Y หน่วยบล็อก ระบบรอโหลดพื้นที่และหาพื้นแห้ง 3×3 บล็อกในระยะ 96 บล็อก หากไม่พบจะยกเลิกหรือกลับจุดเดิม โดยเว้นระยะจากเป้าหมายอย่างน้อย 18 บล็อกสำหรับบอส และ 12 บล็อกสำหรับ Wild Breeds
 
 ## คืนโมเดลแมวเงาจันทร์จากเซฟเก่า
 
@@ -24,13 +32,13 @@
 
 แพ็ก Astral เพิ่มรูปลักษณ์อาวุธ 150 แบบและลำตัวมอนสเตอร์กับตัวละคร 18 แบบโดยใช้ช่องโมเดลเดิม ไม่เพิ่มชนิดไอเทมหรือจุดเกิดใหม่
 
-## ติดตั้งโมเดล 725 ไฟล์
+## ติดตั้งโมเดล 2,263 ไฟล์
 
 แตก ZIP ทั้งชุด ปิดเกม แล้วเปิด `Setup-ThaiRPG.bat` เลือกโฟลเดอร์ที่มี `cubeworld.exe` และกด **ติดตั้ง / อัปเดตม็อด**
 
-- รวมชุดโมเดลทั้งหมดไว้ในตัวเลือกเดียว (**ชุดโมเดล HD + Wild Breeds • 725 ชิ้น**: อาวุธ 485 + มอนสเตอร์และสัตว์ 204 + Wild Breeds 36) เปิด ThaiRPG เพื่อใช้ระบบ Wild Breeds
+- รวมชุดโมเดลทั้งหมดไว้ในตัวเลือกเดียว (**ชุดโมเดล HD + Wild Breeds • 2,263 ชิ้น**: อาวุธ 911 + เกราะ 601 + ตัวละคร 185 + ไอเทม/ยา/อาหาร 151 + เครื่องประดับ 102 + อุปกรณ์ผจญภัย 33 + ชาวบ้าน 40 + มอนสเตอร์และสัตว์ 204 + Wild Breeds 36) เปิด ThaiRPG เพื่อใช้ระบบ Wild Breeds และ Village Life หากพบข้อความ `slot in use` ให้ตรวจม็อดที่ใช้ชื่อไฟล์เดียวกันก่อนติดตั้ง
 - สามารถติ๊กเลือกติดตั้งเฉพาะชุดโมเดลอย่างเดียวได้โดยไม่เปลี่ยนตัวโหลดหรือ DLL
-- ตัวติดตั้งแตกแพ็กโมเดล `.zip` แยกหมวดใน `mod/models/` (`weapons/melee.zip`, `weapons/ranged-magic.zip`, `creatures/monsters-remastered.zip`, `creatures/creatures-hd.zip`, `wild-breeds/wild-breeds.zip`) พร้อมตรวจ SHA-256 ตาม `mod/models/manifest.csv` ก่อนและหลังติดตั้ง และสำรองโมเดลเดิมอัตโนมัติที่ `Mods\ThaiRPG_Models` ในโฟลเดอร์เกม ห้ามลบโฟลเดอร์นี้จนกว่าจะถอนเสร็จ
+- ตัวติดตั้งแตกแพ็กโมเดล `.zip` แยกหมวดใน `mod/models/` (`characters/remastered.zip`, `adventure/remastered.zip`, `jewelry/remastered.zip`, `items/remastered.zip`, `village/life.zip`, `armor/remastered.zip`, `armor/materials.zip`, `weapons/astral.zip`, `weapons/extra.zip`, `creatures/astral.zip`, `weapons/melee.zip`, `weapons/ranged-magic.zip`, `creatures/monsters-remastered.zip`, `creatures/creatures-hd.zip`, `wild-breeds/wild-breeds.zip`) พร้อมตรวจ SHA-256 ตาม `mod/models/manifest.csv` ก่อนและหลังติดตั้ง และสำรองโมเดลเดิมอัตโนมัติที่ `Mods\ThaiRPG_Models` ในโฟลเดอร์เกม ห้ามลบโฟลเดอร์นี้จนกว่าจะถอนเสร็จ
 - **ถอนการติดตั้งทั้งหมด** คืนสภาพก่อนติดตั้งครั้งแรกและลบเฉพาะโมเดลที่ตัวติดตั้งสร้างเพิ่ม หากมีม็อดอื่นอยู่ก่อนจะได้ไฟล์ของม็อดนั้นกลับมา หากมีการแก้โมเดลภายหลัง ให้ย้ายไฟล์ที่แจ้งเตือนไปเก็บแยกก่อนลองอีกครั้ง
 
 ## สิ่งที่อยู่ในแพ็กเกจ
@@ -39,7 +47,7 @@
   - `dict_en.xml` — คำศัพท์ ชื่อไอเทม บทพูด NPC เควส และคำอธิบายสกิล-สายอาชีพ **1,876 รายการ**
   - `ui_th.txt` (**231 รายการ**) และ `retouch_th.txt` (**680+ รายการ**) — แปล UI, แชทแจ้งเตือน และข้อความไดนามิกภาษาไทย
   - ฟอนต์ไทย `Chakra Petch Bold` ปรับระดับสระ/วรรณยุกต์เรียบร้อย (ติดตั้งอัตโนมัติ)
-- **ThaiRPG Overhaul v4.3.1.0 Awakened Engine (`scripts/LevelPoints/LevelPoints.dll` + `ThaiRPG-Swap.exe` + Silent `CubeModLoader.fip`)**
+- **ThaiRPG Overhaul v4.5.1.2 Model Polish (`scripts/LevelPoints/LevelPoints.dll` + `ThaiRPG-Swap.exe` + Silent `CubeModLoader.fip`)**
   - **เลือก/สลับโลกในเกม (`/world`):** ขึ้นอัตโนมัติหลังกด Continue / เลือกตัวละคร / สร้างตัวละครใหม่ และเปิดกลางเกมได้ผ่าน `/world` หรือปุ่มใน `[O]` — แต่ละโลกแยกไฟล์ `Save\ThaiRPG_Worlds\<id>.db` จริง และสลับในโปรเซสได้โดยไม่ต้องรีเกม (พร้อมระบบพัก worker สร้างโซนป้องกันแครชขณะสลับโลก และ `ThaiRPG-Swap.exe` เป็นตัวสำรอง)
   - ระบบกันทับไฟล์โลก: สำรองก่อนสลับ/ลบ และไม่เขียนทับไฟล์ `.db` ที่มีอยู่แล้ว
   - **Opt-In WorldGen รายฟีเจอร์:** โลกวานิลลา (`EnableWorldGen=0`) จะไม่ติดตั้ง Hook ไบโอม/ความสูง/จุดเกิด และไม่แตะ `seeded_rand_buf` เลย • คงค่า Terrain Noise วานิลลา 163 ค่าไว้ตามเดิม (รวม `VirtualProtect` รายหน้า 4KB)

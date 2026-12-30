@@ -9,7 +9,7 @@ typedef struct {
 typedef struct {
     int64_t pos[3];
     uint64_t born;
-    unsigned serial,lane;
+    unsigned serial,lane,fxMask;
     COLORREF color;
     wchar_t label[48];
 } FloatEvent;
@@ -18,6 +18,7 @@ static FloatEvent floatEvents[FT_SLOTS];
 static FloatCamera floatCamera;
 static unsigned floatSerial;
 static int floatFov=60;
+static unsigned combatFxDetail=2; // 0 off, 1 reduced, 2 full
 static volatile LONG floatingText=1;
 static void floatsReset(void){
     AcquireSRWLockExclusive(&floatLock);
@@ -34,10 +35,10 @@ static void floatsCamera(BYTE *game){
     floatCamera=c;
     ReleaseSRWLockExclusive(&floatLock);
 }
-static void floatLabel(const BYTE *p,COLORREF color,const wchar_t *label){
+static void floatImpactLabel(const BYTE *p,COLORREF color,const wchar_t *label,unsigned mask){
     if(!floatingText || retouch || !p || !*label)return;
     FloatEvent e={0};memcpy(e.pos,p+0x10,sizeof e.pos);
-    e.born=GetTickCount64();e.color=color;
+    e.born=GetTickCount64();e.color=color;e.fxMask=mask&31u;
     wcsncpy(e.label,label,47);
     AcquireSRWLockExclusive(&floatLock);
     unsigned used=0;
@@ -52,6 +53,14 @@ static void floatLabel(const BYTE *p,COLORREF color,const wchar_t *label){
     floatEvents[e.serial%FT_SLOTS]=e;
     ReleaseSRWLockExclusive(&floatLock);
 }
+static void floatLabel(const BYTE *p,COLORREF color,const wchar_t *label){
+    floatImpactLabel(p,color,label,0);
+}
+static void floatCrit(const BYTE *p,const wchar_t *format,unsigned n){
+    if(!n || !floatingText)return;
+    wchar_t label[48];swprintf(label,48,format,n);
+    floatImpactLabel(p,RGB(255,178,55),label,16);
+}
 static void floatNumber(const BYTE *p,COLORREF color,const wchar_t *format,unsigned n){
     if(!n || !floatingText)return;
     wchar_t label[48];swprintf(label,48,format,n);floatLabel(p,color,label);
@@ -61,7 +70,9 @@ static void floatSpirit(const BYTE *p,unsigned mask){
     wchar_t label[48];
     swprintf(label,48,L"ธาตุ%ls%ls%ls%ls",mask&1?L" ไฟ":L"",mask&2?L" น้ำแข็ง":L"",
         mask&4?L" ลม":L"",mask&8?L" เงา":L"");
-    floatLabel(p,RGB(116,204,255),label);
+    COLORREF color=mask==1?RGB(255,137,62):mask==2?RGB(135,229,255):
+        mask==4?RGB(105,251,176):mask==8?RGB(206,147,255):RGB(198,223,255);
+    floatImpactLabel(p,color,label,mask&15u);
 }
 // CWSDK Game::TraceCrosshairToBlock subtracts the outward camera vector.
 // Coordinates below are in half-screen heights; D3D supplies the actual aspect.
@@ -77,6 +88,12 @@ static int floatProject(const FloatCamera *c,const FloatEvent *e,uint64_t now,Fl
     float age=(now-e->born)/1250.f;
     q->x=(float)((-x*cos(yaw)-y*sin(yaw))*scale);
     q->y=(float)((horizontal*cos(pitch)-z*sin(pitch))*scale)-.18f*age;
+    // Keep impact anchored while the text rises and separates into lanes.
+    q->impactY=q->y+.18f*age+.052f;
+    unsigned duration=e->fxMask==16?360:540;
+    q->fxAge=fminf(1.f,(float)(now-e->born)/duration);
+    q->fxMask=combatFxDetail && q->fxAge<1.f?e->fxMask:0;
+    q->fxStrength=combatFxDetail==1?.43f:.92f;
     q->alpha=fminf(1.f,3.f*(1.f-age));
     return fabsf(q->x)<5 && fabsf(q->y)<1.4f;
 }

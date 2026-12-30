@@ -1,17 +1,22 @@
 #pragma once
 // Rasterize Thai once per new slot. The shader animates cached rows at Present rate.
 static void drawFloatingText(void *swap){
-    if(!floatingText || retouch || inventoryCoversMap)return;
-    FloatEvent events[FT_SLOTS];FloatQuad quads[FT_SLOTS];
+    if(retouch || inventoryCoversMap)return;
+    FloatEvent events[FT_SLOTS];FloatQuad quads[FT_SLOTS+FX_CAP]={0};
     AcquireSRWLockShared(&floatLock);
     FloatCamera cam=floatCamera;
+    MotionFrame frame=motionFrame;
     memcpy(events,floatEvents,sizeof events);
     ReleaseSRWLockShared(&floatLock);
     if(!cam.valid)return;
     static unsigned pixels[FT_WIDTH*FT_HEIGHT*FT_SLOTS],rendered[FT_SLOTS];
     int dirty=0,n=0;
     uint64_t now=GetTickCount64();
-    for(int i=0;i<FT_SLOTS;i++){
+    if(combatFxDetail && motionFlags && now-frame.stamp<160 && frame.count<=FX_CAP){
+        n=(int)frame.count;
+        memcpy(quads,frame.q,n*sizeof *quads);
+    }
+    for(int i=0;floatingText && i<FT_SLOTS;i++){
         FloatEvent *e=events+i;
         if(!floatProject(&cam,e,now,&quads[n]))continue;
         quads[n].row=(float)i;

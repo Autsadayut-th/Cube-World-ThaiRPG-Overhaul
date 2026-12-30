@@ -26,7 +26,15 @@
 !/mod/models/weapons/melee.zip
 !/mod/models/weapons/ranged-magic.zip
 !/mod/models/wild-breeds/wild-breeds.zip
+!/mod/models/village/life.zip
+!/mod/models/characters/remastered.zip
+!/mod/models/adventure/remastered.zip
+!/mod/models/jewelry/remastered.zip
+!/mod/models/items/remastered.zip
+!/mod/models/armor/remastered.zip
+!/mod/models/armor/materials.zip
 !/mod/models/weapons/astral.zip
+!/mod/models/weapons/extra.zip
 !/mod/models/creatures/astral.zip
 .env*
 /Save/

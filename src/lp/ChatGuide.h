@@ -6,6 +6,8 @@ typedef struct {
 } GuideTopic;
 
 static const GuideTopic guideTopics[]={
+    {0,L"warp",L"วาร์ปในโลกเดียวกัน • /warp save 1 บันทึก • /warp 1 ไป • /warp back กลับ",
+     L"/warp home | death | wp | smith | npc | boss | wild | X Y • ใช้ช่อง 1–9 ร่วมกับ /wp"},
     {1,L"map",L"แผนที่ย่อ • F10 เปิด/ปิด • Ctrl+F10 ปรับความโปร่งใส",
      L"/map zoom 2 • /map circle • /map north • /map native สลับแผนที่ย่อเดิม"},
     {1,L"wp",L"ปักหมุด F11 • Ctrl+F11 ล้าง • /wp home ชี้ทางบ้าน • /wp death จุดตาย",

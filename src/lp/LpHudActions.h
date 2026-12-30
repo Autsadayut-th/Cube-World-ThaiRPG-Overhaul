@@ -339,7 +339,8 @@ extern unsigned char paintOverlay(void *swap,const void *pixels,int w,int h,int 
 extern unsigned char paintSkillFx(void *swap,float r,float g,float b,float flashAlpha,float edgeAlpha,float burstProgress,float pulsePhase);
 
 static void drawSkillFx(void *swap){
-    if(retouch || !active)return;
+    if(retouch || !active || !combatFxDetail || inventoryCoversMap)return;
+    float intensity=combatFxDetail==1?.42f:1.f;
     ULONGLONG now=GetTickCount64();
     ULONGLONG actStart=0,actUntil=0,lvUntil=0,novaUntil=0,zUntil=0;
     float fxR=1.f,fxG=0.29f,fxB=0.035f;
@@ -359,7 +360,7 @@ static void drawSkillFx(void *swap){
     ULONGLONG burstUntil=novaUntil>zUntil?novaUntil:zUntil;
     if(now<burstUntil){
         float remaining=min(1.f,(float)(burstUntil-now)/550.f);
-        paintSkillFx(swap,fxR,fxG,fxB,remaining,.48f*remaining,1.f-remaining,1.f-remaining);
+        paintSkillFx(swap,fxR,fxG,fxB,remaining*intensity,.48f*remaining*intensity,1.f-remaining,cls+1.f-remaining);
     }else if(now<actUntil){
         float r=1.0f,g=0.80f,b=0.25f;
         if(cls==CLS_WARRIOR){r=1.0f;g=0.38f;b=0.14f;}
@@ -373,13 +374,13 @@ static void drawSkillFx(void *swap){
         if(remFrac>1.0f)remFrac=1.0f;
         float edge=0.55f*remFrac;
         float phase=(float)(now%2000ULL)/2000.0f;
-        paintSkillFx(swap,r,g,b,flash,edge,burst,phase);
+        paintSkillFx(swap,r,g,b,flash*intensity,edge*intensity,burst,cls+phase);
     }else if(now<lvUntil){
         ULONGLONG rem=lvUntil-now;
         if(rem>2300ULL){
-            float burst=(float)(3000ULL-rem)/700.0f;
+            float burst=rem>=3000?0.f:(float)(3000ULL-rem)/700.0f;
             if(burst<0.0f)burst=0.0f; if(burst>1.0f)burst=1.0f;
-            paintSkillFx(swap,1.0f,0.85f,0.24f,(1.0f-burst)*0.85f,0.35f*(1.0f-burst),burst,burst);
+            paintSkillFx(swap,1.0f,0.85f,0.24f,(1.0f-burst)*0.85f*intensity,0.35f*(1.0f-burst)*intensity,burst,5.f+burst);
         }
     }
 }

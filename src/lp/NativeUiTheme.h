@@ -150,7 +150,7 @@ static void drawTitleBadgeSurface(HDC d,int w,int h){
     label(d,48,7,68,20,L"ThaiRPG",GOLD,DT_LEFT);
     SelectObject(d,getFont(4)); // FONT_TINY
     label(d,114,8,100,18,L"v" THAIRPG_VERSION_W,WHITE,DT_LEFT);
-    label(d,48,25,172,16,L"Awakened Engine",RGB(184,196,210),DT_LEFT);
+    label(d,48,25,172,16,L"Model Polish",RGB(184,196,210),DT_LEFT);
     box(d,w-116,10,1,h-20,NAT_SUB_DIV);
     label(d,w-110,14,98,20,L"[O] ตั้งค่าในเกม",MUTE,DT_RIGHT);
     g_uiRenderNative=prevNative;

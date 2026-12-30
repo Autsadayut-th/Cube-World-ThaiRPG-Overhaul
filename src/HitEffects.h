@@ -97,8 +97,8 @@ static void hitObserve(State *s,BYTE *world,BYTE *p,uint64_t now){
     DWORD guaranteed=(DWORD)InterlockedExchange(&guaranteedCritAt,0);
     if(!(sneak.player==p && sneakReady(now))){
         int crit=arrow || (guaranteed && (DWORD)now-guaranteed<=120);
-        floatNumber(victim,crit?RGB(255,178,55):RGB(232,241,255),
-                    crit?L"คริ ~%u":L"~%u",(unsigned)ceilf(diff));
+        if(crit)floatCrit(victim,L"คริ ~%u",(unsigned)ceilf(diff));
+        else floatNumber(victim,RGB(232,241,255),L"~%u",(unsigned)ceilf(diff));
     }
     SpiritSummary sp={s->spiritTotal,s->spiritFire,s->spiritIce,s->spiritWind,s->spiritUnholy};
     hitSpirit(world,p,victim,&sp,s->maxHP,diff,now);

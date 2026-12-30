@@ -155,6 +155,7 @@ typedef struct {int seen,dist,dir,tamed;} WildSight;
 static WildSight wildNearby[WILD_COUNT];
 static volatile LONG inventoryCoversMap;
 #include "WildPets.h"
+#include "VillageLife.h"
 #include "BeastEvolution.h"
 #include "LegendaryForge.h"
 static void wildScan(BYTE *p,BYTE *c,int64_t dx,int64_t dy,unsigned *ordinary,unsigned *special){
@@ -354,6 +355,7 @@ static void scanNearbyQuestNpcs(State *s, BYTE *world, BYTE *p){
     if(!s) return;
     lw.nearTown=0;
     int townDistance=129;
+    int dress=vlEnabled && vlSpritesReady(world);
     s->npcFindKind = 0;
     s->npcFindClass = 0;
     s->npcFindDist = 0;
@@ -380,6 +382,7 @@ static void scanNearbyQuestNpcs(State *s, BYTE *world, BYTE *p){
             int64_t dx=sdx<0?-sdx:sdx, dy=sdy<0?-sdy:sdy, dz=sdz<0?-sdz:sdz;
             if(dx>maxXY || dy>maxXY || dz>maxZ) continue;
             int distBlk=isqrt64((uint64_t)(dx>>16)*(uint64_t)(dx>>16)+(uint64_t)(dy>>16)*(uint64_t)(dy>>16));
+            if(dress && findKind==2 && distBlk<=128)vlDress(c,p);
             if(findKind==2 && distBlk<townDistance){
                 townDistance=distBlk;lw.nearTown=1;lw.tx=lwBlock(c,0x10);lw.ty=lwBlock(c,0x18);
             }
@@ -643,6 +646,8 @@ static int huntCommand(const wchar_t *cmd){
 }
 static int miniHandleChat(const wchar_t *cmd);
 static int nqTrackCommand(const wchar_t *cmd);
+static int warpChat(const wchar_t *cmd);
+static void warpTick(BYTE *game,BYTE *world,BYTE *p);
 static int onChat(Mod *m,MsvcWStr *msg){
     if(!active || !inWorld || !msg || !msg->size || msg->size>64)return 0;
     const wchar_t *s=(msg->res>=8)?msg->u.ptr:msg->u.buf;
@@ -653,7 +658,7 @@ static int onChat(Mod *m,MsvcWStr *msg){
     if(!len)return 0;
     wmemcpy(cmd,s,len);cmd[len]=0;
 
-    if(lwChat(cmd) || ancientChat(cmd) || miniHandleChat(cmd))return 1;
+    if(warpChat(cmd) || lwChat(cmd) || ancientChat(cmd) || miniHandleChat(cmd))return 1;
     if(!_wcsicmp(cmd,L"/diff") || !_wcsnicmp(cmd,L"/diff ",6) || !_wcsicmp(cmd,L"/difficulty") || !_wcsnicmp(cmd,L"/difficulty ",12)){
         if(retouch){queueChat(L"[ความยาก] ใช้ได้เฉพาะโหมด ThaiRPG ปกติ",1.f,.75f,.35f);return 1;}
         const wchar_t *arg=(cmd[2]==L'i' && cmd[3]==L'f' && cmd[4]==L'f' && cmd[5]==L'i')?(cmd+11):(cmd+5);
