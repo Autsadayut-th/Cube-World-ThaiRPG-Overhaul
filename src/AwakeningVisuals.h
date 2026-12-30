@@ -148,24 +148,43 @@ static SRWLOCK g_titanLock = SRWLOCK_INIT;
 
 static void titanScaleApply(BYTE *c, uint64_t id, unsigned stage){
     if(!awakenVisualsEnabled || !c || !id || stage == TITAN_STAGE_NONE) return;
-    unsigned idx = (unsigned)((id ^ (id >> 32)) & 63u);
     float targetGfxMult  = (stage == TITAN_STAGE_ENRAGE) ? 1.24f : 1.16f;
     float targetWeapMult = (stage == TITAN_STAGE_ENRAGE) ? 1.26f : 1.18f;
+    float curGfx = 0.f, curWeap = 0.f;
+    int readOk = 0;
+    // Read creature scales BEFORE acquiring g_titanLock so an SEH fault can never leak the lock.
+    __try {
+        curGfx  = *(float*)(c + APP_OFF_GFX_SCALE);
+        curWeap = *(float*)(c + APP_OFF_WEAP_SCALE);
+        readOk = 1;
+    } __except(EXCEPTION_EXECUTE_HANDLER) {
+        return;
+    }
+    if(!readOk || !validVisualScale(curGfx) || !validVisualScale(curWeap)) return;
+
     float baseGfx = 0.f, baseWeap = 0.f;
+    unsigned startIdx = (unsigned)((id ^ (id >> 32)) & 63u);
 
     AcquireSRWLockExclusive(&g_titanLock);
-    TitanScaleSlot *slot = &g_titanCache[idx];
-    if(slot->id != id){
-        float g = *(float*)(c + APP_OFF_GFX_SCALE);
-        float w = *(float*)(c + APP_OFF_WEAP_SCALE);
-        if(!validVisualScale(g) || !validVisualScale(w)){
+    TitanScaleSlot *slot = NULL;
+    TitanScaleSlot *empty = NULL;
+    for(unsigned step = 0; step < 64u; step++){
+        TitanScaleSlot *cand = &g_titanCache[(startIdx + step) & 63u];
+        if(cand->id == id){ slot = cand; break; }
+        if(!empty && cand->id == 0) empty = cand;
+    }
+    if(!slot){
+        slot = empty ? empty : &g_titanCache[startIdx];
+        if(slot->id == 0){
+            slot->id = id;
+            slot->origGfx = curGfx;
+            slot->origWeap = curWeap;
+            slot->stage = TITAN_STAGE_NONE;
+        }else{
+            // Cache completely full (64 simultaneous live titans): do not evict and compound-scale.
             ReleaseSRWLockExclusive(&g_titanLock);
             return;
         }
-        slot->id = id;
-        slot->origGfx = g;
-        slot->origWeap = w;
-        slot->stage = 0;
     }
     if(slot->stage != stage){
         slot->stage = stage;
@@ -175,25 +194,37 @@ static void titanScaleApply(BYTE *c, uint64_t id, unsigned stage){
     ReleaseSRWLockExclusive(&g_titanLock);
 
     if(baseGfx > 0.f){
-        *(float*)(c + APP_OFF_GFX_SCALE)  = baseGfx  * targetGfxMult;
-        *(float*)(c + APP_OFF_WEAP_SCALE) = baseWeap * targetWeapMult;
+        __try {
+            *(float*)(c + APP_OFF_GFX_SCALE)  = baseGfx  * targetGfxMult;
+            *(float*)(c + APP_OFF_WEAP_SCALE) = baseWeap * targetWeapMult;
+        } __except(EXCEPTION_EXECUTE_HANDLER) {}
     }
 }
 
 static void titanScaleRestore(BYTE *c, uint64_t id){
     if(!c || !id) return;
-    unsigned idx = (unsigned)((id ^ (id >> 32)) & 63u);
+    unsigned startIdx = (unsigned)((id ^ (id >> 32)) & 63u);
     float baseGfx = 0.f, baseWeap = 0.f;
     AcquireSRWLockExclusive(&g_titanLock);
-    TitanScaleSlot *slot = &g_titanCache[idx];
-    if(slot->id == id && slot->stage != TITAN_STAGE_NONE){
-        baseGfx  = slot->origGfx;
-        baseWeap = slot->origWeap;
-        slot->stage = TITAN_STAGE_NONE;
+    for(unsigned step = 0; step < 64u; step++){
+        TitanScaleSlot *slot = &g_titanCache[(startIdx + step) & 63u];
+        if(slot->id == id){
+            if(slot->stage != TITAN_STAGE_NONE){
+                baseGfx  = slot->origGfx;
+                baseWeap = slot->origWeap;
+            }
+            slot->id = 0;
+            slot->origGfx = 0.f;
+            slot->origWeap = 0.f;
+            slot->stage = TITAN_STAGE_NONE;
+            break;
+        }
     }
     ReleaseSRWLockExclusive(&g_titanLock);
     if(baseGfx > 0.f){
-        *(float*)(c + APP_OFF_GFX_SCALE)  = baseGfx;
-        *(float*)(c + APP_OFF_WEAP_SCALE) = baseWeap;
+        __try {
+            *(float*)(c + APP_OFF_GFX_SCALE)  = baseGfx;
+            *(float*)(c + APP_OFF_WEAP_SCALE) = baseWeap;
+        } __except(EXCEPTION_EXECUTE_HANDLER) {}
     }
 }

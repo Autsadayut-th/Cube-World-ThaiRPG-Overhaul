@@ -401,7 +401,7 @@ static void clearBossEnraged(uint64_t id){
 static void clampMonsterStatInPlace(float *value,int statIdx){
     if(!value)return;
     float v=*value;
-    if(!(v==v)){ // NaN
+    if(!(v > -1e30f && v < 1e30f)){ // NaN or Inf
         *value=(statIdx==0)?1.0f:0.0f;
         return;
     }

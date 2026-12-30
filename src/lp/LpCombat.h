@@ -246,10 +246,10 @@ static void scanNearbyMonsters(BYTE *world,BYTE *p,unsigned ring,RadarState *out
             if(mi.isBoss){
                 float maxHP=lookupMobMaxHP(mi.id,1);
                 if(mCfg.enableBossEnrage && dx<=55LL*65536LL && dy<=55LL*65536LL){
-                    if(maxHP>0.0f && *hpPtr >= maxHP*0.95f && isBossEnraged(mi.id)){
+                    if(maxHP>0.0f && maxHP<1e9f && *hpPtr>0.0f && *hpPtr<1e9f && *hpPtr >= maxHP*0.95f && isBossEnraged(mi.id)){
                         clearBossEnraged(mi.id);
                         titanScaleRestore(c,mi.id);
-                    }else if(maxHP>0.0f && *hpPtr < maxHP*(mCfg.bossEnrageHpPct*0.01f)){
+                    }else if(maxHP>0.0f && maxHP<1e9f && *hpPtr>0.0f && *hpPtr<1e9f && *hpPtr < maxHP*(mCfg.bossEnrageHpPct*0.01f)){
                         titanScaleApply(c,mi.id,TITAN_STAGE_ENRAGE);
                         if(markBossEnraged(mi.id)){
                             floatLabel(c,RGB(255,113,76),L"บอสคลั่ง!");

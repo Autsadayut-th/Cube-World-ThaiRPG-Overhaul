@@ -5,6 +5,14 @@ static int delay(BYTE *c,int ability){
     assert(c[0x60]==HOSTILE && ability==7);
     calls++;return 800;
 }
+static int delayCallsBonus;
+static int delayReentrant(BYTE *c,int ability){
+    float h=1.0f;
+    active=1;inWorld=1;
+    bonus(c,&h,6);
+    delayCallsBonus++;
+    return 800;
+}
 int main(void){
     static _Alignas(16) BYTE player[0x2000],boss[0x2000],world[0x600],before[0x2000];
     FloatCamera cam={.valid=1,.pitch=90,.distance=8};
@@ -70,5 +78,37 @@ int main(void){
     motionTick(world,player,NULL,2000,0);assert(motionFrame.count==1);
     motionTick(world,player,NULL,2001,1);assert(!motionFrame.count);
     combatFxDetail=0;motionTick(world,player,NULL,2002,0);assert(!motionFrame.count);
-    puts("PASS weapon tint, slash gating, trail cap and ownership, boss cast timing, disabled states");
+    // Regression: GetCastingDelay -> GetHaste -> bonus() must never self-deadlock
+    combatFxDetail=2;motionReset();f.count=0;
+    boss[0x68]=7;*(float*)(boss+0x6c)=400;
+    mCfg.enableBossEnrage=1;
+    markBossEnraged(13);
+    motionBoss(&f,&cam,&cl,13,delayReentrant);
+    assert(delayCallsBonus==1 && f.count==1);
+    // Defense-in-depth: even if tick lock TID is held by current thread, bonus() must not deadlock
+    AcquireSRWLockExclusive(&lock);
+    InterlockedExchange(&g_tickLockTid,(LONG)GetCurrentThreadId());
+    float hTest=1.0f;
+    bonus(boss,&hTest,6);
+    InterlockedExchange(&g_tickLockTid,0);
+    ReleaseSRWLockExclusive(&lock);
+    assert(hTest==1.0f);
+    // Native buff linked list integrity check
+    BuffListNode bHead={0},b1={0};
+    bHead.next=&b1;bHead.prev=&b1;b1.next=&bHead;b1.prev=&bHead;
+    MsvcList goodList={&bHead,1};
+    assert(nativeBuffListValid(&goodList)==1);
+    MsvcList badSize={&bHead,0};
+    assert(nativeBuffListValid(&badSize)==0);
+    b1.prev=NULL;
+    assert(nativeBuffListValid(&goodList)==0);
+    b1.prev=&bHead;
+    MsvcList badHuge={&bHead,99};
+    assert(nativeBuffListValid(&badHuge)==0);
+    // clampMonsterStatInPlace NaN / +/-Inf check
+    float vNan=NAN,vPosInf=INFINITY,vNegInf=-INFINITY;
+    clampMonsterStatInPlace(&vNan,0);assert(vNan==1.0f);
+    clampMonsterStatInPlace(&vPosInf,0);assert(vPosInf==1.0f);
+    clampMonsterStatInPlace(&vNegInf,6);assert(vNegInf==0.0f);
+    puts("PASS weapon tint, slash gating, trail cap and ownership, boss cast timing, disabled states, lock/buff/clamp regressions");
 }

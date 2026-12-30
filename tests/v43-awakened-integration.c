@@ -132,6 +132,27 @@ int main(void){
     assert(fabsf(*(float*)(boss + APP_OFF_GFX_SCALE)  - 1.50f) < 0.0001f);
     assert(fabsf(*(float*)(boss + APP_OFF_WEAP_SCALE) - 1.20f) < 0.0001f);
 
+    // Regression: two live bosses colliding on the same hash bucket must NOT evict or compound-scale
+    _Alignas(16) BYTE bossA[0x200], bossB[0x200];
+    memset(bossA, 0, sizeof bossA);
+    memset(bossB, 0, sizeof bossB);
+    *(float*)(bossA + APP_OFF_GFX_SCALE)  = 1.00f;
+    *(float*)(bossA + APP_OFF_WEAP_SCALE) = 1.00f;
+    *(float*)(bossB + APP_OFF_GFX_SCALE)  = 1.00f;
+    *(float*)(bossB + APP_OFF_WEAP_SCALE) = 1.00f;
+    uint64_t idA = 0x0000000000000101ULL;
+    uint64_t idB = 0x0000004000000141ULL; // ((id ^ (id >> 32)) & 63) matches idA!
+    for(int k = 0; k < 20; k++){
+        titanScaleApply(bossA, idA, TITAN_STAGE_ENRAGE);
+        titanScaleApply(bossB, idB, TITAN_STAGE_ENRAGE);
+    }
+    assert(fabsf(*(float*)(bossA + APP_OFF_GFX_SCALE)  - 1.24f) < 0.001f);
+    assert(fabsf(*(float*)(bossB + APP_OFF_GFX_SCALE)  - 1.24f) < 0.001f);
+    titanScaleRestore(bossA, idA);
+    titanScaleRestore(bossB, idB);
+    assert(fabsf(*(float*)(bossA + APP_OFF_GFX_SCALE)  - 1.00f) < 0.0001f);
+    assert(fabsf(*(float*)(bossB + APP_OFF_GFX_SCALE)  - 1.00f) < 0.0001f);
+
     puts("PASS v4.3 Phase 1+2: Spirit Cubes (32/32, 4 elements, stats, procs) & Awakening/Titan scaling + restore");
     return 0;
 }

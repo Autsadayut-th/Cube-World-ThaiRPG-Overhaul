@@ -102,11 +102,11 @@ static void motionArrows(MotionFrame *f,const FloatCamera *cam,const NovaList *l
 typedef int (*MotionDelay)(BYTE*,int);
 static void motionBoss(MotionFrame *f,const FloatCamera *cam,const CreatureList *list,uint64_t id,MotionDelay getDelay){
     MotionWatch *w=&motionWatch;
-    if(!id||!getDelay||!list->head||list->size>8192)return;
+    if(!id||!getDelay||(uintptr_t)list->head<0x10000ULL||!list->size||list->size>8192)return;
     CreatureListNode *node=list->head->next;
     for(size_t i=0;i<list->size&&i<1024&&node&&node!=list->head;i++,node=node->next){
         BYTE *c=node->val;
-        if(!c||c[0x60]!=HOSTILE||*(uint64_t*)(c+8)!=id)continue;
+        if((uintptr_t)c<0x10000ULL||c[0x60]!=HOSTILE||*(uint64_t*)(c+8)!=id)continue;
         unsigned action=c[0x68];
         float age=*(float*)(c+0x6c);
         if(!action||!(age>=0 && age<10000)||!(*(float*)(c+0x180)>0)){
@@ -115,6 +115,8 @@ static void motionBoss(MotionFrame *f,const FloatCamera *cam,const CreatureList 
         if(id!=w->bossId||action!=w->bossAction||age<w->lastCast){
             w->delay=getDelay(c,action);
             w->bossId=id;w->bossAction=action;
+            static volatile LONG warnLogged;
+            if(InterlockedIncrement(&warnLogged)<=8)report("boss warning delay ms",(unsigned)(w->delay>0?w->delay:0));
         }
         w->lastCast=age;
         if(w->delay<100||w->delay>10000||age>=w->delay)return;

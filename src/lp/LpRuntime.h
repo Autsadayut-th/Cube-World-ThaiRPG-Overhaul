@@ -457,7 +457,11 @@ static int p4GiveTravelItemDirect(BYTE *player, unsigned idx, BYTE *outCat, int 
 static void syncNativePlasmaHost(BYTE *game,int inWorldNow);
 
 static void waveTick(BYTE *game,BYTE *p);
+static volatile LONG g_tickLockTid;
 static void tick(Mod *m,BYTE *game){
+    int doMotionTick=0,motionBlocked=1;
+    RadarState motionRadar={0};
+    ULONGLONG motionNow=0;
     BYTE *chat=active && game ? *(BYTE**)(game+0x118+0x280) : NULL;
     LONG isChat=(chat && chat[0x1D8])?1:0;
     InterlockedExchange(&chatActive,isChat);
@@ -490,6 +494,7 @@ static void tick(Mod *m,BYTE *game){
         for(int i=0;i<16&&p[0x958+i];i++)n+=swprintf(next.key+n,80-n,L"%02X",p[0x958+i]);
     }
     AcquireSRWLockExclusive(&lock);
+    InterlockedExchange(&g_tickLockTid,(LONG)GetCurrentThreadId());
     if(!next.player){
         if(opened!=PANEL_WORLDS && InterlockedExchange(&opened,PANEL_NONE))InterlockedExchange(&needCursorRestore,1);
         resetVanillaUltWatch();
@@ -604,9 +609,12 @@ static void tick(Mod *m,BYTE *game){
         lwSync(&state,p,GetTickCount64());
         int sneakBlocked=opened || chatActive || inventoryCoversMap || game[0x668] ||
             !owner || GetForegroundWindow()!=owner || gameWindowOpenExceptMapOverlay(game,1);
-        motionTick(world,p,&state.radar,GetTickCount64(),sneakBlocked);
-        hitObserve(&state,world,p,GetTickCount64());
-        sneakTick(&state,world,p,GetTickCount64(),(GetAsyncKeyState('G')&0x8000)!=0,sneakBlocked);
+        doMotionTick=1;
+        motionRadar=state.radar;
+        motionBlocked=sneakBlocked;
+        motionNow=GetTickCount64();
+        hitObserve(&state,world,p,motionNow);
+        sneakTick(&state,world,p,motionNow,(GetAsyncKeyState('G')&0x8000)!=0,sneakBlocked);
         playerTick(&state,p);
         static SprintPose dashPose;
         uint64_t dashTime=GetTickCount64();
@@ -940,8 +948,12 @@ static void tick(Mod *m,BYTE *game){
     InterlockedExchange(&hudBlocked,next.player?gameWindowOpenExceptMapOverlay(game,0):1);
     showHud=1;
     InterlockedExchange(&inWorld,next.player!=NULL);
+    InterlockedExchange(&g_tickLockTid,0);
     ReleaseSRWLockExclusive(&lock);
 
+    // Run after releasing lock: Creature::GetCastingDelay (0x4EAD0) calls Creature::GetHaste (0x66460),
+    // which invokes Mod::vt[15] -> bonus() -> AcquireSRWLockShared(&lock).
+    if(doMotionTick && !charChanged)motionTick(world,p,&motionRadar,motionNow,motionBlocked);
     waveTick(game,next.player);
     if(next.player)flushGameEvents(game);
 }
@@ -1114,6 +1126,11 @@ static void onGoldBag(Mod *m,void *item,int *gold){
 // i: 0=HP, 1=Attack, 2=Spell, 3=Armor, 4=Resist, 5=Crit, 6=Haste, 7=Regen, 8=ManaGen
 static void bonus(void *who,float *value,int i){
     if(!active||!value||!who)return;
+    if(InterlockedCompareExchange(&g_tickLockTid,0,0)==(LONG)GetCurrentThreadId()){
+        static volatile LONG loggedReentrant;
+        if(!InterlockedExchange(&loggedReentrant,1))report("stat callback reentrant under lock",i);
+        return;
+    }
     int needStore=0;
     float stored=0.0f;
     AcquireSRWLockShared(&lock);

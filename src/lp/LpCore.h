@@ -500,34 +500,56 @@ typedef struct {
     size_t size;
 } MsvcList;
 
+static int nativeBuffListValid(const MsvcList *bl){
+    if(!bl || (uintptr_t)bl->head<0x10000ULL || bl->size>64)return 0;
+    BuffListNode *head=bl->head;
+    if((uintptr_t)head->next<0x10000ULL || (uintptr_t)head->prev<0x10000ULL)return 0;
+    if(head->prev->next!=head || head->next->prev!=head)return 0;
+    if((bl->size==0)!=(head->next==head) || (bl->size==0)!=(head->prev==head))return 0;
+    return 1;
+}
+
+static void reportBuffListInvalid(unsigned why){
+    static volatile LONG logged;
+    if(!InterlockedExchange(&logged,1))report("native buff list invalid",why);
+}
+
 static void addNativeBuff(BYTE *p,int buffType,float durationMs){
     if(!g_isGameExe || !g_gameBase || !p)return;
+    if(!(durationMs>0.0f && durationMs<1e9f))return;
     typedef void* (*GameNewFn)(size_t);
     GameNewFn gameNew=(GameNewFn)(g_gameBase+0x392BAC);
     __try {
         MsvcList *bl=(MsvcList*)(p+0x980);
-        if(!bl->head || bl->size>64 || !bl->head->prev)return;
-        // Refresh existing buff if already present
-        BuffListNode *cur=bl->head->next;
-        for(size_t i=0;i<bl->size && cur && cur!=bl->head;i++,cur=cur->next){
+        if(!nativeBuffListValid(bl)){reportBuffListInvalid(1);return;}
+        // Walk and validate links before refreshing or allocating
+        BuffListNode *head=bl->head;
+        BuffListNode *prev=head;
+        BuffListNode *cur=head->next;
+        size_t seen=0;
+        for(;seen<=bl->size && cur!=head;seen++){
+            if((uintptr_t)cur<0x10000ULL || cur->prev!=prev){reportBuffListInvalid(2);return;}
             if(cur->type==buffType){
                 cur->timeRemaining=durationMs;
                 return;
             }
+            prev=cur;
+            cur=cur->next;
         }
+        if(cur!=head || seen!=bl->size){reportBuffListInvalid(3);return;}
         BuffListNode *node=(BuffListNode*)gameNew(sizeof(BuffListNode));
         if(!node)return;
         memset(node,0,sizeof *node);
         node->type=buffType;
         node->power=1.0f;
         node->timeRemaining=durationMs;
-        BuffListNode *tail=bl->head->prev;
-        node->next=bl->head;
+        BuffListNode *tail=head->prev;
+        node->next=head;
         node->prev=tail;
         tail->next=node;
-        bl->head->prev=node;
+        head->prev=node;
         bl->size++;
-    }__except(EXCEPTION_EXECUTE_HANDLER){}
+    }__except(EXCEPTION_EXECUTE_HANDLER){reportBuffListInvalid(4);}
 }
 
 #define THAIRPG_NATIVE_BUFF_AVAILABLE 1
@@ -535,29 +557,37 @@ static void addNativeBuff(BYTE *p,int buffType,float durationMs){
 // an existing longer buff (such as Ranger Scout's Swiftness skill).
 static void pulseNativeBuff(BYTE *p,int buffType,float durationMs){
     if(!g_isGameExe || !g_gameBase || !p)return;
+    if(!(durationMs>0.0f && durationMs<1e9f))return;
     typedef void* (*GameNewFn)(size_t);
     GameNewFn gameNew=(GameNewFn)(g_gameBase+0x392BAC);
     __try {
         MsvcList *bl=(MsvcList*)(p+0x980);
-        if((uintptr_t)bl->head<0x10000ULL || bl->size>64 || (uintptr_t)bl->head->prev<0x10000ULL)return;
-        BuffListNode *cur=bl->head->next;
-        for(size_t i=0;i<bl->size && cur && cur!=bl->head;i++,cur=cur->next){
+        if(!nativeBuffListValid(bl)){reportBuffListInvalid(5);return;}
+        BuffListNode *head=bl->head;
+        BuffListNode *prev=head;
+        BuffListNode *cur=head->next;
+        size_t seen=0;
+        for(;seen<=bl->size && cur!=head;seen++){
+            if((uintptr_t)cur<0x10000ULL || cur->prev!=prev){reportBuffListInvalid(6);return;}
             if(cur->type==buffType){
                 if(cur->timeRemaining<durationMs)cur->timeRemaining=durationMs;
                 return;
             }
+            prev=cur;
+            cur=cur->next;
         }
+        if(cur!=head || seen!=bl->size){reportBuffListInvalid(7);return;}
         BuffListNode *node=(BuffListNode*)gameNew(sizeof(BuffListNode));
         if(!node)return;
         memset(node,0,sizeof *node);
         node->type=buffType;
         node->power=1.0f;
         node->timeRemaining=durationMs;
-        BuffListNode *tail=bl->head->prev;
-        node->next=bl->head;
+        BuffListNode *tail=head->prev;
+        node->next=head;
         node->prev=tail;
         tail->next=node;
-        bl->head->prev=node;
+        head->prev=node;
         bl->size++;
-    }__except(EXCEPTION_EXECUTE_HANDLER){}
+    }__except(EXCEPTION_EXECUTE_HANDLER){reportBuffListInvalid(8);}
 }

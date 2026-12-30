@@ -15,11 +15,12 @@ static struct {
 } wildPetCache;
 
 // Ignore transient entity/item combinations during a swap.
-static struct {
+typedef struct {
     const BYTE *player,*entity;
     uint64_t uid,hash,last;
     int race,stable,repair;
-} wildActive;
+} WildActiveState;
+static WildActiveState wildActive;
 
 static uint64_t wildBagHashes[128];
 static unsigned wildBagCount;
@@ -108,7 +109,7 @@ static int wildPetIdentity(BYTE *p,BYTE *c,int id,int dist){
     }
     if(wildActive.entity!=c || wildActive.uid!=uid || wildActive.player!=p ||
        wildActive.hash!=hash || wildActive.race!=race || now-wildActive.last>1500){
-        wildActive=(typeof(wildActive)){p,c,uid,hash,now,race,0,0};
+        wildActive=(WildActiveState){p,c,uid,hash,now,race,0,0};
         report("pet switch race",race);
         report("pet equipped category",item[0]);
         reportHex("pet identity hash",hash);
